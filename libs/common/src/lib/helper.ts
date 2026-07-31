@@ -493,6 +493,14 @@ export function getHoldingName({
   return name ?? symbol;
 }
 
+export function getLocalDateFromUtcDate(aUtcDate: Date) {
+  return new Date(
+    aUtcDate.getUTCFullYear(),
+    aUtcDate.getUTCMonth(),
+    aUtcDate.getUTCDate()
+  );
+}
+
 export function getLocale() {
   return navigator.language ?? DEFAULT_LOCALE;
 }
