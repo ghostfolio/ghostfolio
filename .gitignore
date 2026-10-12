@@ -19,7 +19,6 @@ npm-debug.log
 *.sublime-workspace
 
 # IDE - VSCode
-.vscode/*
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/settings.json
@@ -29,7 +28,6 @@ npm-debug.log
 .claude/settings.local.json
 .claude/worktrees
 .cursor/rules/nx-rules.mdc
-.env
 .env.prod
 .github/instructions/nx.instructions.md
 .mcp.json
@@ -49,3 +47,4 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
+config.bat
