@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints
+- Harmonized the style of various buttons
 - Improved the language localization for German (`de`)
 - Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`
 - Upgraded `ngx-skeleton-loader` from version `14.0.0` to `14.1.0`
