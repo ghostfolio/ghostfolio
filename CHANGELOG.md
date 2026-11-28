@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed the localization of the paginator range label by extracting it as a full phrase
+- Fixed the word order of the range label in the paginator
 
 ## 3.101.0 - 2026-11-28
 
