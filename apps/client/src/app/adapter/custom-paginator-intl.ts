@@ -30,7 +30,7 @@ export class CustomPaginatorIntl extends MatPaginatorIntl {
 
     const total = this.formatNumber(Math.max(length, 0));
 
-    return `${range} ${$localize`of`} ${total}`;
+    return $localize`${range}:range: of ${total}:total:`;
   };
 
   public setLocale(aLocale: string) {
