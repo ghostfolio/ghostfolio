@@ -73,7 +73,7 @@ export class AccountsController {
       { activities: true }
     );
 
-    if (!account || (account.activities?.length ?? 0) > 0) {
+    if (!account?.activities || account.activities.length > 0) {
       throw new HttpException(
         getReasonPhrase(StatusCodes.FORBIDDEN),
         StatusCodes.FORBIDDEN

@@ -23,7 +23,7 @@ export interface AssetProfileItem {
   isUsedByUsersWithSubscription?: boolean;
   lastMarketPrice?: number;
   marketDataItemCount: number;
-  name?: string | null;
+  name: string | null;
   sectorsCount: number;
   symbol: string;
   watchedByCount: number;
