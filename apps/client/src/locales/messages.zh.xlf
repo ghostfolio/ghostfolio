@@ -5151,6 +5151,14 @@
           <context context-type="linenumber">562</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5854537226376420306" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ ghostfolioApiStatus.dailyRequests }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ ghostfolioApiStatus.dailyRequestsMax }}"/> daily requests</source>
+        <target state="translated">每日请求：<x id="INTERPOLATION" equiv-text="{{ ghostfolioApiStatus.dailyRequests }}"/> / <x id="INTERPOLATION_1" equiv-text="{{ ghostfolioApiStatus.dailyRequestsMax }}"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/admin-settings/admin-settings.component.html</context>
+          <context context-type="linenumber">169</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5857197365507636437" datatype="html">
         <source>FIRE</source>
         <target state="translated">财务独立</target>
@@ -8201,14 +8209,6 @@
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-settings/admin-settings.component.html</context>
           <context context-type="linenumber">170</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="2054086082122997914" datatype="html">
-        <source>daily requests</source>
-        <target state="translated">每日请求</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">apps/client/src/app/components/admin-settings/admin-settings.component.html</context>
-          <context context-type="linenumber">172</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5447138179385028199" datatype="html">
