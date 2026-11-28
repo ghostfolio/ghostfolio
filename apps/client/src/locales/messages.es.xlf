@@ -4524,7 +4524,7 @@
       </trans-unit>
       <trans-unit id="7176656706914974584" datatype="html">
         <source><x id="range" equiv-text="range"/> of <x id="total" equiv-text="total"/></source>
-        <target state="new"><x id="range" equiv-text="range"/> of <x id="total" equiv-text="total"/></target>
+        <target state="translated"><x id="range" equiv-text="range"/> de <x id="total" equiv-text="total"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/adapter/custom-paginator-intl.ts</context>
           <context context-type="linenumber">33</context>
