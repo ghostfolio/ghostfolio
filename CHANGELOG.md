@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the date shift of the market data in the portfolio calculation in time zones behind UTC
+- Fixed the date shift of the historical market data in the asset profile dialog and the holding detail dialog for users in a time zone behind UTC
 - Fixed the dates of manually entered historical market data in time zones other than UTC
 
 ## 3.101.0 - 2026-11-28
