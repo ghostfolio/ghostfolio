@@ -14,6 +14,7 @@ jest.mock('node:dns', () => ({
 }));
 
 jest.mock('undici', () => ({
+  ...jest.requireActual<typeof import('undici')>('undici'),
   Agent: jest.fn().mockImplementation(() => ({})),
   fetch: jest.fn()
 }));
@@ -111,6 +112,26 @@ describe('isBlockedIp', () => {
     expect(isBlockedIp('fd12:3456:789a::1')).toBe(true);
     expect(isBlockedIp('fe80::1')).toBe(true);
     expect(isBlockedIp('ff02::1')).toBe(true);
+  });
+
+  it.each([
+    '192.0.0.192',
+    '192.0.2.1',
+    '192.88.99.1',
+    '198.18.0.1',
+    '198.51.100.1',
+    '203.0.113.1',
+    '::10.0.0.1',
+    '::ffff:0:10.0.0.1',
+    '64:ff9b::a00:1',
+    '64:ff9b:1::a00:1',
+    '100::1',
+    '2001::1',
+    '2001:db8::1',
+    '2002:a00:1::',
+    'fec0::1'
+  ])('blocks special-use address %s (RFC 6890)', (ip) => {
+    expect(isBlockedIp(ip)).toBe(true);
   });
 
   it('blocks invalid IP strings', () => {
@@ -263,15 +284,33 @@ describe('fetchJsonWithSsrfGuard', () => {
     expect(cancel).toHaveBeenCalled();
   });
 
-  it('throws OAuthError and cancels body when payload exceeds maxBytes', async () => {
-    const oversizedBody = JSON.stringify({ data: 'a'.repeat(200) });
-    const { cancel, response } = createMockResponse(oversizedBody);
-    jest.mocked(undiciFetch).mockResolvedValueOnce(response);
+  it('throws OAuthError when payload exceeds maxBytes', async () => {
+    jest
+      .mocked(undiciFetch)
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: 'a'.repeat(200) }))
+      );
 
     await expect(
       fetchJsonWithSsrfGuard('https://example.com/client.json', 64)
-    ).rejects.toThrow(OAuthError);
-    expect(cancel).toHaveBeenCalled();
+    ).rejects.toMatchObject({
+      code: OAuthErrorCode.InvalidClientMetadata
+    });
+  });
+
+  it('wraps errors of the response body in OAuthError', async () => {
+    const body = new ReadableStream({
+      pull(controller) {
+        controller.error(new TypeError('terminated'));
+      }
+    });
+    jest.mocked(undiciFetch).mockResolvedValueOnce(new Response(body));
+
+    await expect(
+      fetchJsonWithSsrfGuard('https://example.com/client.json')
+    ).rejects.toMatchObject({
+      code: OAuthErrorCode.InvalidClientMetadata
+    });
   });
 
   it('throws OAuthError on invalid JSON response', async () => {

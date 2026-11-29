@@ -22,10 +22,14 @@ export class OAuthClientService {
   public async getClient(clientId: string): Promise<OAuthClientMetadata> {
     const parsedClientUrl = assertSafeExternalUrl(clientId);
 
-    if (parsedClientUrl.hash) {
+    if (
+      clientId.includes('#') ||
+      parsedClientUrl.href !== clientId ||
+      parsedClientUrl.pathname === '/'
+    ) {
       throw new OAuthError(
         OAuthErrorCode.InvalidClientMetadata,
-        'Client ID URL must not contain a fragment'
+        'Client ID URL must be normalized and contain a path, but no fragment'
       );
     }
 
@@ -83,8 +87,13 @@ export class OAuthClientService {
     }
 
     try {
-      const parsed = new URL(uri);
-      return !parsed.hash;
+      const { hash, hostname, protocol } = new URL(uri);
+
+      return (
+        !hash &&
+        (protocol === 'https:' ||
+          (protocol === 'http:' && LOOPBACK_HOSTNAMES.has(hostname)))
+      );
     } catch {
       return false;
     }
@@ -169,20 +178,14 @@ export class OAuthClientService {
         ? ['code']
         : this.parseStringArray(data.response_types, 'response_types');
 
-    let tokenEndpointAuthMethod: string | undefined;
-
-    if (data.token_endpoint_auth_method !== undefined) {
-      if (
-        typeof data.token_endpoint_auth_method !== 'string' ||
-        data.token_endpoint_auth_method.trim().length === 0
-      ) {
-        throw new OAuthError(
-          OAuthErrorCode.InvalidClientMetadata,
-          'Client metadata token_endpoint_auth_method must be a non-empty string'
-        );
-      }
-
-      tokenEndpointAuthMethod = data.token_endpoint_auth_method;
+    if (
+      data.token_endpoint_auth_method !== undefined &&
+      data.token_endpoint_auth_method !== 'none'
+    ) {
+      throw new OAuthError(
+        OAuthErrorCode.InvalidClientMetadata,
+        'Client metadata token_endpoint_auth_method must be none'
+      );
     }
 
     return {
@@ -190,10 +193,7 @@ export class OAuthClientService {
       client_name: data.client_name,
       grant_types: grantTypes,
       redirect_uris: data.redirect_uris,
-      response_types: responseTypes,
-      ...(tokenEndpointAuthMethod !== undefined
-        ? { token_endpoint_auth_method: tokenEndpointAuthMethod }
-        : {})
+      response_types: responseTypes
     };
   }
 

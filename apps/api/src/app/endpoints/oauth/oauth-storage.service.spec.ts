@@ -6,11 +6,11 @@ import { OAuthAuthorizationCode } from './interfaces/oauth-authorization-code.in
 import { OAuthStorageService } from './oauth-storage.service';
 
 describe('OAuthStorageService', () => {
-  let store: Map<string, { expiresAt: number; value: string }>;
   let redisCacheService: jest.Mocked<
-    Pick<RedisCacheService, 'get' | 'remove' | 'set'>
+    Pick<RedisCacheService, 'get' | 'removeIfExists' | 'set'>
   >;
   let service: OAuthStorageService;
+  let store: Map<string, { expiresAt: number; value: string }>;
 
   const sampleAuthCode: OAuthAuthorizationCode = {
     clientId: 'https://client.example.com/client.json',
@@ -40,7 +40,7 @@ describe('OAuthStorageService', () => {
 
         return Promise.resolve(entry.value);
       }),
-      remove: jest.fn((key: string) => {
+      removeIfExists: jest.fn((key: string) => {
         return Promise.resolve(store.delete(key));
       }),
       set: jest.fn((key: string, value: string, ttl?: number) => {
@@ -75,16 +75,36 @@ describe('OAuthStorageService', () => {
 
     expect(first).toEqual(sampleAuthCode);
     expect(second).toBeNull();
-    expect(redisCacheService.remove).toHaveBeenCalledWith(
+    expect(redisCacheService.removeIfExists).toHaveBeenCalledWith(
       'oauth:code:single-use-code'
     );
+  });
+
+  it('gives the authorization code to only one of several parallel calls', async () => {
+    await service.storeAuthorizationCode('parallel-code', sampleAuthCode);
+
+    const results = await Promise.all([
+      service.consumeAuthorizationCode('parallel-code'),
+      service.consumeAuthorizationCode('parallel-code')
+    ]);
+
+    expect(results).toEqual([sampleAuthCode, null]);
+  });
+
+  it('returns null if the authorization code cannot be removed', async () => {
+    await service.storeAuthorizationCode('locked-code', sampleAuthCode);
+    redisCacheService.removeIfExists.mockResolvedValueOnce(false);
+
+    const result = await service.consumeAuthorizationCode('locked-code');
+
+    expect(result).toBeNull();
   });
 
   it('returns null when consuming a non-existent code', async () => {
     const result = await service.consumeAuthorizationCode('missing-code');
 
     expect(result).toBeNull();
-    expect(redisCacheService.remove).not.toHaveBeenCalled();
+    expect(redisCacheService.removeIfExists).not.toHaveBeenCalled();
   });
 
   it('returns null after the authorization code TTL expires', async () => {

@@ -18,11 +18,9 @@ export class OAuthStorageService {
     const key = this.getCodeKey(code);
     const raw = await this.redisCacheService.get(key);
 
-    if (!raw) {
+    if (!raw || !(await this.redisCacheService.removeIfExists(key))) {
       return null;
     }
-
-    await this.redisCacheService.remove(key);
 
     try {
       return JSON.parse(raw) as OAuthAuthorizationCode;

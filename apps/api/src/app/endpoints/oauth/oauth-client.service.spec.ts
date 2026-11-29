@@ -88,10 +88,13 @@ describe('OAuthClientService', () => {
       expect(redisCacheService.get).not.toHaveBeenCalled();
     });
 
-    it('rejects client_id containing a URL fragment', async () => {
-      await expect(
-        service.getClient(`${clientId}#section`)
-      ).rejects.toMatchObject({
+    it.each([
+      'https://client.example.com',
+      'https://client.example.com/a/../client.json',
+      `${clientId}#`,
+      `${clientId}#section`
+    ])('rejects client_id %s', async (invalidClientId) => {
+      await expect(service.getClient(invalidClientId)).rejects.toMatchObject({
         code: OAuthErrorCode.InvalidClientMetadata
       });
       expect(redisCacheService.get).not.toHaveBeenCalled();
@@ -124,18 +127,52 @@ describe('OAuthClientService', () => {
       });
     });
 
-    it('throws invalid_client_metadata when redirect_uris is empty or invalid', async () => {
+    it('throws invalid_client_metadata when redirect_uris is empty', async () => {
       jest
         .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
         .mockResolvedValueOnce({
           ...validMetadataResponse,
-          redirect_uris: ['not-a-valid-uri']
+          redirect_uris: []
         });
 
       await expect(service.getClient(clientId)).rejects.toMatchObject({
         code: OAuthErrorCode.InvalidClientMetadata
       });
     });
+
+    it.each([
+      'data:text/html,x',
+      'http://client.example.com/callback',
+      'javascript:alert(1)',
+      'not-a-valid-uri'
+    ])('throws invalid_client_metadata for redirect_uri %s', async (uri) => {
+      jest
+        .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+        .mockResolvedValueOnce({
+          ...validMetadataResponse,
+          redirect_uris: [uri]
+        });
+
+      await expect(service.getClient(clientId)).rejects.toMatchObject({
+        code: OAuthErrorCode.InvalidClientMetadata
+      });
+    });
+
+    it.each(['client_secret_basic', 'private_key_jwt'])(
+      'throws invalid_client_metadata for token_endpoint_auth_method %s',
+      async (tokenEndpointAuthMethod) => {
+        jest
+          .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+          .mockResolvedValueOnce({
+            ...validMetadataResponse,
+            token_endpoint_auth_method: tokenEndpointAuthMethod
+          });
+
+        await expect(service.getClient(clientId)).rejects.toMatchObject({
+          code: OAuthErrorCode.InvalidClientMetadata
+        });
+      }
+    );
 
     it('propagates timeout errors from fetchJsonWithSsrfGuard as OAuthError', async () => {
       jest
