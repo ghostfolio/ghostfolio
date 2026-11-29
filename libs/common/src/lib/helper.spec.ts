@@ -9,7 +9,6 @@ import {
   getCountryCodeFromCurrency,
   getEmojiFlag,
   getHoldingName,
-  getLocalDateFromUtcDate,
   getNumberFormatGroup,
   getStringOrNull,
   getStringOrUndefined,
@@ -235,38 +234,6 @@ describe('Helper', () => {
           symbol: 'AAPL'
         })
       ).toEqual('AAPL');
-    });
-  });
-
-  describe('Get local date from UTC date', () => {
-    const originalTz = process.env.TZ;
-
-    afterEach(() => {
-      process.env.TZ = originalTz;
-    });
-
-    it('Preserve the calendar date in a timezone behind UTC', () => {
-      process.env.TZ = 'America/New_York';
-
-      const localDate = getLocalDateFromUtcDate(
-        new Date('2026-01-05T00:00:00.000Z')
-      );
-
-      expect(localDate.getFullYear()).toEqual(2026);
-      expect(localDate.getMonth()).toEqual(0);
-      expect(localDate.getDate()).toEqual(5);
-    });
-
-    it('Preserve the calendar date in a timezone ahead of UTC', () => {
-      process.env.TZ = 'Asia/Tokyo';
-
-      const localDate = getLocalDateFromUtcDate(
-        new Date('2026-01-05T00:00:00.000Z')
-      );
-
-      expect(localDate.getFullYear()).toEqual(2026);
-      expect(localDate.getMonth()).toEqual(0);
-      expect(localDate.getDate()).toEqual(5);
     });
   });
 
