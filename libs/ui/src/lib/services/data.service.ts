@@ -473,7 +473,19 @@ export class DataService {
   }
 
   public fetchBenchmarks() {
-    return this.http.get<BenchmarkResponse>('/api/v1/benchmarks');
+    return this.http.get<BenchmarkResponse>('/api/v1/benchmarks').pipe(
+      map((response) => {
+        for (const { performances } of response.benchmarks) {
+          if (performances?.allTimeHigh?.date) {
+            performances.allTimeHigh.date = getLocalDateFromUtcDate(
+              new Date(performances.allTimeHigh.date)
+            );
+          }
+        }
+
+        return response;
+      })
+    );
   }
 
   public fetchDataProviderHealth(dataSource: DataSource) {
@@ -866,7 +878,19 @@ export class DataService {
   }
 
   public fetchWatchlist() {
-    return this.http.get<WatchlistResponse>('/api/v1/watchlist');
+    return this.http.get<WatchlistResponse>('/api/v1/watchlist').pipe(
+      map((response) => {
+        for (const { performances } of response.watchlist) {
+          if (performances?.allTimeHigh?.date) {
+            performances.allTimeHigh.date = getLocalDateFromUtcDate(
+              new Date(performances.allTimeHigh.date)
+            );
+          }
+        }
+
+        return response;
+      })
+    );
   }
 
   public loginAnonymous(accessToken: string) {
