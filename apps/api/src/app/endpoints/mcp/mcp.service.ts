@@ -344,7 +344,7 @@ export class McpService {
   }) {
     const user = await this.userService.user({ id: userId });
 
-    if (!hasPermission(user?.permissions, permission)) {
+    if (!user || !hasPermission(user.permissions, permission)) {
       throw new HttpException(
         getReasonPhrase(StatusCodes.FORBIDDEN),
         StatusCodes.FORBIDDEN

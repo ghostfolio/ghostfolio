@@ -9,6 +9,7 @@ import { PortfolioTableService } from '@ghostfolio/api/services/portfolio-table/
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import {
   AI_MAX_ACTIVITIES,
+  DEFAULT_CURRENCY,
   DEFAULT_LOCALE,
   NON_INVESTMENT_ACTIVITY_TYPES,
   PROPERTY_API_KEY_OPENROUTER,
@@ -124,7 +125,7 @@ export class AiService {
       broker,
       rows,
       accounts: user.accounts,
-      userCurrency: user.settings.settings.baseCurrency,
+      userCurrency: user.settings.settings.baseCurrency ?? DEFAULT_CURRENCY,
       userId: user.id
     });
 
@@ -155,12 +156,12 @@ export class AiService {
   }: {
     abortSignal?: AbortSignal;
     accounts: AccountToMatch[];
-    broker?: string;
+    broker?: string | null;
     rows: ActivityRow[];
     userCurrency: string;
     userId: string;
   }) {
-    const accountHintIdByAccountName = new Map<string, number>();
+    const accountHintIdByAccountName = new Map<string | null, number>();
     const accountHints: AccountHint[] = [];
 
     for (const row of rows) {
@@ -229,17 +230,20 @@ export class AiService {
       const quantity = Math.abs(row.quantity);
       const unitPrice = Math.abs(row.unitPrice);
 
-      const account = accounts.find(({ id }) => {
-        return (
-          id ===
-          accountIdByAccountHintId.get(
-            accountHintIdByAccountName.get(accountName || null)
-          )
-        );
-      });
+      const accountHintId = accountHintIdByAccountName.get(accountName || null);
+      const accountId =
+        accountHintId !== undefined
+          ? accountIdByAccountHintId.get(accountHintId)
+          : undefined;
+      const account = accountId
+        ? accounts.find(({ id }) => {
+            return id === accountId;
+          })
+        : undefined;
 
+      const assetId = assetIdByKey.get(this.getAssetKey(row));
       const assetMatch =
-        assetMatchById[assetIdByKey.get(this.getAssetKey(row))];
+        assetId !== undefined ? assetMatchById[assetId] : undefined;
 
       const activity = NON_INVESTMENT_ACTIVITY_TYPES.includes(type)
         ? {
@@ -545,7 +549,10 @@ export class AiService {
     ]);
 
     return assetProfiles.filter(({ dataSource }) => {
-      return this.isValidDataSourceForImport({ dataSource, dataSources });
+      return (
+        dataSource !== undefined &&
+        this.isValidDataSourceForImport({ dataSource, dataSources })
+      );
     });
   }
 
@@ -705,6 +712,10 @@ export class AiService {
     );
 
     const assetMatches = output.assets.filter(({ dataSource, id, symbol }) => {
+      if (!dataSource || !symbol) {
+        return false;
+      }
+
       const assetProfileIdentifier = getAssetProfileIdentifier({
         symbol,
         dataSource: dataSource as DataSource
@@ -770,11 +781,14 @@ export class AiService {
     dataSource: string;
     dataSources: DataSource[];
   }) {
-    return dataSources.includes(
-      transformDataSourceInRequest({
-        dataSource,
-        configurationService: this.configurationService
-      })
+    const transformedDataSource = transformDataSourceInRequest({
+      dataSource,
+      configurationService: this.configurationService
+    });
+
+    return (
+      transformedDataSource !== undefined &&
+      dataSources.includes(transformedDataSource)
     );
   }
 
@@ -796,7 +810,7 @@ export class AiService {
     let searchCount = 0;
 
     for (const query of [isin, symbol, name]) {
-      if (!isValidSearchQuery(query)) {
+      if (!query || !isValidSearchQuery(query)) {
         continue;
       }
 
