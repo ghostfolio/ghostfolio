@@ -9883,6 +9883,302 @@
           <context context-type="linenumber">170</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="broker2_summary" datatype="html">
+        <source>Import summary</source>
+        <target>İçe aktarma özeti</target>
+      </trans-unit>
+      <trans-unit id="broker2_instruments" datatype="html">
+        <source>Instruments</source>
+        <target>Finansal araçlar</target>
+      </trans-unit>
+      <trans-unit id="broker2_costs" datatype="html">
+        <source>Tax and commission matching</source>
+        <target>Vergi ve komisyon eşleştirme</target>
+      </trans-unit>
+      <trans-unit id="broker2_details" datatype="html">
+        <source>Source rows and diagnostics</source>
+        <target>Kaynak satırlar ve tanılama</target>
+      </trans-unit>
+      <trans-unit id="broker2_rows" datatype="html">
+        <source>Source rows</source>
+        <target>Kaynak satırlar</target>
+      </trans-unit>
+      <trans-unit id="broker2_recognized" datatype="html">
+        <source>Recognized</source>
+        <target>Tanınan</target>
+      </trans-unit>
+      <trans-unit id="broker2_ready" datatype="html">
+        <source>Ready to import</source>
+        <target>İçe aktarılabilir</target>
+      </trans-unit>
+      <trans-unit id="broker2_existing" datatype="html">
+        <source>Already present</source>
+        <target>Already present</target>
+      </trans-unit>
+      <trans-unit id="broker2_blocked" datatype="html">
+        <source>Blocked</source>
+        <target>Engellenen</target>
+      </trans-unit>
+      <trans-unit id="broker2_excluded" datatype="html">
+        <source>Excluded</source>
+        <target>Hariç tutulan</target>
+      </trans-unit>
+      <trans-unit id="broker2_name" datatype="html">
+        <source>Instrument</source>
+        <target>Finansal araç</target>
+      </trans-unit>
+      <trans-unit id="broker2_listing" datatype="html">
+        <source>Listing</source>
+        <target>Borsa kaydı</target>
+      </trans-unit>
+      <trans-unit id="broker2_market" datatype="html">
+        <source>Market</source>
+        <target>Piyasa</target>
+      </trans-unit>
+      <trans-unit id="broker2_currency" datatype="html">
+        <source>Currency</source>
+        <target>Para Birimi</target>
+      </trans-unit>
+      <trans-unit id="broker2_verification" datatype="html">
+        <source>Verification</source>
+        <target>Doğrulama</target>
+      </trans-unit>
+      <trans-unit id="broker2_affected" datatype="html">
+        <source>Affected operations</source>
+        <target>İlgili işlemler</target>
+      </trans-unit>
+      <trans-unit id="broker2_action" datatype="html">
+        <source>Action</source>
+        <target>Eylem</target>
+      </trans-unit>
+      <trans-unit id="broker2_automatic" datatype="html">
+        <source>Automatic</source>
+        <target>Otomatik</target>
+      </trans-unit>
+      <trans-unit id="broker2_confirmed" datatype="html">
+        <source>Resolved with confirmation</source>
+        <target>Onayla çözüldü</target>
+      </trans-unit>
+      <trans-unit id="broker2_choose" datatype="html">
+        <source>Needs confirmation</source>
+        <target>Onay gerekiyor</target>
+      </trans-unit>
+      <trans-unit id="broker2_unresolved" datatype="html">
+        <source>Unresolvable</source>
+        <target>Çözülemez</target>
+      </trans-unit>
+      <trans-unit id="broker2_source" datatype="html">
+        <source>Source</source>
+        <target>Kaynak</target>
+      </trans-unit>
+      <trans-unit id="broker2_planned" datatype="html">
+        <source>To import</source>
+        <target>İçe aktarılacak</target>
+      </trans-unit>
+      <trans-unit id="broker2_difference" datatype="html">
+        <source>Unreconciled</source>
+        <target>Mutabık olmayan</target>
+      </trans-unit>
+      <trans-unit id="broker2_date" datatype="html">
+        <source>Date</source>
+        <target>Tarih</target>
+      </trans-unit>
+      <trans-unit id="broker2_type" datatype="html">
+        <source>Type</source>
+        <target>Tip</target>
+      </trans-unit>
+      <trans-unit id="broker2_gross" datatype="html">
+        <source>Gross</source>
+        <target>Brüt</target>
+      </trans-unit>
+      <trans-unit id="broker2_fee" datatype="html">
+        <source>Fee</source>
+        <target>Ücret</target>
+      </trans-unit>
+      <trans-unit id="broker2_tax" datatype="html">
+        <source>Tax</source>
+        <target>Tax</target>
+      </trans-unit>
+      <trans-unit id="broker2_net" datatype="html">
+        <source>Net cash</source>
+        <target>Net nakit</target>
+      </trans-unit>
+      <trans-unit id="broker2_include" datatype="html">
+        <source>Include</source>
+        <target>Dahil et</target>
+      </trans-unit>
+      <trans-unit id="broker2_all" datatype="html">
+        <source>All</source>
+        <target>Tümü</target>
+      </trans-unit>
+      <trans-unit id="broker2_status" datatype="html">
+        <source>Status</source>
+        <target>Durum</target>
+      </trans-unit>
+      <trans-unit id="broker2_preview" datatype="html">
+        <source>Refresh preview</source>
+        <target>Önizlemeyi yenile</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_checking" datatype="html">
+        <source>Verifying listings and checking the import…</source>
+        <target>Borsa kayıtları ve içe aktarma denetleniyor…</target>
+      </trans-unit>
+      <trans-unit id="broker2_cancel" datatype="html">
+        <source>Cancel</source>
+        <target>İptal</target>
+      </trans-unit>
+      <trans-unit id="broker2_import" datatype="html">
+        <source>Import Data</source>
+        <target>Verileri içe aktar</target>
+      </trans-unit>
+      <trans-unit id="broker2_file" datatype="html">
+        <source>Select a Directa CSV</source>
+        <target>Directa CSV seçin</target>
+      </trans-unit>
+      <trans-unit id="broker2_destination" datatype="html">
+        <source>Destination account</source>
+        <target>Destination account</target>
+      </trans-unit>
+      <trans-unit id="broker2_buy" datatype="html">
+        <source>Buy</source>
+        <target>Al</target>
+      </trans-unit>
+      <trans-unit id="broker2_sell" datatype="html">
+        <source>Sell</source>
+        <target>Sat</target>
+      </trans-unit>
+      <trans-unit id="broker2_dividend" datatype="html">
+        <source>Dividend</source>
+        <target>Temettü</target>
+      </trans-unit>
+      <trans-unit id="broker2_expense" datatype="html">
+        <source>Expense</source>
+        <target>Gider</target>
+      </trans-unit>
+      <trans-unit id="broker2_loadError" datatype="html">
+        <source>Unable to load the preview. Check the file and try again.</source>
+        <target>Önizleme yüklenemedi. Dosyayı kontrol edip yeniden deneyin.</target>
+      </trans-unit>
+      <trans-unit id="broker2_previewAgain" datatype="html">
+        <source>The choices or destination changed. Refresh the preview.</source>
+        <target>Seçimler veya hedef hesap değişti. Önizlemeyi yenileyin.</target>
+      </trans-unit>
+      <trans-unit id="broker2_permission" datatype="html">
+        <source>Import from your own unrestricted profile with account and activity permissions.</source>
+        <target>Hesap ve işlem izinlerine sahip kendi kısıtlanmamış profilinizden içe aktarın.</target>
+      </trans-unit>
+      <trans-unit id="broker2_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 Directa CSV under 2 MB.</source>
+        <target>2 MB altında geçerli bir UTF-8 Directa CSV seçin.</target>
+      </trans-unit>
+      <trans-unit id="broker2_COST_ASSOCIATION" datatype="html">
+        <source>Choose a compatible activity for this cost. A date alone is not sufficient.</source>
+        <target>Bu maliyet için uyumlu bir işlem seçin. Tek başına tarih yeterli değildir.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INVALID_SOURCE" datatype="html">
+        <source>Check the source value, sign, date or identity in these rows.</source>
+        <target>Bu satırlardaki tutarı, işareti, tarihi veya kimliği kontrol edin.</target>
+      </trans-unit>
+      <trans-unit id="broker2_CHANGED_IMPORT" datatype="html">
+        <source>Previously imported data changed. Reconcile the existing records.</source>
+        <target>Önceden içe aktarılan veriler değişti. Mevcut kayıtları uzlaştırın.</target>
+      </trans-unit>
+      <trans-unit id="broker2_EXISTING_RECORD" datatype="html">
+        <source>A similar or previously imported record needs manual review.</source>
+        <target>Benzer veya daha önce içe aktarılmış bir kayıt elle incelenmelidir.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_UNRESOLVED" datatype="html">
+        <source>No reliable listing match was found for this ISIN. It remains blocked.</source>
+        <target>Bu ISIN için güvenilir bir borsa kaydı bulunamadı. İşlem engellenmiş olarak kalır.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_CHOICE" datatype="html">
+        <source>Choose one of the verified listings below.</source>
+        <target>Aşağıdaki doğrulanmış borsa kayıtlarından birini seçin.</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>A data source is unavailable. Retry, or choose a listing already verified.</source>
+        <target>Bir veri kaynağı kullanılamıyor. Yeniden deneyin veya doğrulanmış bir borsa kaydı seçin.</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROFILE_CONFLICT" datatype="html">
+        <source>The saved instrument conflicts with verified listing data.</source>
+        <target>Kayıtlı finansal araç doğrulanmış borsa verileriyle çelişiyor.</target>
+      </trans-unit>
+      <trans-unit id="broker2_DIVIDEND_QUANTITY" datatype="html">
+        <source>Dividends use one income unit because the source has no share quantity.</source>
+        <target>Kaynakta hisse adedi bulunmadığından temettüler bir gelir birimi kullanır.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_instructions" datatype="html">
+        <source>Choose a Directa CSV and a destination account. Account balances are not changed.</source>
+        <target>Bir Directa CSV ve hedef hesap seçin. Hesap bakiyeleri değiştirilmez.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_datePolicy" datatype="html">
+        <source>Use the operation date for activities and retain settlement dates in source details.</source>
+        <target>İşlemler için işlem tarihini kullanın ve valör tarihlerini kaynak ayrıntılarında saklayın.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_coverage" datatype="html">
+        <source>Source amount coverage</source>
+        <target>Kaynak tutarların kapsamı</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_confirm" datatype="html">
+        <source>I reviewed the selected activities, omissions and instrument choices.</source>
+        <target>Seçilen işlemleri, atlananları ve finansal araç seçimlerini inceledim.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_partial" datatype="html">
+        <source>I explicitly accept importing only the selected groups; excluded movements will not be imported.</source>
+        <target>Yalnızca seçilen grupların içe aktarılmasını açıkça kabul ediyorum; hariç tutulan hareketler içe aktarılmaz.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_unsupported" datatype="html">
+        <source>Unsupported</source>
+        <target>Desteklenmiyor</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_limitations" datatype="html">
+        <source>Taxes and cash transfers cannot be represented by this importer. Exclude a taxed activity together with all its costs.</source>
+        <target>Bu içe aktarıcı vergileri ve nakit transferlerini yansıtamaz. Vergili bir işlemi tüm maliyetleriyle birlikte hariç tutun.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_TAX_UNSUPPORTED" datatype="html">
+        <source>Taxes cannot be represented faithfully. Exclude this complete activity group.</source>
+        <target>Vergiler doğru biçimde yansıtılamaz. Bu işlem grubunun tamamını hariç tutun.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_UNSUPPORTED" datatype="html">
+        <source>This movement is unsupported. Review it and explicitly exclude its complete group.</source>
+        <target>Bu hareket desteklenmiyor. İnceleyin ve grubun tamamını açıkça hariç tutun.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_PARTIAL_REQUIRED" datatype="html">
+        <source>Confirm the partial import and review all excluded groups.</source>
+        <target>Kısmi içe aktarmayı onaylayın ve hariç tutulan tüm grupları inceleyin.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_DATE_POLICY" datatype="html">
+        <source>Accept the operation-date policy before importing.</source>
+        <target>İçe aktarmadan önce işlem tarihinin kullanılmasını kabul edin.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_LIMIT" datatype="html">
+        <source>The selected activities exceed your import limit.</source>
+        <target>Seçilen işlemler içe aktarma sınırınızı aşıyor.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_sourceMenu" datatype="html">
+        <source>Choose import source</source>
+        <target>İçe aktarma kaynağını seçin</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_fromGhostfolio" datatype="html">
+        <source>Import from Ghostfolio</source>
+        <target>Ghostfolio’dan içe aktar</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_fromDirecta" datatype="html">
+        <source>Import from Directa</source>
+        <target>Directa’dan içe aktar</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_formatError" datatype="html">
+        <source>Check the Directa Movimenti export: keep all 12 original columns, valid dates and Italian decimal numbers.</source>
+        <target>Directa Movimenti dışa aktarımını denetleyin: 12 özgün sütunun tamamını, geçerli tarihleri ve İtalyan biçimli sayıları koruyun.</target>
+      </trans-unit>
+      <trans-unit id="broker2_VALUATION_CURRENCY" datatype="html">
+        <source>The chosen listing has another currency. Activity amounts retain the source currency.</source>
+        <target>Seçilen borsa kaydı başka bir para birimi kullanıyor. İşlem tutarları kaynak para birimini korur.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_excludeUnsupported" datatype="html">
+        <source>Exclude unsupported groups</source>
+        <target>Desteklenmeyen grupları hariç tut</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

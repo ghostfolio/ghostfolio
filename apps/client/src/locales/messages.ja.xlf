@@ -9884,6 +9884,302 @@
           <context context-type="linenumber">122</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="broker2_summary" datatype="html">
+        <source>Import summary</source>
+        <target>インポートの概要</target>
+      </trans-unit>
+      <trans-unit id="broker2_instruments" datatype="html">
+        <source>Instruments</source>
+        <target>金融商品</target>
+      </trans-unit>
+      <trans-unit id="broker2_costs" datatype="html">
+        <source>Tax and commission matching</source>
+        <target>税金と手数料の関連付け</target>
+      </trans-unit>
+      <trans-unit id="broker2_details" datatype="html">
+        <source>Source rows and diagnostics</source>
+        <target>元データの行と診断</target>
+      </trans-unit>
+      <trans-unit id="broker2_rows" datatype="html">
+        <source>Source rows</source>
+        <target>元データの行</target>
+      </trans-unit>
+      <trans-unit id="broker2_recognized" datatype="html">
+        <source>Recognized</source>
+        <target>認識済み</target>
+      </trans-unit>
+      <trans-unit id="broker2_ready" datatype="html">
+        <source>Ready to import</source>
+        <target>インポート可能</target>
+      </trans-unit>
+      <trans-unit id="broker2_existing" datatype="html">
+        <source>Already present</source>
+        <target>Already present</target>
+      </trans-unit>
+      <trans-unit id="broker2_blocked" datatype="html">
+        <source>Blocked</source>
+        <target>ブロック中</target>
+      </trans-unit>
+      <trans-unit id="broker2_excluded" datatype="html">
+        <source>Excluded</source>
+        <target>除外済み</target>
+      </trans-unit>
+      <trans-unit id="broker2_name" datatype="html">
+        <source>Instrument</source>
+        <target>金融商品</target>
+      </trans-unit>
+      <trans-unit id="broker2_listing" datatype="html">
+        <source>Listing</source>
+        <target>上場銘柄</target>
+      </trans-unit>
+      <trans-unit id="broker2_market" datatype="html">
+        <source>Market</source>
+        <target>市場</target>
+      </trans-unit>
+      <trans-unit id="broker2_currency" datatype="html">
+        <source>Currency</source>
+        <target>通貨</target>
+      </trans-unit>
+      <trans-unit id="broker2_verification" datatype="html">
+        <source>Verification</source>
+        <target>検証</target>
+      </trans-unit>
+      <trans-unit id="broker2_affected" datatype="html">
+        <source>Affected operations</source>
+        <target>対象取引</target>
+      </trans-unit>
+      <trans-unit id="broker2_action" datatype="html">
+        <source>Action</source>
+        <target>操作</target>
+      </trans-unit>
+      <trans-unit id="broker2_automatic" datatype="html">
+        <source>Automatic</source>
+        <target>自動</target>
+      </trans-unit>
+      <trans-unit id="broker2_confirmed" datatype="html">
+        <source>Resolved with confirmation</source>
+        <target>確認により解決</target>
+      </trans-unit>
+      <trans-unit id="broker2_choose" datatype="html">
+        <source>Needs confirmation</source>
+        <target>確認が必要</target>
+      </trans-unit>
+      <trans-unit id="broker2_unresolved" datatype="html">
+        <source>Unresolvable</source>
+        <target>解決不可</target>
+      </trans-unit>
+      <trans-unit id="broker2_source" datatype="html">
+        <source>Source</source>
+        <target>元データ</target>
+      </trans-unit>
+      <trans-unit id="broker2_planned" datatype="html">
+        <source>To import</source>
+        <target>インポート予定</target>
+      </trans-unit>
+      <trans-unit id="broker2_difference" datatype="html">
+        <source>Unreconciled</source>
+        <target>未照合</target>
+      </trans-unit>
+      <trans-unit id="broker2_date" datatype="html">
+        <source>Date</source>
+        <target>日付</target>
+      </trans-unit>
+      <trans-unit id="broker2_type" datatype="html">
+        <source>Type</source>
+        <target>種類</target>
+      </trans-unit>
+      <trans-unit id="broker2_gross" datatype="html">
+        <source>Gross</source>
+        <target>総額</target>
+      </trans-unit>
+      <trans-unit id="broker2_fee" datatype="html">
+        <source>Fee</source>
+        <target>手数料</target>
+      </trans-unit>
+      <trans-unit id="broker2_tax" datatype="html">
+        <source>Tax</source>
+        <target>Tax</target>
+      </trans-unit>
+      <trans-unit id="broker2_net" datatype="html">
+        <source>Net cash</source>
+        <target>現金純額</target>
+      </trans-unit>
+      <trans-unit id="broker2_include" datatype="html">
+        <source>Include</source>
+        <target>含める</target>
+      </trans-unit>
+      <trans-unit id="broker2_all" datatype="html">
+        <source>All</source>
+        <target>すべて</target>
+      </trans-unit>
+      <trans-unit id="broker2_status" datatype="html">
+        <source>Status</source>
+        <target>ステータス</target>
+      </trans-unit>
+      <trans-unit id="broker2_preview" datatype="html">
+        <source>Refresh preview</source>
+        <target>プレビューを更新</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_checking" datatype="html">
+        <source>Verifying listings and checking the import…</source>
+        <target>上場銘柄とインポート内容を確認中…</target>
+      </trans-unit>
+      <trans-unit id="broker2_cancel" datatype="html">
+        <source>Cancel</source>
+        <target>キャンセル</target>
+      </trans-unit>
+      <trans-unit id="broker2_import" datatype="html">
+        <source>Import Data</source>
+        <target>データをインポート</target>
+      </trans-unit>
+      <trans-unit id="broker2_file" datatype="html">
+        <source>Select a Directa CSV</source>
+        <target>Directa CSVを選択</target>
+      </trans-unit>
+      <trans-unit id="broker2_destination" datatype="html">
+        <source>Destination account</source>
+        <target>Destination account</target>
+      </trans-unit>
+      <trans-unit id="broker2_buy" datatype="html">
+        <source>Buy</source>
+        <target>買い</target>
+      </trans-unit>
+      <trans-unit id="broker2_sell" datatype="html">
+        <source>Sell</source>
+        <target>売る</target>
+      </trans-unit>
+      <trans-unit id="broker2_dividend" datatype="html">
+        <source>Dividend</source>
+        <target>配当金</target>
+      </trans-unit>
+      <trans-unit id="broker2_expense" datatype="html">
+        <source>Expense</source>
+        <target>費用</target>
+      </trans-unit>
+      <trans-unit id="broker2_loadError" datatype="html">
+        <source>Unable to load the preview. Check the file and try again.</source>
+        <target>プレビューを読み込めません。ファイルを確認して再試行してください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_previewAgain" datatype="html">
+        <source>The choices or destination changed. Refresh the preview.</source>
+        <target>選択内容またはインポート先が変更されました。プレビューを更新してください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_permission" datatype="html">
+        <source>Import from your own unrestricted profile with account and activity permissions.</source>
+        <target>口座と取引の権限がある、ご自身の制限されていないプロフィールからインポートしてください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 Directa CSV under 2 MB.</source>
+        <target>2 MB未満の有効なUTF-8形式のDirecta CSVを選択してください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_COST_ASSOCIATION" datatype="html">
+        <source>Choose a compatible activity for this cost. A date alone is not sufficient.</source>
+        <target>この費用に対応する取引を選択してください。日付だけでは不十分です。</target>
+      </trans-unit>
+      <trans-unit id="broker2_INVALID_SOURCE" datatype="html">
+        <source>Check the source value, sign, date or identity in these rows.</source>
+        <target>これらの行の金額、符号、日付、識別子を確認してください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_CHANGED_IMPORT" datatype="html">
+        <source>Previously imported data changed. Reconcile the existing records.</source>
+        <target>以前インポートしたデータが変更されています。既存の記録を照合してください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_EXISTING_RECORD" datatype="html">
+        <source>A similar or previously imported record needs manual review.</source>
+        <target>類似する記録またはインポート済みの記録を手動で確認する必要があります。</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_UNRESOLVED" datatype="html">
+        <source>No reliable listing match was found for this ISIN. It remains blocked.</source>
+        <target>このISINの信頼できる上場銘柄が見つかりませんでした。ブロックを継続します。</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_CHOICE" datatype="html">
+        <source>Choose one of the verified listings below.</source>
+        <target>以下の検証済み上場銘柄から選択してください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>A data source is unavailable. Retry, or choose a listing already verified.</source>
+        <target>データソースを利用できません。再試行するか、検証済みの上場銘柄を選択してください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROFILE_CONFLICT" datatype="html">
+        <source>The saved instrument conflicts with verified listing data.</source>
+        <target>保存済みの商品と検証済みの上場情報が一致しません。</target>
+      </trans-unit>
+      <trans-unit id="broker2_DIVIDEND_QUANTITY" datatype="html">
+        <source>Dividends use one income unit because the source has no share quantity.</source>
+        <target>元データに株数がないため、配当には収益単位を1として使用します。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_instructions" datatype="html">
+        <source>Choose a Directa CSV and a destination account. Account balances are not changed.</source>
+        <target>Directa CSVとインポート先口座を選択してください。口座残高は変更されません。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_datePolicy" datatype="html">
+        <source>Use the operation date for activities and retain settlement dates in source details.</source>
+        <target>取引には取引日を使用し、受渡日は元データの詳細に保持します。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_coverage" datatype="html">
+        <source>Source amount coverage</source>
+        <target>元データの金額の内訳</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_confirm" datatype="html">
+        <source>I reviewed the selected activities, omissions and instrument choices.</source>
+        <target>選択した取引、除外内容、金融商品の選択を確認しました。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_partial" datatype="html">
+        <source>I explicitly accept importing only the selected groups; excluded movements will not be imported.</source>
+        <target>選択したグループのみのインポートに明示的に同意します。除外した資金移動はインポートされません。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_unsupported" datatype="html">
+        <source>Unsupported</source>
+        <target>未対応</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_limitations" datatype="html">
+        <source>Taxes and cash transfers cannot be represented by this importer. Exclude a taxed activity together with all its costs.</source>
+        <target>このインポーターは税金と現金振替を表現できません。課税対象の取引は、すべての関連費用とともに除外してください。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_TAX_UNSUPPORTED" datatype="html">
+        <source>Taxes cannot be represented faithfully. Exclude this complete activity group.</source>
+        <target>税金を正確に表現できません。この取引グループ全体を除外してください。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_UNSUPPORTED" datatype="html">
+        <source>This movement is unsupported. Review it and explicitly exclude its complete group.</source>
+        <target>この資金移動には対応していません。確認して、グループ全体を明示的に除外してください。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_PARTIAL_REQUIRED" datatype="html">
+        <source>Confirm the partial import and review all excluded groups.</source>
+        <target>部分インポートに同意し、除外したすべてのグループを確認してください。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_DATE_POLICY" datatype="html">
+        <source>Accept the operation-date policy before importing.</source>
+        <target>インポート前に取引日の使用に同意してください。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_LIMIT" datatype="html">
+        <source>The selected activities exceed your import limit.</source>
+        <target>選択した取引がインポート上限を超えています。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_sourceMenu" datatype="html">
+        <source>Choose import source</source>
+        <target>インポート元を選択</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_fromGhostfolio" datatype="html">
+        <source>Import from Ghostfolio</source>
+        <target>Ghostfolioからインポート</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_fromDirecta" datatype="html">
+        <source>Import from Directa</source>
+        <target>Directaからインポート</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_formatError" datatype="html">
+        <source>Check the Directa Movimenti export: keep all 12 original columns, valid dates and Italian decimal numbers.</source>
+        <target>DirectaのMovimentiエクスポートを確認してください。元の12列すべて、有効な日付、イタリア形式の数値を保持してください。</target>
+      </trans-unit>
+      <trans-unit id="broker2_VALUATION_CURRENCY" datatype="html">
+        <source>The chosen listing has another currency. Activity amounts retain the source currency.</source>
+        <target>選択した上場銘柄は別の通貨を使用します。取引金額には元データの通貨を保持します。</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_excludeUnsupported" datatype="html">
+        <source>Exclude unsupported groups</source>
+        <target>未対応のグループを除外</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
