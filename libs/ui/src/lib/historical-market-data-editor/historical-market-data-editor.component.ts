@@ -37,11 +37,11 @@ import {
   format,
   isBefore,
   isSameDay,
-  isToday,
   isValid,
   min,
   parse,
-  parseISO
+  parseISO,
+  startOfToday
 } from 'date-fns';
 import ms from 'ms';
 import { DeviceDetectorService } from 'ngx-device-detector';
@@ -153,7 +153,7 @@ export class GfHistoricalMarketDataEditorComponent
     const marketDataItems = [...missingMarketData, ...this.marketData()];
 
     const lastDate = marketDataItems.at(-1)?.date;
-    if (!lastDate || !isToday(lastDate)) {
+    if (!lastDate || isBefore(lastDate, startOfToday())) {
       marketDataItems.push({ date: new Date() });
     }
 
