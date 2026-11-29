@@ -87,10 +87,12 @@ export class OAuthClientService {
     }
 
     try {
-      const { hash, hostname, protocol } = new URL(uri);
+      const { hostname, password, protocol, username } = new URL(uri);
 
       return (
-        !hash &&
+        !password &&
+        !uri.includes('#') &&
+        !username &&
         (protocol === 'https:' ||
           (protocol === 'http:' && LOOPBACK_HOSTNAMES.has(hostname)))
       );
@@ -118,13 +120,9 @@ export class OAuthClientService {
       return false;
     }
 
-    return (
-      registeredUrl.protocol === 'http:' &&
-      !registeredUrl.hash &&
-      registeredUrl.hostname === requestedUrl.hostname &&
-      registeredUrl.pathname === requestedUrl.pathname &&
-      registeredUrl.search === requestedUrl.search
-    );
+    registeredUrl.port = requestedUrl.port;
+
+    return registeredUrl.href === requestedUrl.href;
   }
 
   private parseClientMetadata(

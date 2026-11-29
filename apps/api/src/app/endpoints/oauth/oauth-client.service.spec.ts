@@ -143,6 +143,8 @@ describe('OAuthClientService', () => {
     it.each([
       'data:text/html,x',
       'http://client.example.com/callback',
+      'https://client.example.com/callback#',
+      'https://user@client.example.com/callback',
       'javascript:alert(1)',
       'not-a-valid-uri'
     ])('throws invalid_client_metadata for redirect_uri %s', async (uri) => {
@@ -250,6 +252,13 @@ describe('OAuthClientService', () => {
       expect(
         service.validateRedirectUri(client, 'https://127.0.0.1:54321/callback')
       ).toBe(false);
+    });
+
+    it.each([
+      'http://127.0.0.1:54321/callback#',
+      'http://user:password@127.0.0.1:54321/callback'
+    ])('rejects loopback redirect_uri %s', (uri) => {
+      expect(service.validateRedirectUri(client, uri)).toBe(false);
     });
 
     it('rejects malformed redirect_uris and URIs containing fragments', () => {
