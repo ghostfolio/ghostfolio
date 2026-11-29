@@ -5,11 +5,16 @@ import { MarketDataService } from '@ghostfolio/api/services/market-data/market-d
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
 import { UpdateBulkMarketDataDto } from '@ghostfolio/common/dtos';
-import { getCurrencyFromSymbol, isCurrency } from '@ghostfolio/common/helper';
+import {
+  getCurrencyFromSymbol,
+  getStartOfUtcDate,
+  isCurrency
+} from '@ghostfolio/common/helper';
 import { MarketDataOfMarketsResponse } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
+import { utc } from '@date-fns/utc';
 import {
   Body,
   Controller,
@@ -25,7 +30,7 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { DataSource, Prisma } from '@prisma/client';
-import { parseISO } from 'date-fns';
+import { isEqual, parseISO } from 'date-fns';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 
 @AllowDuringImpersonation()
@@ -101,13 +106,34 @@ export class MarketDataController {
         dataSource,
         marketPrice,
         symbol,
-        date: parseISO(date),
+        date: getStartOfUtcDate(parseISO(date, { in: utc })),
         state: 'CLOSE'
       })
     );
 
+    // Market data used to be stored at the given date in the time zone of the
+    // instance. Delete the items at exactly these times, unless they are at
+    // midnight (UTC), so that they do not take precedence over the items at
+    // midnight (UTC). Any other items are kept.
+    const datesToDelete = data.marketData
+      .map(({ date }) => {
+        return parseISO(date);
+      })
+      .filter((date) => {
+        return !isEqual(date, getStartOfUtcDate(date));
+      });
+
     return this.marketDataService.updateMany({
-      data: dataBulkUpdate
+      data: dataBulkUpdate,
+      ...(datesToDelete.length > 0
+        ? {
+            whereToDelete: {
+              dataSource,
+              symbol,
+              date: { in: datesToDelete }
+            }
+          }
+        : {})
     });
   }
 }
