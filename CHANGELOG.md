@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgraded `@ionic/angular` from version `8.8.12` to `8.8.19`
 - Upgraded `ionicons` from version `8.0.13` to `8.1.0`
 
+### Fixed
+
+- Fixed the dates of manually entered historical market data in time zones other than UTC
+
 ## 3.101.0 - 2026-11-28
 
 ### Changed
