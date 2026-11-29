@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Extended the coupon system to support the duration extension of the current subscription offer
+- Upgraded `@ionic/angular` from version `8.8.12` to `8.8.19`
+- Upgraded `ionicons` from version `8.0.13` to `8.1.0`
 
 ## 3.101.0 - 2026-11-28
 
