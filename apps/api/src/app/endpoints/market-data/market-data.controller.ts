@@ -111,9 +111,10 @@ export class MarketDataController {
       })
     );
 
-    // Market data used to be stored in the time zone of the instance. Delete
-    // the items of the same dates that are not at midnight (UTC), so that they
-    // do not take precedence over the updated ones.
+    // Market data used to be stored at the given date in the time zone of the
+    // instance. Delete the items at exactly these times, unless they are at
+    // midnight (UTC), so that they do not take precedence over the items at
+    // midnight (UTC). Any other items are kept.
     const datesToDelete = data.marketData
       .map(({ date }) => {
         return parseISO(date);
