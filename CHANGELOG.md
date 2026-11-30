@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added a _Manage Asset Profile_ button for administrators to the benchmark detail dialog
+
 ### Changed
 
 - Extended the coupon system to support the duration extension of the current subscription offer
