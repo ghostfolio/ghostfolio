@@ -131,6 +131,7 @@ describe('PortfolioService', () => {
       dataProviderService,
       exchangeRateDataService,
       null,
+      { getHoldingMarketSentiment: async () => undefined } as never,
       null,
       null,
       symbolProfileService,

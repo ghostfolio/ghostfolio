@@ -10,6 +10,7 @@ import { internalRoutes } from '@ghostfolio/common/routes/routes';
 import { hasScope, scopes } from '@ghostfolio/common/scopes';
 import { GfBenchmarkComponent } from '@ghostfolio/ui/benchmark';
 import { GfFabComponent } from '@ghostfolio/ui/fab';
+import { GfMarketSentimentSummaryComponent } from '@ghostfolio/ui/market-sentiment-summary';
 import { GfPremiumIndicatorComponent } from '@ghostfolio/ui/premium-indicator';
 import { DataService } from '@ghostfolio/ui/services';
 
@@ -34,6 +35,7 @@ import { HomeWatchlistService } from './home-watchlist.service';
   imports: [
     GfBenchmarkComponent,
     GfFabComponent,
+    GfMarketSentimentSummaryComponent,
     GfPremiumIndicatorComponent,
     RouterModule
   ],
@@ -51,6 +53,19 @@ export class GfHomeWatchlistComponent implements OnInit {
   protected hasPermissionToDeleteWatchlistItem: boolean;
   protected user: User;
   protected watchlist: Benchmark[];
+  protected get watchlistWithMarketSentiment() {
+    return (this.watchlist ?? [])
+      .filter(({ marketSentiment }) => {
+        return !!marketSentiment;
+      })
+      .sort((a, b) => {
+        return (
+          (b.marketSentiment?.averageBuzzScore ?? 0) -
+          (a.marketSentiment?.averageBuzzScore ?? 0)
+        );
+      })
+      .slice(0, 3);
+  }
 
   protected readonly deviceType = computed(
     () => this.deviceDetectorService.deviceInfo().deviceType

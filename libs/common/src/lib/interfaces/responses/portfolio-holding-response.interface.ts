@@ -2,7 +2,8 @@ import {
   Benchmark,
   DataProviderInfo,
   EnhancedAssetProfile,
-  HistoricalDataItem
+  HistoricalDataItem,
+  MarketSentiment
 } from '@ghostfolio/common/interfaces';
 import type { Tag } from '@ghostfolio/prisma/browser';
 
@@ -37,6 +38,7 @@ export interface PortfolioHoldingResponse {
   marketPrice: number;
   marketPriceMax: number;
   marketPriceMin: number;
+  marketSentiment?: MarketSentiment;
   netPerformance: number;
   netPerformancePercent: number;
   netPerformancePercentWithCurrencyEffect: number;

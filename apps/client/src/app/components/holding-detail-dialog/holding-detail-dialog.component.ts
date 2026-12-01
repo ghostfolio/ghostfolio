@@ -19,6 +19,7 @@ import {
   EnhancedAssetProfile,
   Filter,
   LineChartItem,
+  MarketSentiment,
   NullableLineChartItem,
   User
 } from '@ghostfolio/common/interfaces';
@@ -34,6 +35,7 @@ import { GfDialogHeaderComponent } from '@ghostfolio/ui/dialog-header';
 import { GfHistoricalMarketDataEditorComponent } from '@ghostfolio/ui/historical-market-data-editor';
 import { translate } from '@ghostfolio/ui/i18n';
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
+import { GfMarketSentimentSummaryComponent } from '@ghostfolio/ui/market-sentiment-summary';
 import { GfPortfolioProportionChartComponent } from '@ghostfolio/ui/portfolio-proportion-chart';
 import { GfPremiumIndicatorComponent } from '@ghostfolio/ui/premium-indicator';
 import { DataService } from '@ghostfolio/ui/services';
@@ -108,6 +110,7 @@ import {
     GfDialogHeaderComponent,
     GfHistoricalMarketDataEditorComponent,
     GfLineChartComponent,
+    GfMarketSentimentSummaryComponent,
     GfPortfolioProportionChartComponent,
     GfPremiumIndicatorComponent,
     GfTagsSelectorComponent,
@@ -177,6 +180,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected marketPriceMin: number;
   protected marketPriceMinPrecision = 2;
   protected marketPricePrecision = 2;
+  protected marketSentiment?: MarketSentiment;
   protected netPerformancePercentWithCurrencyEffect: number;
   protected netPerformancePercentWithCurrencyEffectPrecision = 2;
   protected netPerformanceWithCurrencyEffect: number;
@@ -336,6 +340,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
           marketPrice,
           marketPriceMax,
           marketPriceMin,
+          marketSentiment,
           netPerformancePercentWithCurrencyEffect,
           netPerformanceWithCurrencyEffect,
           quantity,
@@ -427,6 +432,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
           }
 
           this.marketPriceMin = marketPriceMin;
+          this.marketSentiment = marketSentiment;
 
           if (
             this.data.deviceType === 'mobile' &&

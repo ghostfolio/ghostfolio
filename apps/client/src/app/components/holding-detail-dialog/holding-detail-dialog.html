@@ -233,6 +233,19 @@
                 >First Activity</gf-value
               >
             </div>
+            @if (marketSentiment) {
+              <div class="col-12 mb-3">
+                <section class="market-sentiment-card py-3">
+                  <div class="d-flex flex-column mb-3">
+                    <strong i18n>Market Sentiment</strong>
+                  </div>
+                  <gf-market-sentiment-summary
+                    [marketSentiment]="marketSentiment"
+                    [showSources]="true"
+                  />
+                </section>
+              </div>
+            }
             <div class="col-6 mb-3">
               <gf-value
                 size="medium"

@@ -24,6 +24,7 @@ import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.s
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
+import { MarketSentimentService } from '@ghostfolio/api/services/market-sentiment/market-sentiment.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
@@ -134,6 +135,7 @@ export class PortfolioService {
     private readonly dataProviderService: DataProviderService,
     private readonly exchangeRateDataService: ExchangeRateDataService,
     private readonly i18nService: I18nService,
+    private readonly marketSentimentService: MarketSentimentService,
     @Inject(REQUEST) private readonly request: RequestWithUser,
     private readonly rulesService: RulesService,
     private readonly symbolProfileService: SymbolProfileService,
@@ -957,6 +959,10 @@ export class PortfolioService {
     const [symbolProfile] = await this.symbolProfileService.getSymbolProfiles([
       { dataSource, symbol }
     ]);
+    const marketSentiment =
+      await this.marketSentimentService.getHoldingMarketSentiment(
+        symbolProfile
+      );
 
     const assetProfile =
       symbolProfile ??
@@ -1114,6 +1120,7 @@ export class PortfolioService {
       marketPrice,
       marketPriceMax,
       marketPriceMin,
+      marketSentiment,
       tags,
       assetProfile: {
         assetClass: assetProfile.assetClass,
