@@ -22,6 +22,7 @@ describe('market sentiment callers and credential boundary', () => {
 
   afterEach(() => {
     global.fetch = originalFetch;
+    jest.useRealTimers();
   });
 
   it('only adds optional sentiment to the native watchlist response', async () => {
@@ -139,6 +140,7 @@ describe('market sentiment callers and credential boundary', () => {
   });
 
   it('only adds the overlay to holding detail and preserves native prices and values', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-01T12:00:00Z'));
     let enabled = false;
     const sentiment = new MarketSentimentService(
       {
@@ -227,6 +229,9 @@ describe('market sentiment callers and credential boundary', () => {
     });
     expect(enriched.marketSentiment.coverage).toBe(4);
     expect({ ...enriched, marketSentiment: undefined }).toEqual(disabled);
+    expect(enriched.performances.allTimeHigh.date).toEqual(
+      new Date('2026-12-01T12:00:00Z')
+    );
     expect(enriched).toMatchObject({
       marketPrice: 12,
       quantity: 2,
