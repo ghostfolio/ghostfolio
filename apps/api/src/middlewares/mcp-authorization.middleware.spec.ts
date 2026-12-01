@@ -3,6 +3,11 @@ import { ImpersonationService } from '@ghostfolio/api/services/impersonation/imp
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { HEADER_KEY_TOKEN } from '@ghostfolio/common/config';
 
+import {
+  OAuthError,
+  OAuthErrorCode,
+  OAuthTokenVerifier
+} from '@modelcontextprotocol/server';
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
@@ -164,5 +169,141 @@ describe('createMcpAuthorizationMiddleware', () => {
 
     expect(nextFunction).toHaveBeenCalled();
     expect((mockRequest as any).impersonationOfBearerToken).toBe(impersonation);
+  });
+
+  describe('with OAuth opaque access tokens', () => {
+    let oauthTokenService: jest.Mocked<OAuthTokenVerifier>;
+
+    beforeEach(() => {
+      mockConfig.ENABLE_FEATURE_MCP_OAUTH = true;
+      oauthTokenService = {
+        verifyAccessToken: jest.fn()
+      };
+    });
+
+    it('verifies a valid gfoa_ bearer token and resolves impersonation with allowOAuthAccess', async () => {
+      const impersonation = {
+        accessId: 'oauth-access-id',
+        isActive: true,
+        userId: 'test-user-id'
+      };
+
+      mockRequest.headers = {
+        [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer gfoa_valid-token'
+      };
+
+      oauthTokenService.verifyAccessToken.mockResolvedValueOnce({
+        clientId: 'https://client.example.com/client.json',
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        extra: {
+          accessId: 'oauth-access-id',
+          userId: 'test-user-id'
+        },
+        resource: new URL('http://localhost:3333/mcp'),
+        scopes: ['portfolio:read'],
+        token: 'gfoa_valid-token'
+      });
+
+      jest
+        .mocked(impersonationService.resolve)
+        .mockResolvedValueOnce(impersonation as any);
+
+      const middleware = createMcpAuthorizationMiddleware({
+        configurationService,
+        impersonationService,
+        oauthTokenService,
+        userService
+      });
+
+      await middleware(
+        mockRequest as any,
+        mockResponse as Response,
+        nextFunction
+      );
+
+      expect(impersonationService.resolve).toHaveBeenCalledWith({
+        allowOAuthAccess: true,
+        impersonationId: 'oauth-access-id',
+        types: ['MCP']
+      });
+      expect(nextFunction).toHaveBeenCalled();
+      expect((mockRequest as any).impersonationOfBearerToken).toBe(
+        impersonation
+      );
+    });
+
+    it('returns 401 challenge via bearerAuthChallengeResponse when OAuth token is invalid', async () => {
+      mockRequest.headers = {
+        [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer gfoa_bad-token'
+      };
+
+      oauthTokenService.verifyAccessToken.mockRejectedValueOnce(
+        new OAuthError(OAuthErrorCode.InvalidToken, 'Invalid access token')
+      );
+
+      const middleware = createMcpAuthorizationMiddleware({
+        configurationService,
+        impersonationService,
+        oauthTokenService,
+        userService
+      });
+
+      await middleware(
+        mockRequest as any,
+        mockResponse as Response,
+        nextFunction
+      );
+
+      expect(mockResponse.status).toHaveBeenCalledWith(
+        StatusCodes.UNAUTHORIZED
+      );
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        'WWW-Authenticate',
+        expect.stringContaining(
+          'resource_metadata="http://localhost:3333/.well-known/oauth-protected-resource/mcp"'
+        )
+      );
+      expect(nextFunction).not.toHaveBeenCalled();
+    });
+
+    it('returns 401 when the linked OAuth Access record was revoked', async () => {
+      mockRequest.headers = {
+        [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer gfoa_revoked-access-token'
+      };
+
+      oauthTokenService.verifyAccessToken.mockResolvedValueOnce({
+        clientId: 'https://client.example.com/client.json',
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        extra: {
+          accessId: 'deleted-access-id',
+          userId: 'test-user-id'
+        },
+        resource: new URL('http://localhost:3333/mcp'),
+        scopes: ['portfolio:read'],
+        token: 'gfoa_revoked-access-token'
+      });
+
+      jest.mocked(impersonationService.resolve).mockResolvedValueOnce({
+        isActive: false
+      } as any);
+
+      const middleware = createMcpAuthorizationMiddleware({
+        configurationService,
+        impersonationService,
+        oauthTokenService,
+        userService
+      });
+
+      await middleware(
+        mockRequest as any,
+        mockResponse as Response,
+        nextFunction
+      );
+
+      expect(mockResponse.status).toHaveBeenCalledWith(
+        StatusCodes.UNAUTHORIZED
+      );
+      expect(nextFunction).not.toHaveBeenCalled();
+    });
   });
 });

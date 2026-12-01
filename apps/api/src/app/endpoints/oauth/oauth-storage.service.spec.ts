@@ -1,8 +1,10 @@
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 
 import ms from 'ms';
+import { createHash } from 'node:crypto';
 
 import { OAuthAuthorizationCode } from './interfaces/oauth-authorization-code.interface';
+import { OAuthStoredToken } from './interfaces/oauth-stored-token.interface';
 import { OAuthStorageService } from './oauth-storage.service';
 
 describe('OAuthStorageService', () => {
@@ -124,5 +126,61 @@ describe('OAuthStorageService', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  describe('Access and refresh tokens', () => {
+    const sampleTokenData: OAuthStoredToken = {
+      accessId: 'access-123',
+      clientId: 'https://client.example.com/client.json',
+      expiresAt: Math.floor(Date.now() / 1000) + 3600,
+      resource: 'https://ghostfol.io/mcp',
+      scopes: ['portfolio:read'],
+      userId: 'user-123'
+    };
+
+    it('stores and retrieves access tokens keyed by SHA-256 hash', async () => {
+      const rawToken = 'gfoa_raw-secret-access-token';
+      const expectedHash = createHash('sha256').update(rawToken).digest('hex');
+
+      await service.storeAccessToken(rawToken, sampleTokenData, ms('1 hour'));
+
+      expect(redisCacheService.set).toHaveBeenCalledWith(
+        `oauth:access-token:${expectedHash}`,
+        JSON.stringify(sampleTokenData),
+        ms('1 hour')
+      );
+
+      expect(await service.getAccessToken(rawToken)).toEqual(sampleTokenData);
+      expect(await service.getAccessToken('gfoa_unknown')).toBeNull();
+    });
+
+    it('stores refresh tokens keyed by SHA-256 hash and consumes them once atomically', async () => {
+      const rawRefreshToken = 'gfor_raw-secret-refresh-token';
+      const expectedHash = createHash('sha256')
+        .update(rawRefreshToken)
+        .digest('hex');
+
+      await service.storeRefreshToken(
+        rawRefreshToken,
+        sampleTokenData,
+        ms('30 days')
+      );
+
+      expect(redisCacheService.set).toHaveBeenCalledWith(
+        `oauth:refresh-token:${expectedHash}`,
+        JSON.stringify(sampleTokenData),
+        ms('30 days')
+      );
+
+      const results = await Promise.all([
+        service.consumeRefreshToken(rawRefreshToken),
+        service.consumeRefreshToken(rawRefreshToken)
+      ]);
+
+      expect(results).toEqual([sampleTokenData, null]);
+      expect(redisCacheService.removeIfExists).toHaveBeenCalledWith(
+        `oauth:refresh-token:${expectedHash}`
+      );
+    });
   });
 });

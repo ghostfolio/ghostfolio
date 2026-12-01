@@ -1,6 +1,8 @@
+import { OAUTH_ACCESS_TOKEN_PREFIX } from '@ghostfolio/api/app/endpoints/oauth/oauth-token.service';
 import { getAccessIdOfBearerToken } from '@ghostfolio/api/helper/bearer-token.helper';
 import {
   getMcpProtectedResourceMetadataUrl,
+  getMcpResourceUrl,
   isMcpOAuthEnabled
 } from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
@@ -10,6 +12,13 @@ import { HEADER_KEY_TOKEN, MCP_REALM } from '@ghostfolio/common/config';
 import { hasRole } from '@ghostfolio/common/permissions';
 import type { ImpersonationContext } from '@ghostfolio/common/types';
 
+import {
+  bearerAuthChallengeResponse,
+  OAuthError,
+  OAuthErrorCode,
+  OAuthTokenVerifier,
+  verifyBearerToken
+} from '@modelcontextprotocol/server';
 import { RequestClient } from '@prisma/client';
 import { NextFunction, Request, Response } from 'express';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
@@ -36,10 +45,12 @@ import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 export function createMcpAuthorizationMiddleware({
   configurationService,
   impersonationService,
+  oauthTokenService,
   userService
 }: {
   configurationService: ConfigurationService;
   impersonationService: ImpersonationService;
+  oauthTokenService?: OAuthTokenVerifier;
   userService: UserService;
 }) {
   return async (
@@ -47,21 +58,66 @@ export function createMcpAuthorizationMiddleware({
     response: Response,
     next: NextFunction
   ) => {
-    const accessId = getAccessIdOfBearerToken(
-      request.headers[HEADER_KEY_TOKEN.toLowerCase()] as string
-    );
+    const authorizationHeader = request.headers[
+      HEADER_KEY_TOKEN.toLowerCase()
+    ] as string | undefined;
+    const bearerToken = getAccessIdOfBearerToken(authorizationHeader);
 
-    const impersonation = await impersonationService.resolve({
-      impersonationId: accessId,
-      types: ['MCP']
-    });
+    let impersonation: ImpersonationContext;
 
-    if (!impersonation.isActive) {
-      return sendUnauthorizedResponse({
-        accessId,
-        configurationService,
-        response
+    if (
+      isMcpOAuthEnabled(configurationService) &&
+      oauthTokenService &&
+      bearerToken?.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)
+    ) {
+      const resourceMetadataUrl =
+        getMcpProtectedResourceMetadataUrl(configurationService);
+
+      try {
+        const authInfo = await verifyBearerToken(authorizationHeader, {
+          expectedResource: getMcpResourceUrl(configurationService),
+          resourceMetadataUrl,
+          verifier: oauthTokenService
+        });
+
+        const accessId = authInfo.extra?.accessId as string | undefined;
+
+        impersonation = await impersonationService.resolve({
+          allowOAuthAccess: true,
+          impersonationId: accessId,
+          types: ['MCP']
+        });
+
+        if (!impersonation.isActive) {
+          return sendOAuthChallengeResponse({
+            error: new OAuthError(
+              OAuthErrorCode.InvalidToken,
+              'The access cannot be resolved'
+            ),
+            resourceMetadataUrl,
+            response
+          });
+        }
+      } catch (error) {
+        return sendOAuthChallengeResponse({
+          error,
+          resourceMetadataUrl,
+          response
+        });
+      }
+    } else {
+      impersonation = await impersonationService.resolve({
+        impersonationId: bearerToken,
+        types: ['MCP']
       });
+
+      if (!impersonation.isActive) {
+        return sendUnauthorizedResponse({
+          accessId: bearerToken,
+          configurationService,
+          response
+        });
+      }
     }
 
     if (configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
@@ -69,7 +125,7 @@ export function createMcpAuthorizationMiddleware({
 
       if (!user) {
         return sendUnauthorizedResponse({
-          accessId,
+          accessId: bearerToken,
           configurationService,
           response
         });
@@ -99,6 +155,29 @@ export function createMcpAuthorizationMiddleware({
 
     return next();
   };
+}
+
+async function sendOAuthChallengeResponse({
+  error,
+  resourceMetadataUrl,
+  response
+}: {
+  error: unknown;
+  resourceMetadataUrl: string;
+  response: Response;
+}) {
+  const challengeResponse = bearerAuthChallengeResponse(error, {
+    resourceMetadataUrl
+  });
+  const wwwAuthenticate = challengeResponse.headers.get('WWW-Authenticate');
+
+  if (wwwAuthenticate) {
+    response.setHeader('WWW-Authenticate', wwwAuthenticate);
+  }
+
+  return response
+    .status(challengeResponse.status)
+    .json(await challengeResponse.json());
 }
 
 function sendUnauthorizedResponse({
