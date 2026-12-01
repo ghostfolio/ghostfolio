@@ -235,11 +235,9 @@ export class AiService {
         accountHintId !== undefined
           ? accountIdByAccountHintId.get(accountHintId)
           : undefined;
-      const account = accountId
-        ? accounts.find(({ id }) => {
-            return id === accountId;
-          })
-        : undefined;
+      const account = accounts.find(({ id }) => {
+        return id === accountId;
+      });
 
       const assetId = assetIdByKey.get(this.getAssetKey(row));
       const assetMatch =
@@ -549,10 +547,7 @@ export class AiService {
     ]);
 
     return assetProfiles.filter(({ dataSource }) => {
-      return (
-        dataSource !== undefined &&
-        this.isValidDataSourceForImport({ dataSource, dataSources })
-      );
+      return this.isValidDataSourceForImport({ dataSource, dataSources });
     });
   }
 
@@ -778,7 +773,7 @@ export class AiService {
     dataSource,
     dataSources
   }: {
-    dataSource: string;
+    dataSource?: string;
     dataSources: DataSource[];
   }) {
     const transformedDataSource = transformDataSourceInRequest({
