@@ -55,11 +55,8 @@ export class WatchlistService {
       );
     }
 
-    await this.dataGatheringService.gatherSymbol({
-      dataSource,
-      symbol
-    });
-
+    // Connect the watchlist item first, because the start date of the data
+    // gathering depends on it
     await this.prismaService.user.update({
       data: {
         watchlist: {
@@ -69,6 +66,11 @@ export class WatchlistService {
         }
       },
       where: { id: userId }
+    });
+
+    await this.dataGatheringService.gatherSymbol({
+      dataSource,
+      symbol
     });
   }
 
