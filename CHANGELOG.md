@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Extended the coupon system to support the duration extension of the current subscription offer
+- Reused the layer cache of the `main` branch in the _Docker image CD_ _GitHub Action_
 - Pinned the _Node.js_ version in `.nvmrc` and reused it in the _Build code_ _GitHub Action_
 - Improved the language localization for Spanish (`es`)
 - Upgraded `@ionic/angular` from version `8.8.12` to `8.8.19`
