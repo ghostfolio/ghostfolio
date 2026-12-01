@@ -65,8 +65,18 @@ import { WebAuthService } from './web-auth.service';
           return null;
         }
 
+        const clientID = configurationService.get('OIDC_CLIENT_ID');
+        const clientSecret = configurationService.get('OIDC_CLIENT_SECRET');
         const issuer = configurationService.get('OIDC_ISSUER');
         const scope = configurationService.get('OIDC_SCOPE');
+
+        if (!clientID || !clientSecret || !issuer) {
+          logger.error(
+            'OIDC configuration incomplete: issuer, clientID, or clientSecret missing'
+          );
+
+          throw new Error('OIDC configuration incomplete');
+        }
 
         const callbackURL =
           configurationService.get('OIDC_CALLBACK_URL') ||
@@ -117,17 +127,6 @@ import { WebAuthService } from './web-auth.service';
             logger.error(error);
             throw new Error('Failed to fetch OIDC configuration from issuer');
           }
-        }
-
-        const clientID = configurationService.get('OIDC_CLIENT_ID');
-        const clientSecret = configurationService.get('OIDC_CLIENT_SECRET');
-
-        if (!clientID || !clientSecret || !issuer) {
-          logger.error(
-            'OIDC configuration incomplete: issuer, clientID, or clientSecret missing'
-          );
-
-          throw new Error('OIDC configuration incomplete');
         }
 
         const options: StrategyOptions = {

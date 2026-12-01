@@ -152,8 +152,11 @@ export class GfHistoricalMarketDataEditorComponent
 
     const marketDataItems = [...missingMarketData, ...this.marketData()];
 
-    const lastDate = marketDataItems.at(-1)?.date;
-    if (!lastDate || !isToday(lastDate)) {
+    const hasMarketDataOfToday = marketDataItems.some(({ date }) => {
+      return isToday(date);
+    });
+
+    if (!hasMarketDataOfToday) {
       marketDataItems.push({ date: new Date() });
     }
 

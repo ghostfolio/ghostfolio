@@ -7,9 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added a _Manage Asset Profile_ button for administrators to the benchmark detail dialog
+
 ### Changed
 
+- Extended the coupon system to support the duration extension of the current subscription offer
+- Pinned the _Node.js_ version in `.nvmrc` and reused it in the _Build code_ _GitHub Action_
 - Improved the language localization for Spanish (`es`)
+- Upgraded `@ionic/angular` from version `8.8.12` to `8.8.19`
+- Upgraded `ionicons` from version `8.0.13` to `8.1.0`
+
+### Fixed
+
+- Fixed the date shift of the market data in the portfolio calculation in time zones behind UTC
+- Fixed the date shift of the historical market data in the asset profile dialog and the holding detail dialog for users in a time zone behind UTC
+- Fixed the dates of manually entered historical market data in time zones other than UTC
+
+## 3.101.0 - 2026-11-28
+
+### Changed
+
+- Improved the language localization for Chinese (`zh`)
+- Upgraded `dotenv` from version `18.0.9` to `18.0.10`
+- Upgraded `ng-extract-i18n-merge` from version `3.4.0` to `3.5.0`
+- Upgraded `prettier` from version `3.9.10` to `3.10.1`
+- Upgraded `prisma` from version `7.10.0` to `7.10.1`
+- Upgraded `yahoo-finance2` from version `4.0.5` to `4.0.6`
+
+### Fixed
+
+- Fixed the duplicate data point of today in the chart of the holding detail dialog
+- Fixed the case-insensitive sorting in the platform management of the admin control panel
+- Fixed the case-insensitive sorting in the tag management of the admin control panel
+- Fixed the missing localization of the range label in the paginator
+- Fixed the requests of the twitter bot service with dummy credentials
+
+## 3.100.0 - 2026-11-15
+
+### Changed
+
+- Upgraded the `Node.js` engine from version `>=22.23.4` to `>=22.23.5` (`package.json`)
+- Upgraded `@modelcontextprotocol/core` and `@modelcontextprotocol/server` from version `2.3.1` to `2.4.0`
+- Upgraded `@modelcontextprotocol/node` from version `2.1.1` to `2.1.2`
+- Upgraded `@rekog/mcp-nest` from version `2.0.8` to `2.0.9`
+- Upgraded `dotenv` from version `18.0.3` to `18.0.9`
+- Upgraded `stripe` from version `23.0.1` to `23.1.0`
+- Upgraded `undici` from version `8.12.3` to `8.12.4`
 
 ## 3.99.0 - 2026-11-07
 
