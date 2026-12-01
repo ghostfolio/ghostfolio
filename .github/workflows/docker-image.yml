@@ -21,8 +21,8 @@ jobs:
         with:
           images: ${{ vars.DOCKER_REPOSITORY || 'ghostfolio/ghostfolio' }}
           tags: |
-            type=semver,pattern={{major}}
             type=semver,pattern={{version}}
+            type=semver,pattern={{major}}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v2
@@ -45,6 +45,6 @@ jobs:
           platforms: linux/amd64,linux/arm/v7,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.output.labels }}
+          labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
