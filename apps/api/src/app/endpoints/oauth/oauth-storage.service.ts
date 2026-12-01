@@ -33,6 +33,10 @@ export class OAuthStorageService {
     }
   }
 
+  /**
+   * Atomically consumes a single-use refresh token looked up by its SHA-256
+   * hash so parallel refresh requests cannot reuse the same token.
+   */
   public async consumeRefreshToken(
     token: string
   ): Promise<OAuthStoredToken | null> {
@@ -50,6 +54,9 @@ export class OAuthStorageService {
     }
   }
 
+  /**
+   * Looks up an opaque access token by its SHA-256 hash.
+   */
   public async getAccessToken(token: string): Promise<OAuthStoredToken | null> {
     const raw = await this.redisCacheService.get(this.getAccessTokenKey(token));
 
@@ -64,6 +71,10 @@ export class OAuthStorageService {
     }
   }
 
+  /**
+   * Stores access token metadata keyed by the SHA-256 hash of the raw token so
+   * plaintext tokens are never persisted in Redis.
+   */
   public async storeAccessToken(
     token: string,
     data: OAuthStoredToken,
@@ -88,6 +99,10 @@ export class OAuthStorageService {
     );
   }
 
+  /**
+   * Stores refresh token metadata keyed by the SHA-256 hash of the raw token
+   * so plaintext tokens are never persisted in Redis.
+   */
   public async storeRefreshToken(
     token: string,
     data: OAuthStoredToken,

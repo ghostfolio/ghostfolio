@@ -23,6 +23,10 @@ import { OAuthStoredToken } from './interfaces/oauth-stored-token.interface';
 import { OAuthClientService } from './oauth-client.service';
 import { OAuthStorageService } from './oauth-storage.service';
 
+/**
+ * Prefix distinguishing opaque OAuth 2.1 access tokens from static MCP access
+ * UUIDs in the Authorization header.
+ */
 export const OAUTH_ACCESS_TOKEN_PREFIX = 'gfoa_';
 
 const PKCE_VERIFIER_PATTERN = /^[A-Za-z0-9\-._~]{43,128}$/;
@@ -50,6 +54,11 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     private readonly oauthStorageService: OAuthStorageService
   ) {}
 
+  /**
+   * Exchanges a single-use authorization code for an opaque access/refresh
+   * token pair after verifying the client metadata, RFC 8707 resource, and
+   * PKCE S256 code_verifier, creating one OAuth-tagged MCP Access record.
+   */
   public async exchangeAuthorizationCode(
     dto: OAuthTokenDto
   ): Promise<OAuthTokenResponse> {
@@ -161,6 +170,11 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     });
   }
 
+  /**
+   * Atomically consumes a single-use refresh token and rotates a new token
+   * pair under the same MCP Access record, rejecting if the Access was deleted
+   * or expired.
+   */
   public async refreshAccessToken(
     dto: OAuthTokenDto
   ): Promise<OAuthTokenResponse> {
@@ -225,6 +239,10 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     });
   }
 
+  /**
+   * Verifies an opaque access token for @modelcontextprotocol/server's
+   * verifyBearerToken(), returning AuthInfo with expiresAt in Unix seconds.
+   */
   public async verifyAccessToken(token: string): Promise<AuthInfo> {
     const stored = await this.oauthStorageService.getAccessToken(token);
 

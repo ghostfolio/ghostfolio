@@ -33,7 +33,10 @@ import { getReasonPhrase, StatusCodes } from 'http-status-codes';
  * The challenge names the protected resource metadata (RFC 9728) only if the
  * authorization with OAuth 2.1 is enabled. Otherwise, a client which reads the
  * challenge asks the user for the identifier of the access instead of starting
- * a flow which would fail.
+ * a flow which would fail. When OAuth 2.1 is enabled, opaque `gfoa_` bearer
+ * tokens are verified via `@modelcontextprotocol/server`'s `verifyBearerToken`
+ * and resolved to their linked MCP access, while static access UUIDs remain
+ * supported for backward compatibility.
  *
  * With the subscription, the user who granted the access has the same limits
  * as with the other clients: an inactive user and a user who exceeds the daily

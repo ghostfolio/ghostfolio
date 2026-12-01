@@ -24,6 +24,11 @@ export class OAuthTokenController {
     private readonly oauthTokenService: OAuthTokenService
   ) {}
 
+  /**
+   * Handles OAuth 2.1 token exchange (`authorization_code`) and rotation
+   * (`refresh_token`) requests per RFC 6749 §5.1, setting `no-store` cache
+   * headers on both success and error responses.
+   */
   @HttpCode(HttpStatus.OK)
   @Post('token')
   public async token(

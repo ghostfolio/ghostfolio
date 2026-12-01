@@ -32,6 +32,9 @@ export class ImpersonationService {
    * which the caller accepts as a credential of its own, hence a caller which
    * has no authenticated user has to name them. An empty list rejects every
    * identifier, so that an access can never be a credential by accident.
+   *
+   * An access tagged as OAuth-managed is rejected unless `allowOAuthAccess` is
+   * set, so its database UUID can never be used directly as a static token.
    */
   public async resolve({
     allowOAuthAccess,
