@@ -90,6 +90,7 @@ describe('OAuthClientService', () => {
 
     it.each([
       'https://client.example.com',
+      'https://client.example.com/',
       'https://client.example.com/a/../client.json',
       `${clientId}#`,
       `${clientId}#section`
@@ -143,6 +144,7 @@ describe('OAuthClientService', () => {
     it.each([
       'data:text/html,x',
       'http://client.example.com/callback',
+      'https://:password@client.example.com/callback',
       'https://client.example.com/callback#',
       'https://user@client.example.com/callback',
       'javascript:alert(1)',
@@ -255,7 +257,12 @@ describe('OAuthClientService', () => {
     });
 
     it.each([
+      ' http://127.0.0.1:54321/callback',
+      'http://127.0.0.1:54321/call\nback',
       'http://127.0.0.1:54321/callback#',
+      'http://127.0.0.1:54321/other/../callback',
+      'http://127.0.0.1:99999/callback',
+      'http://2130706433:54321/callback',
       'http://user:password@127.0.0.1:54321/callback'
     ])('rejects loopback redirect_uri %s', (uri) => {
       expect(service.validateRedirectUri(client, uri)).toBe(false);

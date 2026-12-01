@@ -23,6 +23,7 @@ const agentOptions = jest.mocked(Agent).mock.calls[0]?.[0] as {
   connect?: { lookup?: LookupFunction };
 };
 const capturedLookup = agentOptions.connect.lookup;
+const ssrfSafeAgent = jest.mocked(Agent).mock.results[0].value as Agent;
 
 const dnsLookupMock = dnsLookup as unknown as jest.Mock<
   void,
@@ -268,8 +269,10 @@ describe('fetchJsonWithSsrfGuard', () => {
     expect(undiciFetch).toHaveBeenCalledWith(
       new URL('https://8.8.8.8/client.json'),
       expect.objectContaining({
+        dispatcher: ssrfSafeAgent,
         headers: { Accept: 'application/json' },
-        redirect: 'error'
+        redirect: 'error',
+        signal: expect.any(AbortSignal) as AbortSignal
       })
     );
   });

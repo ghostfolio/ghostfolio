@@ -11,6 +11,8 @@ import ms from 'ms';
 import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interface';
 
 const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', '[::1]', 'localhost']);
+const LOOPBACK_PORT_PATTERN =
+  /^(http:\/\/(?:127\.0\.0\.1|\[::1\]|localhost)):\d+(?=[/?]|$)/;
 
 @Injectable()
 export class OAuthClientService {
@@ -60,25 +62,15 @@ export class OAuthClientService {
     client: OAuthClientMetadata,
     redirectUri: string
   ): boolean {
-    let requestedUrl: URL;
-
-    try {
-      requestedUrl = new URL(redirectUri);
-    } catch {
-      return false;
-    }
-
-    if (requestedUrl.hash) {
-      return false;
-    }
-
-    return client.redirect_uris.some((registeredUri) => {
-      if (registeredUri === redirectUri) {
-        return true;
-      }
-
-      return this.matchesLoopbackRedirectUri(registeredUri, requestedUrl);
-    });
+    return (
+      this.isValidRedirectUri(redirectUri) &&
+      client.redirect_uris.some((registeredUri) => {
+        return (
+          this.removeLoopbackPort(registeredUri) ===
+          this.removeLoopbackPort(redirectUri)
+        );
+      })
+    );
   }
 
   private isValidRedirectUri(uri: unknown): uri is string {
@@ -99,30 +91,6 @@ export class OAuthClientService {
     } catch {
       return false;
     }
-  }
-
-  private matchesLoopbackRedirectUri(
-    registeredUri: string,
-    requestedUrl: URL
-  ): boolean {
-    if (
-      requestedUrl.protocol !== 'http:' ||
-      !LOOPBACK_HOSTNAMES.has(requestedUrl.hostname)
-    ) {
-      return false;
-    }
-
-    let registeredUrl: URL;
-
-    try {
-      registeredUrl = new URL(registeredUri);
-    } catch {
-      return false;
-    }
-
-    registeredUrl.port = requestedUrl.port;
-
-    return registeredUrl.href === requestedUrl.href;
   }
 
   private parseClientMetadata(
@@ -208,5 +176,9 @@ export class OAuthClientService {
     }
 
     return value as string[];
+  }
+
+  private removeLoopbackPort(uri: string) {
+    return uri.replace(LOOPBACK_PORT_PATTERN, '$1');
   }
 }
