@@ -305,5 +305,89 @@ describe('createMcpAuthorizationMiddleware', () => {
       );
       expect(nextFunction).not.toHaveBeenCalled();
     });
+
+    it('does not verify the token if OAuth is disabled', async () => {
+      mockConfig.ENABLE_FEATURE_MCP_OAUTH = false;
+      mockRequest.headers = {
+        [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer gfoa_valid-token'
+      };
+      jest.mocked(impersonationService.resolve).mockResolvedValueOnce({
+        isActive: false
+      } as any);
+
+      const middleware = createMcpAuthorizationMiddleware({
+        configurationService,
+        impersonationService,
+        oauthTokenService,
+        userService
+      });
+
+      await middleware(
+        mockRequest as any,
+        mockResponse as Response,
+        nextFunction
+      );
+
+      expect(oauthTokenService.verifyAccessToken).not.toHaveBeenCalled();
+      expect(mockResponse.status).toHaveBeenCalledWith(
+        StatusCodes.UNAUTHORIZED
+      );
+    });
+
+    it('returns 401 for a token of another resource', async () => {
+      mockRequest.headers = {
+        [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer gfoa_other-resource'
+      };
+      oauthTokenService.verifyAccessToken.mockResolvedValueOnce({
+        clientId: 'https://client.example.com/client.json',
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        extra: { accessId: 'oauth-access-id' },
+        resource: new URL('https://other.example.com/mcp'),
+        scopes: ['portfolio:read'],
+        token: 'gfoa_other-resource'
+      });
+
+      const middleware = createMcpAuthorizationMiddleware({
+        configurationService,
+        impersonationService,
+        oauthTokenService,
+        userService
+      });
+
+      await middleware(
+        mockRequest as any,
+        mockResponse as Response,
+        nextFunction
+      );
+
+      expect(impersonationService.resolve).not.toHaveBeenCalled();
+      expect(mockResponse.status).toHaveBeenCalledWith(
+        StatusCodes.UNAUTHORIZED
+      );
+    });
+
+    it('passes an unexpected error to the error handler', async () => {
+      const error = new Error('Database is not available');
+
+      mockRequest.headers = {
+        [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer gfoa_valid-token'
+      };
+      oauthTokenService.verifyAccessToken.mockRejectedValueOnce(error);
+
+      const middleware = createMcpAuthorizationMiddleware({
+        configurationService,
+        impersonationService,
+        oauthTokenService,
+        userService
+      });
+
+      await middleware(
+        mockRequest as any,
+        mockResponse as Response,
+        nextFunction
+      );
+
+      expect(nextFunction).toHaveBeenCalledWith(error);
+    });
   });
 });

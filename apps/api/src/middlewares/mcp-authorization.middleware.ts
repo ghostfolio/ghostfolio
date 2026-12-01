@@ -102,6 +102,10 @@ export function createMcpAuthorizationMiddleware({
           });
         }
       } catch (error) {
+        if (!(error instanceof OAuthError)) {
+          return next(error);
+        }
+
         return sendOAuthChallengeResponse({
           error,
           resourceMetadataUrl,

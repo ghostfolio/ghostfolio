@@ -138,4 +138,27 @@ describe('OAuthTokenController', () => {
       });
     }
   });
+
+  it('ignores an unknown parameter', async () => {
+    await controller.token(
+      { audience: 'x', grant_type: 'refresh_token' },
+      mockResponse as Response
+    );
+
+    expect(oauthTokenService.refreshAccessToken).toHaveBeenCalledWith({
+      grant_type: 'refresh_token'
+    });
+  });
+
+  it('returns invalid_request for a repeated parameter', async () => {
+    await expect(
+      controller.token(
+        { grant_type: 'refresh_token', resource: ['a', 'b'] },
+        mockResponse as Response
+      )
+    ).rejects.toMatchObject({
+      response: { error: OAuthErrorCode.InvalidRequest },
+      status: HttpStatus.BAD_REQUEST
+    });
+  });
 });

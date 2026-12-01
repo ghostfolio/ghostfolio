@@ -2,10 +2,7 @@ import { getMcpResourceUrl } from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { AccessSettings } from '@ghostfolio/common/interfaces';
-import {
-  getScopesOfAccess,
-  SCOPES_OF_READ_RESTRICTED_ACCESS
-} from '@ghostfolio/common/scopes';
+import { getScopesOfAccess } from '@ghostfolio/common/scopes';
 
 import {
   AuthInfo,
@@ -44,7 +41,6 @@ export interface OAuthTokenResponse {
 @Injectable()
 export class OAuthTokenService implements OAuthTokenVerifier {
   private static readonly ACCESS_TOKEN_TTL_MS = ms('1 hour');
-  private static readonly DEFAULT_ACCESS_TTL_MS = ms('90 days');
   private static readonly REFRESH_TOKEN_TTL_MS = ms('30 days');
 
   public constructor(
@@ -76,20 +72,8 @@ export class OAuthTokenService implements OAuthTokenVerifier {
 
     const expectedResource = this.getNormalizedExpectedResource();
 
-    if (dto.resource !== undefined) {
+    if (dto.resource) {
       this.assertMatchingResource(dto.resource, expectedResource);
-    }
-
-    const client = await this.oauthClientService.getClient(dto.client_id);
-
-    if (
-      !client.grant_types.includes('authorization_code') ||
-      !client.response_types.includes('code')
-    ) {
-      throw new OAuthError(
-        OAuthErrorCode.UnauthorizedClient,
-        'Client is not authorized for authorization_code grant'
-      );
     }
 
     const authCode = await this.oauthStorageService.consumeAuthorizationCode(
@@ -124,12 +108,17 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       );
     }
 
-    const requestedScopes = authCode.scopes?.length
-      ? authCode.scopes
-      : [...SCOPES_OF_READ_RESTRICTED_ACCESS];
+    const accessExpiresAt = new Date(authCode.expiresAt);
+
+    if (this.accessService.isExpired({ expiresAt: accessExpiresAt })) {
+      throw new OAuthError(
+        OAuthErrorCode.InvalidGrant,
+        'Authorization code grants an access that has expired'
+      );
+    }
 
     const grantedScopes = getScopesOfAccess({
-      scopes: requestedScopes,
+      scopes: authCode.scopes,
       type: 'MCP'
     });
 
@@ -140,7 +129,18 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       );
     }
 
-    const accessExpiresAt = this.resolveAccessExpiresAt(authCode.expiresAt);
+    const client = await this.oauthClientService.getClient(dto.client_id);
+
+    if (
+      !client.grant_types.includes('authorization_code') ||
+      !client.response_types.includes('code')
+    ) {
+      throw new OAuthError(
+        OAuthErrorCode.UnauthorizedClient,
+        'Client is not authorized for authorization_code grant'
+      );
+    }
+
     const settings: AccessSettings = {
       oauth: {
         clientId: client.client_id
@@ -187,7 +187,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
 
     const expectedResource = this.getNormalizedExpectedResource();
 
-    if (dto.resource !== undefined) {
+    if (dto.resource) {
       this.assertMatchingResource(dto.resource, expectedResource);
     }
 
@@ -376,18 +376,6 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     } catch {
       return null;
     }
-  }
-
-  private resolveAccessExpiresAt(expiresAt?: string): Date {
-    if (expiresAt) {
-      const parsed = new Date(expiresAt);
-
-      if (!Number.isNaN(parsed.getTime()) && parsed.getTime() > Date.now()) {
-        return parsed;
-      }
-    }
-
-    return new Date(Date.now() + OAuthTokenService.DEFAULT_ACCESS_TTL_MS);
   }
 
   private verifyPkceS256(codeVerifier: string, codeChallenge: string): boolean {

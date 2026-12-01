@@ -10,7 +10,8 @@ import {
   HttpStatus,
   NotFoundException,
   Post,
-  Res
+  Res,
+  ValidationPipe
 } from '@nestjs/common';
 import type { Response } from 'express';
 
@@ -19,6 +20,17 @@ import { OAuthTokenResponse, OAuthTokenService } from './oauth-token.service';
 
 @Controller('oauth')
 export class OAuthTokenController {
+  private readonly validationPipe = new ValidationPipe({
+    exceptionFactory: () => {
+      return new OAuthError(
+        OAuthErrorCode.InvalidRequest,
+        'The request parameters are malformed'
+      );
+    },
+    transform: true,
+    whitelist: true
+  });
+
   public constructor(
     private readonly configurationService: ConfigurationService,
     private readonly oauthTokenService: OAuthTokenService
@@ -32,7 +44,7 @@ export class OAuthTokenController {
   @HttpCode(HttpStatus.OK)
   @Post('token')
   public async token(
-    @Body() dto: OAuthTokenDto,
+    @Body() body: Record<string, unknown>,
     @Res({ passthrough: true }) response: Response
   ): Promise<OAuthTokenResponse> {
     if (!isMcpOAuthEnabled(this.configurationService)) {
@@ -43,6 +55,11 @@ export class OAuthTokenController {
     response.setHeader('Pragma', 'no-cache');
 
     try {
+      const dto: OAuthTokenDto = await this.validationPipe.transform(body, {
+        metatype: OAuthTokenDto,
+        type: 'body'
+      });
+
       switch (dto.grant_type) {
         case 'authorization_code':
           return await this.oauthTokenService.exchangeAuthorizationCode(dto);

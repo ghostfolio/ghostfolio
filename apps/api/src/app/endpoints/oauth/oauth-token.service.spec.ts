@@ -1,14 +1,12 @@
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import {
-  SCOPES_OF_READ_RESTRICTED_ACCESS,
-  scopes
-} from '@ghostfolio/common/scopes';
+import { scopes } from '@ghostfolio/common/scopes';
 import { AccessWithGranteeUser } from '@ghostfolio/common/types';
 
 import { OAuthError, OAuthErrorCode } from '@modelcontextprotocol/server';
 import { Access } from '@prisma/client';
-import { addDays, subDays } from 'date-fns';
+import { addDays, addMinutes, subDays } from 'date-fns';
+import ms from 'ms';
 import { createHash } from 'node:crypto';
 
 import { OAuthAuthorizationCode } from './interfaces/oauth-authorization-code.interface';
@@ -60,10 +58,20 @@ describe('OAuthTokenService', () => {
     clientId,
     codeChallenge,
     codeChallengeMethod: 'S256',
+    expiresAt: addDays(new Date(), 30).toISOString(),
     redirectUri,
     resource,
     scopes: [scopes.portfolioRead, scopes.accountRead],
     userId
+  };
+
+  const validRequest = {
+    client_id: clientId,
+    code: 'valid-code',
+    code_verifier: codeVerifier,
+    grant_type: 'authorization_code',
+    redirect_uri: redirectUri,
+    resource
   };
 
   beforeEach(() => {
@@ -156,33 +164,51 @@ describe('OAuthTokenService', () => {
       expect(oauthStorageService.storeRefreshToken).toHaveBeenCalledTimes(1);
     });
 
-    it('defaults to restricted read scopes when authorization code has no scopes', async () => {
+    it('rejects an authorization code without scopes', async () => {
       oauthStorageService.consumeAuthorizationCode.mockResolvedValueOnce({
         ...validAuthCode,
-        scopes: undefined
+        scopes: []
       });
+
+      await expect(
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidScope });
+
+      expect(accessService.createAccess).not.toHaveBeenCalled();
+    });
+
+    it('rejects an authorization code for an access which has expired', async () => {
+      accessService.isExpired.mockReturnValueOnce(true);
+
+      await expect(
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
+
+      expect(accessService.isExpired).toHaveBeenCalledWith({
+        expiresAt: new Date(validAuthCode.expiresAt)
+      });
+      expect(accessService.createAccess).not.toHaveBeenCalled();
+    });
+
+    it('caps the lifetime of the tokens to the expiration of the access', async () => {
       accessService.createAccess.mockResolvedValueOnce({
-        expiresAt: addDays(new Date(), 90),
-        id: 'access-uuid-default',
-        scopes: [...SCOPES_OF_READ_RESTRICTED_ACCESS],
-        type: 'MCP',
-        userId
+        expiresAt: addMinutes(new Date(), 10),
+        id: 'access-uuid-1'
       } as unknown as Access);
 
-      await service.exchangeAuthorizationCode({
-        client_id: clientId,
-        code: 'valid-code',
-        code_verifier: codeVerifier,
-        grant_type: 'authorization_code',
-        redirect_uri: redirectUri,
-        resource
-      });
+      const { expires_in } =
+        await service.exchangeAuthorizationCode(validRequest);
 
-      expect(accessService.createAccess).toHaveBeenCalledWith(
-        expect.objectContaining({
-          scopes: [...SCOPES_OF_READ_RESTRICTED_ACCESS]
-        })
-      );
+      expect(expires_in).toBeLessThanOrEqual(600);
+
+      for (const store of [
+        oauthStorageService.storeAccessToken,
+        oauthStorageService.storeRefreshToken
+      ]) {
+        const [, , ttl] = store.mock.calls[0];
+
+        expect(ttl).toBeLessThanOrEqual(ms('10 minutes'));
+      }
     });
 
     it('rejects when required parameters are missing', async () => {
@@ -211,71 +237,73 @@ describe('OAuthTokenService', () => {
       });
     });
 
-    it('rejects when client metadata does not authorize authorization_code or code response_type', async () => {
+    it.each([
+      { grant_types: ['client_credentials'] },
+      { response_types: ['token'] }
+    ])('rejects a client with %j', async (change) => {
       oauthClientService.getClient.mockResolvedValueOnce({
         ...validClient,
-        grant_types: ['client_credentials']
+        ...change
       });
 
       await expect(
-        service.exchangeAuthorizationCode({
-          client_id: clientId,
-          code: 'valid-code',
-          code_verifier: codeVerifier,
-          grant_type: 'authorization_code',
-          redirect_uri: redirectUri,
-          resource
-        })
-      ).rejects.toMatchObject({
-        code: OAuthErrorCode.UnauthorizedClient
-      });
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toMatchObject({ code: OAuthErrorCode.UnauthorizedClient });
     });
 
-    it('rejects when PKCE code_verifier is wrong or too short', async () => {
-      await expect(
-        service.exchangeAuthorizationCode({
-          client_id: clientId,
-          code: 'valid-code',
-          code_verifier: 'b'.repeat(64),
-          grant_type: 'authorization_code',
-          redirect_uri: redirectUri,
-          resource
-        })
-      ).rejects.toMatchObject({
-        code: OAuthErrorCode.InvalidGrant
-      });
-
-      oauthStorageService.consumeAuthorizationCode.mockResolvedValueOnce(
-        validAuthCode
-      );
+    it('does not load the client for an unknown authorization code', async () => {
+      oauthStorageService.consumeAuthorizationCode.mockResolvedValueOnce(null);
 
       await expect(
-        service.exchangeAuthorizationCode({
-          client_id: clientId,
-          code: 'valid-code',
-          code_verifier: 'short',
-          grant_type: 'authorization_code',
-          redirect_uri: redirectUri,
-          resource
-        })
-      ).rejects.toMatchObject({
-        code: OAuthErrorCode.InvalidGrant
-      });
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
+
+      expect(oauthClientService.getClient).not.toHaveBeenCalled();
     });
 
-    it('rejects when redirect_uri does not match stored authorization code', async () => {
+    it('rejects a wrong PKCE code_verifier', async () => {
       await expect(
         service.exchangeAuthorizationCode({
-          client_id: clientId,
-          code: 'valid-code',
-          code_verifier: codeVerifier,
-          grant_type: 'authorization_code',
-          redirect_uri: 'http://127.0.0.1:9999/other',
-          resource
+          ...validRequest,
+          code_verifier: 'b'.repeat(64)
         })
-      ).rejects.toMatchObject({
-        code: OAuthErrorCode.InvalidGrant
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
+    });
+
+    it.each(['short', `${'a'.repeat(63)}!`, 'a'.repeat(129)])(
+      'rejects the malformed PKCE code_verifier %s',
+      async (malformedCodeVerifier) => {
+        oauthStorageService.consumeAuthorizationCode.mockResolvedValueOnce({
+          ...validAuthCode,
+          codeChallenge: createHash('sha256')
+            .update(malformedCodeVerifier)
+            .digest('base64url')
+        });
+
+        await expect(
+          service.exchangeAuthorizationCode({
+            ...validRequest,
+            code_verifier: malformedCodeVerifier
+          })
+        ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
+      }
+    );
+
+    it.each([
+      { clientId: 'https://other.example.com/client.json' },
+      { redirectUri: 'http://127.0.0.1:9999/other' },
+      { resource: 'https://other.example.com/mcp' }
+    ])('rejects an authorization code with %j', async (change) => {
+      oauthStorageService.consumeAuthorizationCode.mockResolvedValueOnce({
+        ...validAuthCode,
+        ...change
       });
+
+      await expect(
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
+
+      expect(accessService.createAccess).not.toHaveBeenCalled();
     });
   });
 
@@ -360,20 +388,48 @@ describe('OAuthTokenService', () => {
       });
     });
 
-    it('rejects when client_id does not match the stored refresh token', async () => {
-      oauthStorageService.consumeRefreshToken.mockResolvedValueOnce(
-        storedRefreshToken
-      );
+    it.each([
+      { clientId: 'https://other.example.com/client.json' },
+      { resource: 'https://other.example.com/mcp' }
+    ])('rejects a refresh token with %j', async (change) => {
+      oauthStorageService.consumeRefreshToken.mockResolvedValueOnce({
+        ...storedRefreshToken,
+        ...change
+      });
+      accessService.access.mockResolvedValueOnce({
+        expiresAt: addDays(new Date(), 30),
+        id: 'access-uuid-1',
+        scopes: [scopes.portfolioRead]
+      } as unknown as AccessWithGranteeUser);
 
       await expect(
         service.refreshAccessToken({
-          client_id: 'https://evil.example.com/client.json',
+          client_id: clientId,
           grant_type: 'refresh_token',
           refresh_token: 'gfor_existing-refresh'
         })
-      ).rejects.toMatchObject({
-        code: OAuthErrorCode.InvalidGrant
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
+
+      expect(oauthStorageService.storeAccessToken).not.toHaveBeenCalled();
+    });
+
+    it('gives the current scopes of the access', async () => {
+      oauthStorageService.consumeRefreshToken.mockResolvedValueOnce(
+        storedRefreshToken
+      );
+      accessService.access.mockResolvedValueOnce({
+        expiresAt: addDays(new Date(), 30),
+        id: 'access-uuid-1',
+        scopes: [scopes.watchlistRead]
+      } as unknown as AccessWithGranteeUser);
+
+      const { scope } = await service.refreshAccessToken({
+        client_id: clientId,
+        grant_type: 'refresh_token',
+        refresh_token: 'gfor_existing-refresh'
       });
+
+      expect(scope).toBe(scopes.watchlistRead);
     });
   });
 

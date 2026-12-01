@@ -18,9 +18,10 @@ describe('OAuthStorageService', () => {
     clientId: 'https://client.example.com/client.json',
     codeChallenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
     codeChallengeMethod: 'S256',
+    expiresAt: '2027-01-01T00:00:00.000Z',
     redirectUri: 'https://client.example.com/callback',
     resource: 'https://ghostfol.io/mcp',
-    scope: 'mcp:read',
+    scopes: ['portfolio:read'],
     userId: 'user-123'
   };
 
