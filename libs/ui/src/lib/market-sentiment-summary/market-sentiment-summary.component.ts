@@ -14,7 +14,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   templateUrl: './market-sentiment-summary.component.html'
 })
 export class GfMarketSentimentSummaryComponent {
-  @Input({ required: true }) marketSentiment: MarketSentiment;
+  @Input({ required: true }) marketSentiment?: MarketSentiment;
   @Input() showSources = false;
 
   public get alignmentLabel() {
@@ -25,7 +25,7 @@ export class GfMarketSentimentSummaryComponent {
 
   public get sortedSourceMetrics() {
     return [...(this.marketSentiment?.sourceMetrics ?? [])].sort((a, b) => {
-      return b.buzzScore - a.buzzScore;
+      return (b.buzzScore ?? -1) - (a.buzzScore ?? -1);
     });
   }
 

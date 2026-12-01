@@ -10,28 +10,27 @@ import {
   GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
   GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_NAME
 } from '@ghostfolio/common/config';
-import { DATE_FORMAT, getStartOfUtcDate } from '@ghostfolio/common/helper';
+import {
+  DATE_FORMAT,
+  getAssetProfileIdentifier,
+  getStartOfUtcDate
+} from '@ghostfolio/common/helper';
 import { AssetProfileIdentifier } from '@ghostfolio/common/interfaces';
 
+import { utc } from '@date-fns/utc';
 import { Process, Processor } from '@nestjs/bull';
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Job } from 'bull';
-import {
-  addDays,
-  format,
-  getDate,
-  getMonth,
-  getYear,
-  isBefore,
-  parseISO
-} from 'date-fns';
+import { addDays, format, isBefore, parseISO } from 'date-fns';
 
 import { DataGatheringService } from './data-gathering.service';
 
 @Injectable()
 @Processor(DATA_GATHERING_QUEUE)
 export class DataGatheringProcessor {
+  private readonly logger = new Logger(DataGatheringProcessor.name);
+
   public constructor(
     private readonly dataGatheringService: DataGatheringService,
     private readonly dataProviderService: DataProviderService,
@@ -51,16 +50,14 @@ export class DataGatheringProcessor {
     const { dataSource, symbol } = job.data;
 
     try {
-      Logger.log(
-        `Asset profile data gathering has been started for ${symbol} (${dataSource})`,
-        `DataGatheringProcessor (${GATHER_ASSET_PROFILE_PROCESS_JOB_NAME})`
+      this.logger.log(
+        `Asset profile data gathering has been started for ${symbol} (${dataSource})`
       );
 
       await this.dataGatheringService.gatherAssetProfiles([job.data]);
 
-      Logger.log(
-        `Asset profile data gathering has been completed for ${symbol} (${dataSource})`,
-        `DataGatheringProcessor (${GATHER_ASSET_PROFILE_PROCESS_JOB_NAME})`
+      this.logger.log(
+        `Asset profile data gathering has been completed for ${symbol} (${dataSource})`
       );
     } catch (error) {
       if (error instanceof AssetProfileDelistedError) {
@@ -74,18 +71,14 @@ export class DataGatheringProcessor {
           }
         );
 
-        Logger.log(
-          `Asset profile data gathering has been discarded for ${symbol} (${dataSource})`,
-          `DataGatheringProcessor (${GATHER_ASSET_PROFILE_PROCESS_JOB_NAME})`
+        this.logger.log(
+          `Asset profile data gathering has been discarded for ${symbol} (${dataSource})`
         );
 
         return job.discard();
       }
 
-      Logger.error(
-        error,
-        `DataGatheringProcessor (${GATHER_ASSET_PROFILE_PROCESS_JOB_NAME})`
-      );
+      this.logger.error(error.message);
 
       throw error;
     }
@@ -105,12 +98,12 @@ export class DataGatheringProcessor {
     try {
       let currentDate = parseISO(date as unknown as string);
 
-      Logger.log(
+      this.logger.log(
         `Historical market data gathering has been started for ${symbol} (${dataSource}) at ${format(
           currentDate,
-          DATE_FORMAT
-        )}${force ? ' (forced update)' : ''}`,
-        `DataGatheringProcessor (${GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_NAME})`
+          DATE_FORMAT,
+          { in: utc }
+        )}${force ? ' (forced update)' : ''}`
       );
 
       const historicalData = await this.dataProviderService.getHistoricalRaw({
@@ -119,29 +112,23 @@ export class DataGatheringProcessor {
         to: new Date()
       });
 
-      const data: Prisma.MarketDataUpdateInput[] = [];
-      let lastMarketPrice: number;
+      const assetProfileIdentifier = getAssetProfileIdentifier({
+        dataSource,
+        symbol
+      });
 
-      while (
-        isBefore(
-          currentDate,
-          new Date(
-            Date.UTC(
-              getYear(new Date()),
-              getMonth(new Date()),
-              getDate(new Date()),
-              0
-            )
-          )
-        )
-      ) {
-        if (
-          historicalData[symbol]?.[format(currentDate, DATE_FORMAT)]
-            ?.marketPrice
-        ) {
-          lastMarketPrice =
-            historicalData[symbol]?.[format(currentDate, DATE_FORMAT)]
-              ?.marketPrice;
+      const data: Prisma.MarketDataUpdateInput[] = [];
+      const startOfUtcDateOfToday = getStartOfUtcDate(new Date());
+      let lastMarketPrice: number | undefined;
+
+      while (isBefore(currentDate, startOfUtcDateOfToday)) {
+        const marketPriceOfDataProvider =
+          historicalData[assetProfileIdentifier]?.[
+            format(currentDate, DATE_FORMAT, { in: utc })
+          ]?.marketPrice;
+
+        if (marketPriceOfDataProvider) {
+          lastMarketPrice = marketPriceOfDataProvider;
         }
 
         if (lastMarketPrice) {
@@ -149,12 +136,13 @@ export class DataGatheringProcessor {
             dataSource,
             symbol,
             date: getStartOfUtcDate(currentDate),
+            isCarriedForward: lastMarketPrice !== marketPriceOfDataProvider,
             marketPrice: lastMarketPrice,
             state: 'CLOSE'
           });
         }
 
-        currentDate = addDays(currentDate, 1);
+        currentDate = addDays(currentDate, 1, { in: utc });
       }
 
       if (force) {
@@ -167,12 +155,12 @@ export class DataGatheringProcessor {
         await this.marketDataService.updateMany({ data });
       }
 
-      Logger.log(
+      this.logger.log(
         `Historical market data gathering has been completed for ${symbol} (${dataSource}) at ${format(
           currentDate,
-          DATE_FORMAT
-        )}`,
-        `DataGatheringProcessor (${GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_NAME})`
+          DATE_FORMAT,
+          { in: utc }
+        )}`
       );
     } catch (error) {
       if (error instanceof AssetProfileDelistedError) {
@@ -186,18 +174,14 @@ export class DataGatheringProcessor {
           }
         );
 
-        Logger.log(
-          `Historical market data gathering has been discarded for ${symbol} (${dataSource})`,
-          `DataGatheringProcessor (${GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_NAME})`
+        this.logger.log(
+          `Historical market data gathering has been discarded for ${symbol} (${dataSource})`
         );
 
         return job.discard();
       }
 
-      Logger.error(
-        error,
-        `DataGatheringProcessor (${GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_NAME})`
-      );
+      this.logger.error(error.message);
 
       throw error;
     }

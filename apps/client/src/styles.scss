@@ -1,8 +1,11 @@
-@import './styles/bootstrap';
-@import './styles/table';
-@import './styles/variables';
+@use '@angular/material' as mat;
+@use 'sass:color';
 
-@import 'svgmap/style.min';
+@use './styles/bootstrap';
+@use './styles/table' as table;
+@use './styles/variables' as variables;
+
+@use 'svgmap/style.min';
 
 :root {
   --dark-background: rgb(25, 25, 25);
@@ -10,8 +13,10 @@
   --light-background: rgb(255, 255, 255);
 
   --dark-primary-text:
-    #{red($dark-primary-text)}, #{green($dark-primary-text)},
-    #{blue($dark-primary-text)}, #{alpha($dark-primary-text)};
+    #{color.channel(variables.$dark-primary-text, 'red')},
+    #{color.channel(variables.$dark-primary-text, 'green')},
+    #{color.channel(variables.$dark-primary-text, 'blue')},
+    #{color.channel(variables.$dark-primary-text, 'alpha')};
   --dark-secondary-text: 0, 0, 0, 0.54;
   --dark-accent-text: 0, 0, 0, 0.87;
   --dark-warn-text: 0, 0, 0, 0.87;
@@ -19,8 +24,10 @@
   --dark-dividers: 0, 0, 0, 0.12;
   --dark-focused: 0, 0, 0, 0.12;
   --light-primary-text:
-    #{red($light-primary-text)}, #{green($light-primary-text)},
-    #{blue($light-primary-text)}, #{alpha($light-primary-text)};
+    #{color.channel(variables.$light-primary-text, 'red')},
+    #{color.channel(variables.$light-primary-text, 'green')},
+    #{color.channel(variables.$light-primary-text, 'blue')},
+    #{color.channel(variables.$light-primary-text, 'alpha')};
   --light-secondary-text: 255, 255, 255, 0.7;
   --light-accent-text: 255, 255, 255, 1;
   --light-warn-text: 255, 255, 255, 1;
@@ -193,6 +200,8 @@
 }
 
 body {
+  --ngx-skeleton-loader-base-color: #eff1f6;
+
   font-family: var(--font-family-sans-serif);
   margin: 0;
   min-height: 100%;
@@ -220,6 +229,8 @@ body {
   }
 
   &.theme-dark {
+    --ngx-skeleton-loader-base-color: #323232;
+
     background: var(--dark-background);
     color: rgba(var(--light-primary-text));
 
@@ -231,14 +242,8 @@ body {
       border-top-color: rgba(var(--light-dividers));
     }
 
-    ngx-skeleton-loader {
-      .skeleton-loader {
-        background-color: #323232;
-      }
-    }
-
     .gf-table {
-      @include gf-table(true);
+      @include table.gf-table(true);
     }
 
     .mat-mdc-dialog-container {
@@ -256,64 +261,10 @@ body {
       }
     }
 
-    .mat-mdc-card {
-      --mat-card-elevated-container-color: var(--dark-background);
-      --mat-card-outlined-container-color: var(--dark-background);
-    }
-
-    .mat-mdc-fab {
-      &.mat-primary {
-        --mat-fab-icon-color: rgba(var(--dark-primary-text));
-        --mat-mdc-fab-color: rgba(var(--dark-primary-text));
-      }
-    }
-
-    .mat-mdc-paginator {
-      background-color: rgba(var(--palette-foreground-base-dark), 0.02);
-    }
-
-    .mat-mdc-slide-toggle {
-      .mdc-switch__track {
-        --mat-slide-toggle-selected-focus-track-color: rgba(
-          255,
-          255,
-          255,
-          0.12
-        );
-        --mat-slide-toggle-selected-hover-track-color: rgba(
-          255,
-          255,
-          255,
-          0.12
-        );
-        --mat-slide-toggle-selected-pressed-track-color: rgba(
-          255,
-          255,
-          255,
-          0.12
-        );
-        --mat-slide-toggle-selected-track-color: rgba(255, 255, 255, 0.12);
-      }
-    }
-
     .mdc-button {
       &.mat-accent,
       &.mat-primary {
         --mat-button-filled-label-text-color: rgba(var(--dark-primary-text));
-      }
-    }
-
-    .page {
-      &.has-tabs {
-        .mat-mdc-tab-nav-bar {
-          --mat-tab-inactive-label-text-color: rgba(var(--light-primary-text));
-        }
-
-        @media (min-width: 576px) {
-          .mat-mdc-tab-header {
-            background-color: rgba(var(--palette-foreground-base-dark), 0.02);
-          }
-        }
       }
     }
 
@@ -352,7 +303,6 @@ ion-icon {
 }
 
 ngx-skeleton-loader {
-  display: block;
   line-height: 0;
   outline: 0;
 
@@ -396,8 +346,14 @@ ngx-skeleton-loader {
   cursor: pointer;
 }
 
-.gf-pointer-events-none {
-  pointer-events: none;
+.gf-mobile-dialog {
+  .mat-mdc-dialog-surface {
+    padding-bottom: max(0px, env(safe-area-inset-bottom) - 1dvh);
+  }
+}
+
+.gf-promotion-badge {
+  background-color: var(--oc-orange-5);
 }
 
 .gf-spacer {
@@ -405,29 +361,18 @@ ngx-skeleton-loader {
 }
 
 .gf-table {
-  @include gf-table;
+  @include table.gf-table;
 }
 
 .gf-text-wrap-balance {
   text-wrap: balance;
 }
 
-.has-fab {
-  padding-bottom: 3rem !important;
-}
-
 .has-info-message {
-  .page.has-tabs {
+  // Restrict viewport height of tabbed views when the Live Demo or system announcements banner are displayed
+  .page:has(gf-page-tabs) {
     height: calc(100svh - 2 * var(--mat-toolbar-standard-height));
   }
-}
-
-.hidden {
-  visibility: hidden;
-}
-
-.line-height-1 {
-  line-height: 1;
 }
 
 .lead {
@@ -443,15 +388,7 @@ ngx-skeleton-loader {
 
 .mat-mdc-card {
   .mat-mdc-card-title {
-    --mat-card-title-text-line-height: 1.2;
-
     margin-bottom: 0.5rem;
-  }
-}
-
-.mat-mdc-checkbox {
-  label {
-    margin-bottom: 0;
   }
 }
 
@@ -459,21 +396,23 @@ ngx-skeleton-loader {
   .mdc-dialog__content {
     --mat-dialog-supporting-text-color: rgba(var(--dark-primary-text));
   }
+
+  @media (max-width: 575.98px) {
+    // Tabs fill the available width on mobile
+    .mat-mdc-tab-group {
+      .mat-mdc-tab {
+        flex-grow: 1;
+        min-width: unset;
+        padding: 0 0.5rem;
+      }
+    }
+  }
 }
 
 .mat-mdc-fab,
 .mat-mdc-unelevated-button {
   &.mat-primary {
     color: rgba(var(--light-primary-text)) !important;
-  }
-}
-
-.mat-mdc-fab {
-  color: var(--mat-mdc-fab-color, inherit) !important;
-
-  &.mat-primary {
-    --mat-fab-icon-color: rgba(var(--light-primary-text));
-    --mat-mdc-fab-color: rgba(var(--light-primary-text));
   }
 }
 
@@ -495,7 +434,7 @@ ngx-skeleton-loader {
   }
 
   .mat-mdc-menu-item {
-    &.font-weight-bold {
+    &.fw-bold {
       .mat-mdc-menu-item-text {
         --mat-menu-item-label-text-weight: 700;
       }
@@ -505,24 +444,6 @@ ngx-skeleton-loader {
       align-items: center;
       display: flex;
     }
-  }
-}
-
-.mat-mdc-paginator {
-  background-color: rgba(var(--palette-foreground-base-light), 0.02);
-
-  .mat-mdc-paginator-page-size,
-  .mat-mdc-paginator-page-size {
-    display: none;
-  }
-}
-
-.mat-mdc-slide-toggle {
-  .mdc-switch__track {
-    --mat-slide-toggle-selected-focus-track-color: rgba(0, 0, 0, 0.12);
-    --mat-slide-toggle-selected-hover-track-color: rgba(0, 0, 0, 0.12);
-    --mat-slide-toggle-selected-pressed-track-color: rgba(0, 0, 0, 0.12);
-    --mat-slide-toggle-selected-track-color: rgba(0, 0, 0, 0.12);
   }
 }
 
@@ -544,84 +465,31 @@ ngx-skeleton-loader {
 
 .mdc-dialog__title {
   padding: 9px 24px !important;
-}
 
-.no-height {
-  height: unset !important;
+  button[mat-icon-button] {
+    margin-right: -0.8125rem;
+  }
 }
 
 .no-min-width {
   min-width: unset !important;
 }
 
-.overflow-x-auto {
-  overflow-x: auto;
-}
-
 .page {
   display: flex;
-  flex-direction: column;
   overflow-y: auto;
   padding-bottom: env(safe-area-inset-bottom);
   padding-bottom: constant(safe-area-inset-bottom);
 
-  .fab-container {
-    bottom: 2rem;
-    position: fixed;
-    right: 2rem;
-    z-index: 999;
-  }
-
-  &:not(.has-tabs) {
-    @media (min-width: 576px) {
-      padding: 2rem 0;
-    }
-  }
-
-  &.has-tabs {
+  // Restrict viewport height and layout boundaries only when the page hosts tab navigation
+  &:has(gf-page-tabs) {
     height: calc(100svh - var(--mat-toolbar-standard-height));
+  }
 
-    .fab-container {
-      @media (max-width: 575.98px) {
-        bottom: 5rem;
-      }
-    }
-
-    .mat-mdc-tab-nav-bar {
-      --mat-tab-active-focus-indicator-color: transparent;
-      --mat-tab-active-hover-indicator-color: transparent;
-      --mat-tab-inactive-label-text-color: rgba(var(--dark-primary-text));
-      --mat-tab-active-indicator-color: transparent;
-    }
-
-    .mat-mdc-tab-nav-panel {
-      padding: 2rem 0;
-    }
-
-    @media (max-width: 575.98px) {
-      .mat-mdc-tab-link {
-        --mat-tab-container-height: 3rem;
-      }
-    }
-
+  // Apply vertical padding only to standalone or nested content views (tabs handle their own padding)
+  &:not(:has(gf-page-tabs)) {
     @media (min-width: 576px) {
-      flex-direction: row-reverse;
-
-      .mat-mdc-tab-header {
-        background-color: rgba(var(--palette-foreground-base), 0.02);
-        padding: 2rem 0;
-        width: 14rem;
-        --mat-tab-label-text-tracking: normal;
-        --mat-tab-container-height: 2rem;
-
-        .mat-mdc-tab-links {
-          flex-direction: column;
-
-          .mat-mdc-tab-link {
-            justify-content: flex-start;
-          }
-        }
-      }
+      padding: 2rem 0;
     }
   }
 }
@@ -632,14 +500,6 @@ ngx-skeleton-loader {
   .svgMap-tooltip-pointer {
     display: none;
   }
-}
-
-.text-decoration-underline {
-  text-decoration: underline !important;
-}
-
-.text-line-through {
-  text-decoration: line-through;
 }
 
 .with-placeholder-as-option {

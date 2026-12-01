@@ -1,68 +1,139 @@
+import { UserService } from '@ghostfolio/client/services/user/user.service';
 import {
   HEADER_KEY_SKIP_INTERCEPTOR,
   HEADER_KEY_TOKEN
 } from '@ghostfolio/common/config';
 import { DATE_FORMAT } from '@ghostfolio/common/helper';
 import {
+  AiServiceHealthResponse,
   DataProviderGhostfolioAssetProfileResponse,
   DataProviderGhostfolioStatusResponse,
   DividendsResponse,
   HistoricalResponse,
   LookupResponse,
+  MarketDataOfMarketsResponse,
   QuotesResponse
 } from '@ghostfolio/common/interfaces';
+import { hasPermission, permissions } from '@ghostfolio/common/permissions';
+import { GfFearAndGreedIndexComponent } from '@ghostfolio/ui/fear-and-greed-index';
 
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpHeaders,
+  HttpParams
+} from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
 import { format, startOfYear } from 'date-fns';
-import { map, Observable, Subject, takeUntil } from 'rxjs';
+import { isObject } from 'lodash-es';
+import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
+import { catchError, map, Observable, of, OperatorFunction } from 'rxjs';
+
+import { FetchFailure, FetchResult } from './interfaces/interfaces';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page' },
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    GfFearAndGreedIndexComponent,
+    MatCardModule,
+    NgxSkeletonLoaderModule
+  ],
   selector: 'gf-api-page',
   styleUrls: ['./api-page.scss'],
   templateUrl: './api-page.html'
 })
 export class GfApiPageComponent implements OnInit {
-  public assetProfile$: Observable<DataProviderGhostfolioAssetProfileResponse>;
-  public dividends$: Observable<DividendsResponse['dividends']>;
-  public historicalData$: Observable<HistoricalResponse['historicalData']>;
-  public isinLookupItems$: Observable<LookupResponse['items']>;
-  public lookupItems$: Observable<LookupResponse['items']>;
-  public quotes$: Observable<QuotesResponse['quotes']>;
-  public status$: Observable<DataProviderGhostfolioStatusResponse>;
+  protected aiServiceHealth$: Observable<FetchResult<AiServiceHealthResponse>>;
+  protected assetProfile$: Observable<
+    FetchResult<DataProviderGhostfolioAssetProfileResponse>
+  >;
+  protected dividends$: Observable<FetchResult<DividendsResponse['dividends']>>;
+  protected hasPermissionToAccessAdminControl: boolean;
+  protected historicalData$: Observable<
+    FetchResult<HistoricalResponse['historicalData']>
+  >;
+  protected isinLookupItems$: Observable<FetchResult<LookupResponse['items']>>;
+  protected lookupItems$: Observable<FetchResult<LookupResponse['items']>>;
+  protected marketDataOfMarkets$: Observable<
+    FetchResult<MarketDataOfMarketsResponse>
+  >;
+  protected quotes$: Observable<FetchResult<QuotesResponse['quotes']>>;
+  protected status$: Observable<
+    FetchResult<DataProviderGhostfolioStatusResponse>
+  >;
 
   private apiKey: string;
-  private unsubscribeSubject = new Subject<void>();
 
-  public constructor(private http: HttpClient) {}
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly http = inject(HttpClient);
+  private readonly userService = inject(UserService);
 
   public ngOnInit() {
-    this.apiKey = prompt($localize`Please enter your Ghostfolio API key:`);
+    this.apiKey =
+      prompt($localize`Please enter your Ghostfolio API key:`) ?? '';
 
+    this.userService.stateChanged
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((state) => {
+        this.hasPermissionToAccessAdminControl = hasPermission(
+          state?.user?.permissions,
+          permissions.accessAdminControl
+        );
+
+        this.changeDetectorRef.markForCheck();
+      });
+
+    this.aiServiceHealth$ = this.fetchAiServiceHealth();
     this.assetProfile$ = this.fetchAssetProfile({ symbol: 'AAPL' });
     this.dividends$ = this.fetchDividends({ symbol: 'KO' });
     this.historicalData$ = this.fetchHistoricalData({ symbol: 'AAPL' });
     this.isinLookupItems$ = this.fetchLookupItems({ query: 'US0378331005' });
     this.lookupItems$ = this.fetchLookupItems({ query: 'apple' });
+    this.marketDataOfMarkets$ = this.fetchMarketDataOfMarkets();
     this.quotes$ = this.fetchQuotes({ symbols: ['AAPL', 'VOO'] });
     this.status$ = this.fetchStatus();
   }
 
-  public ngOnDestroy() {
-    this.unsubscribeSubject.next();
-    this.unsubscribeSubject.complete();
+  protected isFetchFailure(value: unknown): value is FetchFailure {
+    return isObject(value) && value !== null && 'fetchError' in value;
+  }
+
+  private catchFetchFailure<T>(): OperatorFunction<T, T | FetchFailure> {
+    return catchError(({ error }: HttpErrorResponse) => {
+      const body = error as { message?: string; status?: string };
+      const status = body?.status ?? 'Error';
+      const fetchError = body?.message ? `${status}: ${body.message}` : status;
+
+      return of<FetchFailure>({ fetchError });
+    }) as OperatorFunction<T, T | FetchFailure>;
+  }
+
+  private fetchAiServiceHealth() {
+    return this.http
+      .get<AiServiceHealthResponse>('/api/v1/health/ai')
+      .pipe(this.catchFetchFailure(), takeUntilDestroyed(this.destroyRef));
   }
 
   private fetchAssetProfile({ symbol }: { symbol: string }) {
     return this.http
       .get<DataProviderGhostfolioAssetProfileResponse>(
-        `/api/v1/data-providers/ghostfolio/asset-profile/${symbol}`,
+        `/api/v1/data-providers/ghostfolio/asset-profile/${encodeURIComponent(symbol)}`,
         { headers: this.getHeaders() }
       )
-      .pipe(takeUntil(this.unsubscribeSubject));
+      .pipe(this.catchFetchFailure(), takeUntilDestroyed(this.destroyRef));
   }
 
   private fetchDividends({ symbol }: { symbol: string }) {
@@ -72,7 +143,7 @@ export class GfApiPageComponent implements OnInit {
 
     return this.http
       .get<DividendsResponse>(
-        `/api/v2/data-providers/ghostfolio/dividends/${symbol}`,
+        `/api/v2/data-providers/ghostfolio/dividends/${encodeURIComponent(symbol)}`,
         {
           params,
           headers: this.getHeaders()
@@ -82,7 +153,8 @@ export class GfApiPageComponent implements OnInit {
         map(({ dividends }) => {
           return dividends;
         }),
-        takeUntil(this.unsubscribeSubject)
+        this.catchFetchFailure(),
+        takeUntilDestroyed(this.destroyRef)
       );
   }
 
@@ -93,7 +165,7 @@ export class GfApiPageComponent implements OnInit {
 
     return this.http
       .get<HistoricalResponse>(
-        `/api/v2/data-providers/ghostfolio/historical/${symbol}`,
+        `/api/v2/data-providers/ghostfolio/historical/${encodeURIComponent(symbol)}`,
         {
           params,
           headers: this.getHeaders()
@@ -103,7 +175,8 @@ export class GfApiPageComponent implements OnInit {
         map(({ historicalData }) => {
           return historicalData;
         }),
-        takeUntil(this.unsubscribeSubject)
+        this.catchFetchFailure(),
+        takeUntilDestroyed(this.destroyRef)
       );
   }
 
@@ -129,8 +202,18 @@ export class GfApiPageComponent implements OnInit {
         map(({ items }) => {
           return items;
         }),
-        takeUntil(this.unsubscribeSubject)
+        this.catchFetchFailure(),
+        takeUntilDestroyed(this.destroyRef)
       );
+  }
+
+  private fetchMarketDataOfMarkets() {
+    return this.http
+      .get<MarketDataOfMarketsResponse>(
+        '/api/v1/data-providers/ghostfolio/markets',
+        { headers: this.getHeaders() }
+      )
+      .pipe(this.catchFetchFailure(), takeUntilDestroyed(this.destroyRef));
   }
 
   private fetchQuotes({ symbols }: { symbols: string[] }) {
@@ -145,7 +228,8 @@ export class GfApiPageComponent implements OnInit {
         map(({ quotes }) => {
           return quotes;
         }),
-        takeUntil(this.unsubscribeSubject)
+        this.catchFetchFailure(),
+        takeUntilDestroyed(this.destroyRef)
       );
   }
 
@@ -155,7 +239,7 @@ export class GfApiPageComponent implements OnInit {
         '/api/v2/data-providers/ghostfolio/status',
         { headers: this.getHeaders() }
       )
-      .pipe(takeUntil(this.unsubscribeSubject));
+      .pipe(this.catchFetchFailure(), takeUntilDestroyed(this.destroyRef));
   }
 
   private getHeaders() {

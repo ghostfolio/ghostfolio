@@ -1,3 +1,10 @@
+import type {
+  ProductCategory,
+  ProductPlatform,
+  SectorName
+} from '@ghostfolio/common/types';
+import { RequestClient } from '@ghostfolio/prisma/enums';
+
 import '@angular/localize/init';
 
 const locales = {
@@ -11,8 +18,8 @@ const locales = {
   CLOSE: $localize`Close`,
   DATA_IMPORT_AND_EXPORT_TOOLTIP_BASIC: $localize`Switch to Ghostfolio Premium or Ghostfolio Open Source easily`,
   DATA_IMPORT_AND_EXPORT_TOOLTIP_OSS: $localize`Switch to Ghostfolio Premium easily`,
-  DATA_IMPORT_AND_EXPORT_TOOLTIP_PREMIUM: $localize`Switch to Ghostfolio Open Source or Ghostfolio Basic easily`,
   DATA_SOURCE: $localize`Data Source`,
+  DRAFT: $localize`Draft`,
   EMERGENCY_FUND: $localize`Emergency Fund`,
   EXCLUDE_FROM_ANALYSIS: $localize`Exclude from Analysis`,
   Global: $localize`Global`,
@@ -20,6 +27,7 @@ const locales = {
   HIGHER_RISK: $localize`Higher Risk`,
   IMPORT_ACTIVITY_ERROR_IS_DUPLICATE: $localize`This activity already exists.`,
   LOWER_RISK: $localize`Lower Risk`,
+  MANUAL: $localize`Manual`,
   MONTH: $localize`Month`,
   MONTHS: $localize`Months`,
   OTHER: $localize`Other`,
@@ -43,23 +51,24 @@ const locales = {
   VALUABLE: $localize`Valuable`,
 
   // AssetClass (enum)
-  ALTERNATIVE_INVESTMENT: $localize`Alternative Investment`,
-  COMMODITY: $localize`Commodity`,
-  EQUITY: $localize`Equity`,
-  FIXED_INCOME: $localize`Fixed Income`,
-  LIQUIDITY: $localize`Liquidity`,
-  REAL_ESTATE: $localize`Real Estate`,
+  ALTERNATIVE_INVESTMENT: $localize`:@@assetClass.ALTERNATIVE_INVESTMENT:Alternative Investment`,
+  COMMODITY: $localize`:@@assetClass.COMMODITY:Commodity`,
+  EQUITY: $localize`:@@assetClass.EQUITY:Equity`,
+  FIXED_INCOME: $localize`:@@assetClass.FIXED_INCOME:Fixed Income`,
+  LIQUIDITY: $localize`:@@assetClass.LIQUIDITY:Liquidity`,
+  REAL_ESTATE: $localize`:@@assetClass.REAL_ESTATE:Real Estate`,
 
   // AssetSubClass (enum)
-  BOND: $localize`Bond`,
-  CASH: $localize`Cash`,
-  COLLECTIBLE: $localize`Collectible`,
-  CRYPTOCURRENCY: $localize`Cryptocurrency`,
-  ETF: $localize`ETF`,
-  MUTUALFUND: $localize`Mutual Fund`,
-  PRECIOUS_METAL: $localize`Precious Metal`,
-  PRIVATE_EQUITY: $localize`Private Equity`,
-  STOCK: $localize`Stock`,
+  BOND: $localize`:@@assetSubClass.BOND:Bond`,
+  CASH: $localize`:@@assetSubClass.CASH:Cash`,
+  COLLECTIBLE: $localize`:@@assetSubClass.COLLECTIBLE:Collectible`,
+  CRYPTOCURRENCY: $localize`:@@assetSubClass.CRYPTOCURRENCY:Cryptocurrency`,
+  ETF: $localize`:@@assetSubClass.ETF:ETF`,
+  LOAN: $localize`:@@assetSubClass.LOAN:Loan`,
+  MUTUALFUND: $localize`:@@assetSubClass.MUTUALFUND:Mutual Fund`,
+  PRECIOUS_METAL: $localize`:@@assetSubClass.PRECIOUS_METAL:Precious Metal`,
+  PRIVATE_EQUITY: $localize`:@@assetSubClass.PRIVATE_EQUITY:Private Equity`,
+  STOCK: $localize`:@@assetSubClass.STOCK:Stock`,
 
   // Benchmark
   ALL_TIME_HIGH: 'All time high',
@@ -73,42 +82,58 @@ const locales = {
   Oceania: $localize`Oceania`,
   'South America': $localize`South America`,
 
-  // Countries
-  Armenia: $localize`Armenia`,
-  Argentina: $localize`Argentina`,
-  Australia: $localize`Australia`,
-  Austria: $localize`Austria`,
-  Belgium: $localize`Belgium`,
-  'British Virgin Islands': $localize`British Virgin Islands`,
-  Bulgaria: $localize`Bulgaria`,
-  Canada: $localize`Canada`,
-  'Czech Republic': $localize`Czech Republic`,
-  Finland: $localize`Finland`,
-  France: $localize`France`,
-  Germany: $localize`Germany`,
-  India: $localize`India`,
-  Indonesia: $localize`Indonesia`,
-  Italy: $localize`Italy`,
-  Japan: $localize`Japan`,
-  Netherlands: $localize`Netherlands`,
-  'New Zealand': $localize`New Zealand`,
-  Poland: $localize`Poland`,
-  Romania: $localize`Romania`,
-  Singapore: $localize`Singapore`,
-  'South Africa': $localize`South Africa`,
-  Switzerland: $localize`Switzerland`,
-  Thailand: $localize`Thailand`,
-  Ukraine: $localize`Ukraine`,
-  'United Kingdom': $localize`United Kingdom`,
-  'United States': $localize`United States`,
-
   // Fear and Greed Index
   EXTREME_FEAR: $localize`Extreme Fear`,
   EXTREME_GREED: $localize`Extreme Greed`,
   FEAR: $localize`Fear`,
   GREED: $localize`Greed`,
-  NEUTRAL: $localize`Neutral`
-};
+  NEUTRAL: $localize`Neutral`,
+  UNKNOWN: $localize`Unknown`,
+
+  // Sectors
+  'Basic Materials': $localize`Basic Materials`,
+  'Communication Services': $localize`Communication Services`,
+  'Consumer Cyclical': $localize`Consumer Cyclical`,
+  'Consumer Defensive': $localize`Consumer Defensive`,
+  Energy: $localize`Energy`,
+  'Financial Services': $localize`Financial Services`,
+  Healthcare: $localize`Healthcare`,
+  Industrials: $localize`Industrials`,
+  Other: $localize`Other`,
+  'Real Estate': $localize`Real Estate`,
+  Technology: $localize`Technology`,
+  Utilities: $localize`Utilities`,
+
+  // Product categories (CRYPTOCURRENCY is defined above under AssetSubClass)
+  BUDGETING: $localize`Budgeting`,
+  DIVIDEND_TRACKING: $localize`Dividend Tracking`,
+  ETF_TRACKING: $localize`ETF Tracking`,
+  FAMILY_OFFICE: $localize`Family Office`,
+  FINANCIAL_ADVISOR: $localize`Financial Advisor`,
+  FINANCIAL_PLANNING: $localize`Financial Planning`,
+  INVESTMENT_RESEARCH: $localize`Investment Research`,
+  NET_WORTH_TRACKING: $localize`Net Worth Tracking`,
+  STOCK_TRACKING: $localize`Stock Tracking`,
+  TAX_REPORTING: $localize`Tax Reporting`,
+  WEALTH_MANAGEMENT: $localize`Wealth Management`,
+
+  // Product platforms
+  ANDROID: 'Android',
+  IOS: 'iOS',
+  LINUX: 'Linux',
+  MACOS: 'macOS',
+  WEB: $localize`Web`,
+  WINDOWS: 'Windows',
+
+  // Request clients (WEB is defined above under Product platforms)
+  API: 'API',
+  MCP: 'MCP',
+  SELF_HOSTING: $localize`Self-Hosting`
+} satisfies Record<ProductCategory, string> &
+  Record<ProductPlatform, string> &
+  Record<RequestClient, string> &
+  Record<SectorName, string> &
+  Record<string, string>;
 
 export function translate(aKey: string): string {
   return locales[aKey] ?? aKey;

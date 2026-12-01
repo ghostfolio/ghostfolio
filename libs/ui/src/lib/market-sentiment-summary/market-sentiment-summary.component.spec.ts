@@ -1,6 +1,7 @@
 import { MarketSentiment } from '@ghostfolio/common/interfaces';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import '@angular/localize/init';
 
 import { GfMarketSentimentSummaryComponent } from './market-sentiment-summary.component';
 
@@ -43,10 +44,6 @@ describe('GfMarketSentimentSummaryComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should render the summary metrics', () => {
     const textContent = fixture.nativeElement.textContent;
 
@@ -67,5 +64,25 @@ describe('GfMarketSentimentSummaryComponent', () => {
     expect(textContent).toContain('Reddit');
     expect(textContent).toContain('X');
     expect(textContent).toContain('Mentions: 120');
+  });
+
+  it('renders missing metrics as unavailable, not zero or stable', () => {
+    fixture.componentRef.setInput('marketSentiment', {
+      coverage: 1,
+      sourceMetrics: [{ source: 'REDDIT', activityCount: 12 }]
+    });
+    fixture.componentRef.setInput('showSources', true);
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text.match(/N\/A/g)).toHaveLength(6);
+    expect(text).not.toContain('stable');
+    expect(text).not.toContain('0.0');
+    expect(text).toContain('Mentions: 12');
+  });
+
+  it('renders no summary when the overlay is absent', () => {
+    fixture.componentRef.setInput('marketSentiment', undefined);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent.trim()).toBe('');
   });
 });

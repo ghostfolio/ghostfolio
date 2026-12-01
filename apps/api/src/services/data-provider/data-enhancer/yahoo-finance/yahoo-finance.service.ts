@@ -1,12 +1,14 @@
+import { getCountryCodeByName } from '@ghostfolio/api/helper/country.helper';
+import { getSectorName } from '@ghostfolio/api/helper/sector.helper';
 import { CryptocurrencyService } from '@ghostfolio/api/services/cryptocurrency/cryptocurrency.service';
 import { AssetProfileDelistedError } from '@ghostfolio/api/services/data-provider/errors/asset-profile-delisted.error';
 import { DataEnhancerInterface } from '@ghostfolio/api/services/data-provider/interfaces/data-enhancer.interface';
 import {
   DEFAULT_CURRENCY,
-  REPLACE_NAME_PARTS,
-  UNKNOWN_KEY
+  REPLACE_NAME_PARTS
 } from '@ghostfolio/common/config';
-import { isCurrency } from '@ghostfolio/common/helper';
+import { isCurrencySymbol } from '@ghostfolio/common/helper';
+import { SectorName } from '@ghostfolio/common/types';
 
 import { Injectable, Logger } from '@nestjs/common';
 import {
@@ -17,12 +19,33 @@ import {
   SymbolProfile
 } from '@prisma/client';
 import { isISIN } from 'class-validator';
-import { countries } from 'countries-list';
 import YahooFinance from 'yahoo-finance2';
-import type { Price } from 'yahoo-finance2/esm/src/modules/quoteSummary-iface';
+import type { Price } from 'yahoo-finance2/modules/quoteSummary-iface';
 
 @Injectable()
 export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
+  private static countriesMapping = {
+    'Czech Republic': 'CZ',
+    Macau: 'MO',
+    Turkey: 'TR'
+  };
+
+  private static sectorsMapping: Record<string, SectorName> = {
+    basic_materials: 'Basic Materials',
+    communication_services: 'Communication Services',
+    consumer_cyclical: 'Consumer Cyclical',
+    consumer_defensive: 'Consumer Defensive',
+    energy: 'Energy',
+    financial_services: 'Financial Services',
+    healthcare: 'Healthcare',
+    industrials: 'Industrials',
+    realestate: 'Real Estate',
+    technology: 'Technology',
+    utilities: 'Utilities'
+  };
+
+  private readonly logger = new Logger(YahooFinanceDataEnhancerService.name);
+
   private readonly yahooFinance = new YahooFinance({
     suppressNotices: ['yahooSurvey']
   });
@@ -56,31 +79,21 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
    *                  DOGEUSD -> DOGE-USD
    */
   public convertToYahooFinanceSymbol(aSymbol: string) {
-    if (
-      aSymbol.includes(DEFAULT_CURRENCY) &&
-      aSymbol.length > DEFAULT_CURRENCY.length
+    if (isCurrencySymbol(aSymbol)) {
+      return `${aSymbol}=X`;
+    } else if (
+      this.cryptocurrencyService.isCryptocurrency(
+        aSymbol.replace(new RegExp(`-${DEFAULT_CURRENCY}$`), DEFAULT_CURRENCY)
+      )
     ) {
-      if (
-        isCurrency(
-          aSymbol.substring(0, aSymbol.length - DEFAULT_CURRENCY.length)
-        ) &&
-        isCurrency(aSymbol.substring(aSymbol.length - DEFAULT_CURRENCY.length))
-      ) {
-        return `${aSymbol}=X`;
-      } else if (
-        this.cryptocurrencyService.isCryptocurrency(
-          aSymbol.replace(new RegExp(`-${DEFAULT_CURRENCY}$`), DEFAULT_CURRENCY)
-        )
-      ) {
-        // Add a dash before the last three characters
-        // BTCUSD  -> BTC-USD
-        // DOGEUSD -> DOGE-USD
-        // SOL1USD -> SOL1-USD
-        return aSymbol.replace(
-          new RegExp(`-?${DEFAULT_CURRENCY}$`),
-          `-${DEFAULT_CURRENCY}`
-        );
-      }
+      // Add a dash before the last three characters
+      // BTCUSD  -> BTC-USD
+      // DOGEUSD -> DOGE-USD
+      // SOL1USD -> SOL1-USD
+      return aSymbol.replace(
+        new RegExp(`-?${DEFAULT_CURRENCY}$`),
+        `-${DEFAULT_CURRENCY}`
+      );
     }
 
     return aSymbol;
@@ -94,36 +107,49 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
     response: Partial<SymbolProfile>;
     symbol: string;
   }): Promise<Partial<SymbolProfile>> {
-    if (response.dataSource !== 'YAHOO' && !response.isin) {
+    const { isin } = response;
+
+    if (response.dataSource !== 'YAHOO' && !isin) {
       return response;
     }
 
     try {
-      let yahooSymbol: string;
+      let yahooSymbol: string | undefined;
 
       if (response.dataSource === 'YAHOO') {
         yahooSymbol = symbol;
-      } else {
-        const { quotes } = await this.yahooFinance.search(response.isin);
-        yahooSymbol = quotes[0].symbol as string;
+      } else if (isin) {
+        const { quotes } = await this.yahooFinance.search(isin);
+        const firstQuote = quotes?.[0];
+
+        if (firstQuote?.isYahooFinance) {
+          yahooSymbol = firstQuote.symbol;
+        }
       }
 
-      const { countries, sectors, url } =
-        await this.getAssetProfile(yahooSymbol);
-
-      if ((countries as unknown as Prisma.JsonArray)?.length > 0) {
-        response.countries = countries;
+      if (!yahooSymbol) {
+        return response;
       }
 
-      if ((sectors as unknown as Prisma.JsonArray)?.length > 0) {
-        response.sectors = sectors;
-      }
+      const assetProfile = await this.getAssetProfile(yahooSymbol);
 
-      if (url) {
-        response.url = url;
+      if (assetProfile) {
+        const { countries, sectors, url } = assetProfile;
+
+        if ((countries as unknown as Prisma.JsonArray)?.length > 0) {
+          response.countries = countries;
+        }
+
+        if ((sectors as unknown as Prisma.JsonArray)?.length > 0) {
+          response.sectors = sectors;
+        }
+
+        if (url) {
+          response.url = url;
+        }
       }
     } catch (error) {
-      Logger.error(error, 'YahooFinanceDataEnhancerService');
+      this.logger.error(error.message);
     }
 
     return response;
@@ -162,8 +188,8 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
 
   public async getAssetProfile(
     aSymbol: string
-  ): Promise<Partial<SymbolProfile>> {
-    let response: Partial<SymbolProfile> = {};
+  ): Promise<Partial<SymbolProfile> | undefined> {
+    let response: Partial<SymbolProfile> | undefined = {};
 
     try {
       let symbol = aSymbol;
@@ -186,6 +212,10 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
         modules: ['price', 'summaryProfile', 'topHoldings']
       });
 
+      if (!assetProfile?.price?.symbol) {
+        throw new Error(`No price data found for ${symbol}`);
+      }
+
       const { assetClass, assetSubClass } = this.parseAssetClass({
         quoteType: assetProfile.price.quoteType,
         shortName: assetProfile.price.shortName
@@ -205,7 +235,7 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
         assetProfile.price.symbol
       );
 
-      if (['ETF', 'MUTUALFUND'].includes(assetSubClass)) {
+      if (assetSubClass === 'ETF' || assetSubClass === 'MUTUALFUND') {
         response.holdings =
           assetProfile.topHoldings?.holdings
             ?.filter(({ holdingName }) => {
@@ -218,31 +248,36 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
               };
             }) ?? [];
 
-        response.sectors = (
-          assetProfile.topHoldings?.sectorWeightings ?? []
-        ).flatMap((sectorWeighting) => {
-          return Object.entries(sectorWeighting).map(([sector, weight]) => {
-            return {
-              name: this.parseSector(sector),
-              weight: weight as number
-            };
+        response.sectors = (assetProfile.topHoldings?.sectorWeightings ?? [])
+          .flatMap((sectorWeighting) => {
+            return Object.entries(sectorWeighting).map(([sector, weight]) => {
+              return {
+                name: getSectorName({
+                  aliases: YahooFinanceDataEnhancerService.sectorsMapping,
+                  name: sector
+                }),
+                weight: weight as number
+              };
+            });
+          })
+          .filter(({ weight }) => {
+            return weight > 0;
           });
-        });
       } else if (
         assetSubClass === 'STOCK' &&
         assetProfile.summaryProfile?.country
       ) {
         // Add country if asset is stock and country available
 
-        try {
-          const [code] = Object.entries(countries).find(([, country]) => {
-            return country.name === assetProfile.summaryProfile?.country;
-          });
+        const code = getCountryCodeByName({
+          aliases: YahooFinanceDataEnhancerService.countriesMapping,
+          dataSource: this.getName(),
+          name: assetProfile.summaryProfile.country
+        });
 
-          if (code) {
-            response.countries = [{ code, weight: 1 }];
-          }
-        } catch {}
+        if (code) {
+          response.countries = [{ code, weight: 1 }];
+        }
 
         if (assetProfile.summaryProfile?.sector) {
           response.sectors = [
@@ -264,7 +299,7 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
           `No data found, ${aSymbol} (${this.getName()}) may be delisted`
         );
       } else {
-        Logger.error(error, 'YahooFinanceService');
+        this.logger.error(error.message);
       }
     }
 
@@ -283,14 +318,14 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
     quoteType,
     shortName
   }: {
-    quoteType: string;
-    shortName: string;
+    quoteType?: string;
+    shortName?: string | null;
   }): {
-    assetClass: AssetClass;
-    assetSubClass: AssetSubClass;
+    assetClass: AssetClass | undefined;
+    assetSubClass: AssetSubClass | undefined;
   } {
-    let assetClass: AssetClass;
-    let assetSubClass: AssetSubClass;
+    let assetClass: AssetClass | undefined;
+    let assetSubClass: AssetSubClass | undefined;
 
     switch (quoteType?.toLowerCase()) {
       case 'cryptocurrency':
@@ -326,47 +361,5 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
     }
 
     return { assetClass, assetSubClass };
-  }
-
-  private parseSector(aString: string) {
-    let sector = UNKNOWN_KEY;
-
-    switch (aString) {
-      case 'basic_materials':
-        sector = 'Basic Materials';
-        break;
-      case 'communication_services':
-        sector = 'Communication Services';
-        break;
-      case 'consumer_cyclical':
-        sector = 'Consumer Cyclical';
-        break;
-      case 'consumer_defensive':
-        sector = 'Consumer Staples';
-        break;
-      case 'energy':
-        sector = 'Energy';
-        break;
-      case 'financial_services':
-        sector = 'Financial Services';
-        break;
-      case 'healthcare':
-        sector = 'Healthcare';
-        break;
-      case 'industrials':
-        sector = 'Industrials';
-        break;
-      case 'realestate':
-        sector = 'Real Estate';
-        break;
-      case 'technology':
-        sector = 'Technology';
-        break;
-      case 'utilities':
-        sector = 'Utilities';
-        break;
-    }
-
-    return sector;
   }
 }

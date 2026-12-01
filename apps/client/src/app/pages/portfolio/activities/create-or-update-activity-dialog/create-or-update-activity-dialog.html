@@ -15,13 +15,13 @@
         <mat-label i18n>Type</mat-label>
         <mat-select formControlName="type">
           <mat-select-trigger>{{
-            typesTranslationMap[activityForm.get('type').value]
+            typesTranslationMap[activityForm.get('type')?.value]
           }}</mat-select-trigger>
           <mat-option value="BUY">
             <span
               ><b>{{ typesTranslationMap['BUY'] }}</b></span
             >
-            <small class="d-block line-height-1 text-muted text-nowrap" i18n
+            <small class="d-block lh-1 text-body-secondary text-nowrap" i18n
               >Stocks, ETFs, bonds, cryptocurrencies, commodities</small
             >
           </mat-option>
@@ -29,7 +29,7 @@
             <span
               ><b>{{ typesTranslationMap['FEE'] }}</b></span
             >
-            <small class="d-block line-height-1 text-muted text-nowrap" i18n
+            <small class="d-block lh-1 text-body-secondary text-nowrap" i18n
               >One-time fee, annual account fees</small
             >
           </mat-option>
@@ -37,7 +37,7 @@
             <span
               ><b>{{ typesTranslationMap['DIVIDEND'] }}</b></span
             >
-            <small class="d-block line-height-1 text-muted text-nowrap" i18n
+            <small class="d-block lh-1 text-body-secondary text-nowrap" i18n
               >Distribution of corporate earnings</small
             >
           </mat-option>
@@ -45,7 +45,7 @@
             <span
               ><b>{{ typesTranslationMap['INTEREST'] }}</b></span
             >
-            <small class="d-block line-height-1 text-muted text-nowrap" i18n
+            <small class="d-block lh-1 text-body-secondary text-nowrap" i18n
               >Revenue for lending out money</small
             >
           </mat-option>
@@ -53,7 +53,7 @@
             <span
               ><b>{{ typesTranslationMap['LIABILITY'] }}</b></span
             >
-            <small class="d-block line-height-1 text-muted text-nowrap" i18n
+            <small class="d-block lh-1 text-body-secondary text-nowrap" i18n
               >Mortgages, personal loans, credit cards</small
             >
           </mat-option>
@@ -61,7 +61,7 @@
             <span
               ><b>{{ typesTranslationMap['SELL'] }}</b></span
             >
-            <small class="d-block line-height-1 text-muted text-nowrap" i18n
+            <small class="d-block lh-1 text-body-secondary text-nowrap" i18n
               >Stocks, ETFs, bonds, cryptocurrencies, commodities</small
             >
           </mat-option>
@@ -69,52 +69,33 @@
             <span
               ><b>{{ typesTranslationMap['VALUABLE'] }}</b></span
             >
-            <small class="d-block line-height-1 text-muted text-nowrap" i18n
+            <small class="d-block lh-1 text-body-secondary text-nowrap" i18n
               >Luxury items, real estate, private companies</small
             >
           </mat-option>
         </mat-select>
       </mat-form-field>
     </div>
-    <div [ngClass]="{ 'mb-3': mode === 'update' }">
-      <mat-form-field
-        appearance="outline"
-        class="w-100"
-        [ngClass]="{ 'mb-1 without-hint': mode === 'create' }"
-      >
-        <mat-label i18n>Account</mat-label>
-        <mat-select formControlName="accountId">
-          <mat-option [value]="null" />
-
-          @for (account of data.accounts; track account) {
-            <mat-option [value]="account.id">
-              <div class="d-flex">
-                @if (account.platform?.url) {
-                  <gf-entity-logo
-                    class="mr-1"
-                    [tooltip]="account.platform?.name"
-                    [url]="account.platform?.url"
-                  />
-                }
-                <span>{{ account.name }}</span>
-              </div>
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+    <div [class.mb-3]="mode === 'update'">
+      <gf-account-selector
+        formControlName="accountId"
+        [accounts]="data.accounts"
+        [class.mb-1]="mode === 'create'"
+        [hasHint]="mode !== 'create'"
+        [hasNullOption]="true"
+        [label]="labelAccount"
+      />
     </div>
-    <div class="mb-3" [ngClass]="{ 'd-none': mode === 'update' }">
+    <div class="mb-3" [class.d-none]="mode === 'update'">
       <mat-checkbox color="primary" formControlName="updateAccountBalance" i18n
         >Update Cash Balance</mat-checkbox
       >
     </div>
     <div
       class="mb-3"
-      [ngClass]="{
-        'd-none': !activityForm
-          .get('searchSymbol')
-          .hasValidator(Validators.required)
-      }"
+      [class.d-none]="
+        !activityForm.get('searchSymbol')?.hasValidator(Validators.required)
+      "
     >
       <mat-form-field appearance="outline" class="w-100">
         <mat-label i18n>Name, symbol or ISIN</mat-label>
@@ -127,9 +108,9 @@
     </div>
     <div
       class="mb-3"
-      [ngClass]="{
-        'd-none': !activityForm.get('name').hasValidator(Validators.required)
-      }"
+      [class.d-none]="
+        !activityForm.get('name')?.hasValidator(Validators.required)
+      "
     >
       <mat-form-field appearance="outline" class="w-100">
         <mat-label i18n>Name</mat-label>
@@ -161,25 +142,24 @@
           [matDatepicker]="date"
           [matDatepickerFilter]="dateFilter"
         />
-        <mat-datepicker-toggle class="mr-2" matSuffix [for]="date">
+        <mat-datepicker-toggle class="me-2" matSuffix [for]="date">
           <ion-icon
-            class="text-muted"
+            class="text-body-secondary"
             matDatepickerToggleIcon
             name="calendar-clear-outline"
           />
         </mat-datepicker-toggle>
-        <mat-datepicker #date disabled="false" />
+        <mat-datepicker #date />
       </mat-form-field>
     </div>
     <div
       class="mb-3"
-      [ngClass]="{
-        'd-none':
-          activityForm.get('type')?.value === 'FEE' ||
-          activityForm.get('type')?.value === 'INTEREST' ||
-          activityForm.get('type')?.value === 'ITEM' ||
-          activityForm.get('type')?.value === 'LIABILITY'
-      }"
+      [class.d-none]="
+        activityForm.get('type')?.value === 'FEE' ||
+        activityForm.get('type')?.value === 'INTEREST' ||
+        activityForm.get('type')?.value === 'LIABILITY' ||
+        activityForm.get('type')?.value === 'VALUABLE'
+      "
     >
       <mat-form-field appearance="outline" class="w-100">
         <mat-label i18n>Quantity</mat-label>
@@ -188,7 +168,7 @@
     </div>
     <div
       class="mb-3"
-      [ngClass]="{ 'd-none': activityForm.get('type')?.value === 'FEE' }"
+      [class.d-none]="activityForm.get('type')?.value === 'FEE'"
     >
       <div class="align-items-start d-flex">
         <mat-form-field appearance="outline" class="w-100">
@@ -200,10 +180,10 @@
               @case ('INTEREST') {
                 <ng-container i18n>Value</ng-container>
               }
-              @case ('ITEM') {
+              @case ('LIABILITY') {
                 <ng-container i18n>Value</ng-container>
               }
-              @case ('LIABILITY') {
+              @case ('VALUABLE') {
                 <ng-container i18n>Value</ng-container>
               }
               @default {
@@ -213,9 +193,9 @@
           </mat-label>
           <input formControlName="unitPrice" matInput type="number" />
           <div
-            class="ml-2"
+            class="ms-2"
             matTextSuffix
-            [ngClass]="{ 'd-none': !activityForm.get('currency')?.value }"
+            [class.d-none]="!activityForm.get('currency')?.value"
           >
             <mat-select formControlName="currencyOfUnitPrice">
               @for (currency of currencies; track currency) {
@@ -228,41 +208,42 @@
         </mat-form-field>
         @if (
           currencyOfAssetProfile ===
-            activityForm.get('currencyOfUnitPrice').value &&
+            activityForm.get('currencyOfUnitPrice')?.value &&
           currentMarketPrice &&
+          data.activity.type &&
           ['BUY', 'SELL'].includes(data.activity.type) &&
           isToday(activityForm.get('date')?.value)
         ) {
           <button
-            class="ml-2 mt-1 no-min-width"
+            class="ms-2 mt-1 no-min-width"
+            i18n-title
             mat-button
             title="Apply current market price"
             type="button"
             (click)="applyCurrentMarketPrice()"
           >
-            <ion-icon class="text-muted" name="refresh-outline" />
+            <ion-icon class="text-body-secondary" name="refresh-outline" />
           </button>
         }
       </div>
     </div>
     <div
       class="mb-3"
-      [ngClass]="{
-        'd-none':
-          activityForm.get('type')?.value === 'INTEREST' ||
-          activityForm.get('type')?.value === 'ITEM' ||
-          activityForm.get('type')?.value === 'LIABILITY'
-      }"
+      [class.d-none]="
+        activityForm.get('type')?.value === 'INTEREST' ||
+        activityForm.get('type')?.value === 'LIABILITY' ||
+        activityForm.get('type')?.value === 'VALUABLE'
+      "
     >
       <mat-form-field appearance="outline" class="w-100">
         <mat-label i18n>Fee</mat-label>
         <input formControlName="fee" matInput type="number" />
         <div
-          class="ml-2"
+          class="ms-2"
           matTextSuffix
-          [ngClass]="{ 'd-none': !activityForm.get('currency')?.value }"
+          [class.d-none]="!activityForm.get('currency')?.value"
         >
-          {{ activityForm.get('currencyOfUnitPrice').value }}
+          {{ activityForm.get('currencyOfUnitPrice')?.value }}
         </div>
       </mat-form-field>
     </div>
@@ -274,13 +255,14 @@
           cdkTextareaAutosize
           formControlName="comment"
           matInput
+          [maxlength]="COMMENT_MAXIMUM_LENGTH"
           (keyup.enter)="$event.stopPropagation()"
         ></textarea>
       </mat-form-field>
     </div>
     <div
       class="mb-3"
-      [ngClass]="{ 'd-none': activityForm.get('type')?.value !== 'ITEM' }"
+      [class.d-none]="activityForm.get('type')?.value !== 'VALUABLE'"
     >
       <mat-form-field appearance="outline" class="w-100">
         <mat-label i18n>Asset Class</mat-label>
@@ -299,7 +281,7 @@
     </div>
     <div
       class="mb-3"
-      [ngClass]="{ 'd-none': activityForm.get('type')?.value !== 'ITEM' }"
+      [class.d-none]="activityForm.get('type')?.value !== 'VALUABLE'"
     >
       <mat-form-field appearance="outline" class="w-100">
         <mat-label i18n>Asset Sub Class</mat-label>
@@ -328,7 +310,7 @@
     <gf-value
       class="flex-grow-1"
       [isCurrency]="true"
-      [locale]="data.user?.settings?.locale"
+      [locale]="data.user?.settings?.locale ?? DEFAULT_LOCALE"
       [unit]="
         activityForm.get('currencyOfUnitPrice')?.value ??
         data.user?.settings?.baseCurrency

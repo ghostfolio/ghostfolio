@@ -1,6 +1,5 @@
-import { ToggleOption } from '@ghostfolio/common/interfaces';
+import { ToggleOption } from '@ghostfolio/common/types';
 
-import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,21 +9,24 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
+import { IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, MatRadioModule, ReactiveFormsModule],
+  imports: [IonIcon, MatRadioModule, ReactiveFormsModule],
   selector: 'gf-toggle',
   styleUrls: ['./toggle.component.scss'],
   templateUrl: './toggle.component.html'
 })
-export class GfToggleComponent {
-  public readonly defaultValue = input.required<string>();
+export class GfToggleComponent<T extends string = string> {
+  public readonly defaultValue = input.required<T>();
+  public readonly isDisabled = input<boolean>(false);
   public readonly isLoading = input<boolean>(false);
-  public readonly options = input<ToggleOption[]>([]);
+  public readonly options = input<ToggleOption<T>[]>([]);
 
-  protected readonly optionFormControl = new FormControl<string | null>(null);
-  protected readonly valueChange = output<Pick<ToggleOption, 'value'>>();
+  public readonly valueChange = output<Pick<ToggleOption<T>, 'value'>>();
+
+  protected readonly optionFormControl = new FormControl<T | null>(null);
 
   public constructor() {
     effect(() => {

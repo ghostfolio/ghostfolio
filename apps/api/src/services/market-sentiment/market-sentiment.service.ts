@@ -1,7 +1,7 @@
-import { RedisCacheService } from '@ghostfolio/api/app/redis-cache/redis-cache.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import {
-  EnhancedSymbolProfile,
+  EnhancedAssetProfile,
   MarketSentiment,
   MarketSentimentAlignment,
   MarketSentimentSource,
@@ -10,30 +10,27 @@ import {
 } from '@ghostfolio/common/interfaces';
 
 import { Injectable, Logger } from '@nestjs/common';
-import { AssetClass, DataSource } from '@prisma/client';
+import { AssetClass, AssetSubClass, DataSource } from '@prisma/client';
 import { createHash } from 'node:crypto';
 
 type AdanosSource = 'news' | 'polymarket' | 'reddit' | 'x';
 
-type AdanosCompareRow = {
+interface AdanosCompareRow {
   bullish_pct?: number | null;
   buzz_score?: number | null;
   company_name?: string | null;
-  market_count?: number | null;
   mentions?: number | null;
   ticker: string;
   trade_count?: number | null;
   trend?: string | null;
-  unique_posts?: number | null;
-  unique_tweets?: number | null;
-};
+}
 
 type SupportedWatchlistItem = Pick<
-  EnhancedSymbolProfile,
-  'assetClass' | 'dataSource' | 'name' | 'symbol'
+  EnhancedAssetProfile,
+  'assetClass' | 'assetSubClass' | 'currency' | 'dataSource' | 'name' | 'symbol'
 >;
 
-const ADANOS_API_BASE_URL = 'https://api.adanos.org';
+const ADANOS_API_BASE_URL = 'https://api.adanos.com';
 const ADANOS_COMPARE_LOOKBACK_DAYS = 7;
 const ADANOS_MAX_TICKERS_PER_REQUEST = 10;
 const SUPPORTED_SOURCES: AdanosSource[] = ['reddit', 'x', 'news', 'polymarket'];
@@ -83,11 +80,18 @@ export class MarketSentimentService {
     }
 
     const tickers = [...new Set(supportedItems.map(({ symbol }) => symbol))];
+    const end = new Date();
+    const start = new Date(end);
+    start.setUTCDate(start.getUTCDate() - ADANOS_COMPARE_LOOKBACK_DAYS + 1);
+    const window = {
+      from: start.toISOString().slice(0, 10),
+      to: end.toISOString().slice(0, 10)
+    };
     const rowsBySource = await Promise.all(
       SUPPORTED_SOURCES.map(async (source) => {
         return [
           source,
-          await this.fetchRowsForSource(source, tickers)
+          await this.fetchRowsForSource(source, tickers, window)
         ] as const;
       })
     );
@@ -98,8 +102,12 @@ export class MarketSentimentService {
       const sourceMetrics: MarketSentimentSource[] = [];
 
       for (const [source, rows] of rowsBySource) {
-        const row = rows.find(({ ticker }) => {
-          return ticker === item.symbol;
+        const row = rows.find(({ ticker, company_name }) => {
+          return (
+            ticker === item.symbol &&
+            typeof company_name === 'string' &&
+            company_name.trim().toLowerCase() === item.name.trim().toLowerCase()
+          );
         });
 
         const metric = this.mapRowToSourceMetric({ row, source });
@@ -139,9 +147,9 @@ export class MarketSentimentService {
       return SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source);
     });
 
-    const buzzValues = orderedSourceMetrics.map(({ buzzScore }) => {
-      return buzzScore;
-    });
+    const buzzValues = orderedSourceMetrics
+      .map(({ buzzScore }) => buzzScore)
+      .filter((value): value is number => typeof value === 'number');
     const bullishValues = orderedSourceMetrics
       .map(({ bullishPct }) => bullishPct)
       .filter((value): value is number => {
@@ -161,9 +169,13 @@ export class MarketSentimentService {
                 bullishValues.length
             )
           : undefined,
-      averageBuzzScore: this.round(
-        buzzValues.reduce((sum, value) => sum + value, 0) / buzzValues.length
-      ),
+      averageBuzzScore:
+        buzzValues.length > 0
+          ? this.round(
+              buzzValues.reduce((sum, value) => sum + value, 0) /
+                buzzValues.length
+            )
+          : undefined,
       coverage: orderedSourceMetrics.length,
       sourceAlignment: this.resolveSourceAlignment(bullishValues),
       sourceMetrics: orderedSourceMetrics,
@@ -171,7 +183,11 @@ export class MarketSentimentService {
     } satisfies MarketSentiment;
   }
 
-  private async fetchRowsForSource(source: AdanosSource, tickers: string[]) {
+  private async fetchRowsForSource(
+    source: AdanosSource,
+    tickers: string[],
+    window: { from: string; to: string }
+  ) {
     const rows: AdanosCompareRow[] = [];
 
     for (
@@ -183,7 +199,7 @@ export class MarketSentimentService {
         index,
         index + ADANOS_MAX_TICKERS_PER_REQUEST
       );
-      rows.push(...(await this.fetchRowsForSourceChunk(source, chunk)));
+      rows.push(...(await this.fetchRowsForSourceChunk(source, chunk, window)));
     }
 
     return rows;
@@ -191,23 +207,24 @@ export class MarketSentimentService {
 
   private async fetchRowsForSourceChunk(
     source: AdanosSource,
-    tickers: string[]
+    tickers: string[],
+    window: { from: string; to: string }
   ): Promise<AdanosCompareRow[]> {
     if (tickers.length === 0) {
       return [];
     }
 
-    const cacheKey = this.getCacheKey({ source, tickers });
-    const cached = await this.redisCacheService.get(cacheKey);
-
-    if (cached) {
-      try {
-        return JSON.parse(cached) as AdanosCompareRow[];
-      } catch {}
-    }
+    const cacheKey = this.getCacheKey({ source, tickers, window });
+    try {
+      const cached = await this.redisCacheService.get(cacheKey);
+      if (cached) {
+        return this.normalizeRows({ stocks: JSON.parse(cached) });
+      }
+    } catch {}
 
     const url = new URL(`${ADANOS_API_BASE_URL}/${source}/stocks/v1/compare`);
-    url.searchParams.set('days', ADANOS_COMPARE_LOOKBACK_DAYS.toString());
+    url.searchParams.set('from', window.from);
+    url.searchParams.set('to', window.to);
     url.searchParams.set('tickers', tickers.join(','));
 
     try {
@@ -227,16 +244,18 @@ export class MarketSentimentService {
       const payload = await response.json();
       const rows = this.normalizeRows(payload);
 
-      await this.redisCacheService.set(
-        cacheKey,
-        JSON.stringify(rows),
-        this.configurationService.get('CACHE_MARKET_SENTIMENT_TTL')
-      );
+      try {
+        await this.redisCacheService.set(
+          cacheKey,
+          JSON.stringify(rows),
+          this.configurationService.get('CACHE_MARKET_SENTIMENT_TTL')
+        );
+      } catch {}
 
       return rows;
-    } catch (error) {
+    } catch {
       Logger.warn(
-        `Adanos ${source} sentiment request failed for ${tickers.join(',')}: ${error}`,
+        `Adanos ${source} sentiment request failed`,
         'MarketSentimentService'
       );
 
@@ -246,27 +265,42 @@ export class MarketSentimentService {
 
   private getCacheKey({
     source,
-    tickers
+    tickers,
+    window
   }: {
     source: AdanosSource;
     tickers: string[];
+    window: { from: string; to: string };
   }) {
     const tickersHash = createHash('sha256')
-      .update(JSON.stringify([...tickers].sort()))
+      .update(
+        JSON.stringify({
+          apiKey: this.configurationService.get('API_KEY_ADANOS'),
+          tickers: [...tickers].sort(),
+          window
+        })
+      )
       .digest('hex');
 
-    return `market-sentiment-${source}-${ADANOS_COMPARE_LOOKBACK_DAYS}-${tickersHash}`;
+    return `market-sentiment-v2-${source}-${tickersHash}`;
   }
 
   private isSupportedAsset({
     assetClass,
+    assetSubClass,
+    currency,
     dataSource,
+    name,
     symbol
   }: SupportedWatchlistItem) {
     return (
       assetClass === AssetClass.EQUITY &&
+      assetSubClass === AssetSubClass.STOCK &&
+      currency === 'USD' &&
       dataSource === DataSource.YAHOO &&
-      /^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)
+      typeof name === 'string' &&
+      name.trim().length > 0 &&
+      /^[A-Z][A-Z0-9]{0,9}$/.test(symbol)
     );
   }
 
@@ -281,29 +315,20 @@ export class MarketSentimentService {
       return undefined;
     }
 
-    const activityCount = Math.max(
-      0,
-      Number(
-        row.mentions ??
-          row.trade_count ??
-          row.unique_tweets ??
-          row.unique_posts ??
-          row.market_count ??
-          0
-      )
-    );
-    const buzzScore = this.round(Number(row.buzz_score ?? 0));
+    const count = source === 'polymarket' ? row.trade_count : row.mentions;
+    const activityCount =
+      typeof count === 'number' && Number.isInteger(count) && count >= 0
+        ? count
+        : undefined;
+    const buzzScore = this.toPercentage(row.buzz_score);
 
-    if (activityCount <= 0 && buzzScore <= 0) {
+    if (!(activityCount > 0) && !(buzzScore > 0)) {
       return undefined;
     }
 
     return {
       activityCount,
-      bullishPct:
-        typeof row.bullish_pct === 'number'
-          ? this.round(row.bullish_pct)
-          : undefined,
+      bullishPct: this.toPercentage(row.bullish_pct),
       buzzScore,
       source: this.toSourceName(source),
       trend: this.toTrend(row.trend)
@@ -311,16 +336,18 @@ export class MarketSentimentService {
   }
 
   private normalizeRows(payload: unknown): AdanosCompareRow[] {
-    if (Array.isArray(payload)) {
-      return payload as AdanosCompareRow[];
-    }
-
     if (
       payload &&
       typeof payload === 'object' &&
       Array.isArray((payload as { stocks?: unknown[] }).stocks)
     ) {
-      return (payload as { stocks: AdanosCompareRow[] }).stocks;
+      return (payload as { stocks: AdanosCompareRow[] }).stocks.filter(
+        (row) => {
+          return (
+            row && typeof row === 'object' && typeof row.ticker === 'string'
+          );
+        }
+      );
     }
 
     return [];
@@ -329,7 +356,10 @@ export class MarketSentimentService {
   private resolveSourceAlignment(
     bullishValues: number[]
   ): MarketSentimentAlignment {
-    if (bullishValues.length <= 1) {
+    if (bullishValues.length === 0) {
+      return undefined;
+    }
+    if (bullishValues.length === 1) {
       return 'SINGLE_SOURCE';
     }
 
@@ -353,7 +383,7 @@ export class MarketSentimentService {
     trends: Exclude<MarketSentimentTrend, 'MIXED'>[]
   ): MarketSentimentTrend {
     if (trends.length === 0) {
-      return 'MIXED';
+      return undefined;
     }
 
     return trends.every((trend) => trend === trends[0]) ? trends[0] : 'MIXED';
@@ -361,6 +391,15 @@ export class MarketSentimentService {
 
   private round(value: number) {
     return Math.round(value * 10) / 10;
+  }
+
+  private toPercentage(value: unknown) {
+    return typeof value === 'number' &&
+      Number.isFinite(value) &&
+      value >= 0 &&
+      value <= 100
+      ? this.round(value)
+      : undefined;
   }
 
   private toSourceName(source: AdanosSource): MarketSentimentSourceName {
@@ -379,13 +418,15 @@ export class MarketSentimentService {
   private toTrend(
     trend?: string | null
   ): Exclude<MarketSentimentTrend, 'MIXED'> {
-    switch ((trend ?? '').toLowerCase()) {
+    switch (typeof trend === 'string' ? trend.toLowerCase() : undefined) {
       case 'falling':
         return 'FALLING';
       case 'rising':
         return 'RISING';
-      default:
+      case 'stable':
         return 'STABLE';
+      default:
+        return undefined;
     }
   }
 }

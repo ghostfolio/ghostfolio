@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import '@angular/localize/init';
 import { moduleMetadata } from '@storybook/angular';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
@@ -77,7 +76,7 @@ export const InPercentage: Story = {
       JP: { name: 'Japan', value: 0 },
       BE: { name: 'Belgium', value: 0 }
     },
-    isInPercent: true,
+    isInPercentage: true,
     keys: ['name']
   }
 };

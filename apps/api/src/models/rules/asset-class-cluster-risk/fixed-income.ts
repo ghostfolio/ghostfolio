@@ -1,35 +1,40 @@
 import { Rule } from '@ghostfolio/api/models/rule';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
-import {
-  PortfolioPosition,
-  RuleSettings,
-  UserSettings
-} from '@ghostfolio/common/interfaces';
+import { PortfolioPosition, RuleSettings } from '@ghostfolio/common/interfaces';
 
 export class AssetClassClusterRiskFixedIncome extends Rule<Settings> {
   private holdings: PortfolioPosition[];
+  private i18nService: I18nService;
 
-  public constructor(
-    protected exchangeRateDataService: ExchangeRateDataService,
-    private i18nService: I18nService,
-    languageCode: string,
-    holdings: PortfolioPosition[]
-  ) {
-    super(exchangeRateDataService, {
+  public constructor({
+    exchangeRateDataService,
+    holdings,
+    i18nService,
+    languageCode
+  }: {
+    exchangeRateDataService: ExchangeRateDataService;
+    holdings: PortfolioPosition[];
+    i18nService: I18nService;
+    languageCode: string;
+  }) {
+    super({
+      exchangeRateDataService,
       languageCode,
-      key: AssetClassClusterRiskFixedIncome.name
+      key: 'AssetClassClusterRiskFixedIncome'
     });
 
     this.holdings = holdings;
+    this.i18nService = i18nService;
   }
 
   public evaluate(ruleSettings: Settings) {
     const holdingsGroupedByAssetClass = this.groupCurrentHoldingsByAttribute(
       this.holdings,
-      'assetClass',
+      'assetProfile.assetClass',
       ruleSettings.baseCurrency
     );
+
     let totalValue = 0;
 
     const fixedIncomeValueInBaseCurrency =
@@ -85,13 +90,6 @@ export class AssetClassClusterRiskFixedIncome extends Rule<Settings> {
     };
   }
 
-  public getCategoryName() {
-    return this.i18nService.getTranslation({
-      id: 'rule.assetClassClusterRisk.category',
-      languageCode: this.getLanguageCode()
-    });
-  }
-
   public getConfiguration() {
     return {
       threshold: {
@@ -110,20 +108,6 @@ export class AssetClassClusterRiskFixedIncome extends Rule<Settings> {
       id: 'rule.assetClassClusterRiskFixedIncome',
       languageCode: this.getLanguageCode()
     });
-  }
-
-  public getSettings({
-    baseCurrency,
-    locale,
-    xRayRules
-  }: UserSettings): Settings {
-    return {
-      baseCurrency,
-      locale,
-      isActive: xRayRules?.[this.getKey()]?.isActive ?? true,
-      thresholdMax: xRayRules?.[this.getKey()]?.thresholdMax ?? 0.22,
-      thresholdMin: xRayRules?.[this.getKey()]?.thresholdMin ?? 0.18
-    };
   }
 }
 

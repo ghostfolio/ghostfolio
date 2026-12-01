@@ -1,15 +1,32 @@
-import { GfFileDropDirective } from '@ghostfolio/client/directives/file-drop/file-drop.directive';
 import { ImportActivitiesService } from '@ghostfolio/client/services/import-activities.service';
+import { UserService } from '@ghostfolio/client/services/user/user.service';
+import {
+  AI_ACTIVITIES_FILE_MAXIMUM_SIZE,
+  AI_MAX_ACTIVITIES,
+  DEFAULT_DATE_RANGE
+} from '@ghostfolio/common/config';
 import {
   CreateAccountWithBalancesDto,
   CreateAssetProfileWithMarketDataDto,
+  CreateOrderDto,
+  CreatePlatformDto,
   CreateTagDto
 } from '@ghostfolio/common/dtos';
-import { Activity, PortfolioPosition } from '@ghostfolio/common/interfaces';
-import { GfSymbolPipe } from '@ghostfolio/common/pipes';
+import {
+  Activity,
+  AiActivityRow,
+  PortfolioPosition
+} from '@ghostfolio/common/interfaces';
+import { hasPermission, permissions } from '@ghostfolio/common/permissions';
+import { AssetClass } from '@ghostfolio/prisma/enums';
 import { GfActivitiesTableComponent } from '@ghostfolio/ui/activities-table';
 import { GfDialogFooterComponent } from '@ghostfolio/ui/dialog-footer';
 import { GfDialogHeaderComponent } from '@ghostfolio/ui/dialog-header';
+import {
+  FileFormat,
+  GfFileDropAreaComponent
+} from '@ghostfolio/ui/file-drop-area';
+import { GfPremiumIndicatorComponent } from '@ghostfolio/ui/premium-indicator';
 import { DataService } from '@ghostfolio/ui/services';
 
 import {
@@ -17,21 +34,27 @@ import {
   StepperSelectionEvent
 } from '@angular/cdk/stepper';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   DestroyRef,
-  Inject
+  inject,
+  signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  FormBuilder,
+  FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import {
+  MatCheckboxChange,
+  MatCheckboxModule
+} from '@angular/material/checkbox';
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
@@ -46,16 +69,19 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { SortDirection } from '@angular/material/sort';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { MatTableDataSource } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { IonIcon } from '@ionic/angular/standalone';
-import { AssetClass } from '@prisma/client';
 import { addIcons } from 'ionicons';
-import { cloudUploadOutline, warningOutline } from 'ionicons/icons';
-import { isArray, sortBy } from 'lodash';
+import { informationCircleOutline, warningOutline } from 'ionicons/icons';
+import { isArray, sortBy } from 'lodash-es';
 import ms from 'ms';
-import { DeviceDetectorService } from 'ngx-device-detector';
+import { from, switchMap } from 'rxjs';
 
 import { ImportStep } from './enums/import-step';
-import { ImportActivitiesDialogParams } from './interfaces/interfaces';
+import {
+  ImportActivitiesDialogParams,
+  ImportActivitiesDialogResult
+} from './interfaces/interfaces';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,16 +91,18 @@ import { ImportActivitiesDialogParams } from './interfaces/interfaces';
     GfActivitiesTableComponent,
     GfDialogFooterComponent,
     GfDialogHeaderComponent,
-    GfFileDropDirective,
-    GfSymbolPipe,
+    GfFileDropAreaComponent,
+    GfPremiumIndicatorComponent,
     IonIcon,
     MatButtonModule,
+    MatCheckboxModule,
     MatDialogModule,
     MatExpansionModule,
     MatFormFieldModule,
     MatProgressSpinnerModule,
     MatSelectModule,
     MatStepperModule,
+    MatTooltipModule,
     ReactiveFormsModule
   ],
   selector: 'gf-import-activities-dialog',
@@ -82,49 +110,130 @@ import { ImportActivitiesDialogParams } from './interfaces/interfaces';
   templateUrl: 'import-activities-dialog.html'
 })
 export class GfImportActivitiesDialogComponent {
-  public accounts: CreateAccountWithBalancesDto[] = [];
-  public activities: Activity[] = [];
-  public assetProfileForm: FormGroup;
-  public assetProfiles: CreateAssetProfileWithMarketDataDto[] = [];
-  public dataSource: MatTableDataSource<Activity>;
-  public details: any[] = [];
-  public deviceType: string;
-  public dialogTitle = $localize`Import Activities`;
-  public errorMessages: string[] = [];
-  public holdings: PortfolioPosition[] = [];
-  public importStep: ImportStep = ImportStep.UPLOAD_FILE;
-  public isLoading = false;
-  public mode: 'DIVIDEND';
-  public pageIndex = 0;
-  public pageSize = 8;
-  public selectedActivities: Activity[] = [];
-  public sortColumn = 'date';
-  public sortDirection: SortDirection = 'desc';
-  public stepperOrientation: StepperOrientation;
-  public tags: CreateTagDto[] = [];
-  public totalItems: number;
+  private static readonly FILE_FORMAT_CSV: FileFormat = {
+    extensions: ['csv'],
+    name: 'CSV',
+    sampleUrl:
+      'https://github.com/ghostfolio/ghostfolio/blob/main/test/import/ok/sample.csv'
+  };
 
-  public constructor(
-    private changeDetectorRef: ChangeDetectorRef,
-    @Inject(MAT_DIALOG_DATA) public data: ImportActivitiesDialogParams,
-    private dataService: DataService,
-    private destroyRef: DestroyRef,
-    private deviceService: DeviceDetectorService,
-    private formBuilder: FormBuilder,
-    public dialogRef: MatDialogRef<GfImportActivitiesDialogComponent>,
-    private importActivitiesService: ImportActivitiesService,
-    private snackBar: MatSnackBar
-  ) {
-    addIcons({ cloudUploadOutline, warningOutline });
+  private static readonly FILE_FORMAT_JSON: FileFormat = {
+    extensions: ['json'],
+    name: 'JSON',
+    sampleUrl:
+      'https://github.com/ghostfolio/ghostfolio/blob/main/test/import/ok/sample.json'
+  };
+
+  private static readonly FILE_FORMATS: FileFormat[] = [
+    GfImportActivitiesDialogComponent.FILE_FORMAT_CSV,
+    GfImportActivitiesDialogComponent.FILE_FORMAT_JSON
+  ];
+
+  private static readonly FILE_FORMATS_OF_GHOSTFOLIO_AI: FileFormat[] = [
+    GfImportActivitiesDialogComponent.FILE_FORMAT_CSV,
+    { extensions: ['jpeg', 'jpg'], name: 'JPG' },
+    { extensions: ['pdf'], name: 'PDF' },
+    { extensions: ['png'], name: 'PNG' }
+  ];
+
+  private static readonly FILE_EXTENSIONS_OF_GHOSTFOLIO_AI =
+    GfImportActivitiesDialogComponent.FILE_FORMATS_OF_GHOSTFOLIO_AI.flatMap(
+      ({ extensions }) => {
+        return extensions;
+      }
+    );
+
+  private static readonly FILE_FORMATS_WITH_GHOSTFOLIO_AI = sortBy(
+    [
+      ...GfImportActivitiesDialogComponent.FILE_FORMATS_OF_GHOSTFOLIO_AI,
+      GfImportActivitiesDialogComponent.FILE_FORMAT_JSON
+    ],
+    ({ name }) => {
+      return name;
+    }
+  );
+
+  protected readonly assetProfileForm = new FormGroup({
+    assetProfileIdentifier: new FormControl<PortfolioPosition | null>(null, {
+      validators: [Validators.required]
+    })
+  });
+  protected readonly data =
+    inject<ImportActivitiesDialogParams>(MAT_DIALOG_DATA);
+  protected dataSource: MatTableDataSource<Activity>;
+  protected details: any[] = [];
+  protected dialogTitle = $localize`Import Activities`;
+  protected errorMessages: string[] = [];
+  protected readonly ghostfolioAiLoadingText = $localize`Ghostfolio AI is processing the file...`;
+  protected readonly ghostfolioAiTooltip = $localize`The content of your file will be processed by third-party AI providers. Please remove any personal data before uploading.`;
+
+  protected readonly hasPermissionToEnableGhostfolioAi = hasPermission(
+    this.data.user?.permissions,
+    permissions.enableGhostfolioAi
+  );
+
+  protected holdings: PortfolioPosition[] = [];
+  protected importStep: ImportStep = ImportStep.UPLOAD_FILE;
+
+  protected isGhostfolioAiEnabled =
+    this.data.deviceType !== 'mobile' &&
+    this.hasPermissionToEnableGhostfolioAi &&
+    this.data.user?.settings?.isGhostfolioAiEnabled === true;
+
+  protected isLoading = false;
+  protected isMaxActivitiesOfGhostfolioAiReached = false;
+  protected readonly isSubmitting = signal(false);
+  protected readonly language = document.documentElement.lang;
+  protected readonly maxActivitiesOfGhostfolioAi = AI_MAX_ACTIVITIES;
+  protected mode: 'DIVIDEND';
+  protected pageIndex = 0;
+  protected readonly pageSize = 8;
+  protected rowsWithoutMatch: AiActivityRow[] = [];
+  protected selectedActivities: Activity[] = [];
+  protected readonly sortColumn = 'date';
+  protected readonly sortDirection: SortDirection = 'desc';
+  protected readonly stepperOrientation: StepperOrientation =
+    this.data.deviceType === 'mobile' ? 'vertical' : 'horizontal';
+  protected totalItems: number;
+
+  private accounts: CreateAccountWithBalancesDto[] = [];
+  private activities: Activity[] = [];
+  private assetProfiles: CreateAssetProfileWithMarketDataDto[] = [];
+  private hasChangedUserSettings = false;
+  private platforms: CreatePlatformDto[] = [];
+  private tags: CreateTagDto[] = [];
+
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly dataService = inject(DataService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dialogRef =
+    inject<
+      MatDialogRef<
+        GfImportActivitiesDialogComponent,
+        ImportActivitiesDialogResult
+      >
+    >(MatDialogRef);
+  private readonly importActivitiesService = inject(ImportActivitiesService);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly userService = inject(UserService);
+
+  public constructor() {
+    addIcons({ informationCircleOutline, warningOutline });
+  }
+
+  protected get fileFormats() {
+    return this.isGhostfolioAiEnabled
+      ? GfImportActivitiesDialogComponent.FILE_FORMATS_WITH_GHOSTFOLIO_AI
+      : GfImportActivitiesDialogComponent.FILE_FORMATS;
   }
 
   public ngOnInit() {
-    this.deviceType = this.deviceService.getDeviceInfo().deviceType;
-    this.stepperOrientation =
-      this.deviceType === 'mobile' ? 'vertical' : 'horizontal';
-
-    this.assetProfileForm = this.formBuilder.group({
-      assetProfileIdentifier: [undefined, Validators.required]
+    // No takeUntilDestroyed(), the component is already destroyed here
+    // The opener refreshes the user if withRefresh is true
+    this.dialogRef.afterClosed().subscribe((result) => {
+      if (this.hasChangedUserSettings && !result?.withRefresh) {
+        this.userService.get(true).subscribe();
+      }
     });
 
     if (
@@ -135,7 +244,7 @@ export class GfImportActivitiesDialogComponent {
 
       this.dialogTitle = $localize`Import Dividends`;
       this.mode = 'DIVIDEND';
-      this.assetProfileForm.get('assetProfileIdentifier').disable();
+      this.assetProfileForm.controls.assetProfileIdentifier.disable();
 
       this.dataService
         .fetchPortfolioHoldings({
@@ -147,16 +256,21 @@ export class GfImportActivitiesDialogComponent {
             {
               id: AssetClass.FIXED_INCOME,
               type: 'ASSET_CLASS'
+            },
+            {
+              id: 'ACTIVE',
+              type: 'HOLDING_TYPE'
             }
           ],
-          range: 'max'
+          range: DEFAULT_DATE_RANGE
         })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(({ holdings }) => {
-          this.holdings = sortBy(holdings, ({ name }) => {
-            return name.toLowerCase();
+          this.holdings = sortBy(holdings, ({ assetProfile }) => {
+            return assetProfile.name?.toLowerCase();
           });
-          this.assetProfileForm.get('assetProfileIdentifier').enable();
+
+          this.assetProfileForm.controls.assetProfileIdentifier.enable();
 
           this.isLoading = false;
 
@@ -165,11 +279,13 @@ export class GfImportActivitiesDialogComponent {
     }
   }
 
-  public onCancel() {
-    this.dialogRef.close();
+  protected onCancel() {
+    this.dialogRef.close({ withRefresh: false });
   }
 
-  public async onImportActivities() {
+  protected async onImportActivities() {
+    this.isSubmitting.set(true);
+
     try {
       this.snackBar.open('⏳ ' + $localize`Importing data...`);
 
@@ -177,6 +293,7 @@ export class GfImportActivitiesDialogComponent {
         accounts: this.accounts,
         activities: this.selectedActivities,
         assetProfiles: this.assetProfiles,
+        platforms: this.platforms,
         tags: this.tags
       });
 
@@ -198,25 +315,35 @@ export class GfImportActivitiesDialogComponent {
         }
       );
     } finally {
-      this.dialogRef.close();
+      this.dialogRef.close({ withRefresh: true });
     }
   }
 
-  public onFilesDropped({
-    files,
+  protected onFileSelected({
+    file,
     stepper
   }: {
-    files: FileList;
+    file: File;
     stepper: MatStepper;
   }) {
-    if (files.length === 0) {
+    if (this.importStep !== ImportStep.UPLOAD_FILE) {
       return;
     }
 
-    this.handleFile({ stepper, file: files[0] });
+    this.handleFile({ file, stepper });
   }
 
-  public onImportStepChange(event: StepperSelectionEvent) {
+  protected onGhostfolioAiChange({ checked }: MatCheckboxChange) {
+    this.hasChangedUserSettings = true;
+    this.isGhostfolioAiEnabled = checked;
+
+    this.dataService
+      .putUserSetting({ isGhostfolioAiEnabled: checked })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
+  }
+
+  protected onImportStepChange(event: StepperSelectionEvent) {
     if (event.selectedIndex === ImportStep.UPLOAD_FILE) {
       this.importStep = ImportStep.UPLOAD_FILE;
     } else if (event.selectedIndex === ImportStep.SELECT_ACTIVITIES) {
@@ -224,12 +351,16 @@ export class GfImportActivitiesDialogComponent {
     }
   }
 
-  public onLoadDividends(aStepper: MatStepper) {
-    this.assetProfileForm.get('assetProfileIdentifier').disable();
+  protected onLoadDividends(aStepper: MatStepper) {
+    this.assetProfileForm.controls.assetProfileIdentifier.disable();
 
-    const { dataSource, symbol } = this.assetProfileForm.get(
-      'assetProfileIdentifier'
-    ).value;
+    const { dataSource, symbol } =
+      this.assetProfileForm.controls.assetProfileIdentifier.value
+        ?.assetProfile ?? {};
+
+    if (!dataSource || !symbol) {
+      return;
+    }
 
     this.dataService
       .fetchDividendsImport({
@@ -249,47 +380,93 @@ export class GfImportActivitiesDialogComponent {
       });
   }
 
-  public onPageChanged({ pageIndex }: PageEvent) {
+  protected onPageChanged({ pageIndex }: PageEvent) {
     this.pageIndex = pageIndex;
   }
 
-  public onReset(aStepper: MatStepper) {
+  protected onReset(aStepper: MatStepper) {
     this.details = [];
     this.errorMessages = [];
     this.importStep = ImportStep.SELECT_ACTIVITIES;
+    this.isMaxActivitiesOfGhostfolioAiReached = false;
     this.pageIndex = 0;
-    this.assetProfileForm.get('assetProfileIdentifier').enable();
+    this.rowsWithoutMatch = [];
+    this.assetProfileForm.controls.assetProfileIdentifier.enable();
 
     aStepper.reset();
   }
 
-  public onSelectFile(stepper: MatStepper) {
-    const input = document.createElement('input');
-    input.accept = 'application/JSON, .csv';
-    input.type = 'file';
-
-    input.onchange = (event) => {
-      // Getting the file reference
-      const file = (event.target as HTMLInputElement).files[0];
-      this.handleFile({ file, stepper });
-    };
-
-    input.click();
-  }
-
-  public updateSelection(activities: Activity[]) {
+  protected updateSelection(activities: Activity[]) {
     this.selectedActivities = activities.filter(({ error }) => {
       return !error;
     });
   }
 
-  private async handleFile({
+  /**
+   * Gives the activities of a CSV file in the format of Ghostfolio, which is
+   * imported without Ghostfolio AI, or undefined for any other CSV file
+   */
+  private async getActivitiesOfCsvInGhostfolioFormat(file: File) {
+    this.snackBar.open('⏳ ' + $localize`Validating data...`);
+
+    try {
+      return await this.importActivitiesService.importCsv({
+        fileContent: await file.text(),
+        isDryRun: true,
+        userAccounts: this.data.user.accounts
+      });
+    } catch {
+      return undefined;
+    } finally {
+      this.snackBar.dismiss();
+    }
+  }
+
+  /**
+   * Gives the error message of a file which the server rejects, as a rejected
+   * file counts towards the weekly limit of Ghostfolio AI
+   */
+  private async getErrorMessageOfFileForGhostfolioAi({
     file,
-    stepper
+    fileExtension
   }: {
     file: File;
-    stepper: MatStepper;
-  }): Promise<void> {
+    fileExtension?: string;
+  }) {
+    if (file.size > AI_ACTIVITIES_FILE_MAXIMUM_SIZE) {
+      return $localize`The file is larger than ${AI_ACTIVITIES_FILE_MAXIMUM_SIZE / 1024 / 1024}:maxFileSize: MB`;
+    }
+
+    if (
+      fileExtension === 'csv' &&
+      this.importActivitiesService.getDataRowCountOfCsv(await file.text()) >
+        AI_MAX_ACTIVITIES
+    ) {
+      return $localize`The CSV file has more than ${AI_MAX_ACTIVITIES}:maxActivities: rows of activities`;
+    }
+
+    return undefined;
+  }
+
+  private handleFile({ file, stepper }: { file: File; stepper: MatStepper }) {
+    const fileExtension = file.name.split('.').pop()?.toLowerCase();
+
+    this.details = [];
+    this.errorMessages = [];
+    this.isMaxActivitiesOfGhostfolioAiReached = false;
+    this.rowsWithoutMatch = [];
+
+    if (
+      this.isGhostfolioAiEnabled &&
+      GfImportActivitiesDialogComponent.FILE_EXTENSIONS_OF_GHOSTFOLIO_AI.includes(
+        fileExtension ?? ''
+      )
+    ) {
+      void this.handleFileWithGhostfolioAi({ file, fileExtension, stepper });
+
+      return;
+    }
+
     this.snackBar.open('⏳ ' + $localize`Validating data...`);
 
     // Setting up the reader
@@ -297,8 +474,7 @@ export class GfImportActivitiesDialogComponent {
     reader.readAsText(file, 'UTF-8');
 
     reader.onload = async (readerEvent) => {
-      const fileContent = readerEvent.target.result as string;
-      const fileExtension = file.name.split('.').pop()?.toLowerCase();
+      const fileContent = readerEvent.target?.result as string;
 
       try {
         if (fileExtension === 'json') {
@@ -306,6 +482,7 @@ export class GfImportActivitiesDialogComponent {
 
           this.accounts = content.accounts;
           this.assetProfiles = content.assetProfiles;
+          this.platforms = content.platforms;
           this.tags = content.tags;
 
           if (!isArray(content.activities)) {
@@ -339,6 +516,7 @@ export class GfImportActivitiesDialogComponent {
                 activities: content.activities,
                 assetProfiles: content.assetProfiles,
                 isDryRun: true,
+                platforms: content.platforms,
                 tags: content.tags
               });
 
@@ -389,15 +567,126 @@ export class GfImportActivitiesDialogComponent {
           error: { error: { message: ['Unexpected format'] } }
         });
       } finally {
-        this.importStep = ImportStep.SELECT_ACTIVITIES;
         this.snackBar.dismiss();
-        this.updateSelection(this.activities);
-
-        stepper.next();
-
-        this.changeDetectorRef.markForCheck();
+        this.showSelectActivitiesStep(stepper);
       }
     };
+  }
+
+  /**
+   * Reads the file with Ghostfolio AI, except a CSV file in the format of
+   * Ghostfolio. The request is canceled if the dialog is closed, which stops
+   * the models on the server.
+   */
+  private async handleFileWithGhostfolioAi({
+    file,
+    fileExtension,
+    stepper
+  }: {
+    file: File;
+    fileExtension?: string;
+    stepper: MatStepper;
+  }) {
+    this.accounts = [];
+    this.activities = [];
+    this.assetProfiles = [];
+    this.platforms = [];
+    this.tags = [];
+
+    if (fileExtension === 'csv') {
+      const csvInGhostfolioFormat =
+        await this.getActivitiesOfCsvInGhostfolioFormat(file);
+
+      if (csvInGhostfolioFormat) {
+        const { activities, assetProfiles } = csvInGhostfolioFormat;
+
+        this.activities = activities;
+        this.assetProfiles = assetProfiles;
+        this.dataSource = new MatTableDataSource(activities.reverse());
+        this.pageIndex = 0;
+        this.totalItems = activities.length;
+
+        this.showSelectActivitiesStep(stepper);
+
+        return;
+      }
+    }
+
+    const errorMessage = await this.getErrorMessageOfFileForGhostfolioAi({
+      file,
+      fileExtension
+    });
+
+    if (errorMessage) {
+      this.handleImportError({
+        activities: [],
+        error: { error: { message: [errorMessage] } }
+      });
+
+      this.showSelectActivitiesStep(stepper);
+
+      return;
+    }
+
+    this.isLoading = true;
+    this.changeDetectorRef.markForCheck();
+
+    let activitiesOfFile: CreateOrderDto[] = [];
+
+    this.dataService
+      .postAiActivities(file)
+      .pipe(
+        switchMap(({ activities, assetProfiles, rowsWithoutMatch }) => {
+          activitiesOfFile = activities;
+          this.assetProfiles = assetProfiles;
+          this.isMaxActivitiesOfGhostfolioAiReached =
+            activities.length + rowsWithoutMatch.length >= AI_MAX_ACTIVITIES;
+          this.rowsWithoutMatch = rowsWithoutMatch;
+
+          return from(
+            this.importActivitiesService.importJson({
+              activities,
+              assetProfiles,
+              isDryRun: true
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        error: (error: HttpErrorResponse) => {
+          console.error(error);
+
+          const { message } = (error.error ?? {}) as { message?: unknown };
+
+          this.handleImportError({
+            activities: activitiesOfFile,
+            error: {
+              error: {
+                message: isArray(message)
+                  ? message
+                  : [
+                      $localize`Oops! Something went wrong.` +
+                        ' ' +
+                        $localize`Please try again later.`
+                    ]
+              }
+            }
+          });
+
+          this.isLoading = false;
+          this.showSelectActivitiesStep(stepper);
+        },
+        next: ({ activities }) => {
+          this.activities = activities;
+          this.dataSource = new MatTableDataSource(activities.reverse());
+          this.pageIndex = 0;
+          this.totalItems = activities.length;
+
+          this.isLoading = false;
+          this.showSelectActivitiesStep(stepper);
+        }
+      });
   }
 
   private handleImportError({
@@ -420,6 +709,15 @@ export class GfImportActivitiesDialogComponent {
         this.details.push('');
       }
     }
+
+    this.changeDetectorRef.markForCheck();
+  }
+
+  private showSelectActivitiesStep(stepper: MatStepper) {
+    this.importStep = ImportStep.SELECT_ACTIVITIES;
+    this.updateSelection(this.activities);
+
+    stepper.next();
 
     this.changeDetectorRef.markForCheck();
   }

@@ -1,10 +1,111 @@
 <div class="container">
   <div class="row">
     <ul>
+      <!-- The other asset class and asset sub class labels are declared in libs/ui/src/lib/i18n.ts -->
+      <li i18n="@@assetSubClass.COMMODITY">Commodity</li>
       <li i18n="@@metaDescription">
         Ghostfolio is a personal finance dashboard to keep track of your net
         worth including cash, stocks, ETFs and cryptocurrencies across multiple
         platforms.
+      </li>
+      <li i18n="@@metaDescription.about">
+        Learn about Ghostfolio, the open source wealth management application to
+        track stocks, ETFs and cryptocurrencies, and the community behind the
+        project.
+      </li>
+      <li i18n="@@metaDescription.about.changelog">
+        See what is new in Ghostfolio. The changelog lists the features,
+        improvements and fixes of each release of the open source wealth
+        management software.
+      </li>
+      <li i18n="@@metaDescription.about.license">
+        Ghostfolio is open source software under the AGPL-3.0 license. Read the
+        full license text that applies to the source code of the wealth
+        management software.
+      </li>
+      <li i18n="@@metaDescription.about.ossFriends">
+        Discover the OSS Friends of Ghostfolio: a collection of other exciting
+        open source software projects that you can explore and support.
+      </li>
+      <li i18n="@@metaDescription.about.privacyPolicy">
+        Read the Privacy Policy of Ghostfolio to learn how the open source
+        wealth management software handles your personal data and protects your
+        privacy.
+      </li>
+      <li i18n="@@metaDescription.about.termsOfService">
+        Read the Terms of Service for the use of Ghostfolio, the web application
+        and API of the open source software to manage your wealth.
+      </li>
+      <li i18n="@@metaDescription.blog">
+        Read the latest Ghostfolio updates and insights on personal finance:
+        release announcements, investing topics, community news and open source
+        milestones.
+      </li>
+      <li i18n="@@metaDescription.faq">
+        Find answers to common questions about Ghostfolio: what the open source
+        wealth management software does, which assets it tracks and how it
+        protects privacy.
+      </li>
+      <li i18n="@@metaDescription.faq.saas">
+        Find answers to common questions about the managed Ghostfolio cloud
+        offering: how to sign up, what you get for free and what Ghostfolio
+        Premium includes.
+      </li>
+      <li i18n="@@metaDescription.faq.selfHosting">
+        Find answers to common questions about self-hosting Ghostfolio: how to
+        start, which home server systems are available and how to add a new
+        currency.
+      </li>
+      <li i18n="@@metaDescription.features">
+        Explore the features of Ghostfolio: track stocks, ETFs, bonds,
+        cryptocurrencies, dividends and liabilities, and analyze your portfolio
+        with open source tools.
+      </li>
+      <li i18n="@@metaDescription.markets">
+        Check the current mood of the financial markets with the Fear and Greed
+        Index and compare the trends of major benchmarks in Ghostfolio.
+      </li>
+      <li i18n="@@metaDescription.openStartup">
+        Ghostfolio is an Open Startup: see the public key metrics of the
+        platform, including active users, GitHub stars, Docker Hub pulls and
+        uptime.
+      </li>
+      <li i18n="@@metaDescription.pricing">
+        Compare the plans of Ghostfolio: run the open source software on your
+        own infrastructure for free or get the managed Ghostfolio Premium cloud
+        offering.
+      </li>
+      <li i18n="@@metaDescription.register">
+        Create your account and get started with Ghostfolio, the open source
+        software to track stocks, ETFs and cryptocurrencies.
+      </li>
+      <li i18n="@@metaDescription.resources">
+        Explore the Ghostfolio resources on personal finance and investing:
+        guides, a glossary, market tools and comparisons of personal finance
+        tools.
+      </li>
+      <li i18n="@@metaDescription.resources.glossary">
+        Learn the key terms of personal finance and investing in the Ghostfolio
+        glossary, from buy and hold and dollar-cost averaging to FIRE and
+        stagflation.
+      </li>
+      <li i18n="@@metaDescription.resources.guides">
+        Get started with investing with the Ghostfolio guides: a diversified,
+        low-cost strategy and the steps to get your personal finances in order.
+      </li>
+      <li i18n="@@metaDescription.resources.markets">
+        Follow the financial markets with tools such as the Crypto Coins
+        Heatmap, the Fear and Greed Index, the Inflation Chart and the Stock
+        Heatmap.
+      </li>
+      <li i18n="@@metaDescription.resources.personalFinanceTools">
+        Discover open source alternatives for personal finance tools. Compare
+        popular apps with Ghostfolio and take control of your finances, data and
+        privacy.
+      </li>
+      <li i18n="@@metaDescription.resources.personalFinanceTools.product">
+        Compare Ghostfolio vs $&#123;name&#125;: the open source alternative on
+        features, data privacy and pricing.
       </li>
       <li i18n="@@metaKeywords">
         app, asset, cryptocurrency, dashboard, etf, finance, management,
@@ -14,70 +115,70 @@
       <li i18n="@@rule.accountClusterRisk.category">Account Cluster Risks</li>
       <li i18n="@@rule.accountClusterRiskCurrentInvestment">Investment</li>
       <li i18n="@@rule.accountClusterRiskCurrentInvestment.false">
-        Over $&#123;thresholdMax&#125;% of your current investment is at
+        Over $&#123;thresholdMax&#125;% of the current investment is at
         $&#123;maxAccountName&#125; ($&#123;maxInvestmentRatio&#125;%)
       </li>
       <li i18n="@@rule.accountClusterRiskCurrentInvestment.false.invalid">
         No accounts have been set up
       </li>
       <li i18n="@@rule.accountClusterRiskCurrentInvestment.true">
-        The major part of your current investment is at
+        The major part of the current investment is at
         $&#123;maxAccountName&#125; ($&#123;maxInvestmentRatio&#125;%) and does
         not exceed $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.accountClusterRiskSingleAccount">Single Account</li>
       <li i18n="@@rule.accountClusterRiskSingleAccount.false">
-        Your net worth is managed by a single account
+        The net worth is managed by a single account
       </li>
       <li i18n="@@rule.accountClusterRiskSingleAccount.false.invalid">
-        Your net worth is managed by 0 accounts
+        The net worth is managed by 0 accounts
       </li>
       <li i18n="@@rule.accountClusterRiskSingleAccount.true">
-        Your net worth is managed by $&#123;accountsLength&#125; accounts
+        The net worth is managed by $&#123;accountsLength&#125; accounts
       </li>
       <li i18n="@@rule.assetClassClusterRisk.category">
         Asset Class Cluster Risks
       </li>
       <li i18n="@@rule.assetClassClusterRiskEquity">Equity</li>
       <li i18n="@@rule.assetClassClusterRiskEquity.false.max">
-        The equity contribution of your current investment
+        The equity contribution of the current investment
         ($&#123;equityValueRatio&#125;%) exceeds $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.assetClassClusterRiskEquity.false.min">
-        The equity contribution of your current investment
+        The equity contribution of the current investment
         ($&#123;equityValueRatio&#125;%) is below $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.assetClassClusterRiskEquity.true">
-        The equity contribution of your current investment
+        The equity contribution of the current investment
         ($&#123;equityValueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.assetClassClusterRiskFixedIncome">Fixed Income</li>
       <li i18n="@@rule.assetClassClusterRiskFixedIncome.false.max">
-        The fixed income contribution of your current investment
+        The fixed income contribution of the current investment
         ($&#123;fixedIncomeValueRatio&#125;%) exceeds $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.assetClassClusterRiskFixedIncome.false.min">
-        The fixed income contribution of your current investment
+        The fixed income contribution of the current investment
         ($&#123;fixedIncomeValueRatio&#125;%) is below
         $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.assetClassClusterRiskFixedIncome.true">
-        The fixed income contribution of your current investment
+        The fixed income contribution of the current investment
         ($&#123;fixedIncomeValueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.liquidity.category">Liquidity</li>
       <li i18n="@@rule.liquidityBuyingPower">Buying Power</li>
       <li i18n="@@rule.liquidityBuyingPower.false.min">
-        Your buying power is below $&#123;thresholdMin&#125;
+        The buying power is below $&#123;thresholdMin&#125;
         $&#123;baseCurrency&#125;
       </li>
       <li i18n="@@rule.liquidityBuyingPower.false.zero">
-        Your buying power is 0 $&#123;baseCurrency&#125;
+        The buying power is 0 $&#123;baseCurrency&#125;
       </li>
       <li i18n="@@rule.liquidityBuyingPower.true">
-        Your buying power exceeds $&#123;thresholdMin&#125;
+        The buying power exceeds $&#123;thresholdMin&#125;
         $&#123;baseCurrency&#125;
       </li>
       <li i18n="@@rule.currencyClusterRisk.category">Currency Cluster Risks</li>
@@ -85,20 +186,20 @@
         Investment: Base Currency
       </li>
       <li i18n="@@rule.currencyClusterRiskBaseCurrencyCurrentInvestment.false">
-        The major part of your current investment is not in your base currency
+        The major part of the current investment is not in the base currency
         ($&#123;baseCurrencyValueRatio&#125;% in $&#123;baseCurrency&#125;)
       </li>
       <li i18n="@@rule.currencyClusterRiskBaseCurrencyCurrentInvestment.true">
-        The major part of your current investment is in your base currency
+        The major part of the current investment is in the base currency
         ($&#123;baseCurrencyValueRatio&#125;% in $&#123;baseCurrency&#125;)
       </li>
       <li i18n="@@rule.currencyClusterRiskCurrentInvestment">Investment</li>
       <li i18n="@@rule.currencyClusterRiskCurrentInvestment.false">
-        Over $&#123;thresholdMax&#125;% of your current investment is in
+        Over $&#123;thresholdMax&#125;% of the current investment is in
         $&#123;currency&#125; ($&#123;maxValueRatio&#125;%)
       </li>
       <li i18n="@@rule.currencyClusterRiskCurrentInvestment.true">
-        The major part of your current investment is in $&#123;currency&#125;
+        The major part of the current investment is in $&#123;currency&#125;
         ($&#123;maxValueRatio&#125;%) and does not exceed
         $&#123;thresholdMax&#125;%
       </li>
@@ -109,17 +210,17 @@
         Developed Markets
       </li>
       <li i18n="@@rule.economicMarketClusterRiskDevelopedMarkets.false.max">
-        The developed markets contribution of your current investment
+        The developed markets contribution of the current investment
         ($&#123;developedMarketsValueRatio&#125;%) exceeds
         $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.economicMarketClusterRiskDevelopedMarkets.false.min">
-        The developed markets contribution of your current investment
+        The developed markets contribution of the current investment
         ($&#123;developedMarketsValueRatio&#125;%) is below
         $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.economicMarketClusterRiskDevelopedMarkets.true">
-        The developed markets contribution of your current investment
+        The developed markets contribution of the current investment
         ($&#123;developedMarketsValueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>
@@ -127,22 +228,38 @@
         Emerging Markets
       </li>
       <li i18n="@@rule.economicMarketClusterRiskEmergingMarkets.false.max">
-        The emerging markets contribution of your current investment
+        The emerging markets contribution of the current investment
         ($&#123;emergingMarketsValueRatio&#125;%) exceeds
         $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.economicMarketClusterRiskEmergingMarkets.false.min">
-        The emerging markets contribution of your current investment
+        The emerging markets contribution of the current investment
         ($&#123;emergingMarketsValueRatio&#125;%) is below
         $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.economicMarketClusterRiskEmergingMarkets.true">
-        The emerging markets contribution of your current investment
+        The emerging markets contribution of the current investment
         ($&#123;emergingMarketsValueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.emergencyFund.category">Emergency Fund</li>
-      <li i18n="@@rule.emergencyFundSetup">Set up</li>
+      <li i18n="@@rule.emergencyFundCoverage">Coverage</li>
+      <li i18n="@@rule.emergencyFundCoverage.false.over">
+        The assets tagged as emergency fund exceed the emergency fund of
+        $&#123;emergencyFund&#125; $&#123;baseCurrency&#125;
+      </li>
+      <li i18n="@@rule.emergencyFundCoverage.false.under">
+        The emergency fund of $&#123;emergencyFund&#125;
+        $&#123;baseCurrency&#125; is not covered
+      </li>
+      <li i18n="@@rule.emergencyFundCoverage.false.unset">
+        No emergency fund amount has been set to determine the coverage
+      </li>
+      <li i18n="@@rule.emergencyFundCoverage.true">
+        The emergency fund of $&#123;emergencyFund&#125;
+        $&#123;baseCurrency&#125; is covered
+      </li>
+      <li i18n="@@rule.emergencyFundSetup">Setup</li>
       <li i18n="@@rule.emergencyFundSetup.false">
         No emergency fund has been set up
       </li>
@@ -151,11 +268,11 @@
       </li>
       <li i18n="@@rule.feeRatioTotalInvestmentVolume">Fee Ratio</li>
       <li i18n="@@rule.feeRatioTotalInvestmentVolume.false">
-        The fees do exceed $&#123;thresholdMax&#125;% of your total investment
+        The fees do exceed $&#123;thresholdMax&#125;% of the total investment
         volume ($&#123;feeRatio&#125;%)
       </li>
       <li i18n="@@rule.feeRatioTotalInvestmentVolume.true">
-        The fees do not exceed $&#123;thresholdMax&#125;% of your total
+        The fees do not exceed $&#123;thresholdMax&#125;% of the total
         investment volume ($&#123;feeRatio&#125;%)
       </li>
       <li i18n="@@rule.fees.category">Fees</li>
@@ -164,15 +281,15 @@
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskAsiaPacific">Asia-Pacific</li>
       <li i18n="@@rule.regionalMarketClusterRiskAsiaPacific.false.max">
-        The Asia-Pacific market contribution of your current investment
+        The Asia-Pacific market contribution of the current investment
         ($&#123;valueRatio&#125;%) exceeds $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskAsiaPacific.false.min">
-        The Asia-Pacific market contribution of your current investment
+        The Asia-Pacific market contribution of the current investment
         ($&#123;valueRatio&#125;%) is below $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskAsiaPacific.true">
-        The Asia-Pacific market contribution of your current investment
+        The Asia-Pacific market contribution of the current investment
         ($&#123;valueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>
@@ -180,57 +297,57 @@
         Emerging Markets
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskEmergingMarkets.false.max">
-        The Emerging Markets contribution of your current investment
+        The Emerging Markets contribution of the current investment
         ($&#123;valueRatio&#125;%) exceeds $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskEmergingMarkets.false.min">
-        The Emerging Markets contribution of your current investment
+        The Emerging Markets contribution of the current investment
         ($&#123;valueRatio&#125;%) is below $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskEmergingMarkets.true">
-        The Emerging Markets contribution of your current investment
+        The Emerging Markets contribution of the current investment
         ($&#123;valueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskEurope">Europe</li>
       <li i18n="@@rule.regionalMarketClusterRiskEurope.false.max">
-        The Europe market contribution of your current investment
+        The Europe market contribution of the current investment
         ($&#123;valueRatio&#125;%) exceeds $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskEurope.false.min">
-        The Europe market contribution of your current investment
+        The Europe market contribution of the current investment
         ($&#123;valueRatio&#125;%) is below $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskEurope.true">
-        The Europe market contribution of your current investment
+        The Europe market contribution of the current investment
         ($&#123;valueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskJapan">Japan</li>
       <li i18n="@@rule.regionalMarketClusterRiskJapan.false.max">
-        The Japan market contribution of your current investment
+        The Japan market contribution of the current investment
         ($&#123;valueRatio&#125;%) exceeds $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskJapan.false.min">
-        The Japan market contribution of your current investment
+        The Japan market contribution of the current investment
         ($&#123;valueRatio&#125;%) is below $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskJapan.true">
-        The Japan market contribution of your current investment
+        The Japan market contribution of the current investment
         ($&#123;valueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskNorthAmerica">North America</li>
       <li i18n="@@rule.regionalMarketClusterRiskNorthAmerica.false.max">
-        The North America market contribution of your current investment
+        The North America market contribution of the current investment
         ($&#123;valueRatio&#125;%) exceeds $&#123;thresholdMax&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskNorthAmerica.false.min">
-        The North America market contribution of your current investment
+        The North America market contribution of the current investment
         ($&#123;valueRatio&#125;%) is below $&#123;thresholdMin&#125;%
       </li>
       <li i18n="@@rule.regionalMarketClusterRiskNorthAmerica.true">
-        The North America market contribution of your current investment
+        The North America market contribution of the current investment
         ($&#123;valueRatio&#125;%) is within the range of
         $&#123;thresholdMin&#125;% and $&#123;thresholdMax&#125;%
       </li>

@@ -1,3 +1,7 @@
+// sort-imports-ignore
+import '@angular/localize/init';
+
+import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { GfAccountsTableComponent } from '@ghostfolio/ui/accounts-table';
 import { GfActivitiesTableComponent } from '@ghostfolio/ui/activities-table';
@@ -6,7 +10,6 @@ import { GfDialogFooterComponent } from '@ghostfolio/ui/dialog-footer';
 import { GfDialogHeaderComponent } from '@ghostfolio/ui/dialog-header';
 import { GfHistoricalMarketDataEditorComponent } from '@ghostfolio/ui/historical-market-data-editor';
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
-import { GfMarketSentimentSummaryComponent } from '@ghostfolio/ui/market-sentiment-summary';
 import { GfPortfolioProportionChartComponent } from '@ghostfolio/ui/portfolio-proportion-chart';
 import { DataService } from '@ghostfolio/ui/services';
 import { GfTagsSelectorComponent } from '@ghostfolio/ui/tags-selector';
@@ -70,7 +73,6 @@ class MockTagsSelectorComponent implements ControlValueAccessor {
 }
 
 describe('GfHoldingDetailDialogComponent', () => {
-  let component: GfHoldingDetailDialogComponent;
   let fixture: ComponentFixture<GfHoldingDetailDialogComponent>;
 
   const stateChanged = new Subject<any>();
@@ -86,7 +88,6 @@ describe('GfHoldingDetailDialogComponent', () => {
           GfDialogHeaderComponent,
           GfHistoricalMarketDataEditorComponent,
           GfLineChartComponent,
-          GfMarketSentimentSummaryComponent,
           GfPortfolioProportionChartComponent,
           GfTagsSelectorComponent,
           GfValueComponent,
@@ -133,7 +134,7 @@ describe('GfHoldingDetailDialogComponent', () => {
                 netPerformancePercentWithCurrencyEffect: 0.2,
                 netPerformanceWithCurrencyEffect: 20,
                 quantity: 5,
-                SymbolProfile: {
+                assetProfile: {
                   assetSubClass: 'STOCK',
                   countries: [],
                   currency: 'USD',
@@ -164,7 +165,17 @@ describe('GfHoldingDetailDialogComponent', () => {
             symbol: 'AAPL'
           }
         },
-        { provide: Router, useValue: { navigate: jest.fn() } },
+        {
+          provide: Router,
+          useValue: { navigate: jest.fn(), events: new Subject() }
+        },
+        {
+          provide: ImpersonationStorageService,
+          useValue: {
+            getImpersonationId: () => undefined,
+            onChangeHasImpersonation: () => of(null)
+          }
+        },
         {
           provide: UserService,
           useValue: {
@@ -177,16 +188,15 @@ describe('GfHoldingDetailDialogComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(GfHoldingDetailDialogComponent);
-    component = fixture.componentInstance;
-    component.user = {
-      permissions: [],
-      settings: { isExperimentalFeatures: false }
-    } as any;
     fixture.detectChanges();
   });
 
-  it('should expose market sentiment from the holding detail response', () => {
-    expect(component.marketSentiment?.averageBuzzScore).toBe(44);
-    expect(component.marketSentiment?.coverage).toBe(3);
+  it('renders the optional overlay from the current assetProfile response', () => {
+    const overlay = fixture.nativeElement.querySelector(
+      'gf-market-sentiment-summary'
+    );
+    expect(overlay).not.toBeNull();
+    expect(overlay.textContent).toContain('44.0');
+    expect(overlay.textContent).toContain('58%');
   });
 });

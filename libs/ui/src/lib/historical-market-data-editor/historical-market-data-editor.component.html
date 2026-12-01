@@ -1,19 +1,21 @@
 <div>
   @for (itemByMonth of marketDataByMonth | keyvalue; track itemByMonth) {
     <div class="d-flex">
-      <div class="date mr-1 text-nowrap">{{ itemByMonth.key }}</div>
+      <div class="date me-1 text-nowrap">{{ itemByMonth.key }}</div>
       <div class="align-items-center d-flex flex-grow-1 px-1">
         @for (day of days; track day) {
           <div
             class="day"
-            [ngClass]="{
-              'cursor-pointer valid': isDateOfInterest(
-                `${itemByMonth.key}-${formatDay(day)}`
-              ),
-              available:
-                marketDataByMonth[itemByMonth.key][formatDay(day)]?.marketPrice,
-              today: isToday(`${itemByMonth.key}-${formatDay(day)}`)
-            }"
+            [class.available]="
+              marketDataByMonth[itemByMonth.key][formatDay(day)]?.marketPrice
+            "
+            [class.cursor-pointer]="
+              isDateOfInterest(`${itemByMonth.key}-${formatDay(day)}`)
+            "
+            [class.today]="isToday(`${itemByMonth.key}-${formatDay(day)}`)"
+            [class.valid]="
+              isDateOfInterest(`${itemByMonth.key}-${formatDay(day)}`)
+            "
             [title]="
               (`${itemByMonth.key}-${formatDay(day)}`
                 | date: defaultDateFormat()) ?? ''
@@ -60,7 +62,8 @@
           !historicalDataForm.controls.historicalData.controls.csvString
             .touched ||
           historicalDataForm.controls.historicalData.controls.csvString
-            .value === ''
+            .value === '' ||
+          isSubmitting()
         "
         (click)="onImportHistoricalData()"
       >

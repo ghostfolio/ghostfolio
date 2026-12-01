@@ -1,3 +1,5 @@
+import { TRY_SUBSCRIPTION_MAIL_HREF } from '@ghostfolio/common/config';
+import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { publicRoutes } from '@ghostfolio/common/routes/routes';
 import { GfMembershipCardComponent } from '@ghostfolio/ui/membership-card';
 import { GfPremiumIndicatorComponent } from '@ghostfolio/ui/premium-indicator';
@@ -7,9 +9,11 @@ import {
   ChangeDetectorRef,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
   Inject,
   OnInit
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -21,8 +25,8 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { arrowForwardOutline, checkmarkCircleOutline } from 'ionicons/icons';
 import ms from 'ms';
-import { interval, Subject } from 'rxjs';
-import { take, takeUntil, tap } from 'rxjs/operators';
+import { interval } from 'rxjs';
+import { take, tap } from 'rxjs/operators';
 
 import { SubscriptionInterstitialDialogParams } from './interfaces/interfaces';
 
@@ -49,18 +53,27 @@ export class GfSubscriptionInterstitialDialogComponent implements OnInit {
   public remainingSkipButtonDelay =
     GfSubscriptionInterstitialDialogComponent.SKIP_BUTTON_DELAY_IN_SECONDS;
   public routerLinkPricing = publicRoutes.pricing.routerLink;
+  public trySubscriptionMailHref = TRY_SUBSCRIPTION_MAIL_HREF;
   public variantIndex: number;
-
-  private unsubscribeSubject = new Subject<void>();
 
   public constructor(
     private changeDetectorRef: ChangeDetectorRef,
     @Inject(MAT_DIALOG_DATA) public data: SubscriptionInterstitialDialogParams,
+    private destroyRef: DestroyRef,
     public dialogRef: MatDialogRef<GfSubscriptionInterstitialDialogComponent>
   ) {
-    this.variantIndex = Math.floor(
-      Math.random() * GfSubscriptionInterstitialDialogComponent.VARIANTS_COUNT
-    );
+    const isEligibleForTrial =
+      !this.data.user?.subscription?.subscribedAt &&
+      hasPermission(
+        this.data.user?.permissions,
+        permissions.updateUserSettings
+      );
+
+    const variantsCount = isEligibleForTrial
+      ? GfSubscriptionInterstitialDialogComponent.VARIANTS_COUNT + 1
+      : GfSubscriptionInterstitialDialogComponent.VARIANTS_COUNT;
+
+    this.variantIndex = Math.floor(Math.random() * variantsCount);
 
     addIcons({ arrowForwardOutline, checkmarkCircleOutline });
   }
@@ -76,17 +89,12 @@ export class GfSubscriptionInterstitialDialogComponent implements OnInit {
 
           this.changeDetectorRef.markForCheck();
         }),
-        takeUntil(this.unsubscribeSubject)
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
   }
 
   public closeDialog() {
     this.dialogRef.close({});
-  }
-
-  public ngOnDestroy() {
-    this.unsubscribeSubject.next();
-    this.unsubscribeSubject.complete();
   }
 }

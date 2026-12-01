@@ -1,4 +1,5 @@
-import { CommonModule } from '@angular/common';
+import { Type as ActivityType } from '@ghostfolio/prisma/enums';
+
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
@@ -7,7 +8,6 @@ import {
   OnChanges
 } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
-import { Type as ActivityType } from '@prisma/client';
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline,
@@ -22,7 +22,7 @@ import { translate } from '../i18n';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, IonIcon],
+  imports: [IonIcon],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'gf-activity-type',
   styleUrls: ['./activity-type.component.scss'],

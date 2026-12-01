@@ -2,23 +2,30 @@ import {
   Injectable,
   Logger,
   LogLevel,
-  OnModuleDestroy,
+  OnApplicationShutdown,
   OnModuleInit
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '@prisma/client';
 
 @Injectable()
 export class PrismaService
   extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
+  implements OnApplicationShutdown, OnModuleInit
 {
+  private readonly logger = new Logger(PrismaService.name);
+
   public constructor(configService: ConfigService) {
-    let customLogLevels: LogLevel[];
+    const adapter = new PrismaPg({
+      connectionString: configService.get<string>('DATABASE_URL')
+    });
+
+    let customLogLevels: LogLevel[] | undefined;
 
     try {
       customLogLevels = JSON.parse(
-        configService.get<string>('LOG_LEVELS')
+        configService.get<string>('LOG_LEVELS') ?? ''
       ) as LogLevel[];
     } catch {}
 
@@ -28,20 +35,21 @@ export class PrismaService
         : [];
 
     super({
+      adapter,
       log,
       errorFormat: 'colorless'
     });
+  }
+
+  public async onApplicationShutdown() {
+    await this.$disconnect();
   }
 
   public async onModuleInit() {
     try {
       await this.$connect();
     } catch (error) {
-      Logger.error(error, 'PrismaService');
+      this.logger.error(error);
     }
-  }
-
-  public async onModuleDestroy() {
-    await this.$disconnect();
   }
 }

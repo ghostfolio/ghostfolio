@@ -1,8 +1,12 @@
 @if (marketSentiment) {
   <div class="summary-grid">
     <div class="summary-stat">
-      <small class="text-muted">Buzz</small>
-      <strong>{{ marketSentiment.averageBuzzScore | number: '1.1-1' }}</strong>
+      <small class="text-muted" i18n>Buzz</small>
+      <strong>{{
+        marketSentiment.averageBuzzScore === undefined
+          ? 'N/A'
+          : (marketSentiment.averageBuzzScore | number: '1.1-1')
+      }}</strong>
     </div>
     <div class="summary-stat">
       <small class="text-muted">Bullish</small>
@@ -20,14 +24,14 @@
     </div>
     <div class="summary-stat">
       <small class="text-muted">Alignment</small>
-      <strong class="summary-badge">{{ alignmentLabel }}</strong>
+      <strong class="summary-badge">{{ alignmentLabel ?? 'N/A' }}</strong>
     </div>
   </div>
 
   <div class="trend-row mt-3">
-    <small class="mr-2 text-muted">Trend</small>
+    <small class="me-2 text-muted">Trend</small>
     <span class="summary-badge" [ngClass]="getTrendClass()">{{
-      trendLabel
+      trendLabel ?? 'N/A'
     }}</span>
   </div>
 
@@ -37,7 +41,11 @@
         <div class="source-row">
           <div class="source-label">{{ getSourceLabel(sourceMetric) }}</div>
           <div class="source-values text-muted">
-            <span>{{ sourceMetric.buzzScore | number: '1.1-1' }}</span>
+            <span>{{
+              sourceMetric.buzzScore === undefined
+                ? 'N/A'
+                : (sourceMetric.buzzScore | number: '1.1-1')
+            }}</span>
             <span>
               @if (sourceMetric.bullishPct !== undefined) {
                 {{ sourceMetric.bullishPct | number: '1.0-0' }}%
@@ -47,7 +55,11 @@
             </span>
             <span>
               {{ getActivityLabel(sourceMetric) }}:
-              {{ sourceMetric.activityCount | number: '1.0-0' }}
+              {{
+                sourceMetric.activityCount === undefined
+                  ? 'N/A'
+                  : (sourceMetric.activityCount | number: '1.0-0')
+              }}
             </span>
             @if (sourceMetric.trend) {
               <span

@@ -1,40 +1,41 @@
+import { KEY_SUBSCRIPTION_INTERSTITIAL_SHOWN } from '@ghostfolio/client/services/settings-storage.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
+import { BULL_BOARD_COOKIE_NAME } from '@ghostfolio/common/config';
 import { Filter, User } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { computed, DestroyRef, inject, Service } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ObservableStore } from '@codewithdan/observable-store';
 import { parseISO } from 'date-fns';
 import { DeviceDetectorService } from 'ngx-device-detector';
-import { Observable, Subject, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { throwError } from 'rxjs';
-import { catchError, map, takeUntil } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 
 import { SubscriptionInterstitialDialogParams } from '../../components/subscription-interstitial-dialog/interfaces/interfaces';
 import { GfSubscriptionInterstitialDialogComponent } from '../../components/subscription-interstitial-dialog/subscription-interstitial-dialog.component';
 import { UserStoreActions } from './user-store.actions';
 import { UserStoreState } from './user-store.state';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class UserService extends ObservableStore<UserStoreState> {
-  private deviceType: string;
-  private unsubscribeSubject = new Subject<void>();
+  private readonly deviceType = computed(
+    () => this.deviceDetectorService.deviceInfo().deviceType
+  );
 
-  public constructor(
-    private deviceService: DeviceDetectorService,
-    private dialog: MatDialog,
-    private http: HttpClient,
-    private webAuthnService: WebAuthnService
-  ) {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly deviceDetectorService = inject(DeviceDetectorService);
+  private readonly dialog = inject(MatDialog);
+  private readonly http = inject(HttpClient);
+  private readonly webAuthnService = inject(WebAuthnService);
+
+  public constructor() {
     super({ trackStateHistory: true });
 
     this.setState({ user: undefined }, UserStoreActions.Initialize);
-
-    this.deviceType = this.deviceService.getDeviceInfo().deviceType;
   }
 
   public get(force = false) {
@@ -96,7 +97,7 @@ export class UserService extends ObservableStore<UserStoreState> {
   }
 
   public reset() {
-    this.setState({ user: null }, UserStoreActions.RemoveUser);
+    this.setState({ user: undefined }, UserStoreActions.RemoveUser);
   }
 
   public signOut() {
@@ -109,7 +110,7 @@ export class UserService extends ObservableStore<UserStoreState> {
     window.localStorage.clear();
     window.sessionStorage.clear();
 
-    void this.clearAllCookies();
+    this.clearBullBoardCookie();
 
     this.reset();
 
@@ -118,15 +119,8 @@ export class UserService extends ObservableStore<UserStoreState> {
     }
   }
 
-  private async clearAllCookies() {
-    if (!('cookieStore' in window)) {
-      console.warn('Cookie Store API not available in this browser');
-      return;
-    }
-
-    const cookies = await cookieStore.getAll();
-
-    await Promise.all(cookies.map(({ name }) => cookieStore.delete(name)));
+  private clearBullBoardCookie() {
+    document.cookie = `${BULL_BOARD_COOKIE_NAME}=; Max-Age=0; path=/`;
   }
 
   private fetchUser(): Observable<User> {
@@ -140,14 +134,30 @@ export class UserService extends ObservableStore<UserStoreState> {
           user.settings.retirementDate = parseISO(user.settings.retirementDate);
         }
 
+        if (user.subscription?.expiresAt) {
+          user.subscription.expiresAt = parseISO(user.subscription.expiresAt);
+        }
+
+        if (user.subscription?.subscribedAt) {
+          user.subscription.subscribedAt = parseISO(
+            user.subscription.subscribedAt
+          );
+        }
+
         this.setState({ user }, UserStoreActions.GetUser);
 
         if (
           hasPermission(
             user.permissions,
             permissions.enableSubscriptionInterstitial
-          )
+          ) &&
+          !window.sessionStorage.getItem(KEY_SUBSCRIPTION_INTERSTITIAL_SHOWN)
         ) {
+          window.sessionStorage.setItem(
+            KEY_SUBSCRIPTION_INTERSTITIAL_SHOWN,
+            'true'
+          );
+
           const dialogRef = this.dialog.open<
             GfSubscriptionInterstitialDialogComponent,
             SubscriptionInterstitialDialogParams
@@ -157,13 +167,15 @@ export class UserService extends ObservableStore<UserStoreState> {
               user
             },
             disableClose: true,
-            height: this.deviceType === 'mobile' ? '98vh' : '80vh',
-            width: this.deviceType === 'mobile' ? '100vw' : '50rem'
+            height: this.deviceType() === 'mobile' ? '98dvh' : '80vh',
+            panelClass:
+              this.deviceType() === 'mobile' ? 'gf-mobile-dialog' : undefined,
+            width: this.deviceType() === 'mobile' ? '100vw' : '50rem'
           });
 
           dialogRef
             .afterClosed()
-            .pipe(takeUntil(this.unsubscribeSubject))
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe();
         }
 
@@ -179,6 +191,6 @@ export class UserService extends ObservableStore<UserStoreState> {
       return throwError(errMessage);
     }
 
-    return throwError(error || 'Server error');
+    return throwError(error ?? 'Server error');
   }
 }

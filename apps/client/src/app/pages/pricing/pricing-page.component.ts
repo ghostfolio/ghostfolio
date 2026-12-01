@@ -1,4 +1,5 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { MAX_PLAN_MAIL_HREF } from '@ghostfolio/common/config';
 import { User } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { publicRoutes } from '@ghostfolio/common/routes/routes';
@@ -7,14 +8,16 @@ import { NotificationService } from '@ghostfolio/ui/notifications';
 import { GfPremiumIndicatorComponent } from '@ghostfolio/ui/premium-indicator';
 import { DataService } from '@ghostfolio/ui/services';
 
-import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
-  OnDestroy,
+  DestroyRef,
+  inject,
   OnInit
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -27,13 +30,13 @@ import {
   informationCircleOutline
 } from 'ionicons/icons';
 import { StringValue } from 'ms';
-import { EMPTY, Subject } from 'rxjs';
-import { catchError, takeUntil } from 'rxjs/operators';
+import { EMPTY } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page' },
   imports: [
-    CommonModule,
     GfPremiumIndicatorComponent,
     IonIcon,
     MatButtonModule,
@@ -46,60 +49,44 @@ import { catchError, takeUntil } from 'rxjs/operators';
   styleUrls: ['./pricing-page.scss'],
   templateUrl: './pricing-page.html'
 })
-export class GfPricingPageComponent implements OnDestroy, OnInit {
-  public baseCurrency: string;
-  public coupon: number;
-  public couponId: string;
-  public durationExtension: StringValue;
-  public hasPermissionToCreateUser: boolean;
-  public hasPermissionToUpdateUserSettings: boolean;
+export class GfPricingPageComponent implements OnInit {
+  protected baseCurrency: string;
+  protected coupon: number | undefined;
+  protected durationExtension: StringValue | undefined;
+  protected hasPermissionToCreateUser: boolean;
+  protected hasPermissionToUpdateUserSettings: boolean;
 
-  public importAndExportTooltipBasic = translate(
+  protected readonly importAndExportTooltipBasic = translate(
     'DATA_IMPORT_AND_EXPORT_TOOLTIP_BASIC'
   );
 
-  public importAndExportTooltipOSS = translate(
+  protected readonly importAndExportTooltipOSS = translate(
     'DATA_IMPORT_AND_EXPORT_TOOLTIP_OSS'
   );
 
-  public importAndExportTooltipPremium = translate(
-    'DATA_IMPORT_AND_EXPORT_TOOLTIP_PREMIUM'
-  );
+  protected label: string | undefined;
+  protected readonly maxPlanMailHref = MAX_PLAN_MAIL_HREF;
+  protected price: number | undefined;
+  protected priceMax: number | undefined;
 
-  public isLoggedIn: boolean;
-  public label: string;
-  public price: number;
-  public priceId: string;
-
-  public professionalDataProviderTooltipPremium = translate(
+  protected readonly professionalDataProviderTooltipPremium = translate(
     'PROFESSIONAL_DATA_PROVIDER_TOOLTIP_PREMIUM'
   );
 
-  public referralBrokers = [
-    'Alpian',
-    'DEGIRO',
-    'finpension',
-    'frankly',
-    'Interactive Brokers',
-    'Mintos',
-    'Monefit SmartSaver',
-    'Swissquote',
-    'VIAC',
-    'Zak'
-  ];
+  protected readonly routerLinkFeatures = publicRoutes.features.routerLink;
+  protected readonly routerLinkRegister = publicRoutes.register.routerLink;
+  protected user: User;
 
-  public routerLinkFeatures = publicRoutes.features.routerLink;
-  public routerLinkRegister = publicRoutes.register.routerLink;
-  public user: User;
+  private couponId: string | undefined;
+  private priceId: string;
 
-  private unsubscribeSubject = new Subject<void>();
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly dataService = inject(DataService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly notificationService = inject(NotificationService);
+  private readonly userService = inject(UserService);
 
-  public constructor(
-    private changeDetectorRef: ChangeDetectorRef,
-    private dataService: DataService,
-    private notificationService: NotificationService,
-    private userService: UserService
-  ) {
+  public constructor() {
     addIcons({
       checkmarkCircleOutline,
       checkmarkOutline,
@@ -108,8 +95,12 @@ export class GfPricingPageComponent implements OnDestroy, OnInit {
   }
 
   public ngOnInit() {
-    const { baseCurrency, globalPermissions, subscriptionOffer } =
-      this.dataService.fetchInfo();
+    const {
+      baseCurrency,
+      globalPermissions,
+      subscriptionOffer,
+      subscriptionOfferMax
+    } = this.dataService.fetchInfo();
 
     this.baseCurrency = baseCurrency;
     this.coupon = subscriptionOffer?.coupon;
@@ -122,9 +113,10 @@ export class GfPricingPageComponent implements OnDestroy, OnInit {
 
     this.label = subscriptionOffer?.label;
     this.price = subscriptionOffer?.price;
+    this.priceMax = subscriptionOfferMax?.price;
 
     this.userService.stateChanged
-      .pipe(takeUntil(this.unsubscribeSubject))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((state) => {
         if (state?.user) {
           this.user = state.user;
@@ -141,13 +133,13 @@ export class GfPricingPageComponent implements OnDestroy, OnInit {
           this.label = this.user?.subscription?.offer?.label;
           this.price = this.user?.subscription?.offer?.price;
           this.priceId = this.user?.subscription?.offer?.priceId;
-
-          this.changeDetectorRef.markForCheck();
         }
+
+        this.changeDetectorRef.markForCheck();
       });
   }
 
-  public onCheckout() {
+  protected onCheckout() {
     this.dataService
       .createStripeCheckoutSession({
         couponId: this.couponId,
@@ -161,15 +153,10 @@ export class GfPricingPageComponent implements OnDestroy, OnInit {
 
           return EMPTY;
         }),
-        takeUntil(this.unsubscribeSubject)
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(({ sessionUrl }) => {
         window.location.href = sessionUrl;
       });
-  }
-
-  public ngOnDestroy() {
-    this.unsubscribeSubject.next();
-    this.unsubscribeSubject.complete();
   }
 }

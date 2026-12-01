@@ -4,7 +4,7 @@
   (keyup.enter)="platformForm.valid && onSubmit()"
   (ngSubmit)="onSubmit()"
 >
-  @if (data.platform.id) {
+  @if (data.platform?.id) {
     <h1 i18n mat-dialog-title>Update platform</h1>
   } @else {
     <h1 i18n mat-dialog-title>Add platform</h1>
@@ -28,12 +28,8 @@
           matInput
           (keydown.enter)="$event.stopPropagation()"
         />
-        @if (platformForm.get('url')?.value) {
-          <gf-entity-logo
-            class="mr-3"
-            matSuffix
-            [url]="platformForm.get('url').value"
-          />
+        @if (platformForm.get('url')?.value; as url) {
+          <gf-entity-logo class="mat-icon" matSuffix [url]="url" />
         }
       </mat-form-field>
     </div>
