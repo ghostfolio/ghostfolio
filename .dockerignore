@@ -1,0 +1,13 @@
+**/.DS_Store
+**/*.spec.ts
+**/eslint.config.cjs
+**/jest.config.ts
+.angular
+.env*
+.git
+.nx
+coverage
+dist
+node_modules
+prisma/generated
+tmp
