@@ -11,7 +11,6 @@ import { createHash } from 'node:crypto';
 
 import { OAuthAuthorizationCode } from './interfaces/oauth-authorization-code.interface';
 import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interface';
-import { OAuthStoredToken } from './interfaces/oauth-stored-token.interface';
 import { OAuthClientService } from './oauth-client.service';
 import { OAuthStorageService } from './oauth-storage.service';
 import {
@@ -21,7 +20,14 @@ import {
 
 describe('OAuthTokenService', () => {
   let accessService: jest.Mocked<
-    Pick<AccessService, 'access' | 'createAccess' | 'isExpired'>
+    Pick<
+      AccessService,
+      | 'access'
+      | 'createAccess'
+      | 'deleteAccessIfExists'
+      | 'isExpired'
+      | 'rotateOAuthRefreshToken'
+    >
   >;
   let configurationService: ConfigurationService;
   let oauthClientService: jest.Mocked<Pick<OAuthClientService, 'getClient'>>;
@@ -29,10 +35,12 @@ describe('OAuthTokenService', () => {
     Pick<
       OAuthStorageService,
       | 'consumeAuthorizationCode'
-      | 'consumeRefreshToken'
       | 'getAccessToken'
+      | 'getUsedAuthorizationCode'
+      | 'getUsedRefreshToken'
+      | 'markAuthorizationCodeUsed'
+      | 'markRefreshTokenUsed'
       | 'storeAccessToken'
-      | 'storeRefreshToken'
     >
   >;
   let service: OAuthTokenService;
@@ -78,7 +86,9 @@ describe('OAuthTokenService', () => {
     accessService = {
       access: jest.fn(),
       createAccess: jest.fn(),
-      isExpired: jest.fn().mockReturnValue(false)
+      deleteAccessIfExists: jest.fn().mockResolvedValue(1),
+      isExpired: jest.fn().mockReturnValue(false),
+      rotateOAuthRefreshToken: jest.fn().mockResolvedValue(1)
     };
 
     configurationService = {
@@ -97,10 +107,12 @@ describe('OAuthTokenService', () => {
 
     oauthStorageService = {
       consumeAuthorizationCode: jest.fn().mockResolvedValue(validAuthCode),
-      consumeRefreshToken: jest.fn(),
       getAccessToken: jest.fn(),
-      storeAccessToken: jest.fn().mockResolvedValue(undefined),
-      storeRefreshToken: jest.fn().mockResolvedValue(undefined)
+      getUsedAuthorizationCode: jest.fn().mockResolvedValue(null),
+      getUsedRefreshToken: jest.fn().mockResolvedValue(null),
+      markAuthorizationCodeUsed: jest.fn().mockResolvedValue(undefined),
+      markRefreshTokenUsed: jest.fn().mockResolvedValue(undefined),
+      storeAccessToken: jest.fn().mockResolvedValue(undefined)
     };
 
     service = new OAuthTokenService(
@@ -112,7 +124,7 @@ describe('OAuthTokenService', () => {
   });
 
   describe('exchangeAuthorizationCode', () => {
-    it('creates an OAuth-tagged MCP Access record and issues opaque tokens for a valid PKCE S256 request', async () => {
+    it('creates an OAuth-tagged MCP Access record with oauthRefreshTokenHash and issues opaque tokens', async () => {
       const expiresAt = addDays(new Date(), 30);
 
       accessService.createAccess.mockResolvedValueOnce({
@@ -123,28 +135,26 @@ describe('OAuthTokenService', () => {
         userId
       } as unknown as Access);
 
-      const response = await service.exchangeAuthorizationCode({
-        client_id: clientId,
-        code: 'valid-code',
-        code_verifier: codeVerifier,
-        grant_type: 'authorization_code',
-        redirect_uri: redirectUri,
-        resource
-      });
+      const response = await service.exchangeAuthorizationCode(validRequest);
 
       expect(response.token_type).toBe('Bearer');
       expect(response.access_token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)).toBe(
         true
       );
-      expect(response.refresh_token.startsWith('gfor_')).toBe(true);
+      expect(response.refresh_token?.startsWith('gfor_')).toBe(true);
       expect(response.expires_in).toBe(3600);
       expect(response.scope).toBe(
         `${scopes.accountRead} ${scopes.portfolioRead}`
       );
 
+      const expectedRefreshTokenHash = createHash('sha256')
+        .update(response.refresh_token!)
+        .digest('hex');
+
       expect(accessService.createAccess).toHaveBeenCalledWith(
         expect.objectContaining({
           alias: 'VS Code MCP',
+          oauthRefreshTokenHash: expectedRefreshTokenHash,
           scopes: [scopes.accountRead, scopes.portfolioRead],
           settings: {
             oauth: {
@@ -161,7 +171,51 @@ describe('OAuthTokenService', () => {
       );
 
       expect(oauthStorageService.storeAccessToken).toHaveBeenCalledTimes(1);
-      expect(oauthStorageService.storeRefreshToken).toHaveBeenCalledTimes(1);
+      expect(
+        oauthStorageService.markAuthorizationCodeUsed
+      ).toHaveBeenCalledWith('valid-code', { accessId: 'access-uuid-1' });
+    });
+
+    it('omits refresh_token and oauthRefreshTokenHash when client grant_types does not include refresh_token', async () => {
+      oauthClientService.getClient.mockResolvedValueOnce({
+        ...validClient,
+        grant_types: ['authorization_code']
+      });
+      accessService.createAccess.mockResolvedValueOnce({
+        expiresAt: addDays(new Date(), 30),
+        id: 'access-uuid-no-refresh',
+        scopes: [scopes.accountRead, scopes.portfolioRead],
+        type: 'MCP',
+        userId
+      } as unknown as Access);
+
+      const response = await service.exchangeAuthorizationCode(validRequest);
+
+      expect(response.access_token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)).toBe(
+        true
+      );
+      expect(response.refresh_token).toBeUndefined();
+      expect(accessService.createAccess).toHaveBeenCalledWith(
+        expect.objectContaining({
+          oauthRefreshTokenHash: undefined
+        })
+      );
+    });
+
+    it('revokes the created Access when an already-exchanged authorization code is replayed', async () => {
+      oauthStorageService.consumeAuthorizationCode.mockResolvedValueOnce(null);
+      oauthStorageService.getUsedAuthorizationCode.mockResolvedValueOnce({
+        accessId: 'access-uuid-replayed'
+      });
+
+      await expect(
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
+
+      expect(accessService.deleteAccessIfExists).toHaveBeenCalledWith(
+        'access-uuid-replayed'
+      );
+      expect(oauthClientService.getClient).not.toHaveBeenCalled();
     });
 
     it('rejects an authorization code without scopes', async () => {
@@ -190,7 +244,7 @@ describe('OAuthTokenService', () => {
       expect(accessService.createAccess).not.toHaveBeenCalled();
     });
 
-    it('caps the lifetime of the tokens to the expiration of the access', async () => {
+    it('caps the lifetime of the access token to the expiration of the access', async () => {
       accessService.createAccess.mockResolvedValueOnce({
         expiresAt: addMinutes(new Date(), 10),
         id: 'access-uuid-1'
@@ -201,14 +255,9 @@ describe('OAuthTokenService', () => {
 
       expect(expires_in).toBeLessThanOrEqual(600);
 
-      for (const store of [
-        oauthStorageService.storeAccessToken,
-        oauthStorageService.storeRefreshToken
-      ]) {
-        const [, , ttl] = store.mock.calls[0];
+      const [, , ttl] = oauthStorageService.storeAccessToken.mock.calls[0];
 
-        expect(ttl).toBeLessThanOrEqual(ms('10 minutes'));
-      }
+      expect(ttl).toBeLessThanOrEqual(ms('10 minutes'));
     });
 
     it('rejects when required parameters are missing', async () => {
@@ -225,11 +274,7 @@ describe('OAuthTokenService', () => {
     it('rejects when resource parameter does not match this MCP server', async () => {
       await expect(
         service.exchangeAuthorizationCode({
-          client_id: clientId,
-          code: 'valid-code',
-          code_verifier: codeVerifier,
-          grant_type: 'authorization_code',
-          redirect_uri: redirectUri,
+          ...validRequest,
           resource: 'https://other-server.example.com/mcp'
         })
       ).rejects.toMatchObject({
@@ -259,6 +304,7 @@ describe('OAuthTokenService', () => {
       ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
 
       expect(oauthClientService.getClient).not.toHaveBeenCalled();
+      expect(accessService.deleteAccessIfExists).not.toHaveBeenCalled();
     });
 
     it('rejects a wrong PKCE code_verifier', async () => {
@@ -308,72 +354,189 @@ describe('OAuthTokenService', () => {
   });
 
   describe('refreshAccessToken', () => {
-    const storedRefreshToken: OAuthStoredToken = {
-      accessId: 'access-uuid-1',
-      clientId,
-      expiresAt: Math.floor(Date.now() / 1000) + 86400,
-      resource,
-      scopes: [scopes.portfolioRead],
-      userId
-    };
+    const existingRefreshToken = 'gfor_existing-refresh';
+    const existingRefreshTokenHash = createHash('sha256')
+      .update(existingRefreshToken)
+      .digest('hex');
 
-    it('rotates tokens under the same Access record when valid', async () => {
-      oauthStorageService.consumeRefreshToken.mockResolvedValueOnce(
-        storedRefreshToken
-      );
-      accessService.access.mockResolvedValueOnce({
-        expiresAt: addDays(new Date(), 30),
-        id: 'access-uuid-1',
-        scopes: [scopes.portfolioRead],
-        type: 'MCP',
-        userId
-      } as unknown as AccessWithGranteeUser);
+    const activeAccess = {
+      expiresAt: addDays(new Date(), 30),
+      id: 'access-uuid-1',
+      oauthRefreshTokenHash: existingRefreshTokenHash,
+      scopes: [scopes.portfolioRead],
+      settings: {
+        oauth: {
+          clientId
+        }
+      },
+      type: 'MCP',
+      userId
+    } as unknown as AccessWithGranteeUser;
+
+    it('rotates tokens atomically under the same Access record and records the used hash', async () => {
+      const callOrder: string[] = [];
+
+      accessService.access.mockResolvedValueOnce(activeAccess);
+      oauthStorageService.storeAccessToken.mockImplementationOnce(async () => {
+        callOrder.push('storeAccessToken');
+      });
+      accessService.rotateOAuthRefreshToken.mockImplementationOnce(async () => {
+        callOrder.push('rotateOAuthRefreshToken');
+        return 1;
+      });
 
       const response = await service.refreshAccessToken({
         client_id: clientId,
         grant_type: 'refresh_token',
-        refresh_token: 'gfor_existing-refresh'
+        refresh_token: existingRefreshToken
       });
 
       expect(response.access_token.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)).toBe(
         true
       );
-      expect(response.refresh_token.startsWith('gfor_')).toBe(true);
+      expect(response.refresh_token?.startsWith('gfor_')).toBe(true);
       expect(accessService.createAccess).not.toHaveBeenCalled();
-      expect(oauthStorageService.storeAccessToken).toHaveBeenCalledWith(
-        response.access_token,
-        expect.objectContaining({ accessId: 'access-uuid-1', userId }),
+      expect(accessService.access).toHaveBeenCalledWith({
+        oauthRefreshTokenHash: existingRefreshTokenHash,
+        type: 'MCP'
+      });
+
+      const expectedNewHash = createHash('sha256')
+        .update(response.refresh_token!)
+        .digest('hex');
+
+      expect(accessService.rotateOAuthRefreshToken).toHaveBeenCalledWith({
+        id: 'access-uuid-1',
+        newRefreshTokenHash: expectedNewHash,
+        oldRefreshTokenHash: existingRefreshTokenHash
+      });
+      expect(callOrder).toEqual([
+        'storeAccessToken',
+        'rotateOAuthRefreshToken'
+      ]);
+      expect(oauthStorageService.markRefreshTokenUsed).toHaveBeenCalledWith(
+        existingRefreshTokenHash,
+        expect.objectContaining({
+          accessId: 'access-uuid-1',
+          rotatedAt: expect.any(Number)
+        }),
         expect.any(Number)
       );
     });
 
-    it('rejects when the linked Access record was deleted', async () => {
-      oauthStorageService.consumeRefreshToken.mockResolvedValueOnce(
-        storedRefreshToken
-      );
+    it('rejects when the linked Access record was deleted or hash is unknown', async () => {
       accessService.access.mockResolvedValueOnce(null);
 
       await expect(
         service.refreshAccessToken({
           client_id: clientId,
           grant_type: 'refresh_token',
-          refresh_token: 'gfor_existing-refresh'
+          refresh_token: existingRefreshToken
         })
       ).rejects.toMatchObject({
         code: OAuthErrorCode.InvalidGrant
       });
+
+      expect(accessService.deleteAccessIfExists).not.toHaveBeenCalled();
+    });
+
+    it('does not revoke Access when a rotated refresh token is replayed within the 5s grace period', async () => {
+      accessService.access.mockResolvedValueOnce(null);
+      oauthStorageService.getUsedRefreshToken.mockResolvedValueOnce({
+        accessId: 'access-uuid-1',
+        rotatedAt: Date.now() - ms('2 seconds')
+      });
+
+      await expect(
+        service.refreshAccessToken({
+          client_id: clientId,
+          grant_type: 'refresh_token',
+          refresh_token: existingRefreshToken
+        })
+      ).rejects.toMatchObject({
+        code: OAuthErrorCode.InvalidGrant
+      });
+
+      expect(accessService.deleteAccessIfExists).not.toHaveBeenCalled();
+    });
+
+    it('revokes Access when a rotated refresh token is replayed after the 5s grace period', async () => {
+      accessService.access.mockResolvedValueOnce(null);
+      oauthStorageService.getUsedRefreshToken.mockResolvedValueOnce({
+        accessId: 'access-uuid-1',
+        rotatedAt: Date.now() - ms('10 seconds')
+      });
+
+      await expect(
+        service.refreshAccessToken({
+          client_id: clientId,
+          grant_type: 'refresh_token',
+          refresh_token: existingRefreshToken
+        })
+      ).rejects.toMatchObject({
+        code: OAuthErrorCode.InvalidGrant
+      });
+
+      expect(accessService.deleteAccessIfExists).toHaveBeenCalledWith(
+        'access-uuid-1'
+      );
+    });
+
+    it('rejects without revoking when a concurrent refresh wins the conditional rotation', async () => {
+      accessService.access.mockResolvedValueOnce(activeAccess);
+      accessService.rotateOAuthRefreshToken.mockResolvedValueOnce(0);
+
+      await expect(
+        service.refreshAccessToken({
+          client_id: clientId,
+          grant_type: 'refresh_token',
+          refresh_token: existingRefreshToken
+        })
+      ).rejects.toMatchObject({
+        code: OAuthErrorCode.InvalidGrant
+      });
+
+      expect(accessService.deleteAccessIfExists).not.toHaveBeenCalled();
+      expect(oauthStorageService.markRefreshTokenUsed).not.toHaveBeenCalled();
+    });
+
+    it('preserves the existing refresh token when a DB lookup error occurs', async () => {
+      accessService.access.mockRejectedValueOnce(new Error('DB unavailable'));
+
+      await expect(
+        service.refreshAccessToken({
+          client_id: clientId,
+          grant_type: 'refresh_token',
+          refresh_token: existingRefreshToken
+        })
+      ).rejects.toThrow('DB unavailable');
+
+      expect(accessService.rotateOAuthRefreshToken).not.toHaveBeenCalled();
+      expect(accessService.deleteAccessIfExists).not.toHaveBeenCalled();
+    });
+
+    it('preserves the existing refresh token when storing the new access token in Redis fails', async () => {
+      accessService.access.mockResolvedValueOnce(activeAccess);
+      oauthStorageService.storeAccessToken.mockRejectedValueOnce(
+        new Error('Redis unavailable')
+      );
+
+      await expect(
+        service.refreshAccessToken({
+          client_id: clientId,
+          grant_type: 'refresh_token',
+          refresh_token: existingRefreshToken
+        })
+      ).rejects.toThrow('Redis unavailable');
+
+      expect(accessService.rotateOAuthRefreshToken).not.toHaveBeenCalled();
+      expect(oauthStorageService.markRefreshTokenUsed).not.toHaveBeenCalled();
     });
 
     it('rejects when the linked Access record has expired', async () => {
-      oauthStorageService.consumeRefreshToken.mockResolvedValueOnce(
-        storedRefreshToken
-      );
       accessService.access.mockResolvedValueOnce({
-        expiresAt: subDays(new Date(), 1),
-        id: 'access-uuid-1',
-        scopes: [scopes.portfolioRead],
-        type: 'MCP',
-        userId
+        ...activeAccess,
+        expiresAt: subDays(new Date(), 1)
       } as unknown as AccessWithGranteeUser);
       accessService.isExpired.mockReturnValueOnce(true);
 
@@ -381,52 +544,60 @@ describe('OAuthTokenService', () => {
         service.refreshAccessToken({
           client_id: clientId,
           grant_type: 'refresh_token',
-          refresh_token: 'gfor_existing-refresh'
+          refresh_token: existingRefreshToken
         })
       ).rejects.toMatchObject({
         code: OAuthErrorCode.InvalidGrant
       });
+
+      expect(accessService.rotateOAuthRefreshToken).not.toHaveBeenCalled();
     });
 
-    it.each([
-      { clientId: 'https://other.example.com/client.json' },
-      { resource: 'https://other.example.com/mcp' }
-    ])('rejects a refresh token with %j', async (change) => {
-      oauthStorageService.consumeRefreshToken.mockResolvedValueOnce({
-        ...storedRefreshToken,
-        ...change
-      });
+    it('rejects when client_id does not match Access settings.oauth.clientId', async () => {
       accessService.access.mockResolvedValueOnce({
-        expiresAt: addDays(new Date(), 30),
-        id: 'access-uuid-1',
-        scopes: [scopes.portfolioRead]
+        ...activeAccess,
+        settings: {
+          oauth: {
+            clientId: 'https://other.example.com/client.json'
+          }
+        }
       } as unknown as AccessWithGranteeUser);
 
       await expect(
         service.refreshAccessToken({
           client_id: clientId,
           grant_type: 'refresh_token',
-          refresh_token: 'gfor_existing-refresh'
+          refresh_token: existingRefreshToken
         })
       ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidGrant });
 
       expect(oauthStorageService.storeAccessToken).not.toHaveBeenCalled();
+      expect(accessService.rotateOAuthRefreshToken).not.toHaveBeenCalled();
+    });
+
+    it('rejects when resource parameter does not match this MCP server', async () => {
+      await expect(
+        service.refreshAccessToken({
+          client_id: clientId,
+          grant_type: 'refresh_token',
+          refresh_token: existingRefreshToken,
+          resource: 'https://other.example.com/mcp'
+        })
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidTarget });
+
+      expect(accessService.access).not.toHaveBeenCalled();
     });
 
     it('gives the current scopes of the access', async () => {
-      oauthStorageService.consumeRefreshToken.mockResolvedValueOnce(
-        storedRefreshToken
-      );
       accessService.access.mockResolvedValueOnce({
-        expiresAt: addDays(new Date(), 30),
-        id: 'access-uuid-1',
+        ...activeAccess,
         scopes: [scopes.watchlistRead]
       } as unknown as AccessWithGranteeUser);
 
       const { scope } = await service.refreshAccessToken({
         client_id: clientId,
         grant_type: 'refresh_token',
-        refresh_token: 'gfor_existing-refresh'
+        refresh_token: existingRefreshToken
       });
 
       expect(scope).toBe(scopes.watchlistRead);
@@ -461,15 +632,12 @@ describe('OAuthTokenService', () => {
       });
     });
 
-    it('throws OAuthError(InvalidToken) when access token is unknown', async () => {
+    it('throws OAuthError(InvalidToken) when the access token is not found', async () => {
       oauthStorageService.getAccessToken.mockResolvedValueOnce(null);
 
-      await expect(service.verifyAccessToken('gfoa_missing')).rejects.toThrow(
-        OAuthError
-      );
-
-      oauthStorageService.getAccessToken.mockResolvedValueOnce(null);
-
+      await expect(
+        service.verifyAccessToken('gfoa_missing')
+      ).rejects.toBeInstanceOf(OAuthError);
       await expect(
         service.verifyAccessToken('gfoa_missing')
       ).rejects.toMatchObject({

@@ -34,7 +34,7 @@ const TOKEN_ENTROPY_BYTES = 32;
 @Injectable()
 export class OAuthTokenService implements OAuthTokenVerifier {
   private static readonly ACCESS_TOKEN_TTL_MS = ms('1 hour');
-  private static readonly REFRESH_TOKEN_TTL_MS = ms('30 days');
+  private static readonly REFRESH_REPLAY_GRACE_PERIOD_MS = ms('5 seconds');
 
   public constructor(
     private readonly accessService: AccessService,
@@ -44,9 +44,10 @@ export class OAuthTokenService implements OAuthTokenVerifier {
   ) {}
 
   /**
-   * Exchanges a single-use authorization code for an opaque access/refresh
-   * token pair after verifying the client metadata, RFC 8707 resource, and
-   * PKCE S256 code_verifier, creating one OAuth-tagged MCP Access record.
+   * Exchanges a single-use authorization code for an opaque access token (and
+   * a durable DB-backed refresh token when the client metadata allows
+   * `refresh_token`), revoking the created Access on code replay (OAuth 2.1
+   * §4.1.3).
    */
   public async exchangeAuthorizationCode(
     dto: OAuthTokenDto
@@ -73,6 +74,20 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       await this.oauthStorageService.consumeAuthorizationCode(dto.code);
 
     if (!authorizationCode) {
+      const usedAuthorizationCode =
+        await this.oauthStorageService.getUsedAuthorizationCode(dto.code);
+
+      if (usedAuthorizationCode) {
+        await this.accessService.deleteAccessIfExists(
+          usedAuthorizationCode.accessId
+        );
+
+        throw new OAuthError(
+          OAuthErrorCode.InvalidGrant,
+          'Authorization code has already been used'
+        );
+      }
+
       throw new OAuthError(
         OAuthErrorCode.InvalidGrant,
         'Authorization code is invalid or expired'
@@ -133,6 +148,14 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       );
     }
 
+    const supportsRefreshToken = client.grant_types.includes('refresh_token');
+    const refreshToken = supportsRefreshToken
+      ? this.generateOpaqueToken(REFRESH_TOKEN_PREFIX)
+      : undefined;
+    const oauthRefreshTokenHash = refreshToken
+      ? this.hashToken(refreshToken)
+      : undefined;
+
     const settings: AccessSettings = {
       oauth: {
         clientId: client.client_id
@@ -140,6 +163,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     };
 
     const access = await this.accessService.createAccess({
+      oauthRefreshTokenHash,
       alias: client.client_name,
       expiresAt: accessExpiresAt,
       scopes: grantedScopes,
@@ -152,7 +176,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       }
     });
 
-    return this.issueTokenPair({
+    const { accessToken, accessTokenTtlMs } = await this.issueAccessToken({
       accessExpiresAt: access.expiresAt,
       accessId: access.id,
       clientId: client.client_id,
@@ -160,12 +184,30 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       scopes: grantedScopes,
       userId: authorizationCode.userId
     });
+
+    try {
+      await this.oauthStorageService.markAuthorizationCodeUsed(dto.code, {
+        accessId: access.id
+      });
+    } catch {
+      // Best-effort replay marker so a Redis hiccup after Access creation does
+      // not drop the token response.
+    }
+
+    return {
+      access_token: accessToken,
+      expires_in: Math.floor(accessTokenTtlMs / 1000),
+      ...(refreshToken ? { refresh_token: refreshToken } : {}),
+      scope: grantedScopes.join(' '),
+      token_type: 'Bearer'
+    };
   }
 
   /**
-   * Atomically consumes a single-use refresh token and rotates a new token
-   * pair under the same MCP Access record, rejecting if the Access was deleted
-   * or expired.
+   * Validates a DB-backed refresh token, stores a fresh access token, and
+   * atomically rotates `Access.oauthRefreshTokenHash` via a conditional update.
+   * Reusing a rotated refresh token past the grace window revokes the Access
+   * record (OAuth 2.1 §4.3.1).
    */
   public async refreshAccessToken(
     dto: OAuthTokenDto
@@ -183,33 +225,42 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       this.assertMatchingResource(dto.resource, expectedResource);
     }
 
-    const stored = await this.oauthStorageService.consumeRefreshToken(
-      dto.refresh_token
-    );
+    const oldRefreshTokenHash = this.hashToken(dto.refresh_token);
+    const access = await this.accessService.access({
+      oauthRefreshTokenHash: oldRefreshTokenHash,
+      type: 'MCP'
+    });
 
-    if (!stored) {
+    if (!access) {
+      const usedRefreshToken =
+        await this.oauthStorageService.getUsedRefreshToken(oldRefreshTokenHash);
+
+      if (
+        usedRefreshToken &&
+        Date.now() - usedRefreshToken.rotatedAt >
+          OAuthTokenService.REFRESH_REPLAY_GRACE_PERIOD_MS
+      ) {
+        await this.accessService.deleteAccessIfExists(
+          usedRefreshToken.accessId
+        );
+      }
+
       throw new OAuthError(
         OAuthErrorCode.InvalidGrant,
         'Refresh token is invalid or expired'
       );
     }
 
-    if (
-      stored.clientId !== dto.client_id ||
-      this.normalizeResourceUrl(stored.resource) !== expectedResource
-    ) {
+    const oauthClientId = (access.settings as AccessSettings)?.oauth?.clientId;
+
+    if (oauthClientId !== dto.client_id) {
       throw new OAuthError(
         OAuthErrorCode.InvalidGrant,
         'Refresh token does not match request parameters'
       );
     }
 
-    const access = await this.accessService.access({
-      id: stored.accessId,
-      type: 'MCP'
-    });
-
-    if (!access || this.accessService.isExpired(access)) {
+    if (this.accessService.isExpired(access)) {
       throw new OAuthError(
         OAuthErrorCode.InvalidGrant,
         'Associated access has been revoked or expired'
@@ -221,14 +272,62 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       type: 'MCP'
     });
 
-    return this.issueTokenPair({
-      accessExpiresAt: access.expiresAt,
-      accessId: access.id,
-      clientId: stored.clientId,
-      resource: expectedResource,
-      scopes: grantedScopes,
-      userId: access.userId
+    if (grantedScopes.length === 0) {
+      throw new OAuthError(
+        OAuthErrorCode.InvalidScope,
+        'No valid MCP scopes granted'
+      );
+    }
+
+    const newRefreshToken = this.generateOpaqueToken(REFRESH_TOKEN_PREFIX);
+    const newRefreshTokenHash = this.hashToken(newRefreshToken);
+
+    // Issue and store the new access token before rotating in Postgres so a
+    // transient Redis failure leaves the existing refresh token valid.
+    const { accessToken, accessTokenTtlMs, remainingMs } =
+      await this.issueAccessToken({
+        accessExpiresAt: access.expiresAt,
+        accessId: access.id,
+        clientId: dto.client_id,
+        resource: expectedResource,
+        scopes: grantedScopes,
+        userId: access.userId
+      });
+
+    const rotatedCount = await this.accessService.rotateOAuthRefreshToken({
+      newRefreshTokenHash,
+      oldRefreshTokenHash,
+      id: access.id
     });
+
+    if (rotatedCount !== 1) {
+      throw new OAuthError(
+        OAuthErrorCode.InvalidGrant,
+        'Refresh token is invalid or expired'
+      );
+    }
+
+    try {
+      await this.oauthStorageService.markRefreshTokenUsed(
+        oldRefreshTokenHash,
+        {
+          accessId: access.id,
+          rotatedAt: Date.now()
+        },
+        remainingMs
+      );
+    } catch {
+      // Best-effort replay marker so a Redis hiccup after DB rotation does not
+      // drop the newly rotated refresh token response.
+    }
+
+    return {
+      access_token: accessToken,
+      expires_in: Math.floor(accessTokenTtlMs / 1000),
+      refresh_token: newRefreshToken,
+      scope: grantedScopes.join(' '),
+      token_type: 'Bearer'
+    };
   }
 
   /**
@@ -279,7 +378,11 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       .replace(/\/$/, '');
   }
 
-  private async issueTokenPair({
+  private hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  private async issueAccessToken({
     accessExpiresAt,
     accessId,
     clientId,
@@ -293,7 +396,11 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     resource: string;
     scopes: string[];
     userId: string;
-  }): Promise<OAuthTokenResponse> {
+  }): Promise<{
+    accessToken: string;
+    accessTokenTtlMs: number;
+    remainingMs: number;
+  }> {
     const now = Date.now();
     const remainingMs = accessExpiresAt.getTime() - now;
 
@@ -308,13 +415,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       OAuthTokenService.ACCESS_TOKEN_TTL_MS,
       remainingMs
     );
-    const refreshTokenTtlMs = Math.min(
-      OAuthTokenService.REFRESH_TOKEN_TTL_MS,
-      remainingMs
-    );
-
     const accessToken = this.generateOpaqueToken(OAUTH_ACCESS_TOKEN_PREFIX);
-    const refreshToken = this.generateOpaqueToken(REFRESH_TOKEN_PREFIX);
 
     const accessTokenData: OAuthStoredToken = {
       accessId,
@@ -325,34 +426,16 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       expiresAt: Math.floor((now + accessTokenTtlMs) / 1000)
     };
 
-    const refreshTokenData: OAuthStoredToken = {
-      accessId,
-      clientId,
-      resource,
-      scopes,
-      userId,
-      expiresAt: Math.floor((now + refreshTokenTtlMs) / 1000)
-    };
-
-    await Promise.all([
-      this.oauthStorageService.storeAccessToken(
-        accessToken,
-        accessTokenData,
-        accessTokenTtlMs
-      ),
-      this.oauthStorageService.storeRefreshToken(
-        refreshToken,
-        refreshTokenData,
-        refreshTokenTtlMs
-      )
-    ]);
+    await this.oauthStorageService.storeAccessToken(
+      accessToken,
+      accessTokenData,
+      accessTokenTtlMs
+    );
 
     return {
-      access_token: accessToken,
-      expires_in: Math.floor(accessTokenTtlMs / 1000),
-      refresh_token: refreshToken,
-      scope: scopes.join(' '),
-      token_type: 'Bearer'
+      accessToken,
+      accessTokenTtlMs,
+      remainingMs
     };
   }
 
