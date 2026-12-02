@@ -88,6 +88,11 @@ export class GfCurrencySelectorComponent
   private readonly formField = inject(MAT_FORM_FIELD);
   private readonly input = viewChild.required(MatInput);
   private lastSelectedCurrency: string | null = null;
+
+  private readonly manageCurrenciesOption = viewChild<MatOption>(
+    'manageCurrenciesOption'
+  );
+
   private readonly router = inject(Router);
 
   public constructor(
@@ -195,12 +200,8 @@ export class GfCurrencySelectorComponent
     this.changeDetectorRef.markForCheck();
   }
 
-  public onUpdateCurrency({
-    option
-  }: {
-    option: MatOption<string | undefined>;
-  }) {
-    if (!option.value) {
+  public onUpdateCurrency({ option }: { option: MatOption<string> }) {
+    if (option === this.manageCurrenciesOption()) {
       this.onManageCurrencies();
 
       return;
