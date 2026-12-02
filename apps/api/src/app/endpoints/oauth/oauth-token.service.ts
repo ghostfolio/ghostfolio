@@ -10,7 +10,7 @@ import {
   OAuthErrorCode,
   OAuthTokenVerifier
 } from '@modelcontextprotocol/server';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import ms from 'ms';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -35,6 +35,8 @@ const TOKEN_ENTROPY_BYTES = 32;
 export class OAuthTokenService implements OAuthTokenVerifier {
   private static readonly ACCESS_TOKEN_TTL_MS = ms('1 hour');
   private static readonly REFRESH_REPLAY_GRACE_PERIOD_MS = ms('5 seconds');
+
+  private readonly logger = new Logger(OAuthTokenService.name);
 
   public constructor(
     private readonly accessService: AccessService,
@@ -78,6 +80,9 @@ export class OAuthTokenService implements OAuthTokenVerifier {
         await this.oauthStorageService.getUsedAuthorizationCode(dto.code);
 
       if (usedAuthorizationCode) {
+        this.logger.warn(
+          `Revoking MCP OAuth access ${usedAuthorizationCode.accessId} due to authorization code replay`
+        );
         await this.accessService.deleteAccessIfExists(
           usedAuthorizationCode.accessId
         );
@@ -176,14 +181,27 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       }
     });
 
-    const { accessToken, accessTokenTtlMs } = await this.issueAccessToken({
-      accessExpiresAt: access.expiresAt,
-      accessId: access.id,
-      clientId: client.client_id,
-      resource: expectedResource,
-      scopes: grantedScopes,
-      userId: authorizationCode.userId
-    });
+    let accessToken: string;
+    let accessTokenTtlMs: number;
+
+    try {
+      ({ accessToken, accessTokenTtlMs } = await this.issueAccessToken({
+        accessExpiresAt: access.expiresAt,
+        accessId: access.id,
+        clientId: client.client_id,
+        resource: expectedResource,
+        scopes: grantedScopes,
+        userId: authorizationCode.userId
+      }));
+    } catch (error) {
+      try {
+        await this.accessService.deleteAccessIfExists(access.id);
+      } catch {
+        // Preserve the original token issuance error if rollback also fails.
+      }
+
+      throw error;
+    }
 
     try {
       await this.oauthStorageService.markAuthorizationCodeUsed(dto.code, {
@@ -240,6 +258,9 @@ export class OAuthTokenService implements OAuthTokenVerifier {
         Date.now() - usedRefreshToken.rotatedAt >
           OAuthTokenService.REFRESH_REPLAY_GRACE_PERIOD_MS
       ) {
+        this.logger.warn(
+          `Revoking MCP OAuth access ${usedRefreshToken.accessId} due to refresh token replay`
+        );
         await this.accessService.deleteAccessIfExists(
           usedRefreshToken.accessId
         );

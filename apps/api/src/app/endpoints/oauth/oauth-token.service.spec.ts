@@ -218,6 +218,30 @@ describe('OAuthTokenService', () => {
       expect(oauthClientService.getClient).not.toHaveBeenCalled();
     });
 
+    it('deletes the created Access if storing the initial access token fails', async () => {
+      accessService.createAccess.mockResolvedValueOnce({
+        expiresAt: addDays(new Date(), 30),
+        id: 'access-uuid-orphan',
+        scopes: [scopes.accountRead, scopes.portfolioRead],
+        type: 'MCP',
+        userId
+      } as unknown as Access);
+      oauthStorageService.storeAccessToken.mockRejectedValueOnce(
+        new Error('Redis unavailable')
+      );
+
+      await expect(
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toThrow('Redis unavailable');
+
+      expect(accessService.deleteAccessIfExists).toHaveBeenCalledWith(
+        'access-uuid-orphan'
+      );
+      expect(
+        oauthStorageService.markAuthorizationCodeUsed
+      ).not.toHaveBeenCalled();
+    });
+
     it('rejects an authorization code without scopes', async () => {
       oauthStorageService.consumeAuthorizationCode.mockResolvedValueOnce({
         ...validAuthCode,
