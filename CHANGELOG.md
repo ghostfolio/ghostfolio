@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added a _Manage Asset Profile_ button for administrators to the benchmark detail dialog
 - Added a _Manage Currencies_ option for administrators to the base currency selector in the user settings of the user account page
+- Added the token endpoint of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
 
 ### Changed
 
@@ -25,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the date shift of the market data in the portfolio calculation in time zones behind UTC
 - Fixed the date shift of the historical market data in the asset profile dialog and the holding detail dialog for users in a time zone behind UTC
 - Fixed the dates of manually entered historical market data in time zones other than UTC
+- Fixed the missing labels of the docker image
 
 ## 3.101.0 - 2026-11-28
 

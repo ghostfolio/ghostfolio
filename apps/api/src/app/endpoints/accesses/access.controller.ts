@@ -243,7 +243,9 @@ export class AccessController {
             scopes: data.scopes ?? originalAccess.scopes,
             type: originalAccess.type
           }),
-          settings: this.accessService.buildSettings(data.filters)
+          settings: canApplyFiltersToAccess({ type: originalAccess.type })
+            ? this.accessService.buildSettings(data.filters)
+            : undefined
         },
         where: { id }
       });

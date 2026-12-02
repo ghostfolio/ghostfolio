@@ -1274,6 +1274,12 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
+  "POST /oauth/token": {
+    "guards": [
+      "CustomThrottlerGuard",
+    ],
+    "interceptors": [],
+  },
   "POST /platform": {
     "allowDuringImpersonation": true,
     "guards": [
