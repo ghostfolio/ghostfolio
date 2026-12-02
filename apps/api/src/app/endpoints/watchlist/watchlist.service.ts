@@ -102,6 +102,10 @@ export class WatchlistService {
       where: { id: userId }
     });
 
+    if (!user) {
+      return [];
+    }
+
     const [assetProfiles, quotes] = await Promise.all([
       this.symbolProfileService.getSymbolProfiles(user.watchlist),
       this.dataProviderService.getQuotes({
@@ -125,12 +129,16 @@ export class WatchlistService {
           this.benchmarkService.getBenchmarkTrends({ dataSource, symbol })
         ]);
 
+        const marketPrice =
+          quotes[getAssetProfileIdentifier({ dataSource, symbol })]
+            ?.marketPrice;
         const performancePercent =
-          this.benchmarkService.calculateChangeInPercentage(
-            allTimeHigh?.marketPrice,
-            quotes[getAssetProfileIdentifier({ dataSource, symbol })]
-              ?.marketPrice
-          );
+          allTimeHigh?.marketPrice && marketPrice
+            ? this.benchmarkService.calculateChangeInPercentage(
+                allTimeHigh.marketPrice,
+                marketPrice
+              )
+            : 0;
 
         return {
           dataSource,
