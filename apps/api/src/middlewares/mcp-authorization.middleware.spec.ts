@@ -232,6 +232,53 @@ describe('createMcpAuthorizationMiddleware', () => {
       );
     });
 
+    it('normalizes extra whitespace in the Bearer header before verifying an OAuth token', async () => {
+      const impersonation = {
+        accessId: 'oauth-access-id',
+        isActive: true,
+        scopes: ['portfolio:read'],
+        userId: 'test-user-id'
+      };
+
+      mockRequest.headers = {
+        [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer  gfoa_valid-token'
+      };
+
+      oauthTokenService.verifyAccessToken.mockResolvedValueOnce({
+        clientId: 'https://client.example.com/client.json',
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        extra: {
+          accessId: 'oauth-access-id',
+          userId: 'test-user-id'
+        },
+        resource: new URL('http://localhost:3333/mcp'),
+        scopes: ['portfolio:read'],
+        token: 'gfoa_valid-token'
+      });
+
+      jest
+        .mocked(impersonationService.resolve)
+        .mockResolvedValueOnce(impersonation as any);
+
+      const middleware = createMcpAuthorizationMiddleware({
+        configurationService,
+        impersonationService,
+        oauthTokenService,
+        userService
+      });
+
+      await middleware(
+        mockRequest as any,
+        mockResponse as Response,
+        nextFunction
+      );
+
+      expect(oauthTokenService.verifyAccessToken).toHaveBeenCalledWith(
+        'gfoa_valid-token'
+      );
+      expect(nextFunction).toHaveBeenCalled();
+    });
+
     it('returns 401 challenge via bearerAuthChallengeResponse when OAuth token is invalid', async () => {
       mockRequest.headers = {
         [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer gfoa_bad-token'

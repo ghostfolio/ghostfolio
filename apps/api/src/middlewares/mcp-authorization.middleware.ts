@@ -77,7 +77,7 @@ export function createMcpAuthorizationMiddleware({
         getMcpProtectedResourceMetadataUrl(configurationService);
 
       try {
-        const authInfo = await verifyBearerToken(authorizationHeader, {
+        const authInfo = await verifyBearerToken(`Bearer ${bearerToken}`, {
           expectedResource: getMcpResourceUrl(configurationService),
           resourceMetadataUrl,
           verifier: oauthTokenService

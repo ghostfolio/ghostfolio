@@ -1,3 +1,4 @@
+import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { isMcpOAuthEnabled } from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 
@@ -11,6 +12,7 @@ import {
   NotFoundException,
   Post,
   Res,
+  UseGuards,
   ValidationPipe
 } from '@nestjs/common';
 import type { Response } from 'express';
@@ -43,6 +45,7 @@ export class OAuthTokenController {
    */
   @HttpCode(HttpStatus.OK)
   @Post('token')
+  @UseGuards(CustomThrottlerGuard)
   public async token(
     @Body() body: Record<string, unknown>,
     @Res({ passthrough: true }) response: Response
@@ -59,6 +62,13 @@ export class OAuthTokenController {
         metatype: OAuthTokenDto,
         type: 'body'
       });
+
+      if (!dto.grant_type) {
+        throw new OAuthError(
+          OAuthErrorCode.InvalidRequest,
+          'Missing required parameter: grant_type'
+        );
+      }
 
       switch (dto.grant_type) {
         case 'authorization_code':

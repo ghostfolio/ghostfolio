@@ -98,6 +98,20 @@ describe('OAuthTokenController', () => {
     expect(oauthTokenService.refreshAccessToken).toHaveBeenCalledWith(dto);
   });
 
+  it('returns 400 invalid_request when grant_type is missing', async () => {
+    try {
+      await controller.token({}, mockResponse as Response);
+      fail('Expected HttpException');
+    } catch (error) {
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(HttpStatus.BAD_REQUEST);
+      expect((error as HttpException).getResponse()).toEqual({
+        error: OAuthErrorCode.InvalidRequest,
+        error_description: 'Missing required parameter: grant_type'
+      });
+    }
+  });
+
   it('returns 400 unsupported_grant_type for unknown grant_type', async () => {
     try {
       await controller.token(
