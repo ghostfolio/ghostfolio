@@ -81,6 +81,7 @@ const PUBLIC_ROUTES = [
   'POST /auth/anonymous',
   'POST /auth/webauthn/generate-authentication-options',
   'POST /auth/webauthn/verify-authentication',
+  'POST /oauth/token',
   'POST /user'
 ];
 
