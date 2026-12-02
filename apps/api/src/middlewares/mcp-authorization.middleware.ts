@@ -78,8 +78,8 @@ export function createMcpAuthorizationMiddleware({
 
       try {
         const authInfo = await verifyBearerToken(`Bearer ${bearerToken}`, {
-          expectedResource: getMcpResourceUrl(configurationService),
           resourceMetadataUrl,
+          expectedResource: getMcpResourceUrl(configurationService),
           verifier: oauthTokenService
         });
 
@@ -93,12 +93,12 @@ export function createMcpAuthorizationMiddleware({
 
         if (!impersonation.isActive) {
           return sendOAuthChallengeResponse({
+            resourceMetadataUrl,
+            response,
             error: new OAuthError(
               OAuthErrorCode.InvalidToken,
               'The access cannot be resolved'
-            ),
-            resourceMetadataUrl,
-            response
+            )
           });
         }
       } catch (error) {
@@ -120,9 +120,9 @@ export function createMcpAuthorizationMiddleware({
 
       if (!impersonation.isActive) {
         return sendUnauthorizedResponse({
-          accessId: bearerToken,
           configurationService,
-          response
+          response,
+          accessId: bearerToken
         });
       }
     }
@@ -132,9 +132,9 @@ export function createMcpAuthorizationMiddleware({
 
       if (!user) {
         return sendUnauthorizedResponse({
-          accessId: bearerToken,
           configurationService,
-          response
+          response,
+          accessId: bearerToken
         });
       }
 

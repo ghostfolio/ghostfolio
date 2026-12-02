@@ -18,7 +18,8 @@ import {
 import type { Response } from 'express';
 
 import { OAuthTokenDto } from './dto/oauth-token.dto';
-import { OAuthTokenResponse, OAuthTokenService } from './oauth-token.service';
+import { OAuthTokenResponse } from './interfaces/oauth-token-response.interface';
+import { OAuthTokenService } from './oauth-token.service';
 
 @Controller('oauth')
 export class OAuthTokenController {

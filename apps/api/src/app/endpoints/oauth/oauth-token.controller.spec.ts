@@ -4,8 +4,9 @@ import { OAuthError, OAuthErrorCode } from '@modelcontextprotocol/server';
 import { HttpException, HttpStatus, NotFoundException } from '@nestjs/common';
 import type { Response } from 'express';
 
+import { OAuthTokenResponse } from './interfaces/oauth-token-response.interface';
 import { OAuthTokenController } from './oauth-token.controller';
-import { OAuthTokenResponse, OAuthTokenService } from './oauth-token.service';
+import { OAuthTokenService } from './oauth-token.service';
 
 describe('OAuthTokenController', () => {
   let configurationService: ConfigurationService;

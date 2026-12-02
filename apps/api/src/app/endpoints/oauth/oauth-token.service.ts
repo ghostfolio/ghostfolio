@@ -17,6 +17,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 import { OAuthTokenDto } from './dto/oauth-token.dto';
 import { OAuthStoredToken } from './interfaces/oauth-stored-token.interface';
+import { OAuthTokenResponse } from './interfaces/oauth-token-response.interface';
 import { OAuthClientService } from './oauth-client.service';
 import { OAuthStorageService } from './oauth-storage.service';
 
@@ -29,14 +30,6 @@ export const OAUTH_ACCESS_TOKEN_PREFIX = 'gfoa_';
 const PKCE_VERIFIER_PATTERN = /^[A-Za-z0-9\-._~]{43,128}$/;
 const REFRESH_TOKEN_PREFIX = 'gfor_';
 const TOKEN_ENTROPY_BYTES = 32;
-
-export interface OAuthTokenResponse {
-  access_token: string;
-  expires_in: number;
-  refresh_token: string;
-  scope: string;
-  token_type: 'Bearer';
-}
 
 @Injectable()
 export class OAuthTokenService implements OAuthTokenVerifier {
@@ -76,11 +69,10 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       this.assertMatchingResource(dto.resource, expectedResource);
     }
 
-    const authCode = await this.oauthStorageService.consumeAuthorizationCode(
-      dto.code
-    );
+    const authorizationCode =
+      await this.oauthStorageService.consumeAuthorizationCode(dto.code);
 
-    if (!authCode) {
+    if (!authorizationCode) {
       throw new OAuthError(
         OAuthErrorCode.InvalidGrant,
         'Authorization code is invalid or expired'
@@ -88,9 +80,9 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     }
 
     if (
-      authCode.clientId !== dto.client_id ||
-      authCode.redirectUri !== dto.redirect_uri ||
-      this.normalizeResourceUrl(authCode.resource) !== expectedResource
+      authorizationCode.clientId !== dto.client_id ||
+      authorizationCode.redirectUri !== dto.redirect_uri ||
+      this.normalizeResourceUrl(authorizationCode.resource) !== expectedResource
     ) {
       throw new OAuthError(
         OAuthErrorCode.InvalidGrant,
@@ -99,8 +91,8 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     }
 
     if (
-      authCode.codeChallengeMethod !== 'S256' ||
-      !this.verifyPkceS256(dto.code_verifier, authCode.codeChallenge)
+      authorizationCode.codeChallengeMethod !== 'S256' ||
+      !this.verifyPkceS256(dto.code_verifier, authorizationCode.codeChallenge)
     ) {
       throw new OAuthError(
         OAuthErrorCode.InvalidGrant,
@@ -108,7 +100,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       );
     }
 
-    const accessExpiresAt = new Date(authCode.expiresAt);
+    const accessExpiresAt = new Date(authorizationCode.expiresAt);
 
     if (this.accessService.isExpired({ expiresAt: accessExpiresAt })) {
       throw new OAuthError(
@@ -118,7 +110,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     }
 
     const grantedScopes = getScopesOfAccess({
-      scopes: authCode.scopes,
+      scopes: authorizationCode.scopes,
       type: 'MCP'
     });
 
@@ -155,7 +147,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       type: 'MCP',
       user: {
         connect: {
-          id: authCode.userId
+          id: authorizationCode.userId
         }
       }
     });
@@ -166,7 +158,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       clientId: client.client_id,
       resource: expectedResource,
       scopes: grantedScopes,
-      userId: authCode.userId
+      userId: authorizationCode.userId
     });
   }
 
@@ -251,6 +243,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     }
 
     return {
+      token,
       clientId: stored.clientId,
       expiresAt: stored.expiresAt,
       extra: {
@@ -258,8 +251,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
         userId: stored.userId
       },
       resource: new URL(stored.resource),
-      scopes: stored.scopes,
-      token
+      scopes: stored.scopes
     };
   }
 
@@ -327,19 +319,19 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     const accessTokenData: OAuthStoredToken = {
       accessId,
       clientId,
-      expiresAt: Math.floor((now + accessTokenTtlMs) / 1000),
       resource,
       scopes,
-      userId
+      userId,
+      expiresAt: Math.floor((now + accessTokenTtlMs) / 1000)
     };
 
     const refreshTokenData: OAuthStoredToken = {
       accessId,
       clientId,
-      expiresAt: Math.floor((now + refreshTokenTtlMs) / 1000),
       resource,
       scopes,
-      userId
+      userId,
+      expiresAt: Math.floor((now + refreshTokenTtlMs) / 1000)
     };
 
     await Promise.all([
