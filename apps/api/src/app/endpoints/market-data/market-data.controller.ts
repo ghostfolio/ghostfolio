@@ -101,21 +101,26 @@ export class MarketDataController {
       );
     }
 
-    const dataBulkUpdate: Prisma.MarketDataUpdateInput[] = data.marketData.map(
-      ({ date, marketPrice }) => ({
+    const marketDataWithDates = data.marketData.filter(
+      (item): item is typeof item & { date: string } => {
+        return item.date !== undefined;
+      }
+    );
+
+    const dataBulkUpdate: Prisma.MarketDataUpdateInput[] =
+      marketDataWithDates.map(({ date, marketPrice }) => ({
         dataSource,
         marketPrice,
         symbol,
         date: getStartOfUtcDate(parseISO(date, { in: utc })),
         state: 'CLOSE'
-      })
-    );
+      }));
 
     // Market data used to be stored at the given date in the time zone of the
     // instance. Delete the items at exactly these times, unless they are at
     // midnight (UTC), so that they do not take precedence over the items at
     // midnight (UTC). Any other items are kept.
-    const datesToDelete = data.marketData
+    const datesToDelete = marketDataWithDates
       .map(({ date }) => {
         return parseISO(date);
       })
