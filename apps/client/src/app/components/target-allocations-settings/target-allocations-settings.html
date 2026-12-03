@@ -1,0 +1,101 @@
+<div class="mt-4">
+  <h3 class="mb-1 mt-0" i18n>Target Allocations</h3>
+  <p class="hint-text mb-3 text-body-secondary" i18n>
+    Set target portfolio weights for the Allocation Drift X-ray rule.
+  </p>
+
+  @if (isLoading) {
+    <ngx-skeleton-loader
+      animation="pulse"
+      count="3"
+      [theme]="{
+        height: '2.5rem',
+        width: '100%'
+      }"
+    />
+  } @else if (allocationRows.length === 0) {
+    <p class="text-body-secondary" i18n>
+      No holdings found. Add transactions to configure target allocations.
+    </p>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr>
+            <th i18n>Name</th>
+            <th i18n>Symbol · Source</th>
+            <th class="text-end" i18n>Current</th>
+            <th class="text-end" i18n>Target %</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of allocationRows; track row.identifier) {
+            <tr>
+              <td>{{ row.name }}</td>
+              <td>
+                <span>{{ row.symbol }}</span>
+                @if (row.dataSource) {
+                  <span class="text-body-secondary"> · {{ row.dataSource }}</span>
+                }
+                @if (!row.isCurrentlyHeld) {
+                  <span class="badge bg-warning ms-1 text-dark" i18n
+                    >Unavailable</span
+                  >
+                }
+              </td>
+              <td class="text-end">
+                @if (row.currentAllocationFraction !== null) {
+                  {{ row.currentAllocationFraction * 100 | number: '1.1-1' }}%
+                } @else {
+                  —
+                }
+              </td>
+              <td class="text-end">
+                <mat-form-field
+                  appearance="outline"
+                  class="target-input without-hint"
+                >
+                  <input
+                    matInput
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    [formControl]="row.control"
+                  />
+                  <span matSuffix>%</span>
+                </mat-form-field>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="align-items-center d-flex justify-content-between mt-2">
+      <div class="d-flex flex-column">
+        <span>
+          <ng-container i18n>Total configured:</ng-container>
+          <strong
+            class="ms-1"
+            [class.text-danger]="!isTotalValid"
+          >{{ totalConfiguredPercent | number: '1.1-2' }}%</strong>
+        </span>
+        @if (!isTotalValid) {
+          <span class="text-danger" i18n>Total target weight exceeds 100%</span>
+        }
+      </div>
+      <button
+        color="primary"
+        i18n
+        mat-flat-button
+        [disabled]="
+          !isTotalValid || isSaving || !hasPermissionToUpdateUserSettings
+        "
+        (click)="onSave()"
+      >
+        Save Allocations
+      </button>
+    </div>
+  }
+</div>
