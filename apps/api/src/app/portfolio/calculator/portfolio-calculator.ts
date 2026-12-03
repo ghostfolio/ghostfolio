@@ -191,6 +191,8 @@ export abstract class PortfolioCalculator {
         return a.date?.localeCompare(b.date);
       });
 
+    this.activities = this.sortActivitiesOfSameDay(this.activities);
+
     this.activitiesByAssetProfileIdentifier = groupBy(
       this.activities,
       ({ assetProfile }) => {
@@ -2427,5 +2429,58 @@ export abstract class PortfolioCalculator {
 
       await this.initialize(attempt + 1);
     }
+  }
+
+  /**
+   * The time of the activities on the same day is unknown. If a sell activity
+   * would exceed the quantity held before it, process the buy activities of
+   * this day first, so that the sell activity does not come before the buy
+   * activity of its quantity.
+   */
+  private sortActivitiesOfSameDay(
+    activities: PortfolioCalculatorActivity[]
+  ): PortfolioCalculatorActivity[] {
+    const quantities: { [assetProfileIdentifier: string]: Big } = {};
+    const sortedActivities: PortfolioCalculatorActivity[] = [];
+
+    for (const activitiesOfDate of Object.values(
+      groupBy(activities, ({ date }) => {
+        return date;
+      })
+    )) {
+      for (const [
+        assetProfileIdentifier,
+        activitiesOfAssetProfile
+      ] of Object.entries(
+        groupBy(activitiesOfDate, ({ assetProfile }) => {
+          return getAssetProfileIdentifier(assetProfile);
+        })
+      )) {
+        let hasNegativeQuantity = false;
+        let quantity = quantities[assetProfileIdentifier] ?? new Big(0);
+
+        for (const activity of activitiesOfAssetProfile) {
+          quantity = quantity.plus(
+            activity.quantity.mul(getFactor(activity.type))
+          );
+
+          if (quantity.lt(0)) {
+            hasNegativeQuantity = true;
+          }
+        }
+
+        quantities[assetProfileIdentifier] = quantity;
+
+        sortedActivities.push(
+          ...(hasNegativeQuantity
+            ? sortBy(activitiesOfAssetProfile, ({ type }) => {
+                return -getFactor(type);
+              })
+            : activitiesOfAssetProfile)
+        );
+      }
+    }
+
+    return sortedActivities;
   }
 }
