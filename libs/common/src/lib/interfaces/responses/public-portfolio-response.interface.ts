@@ -4,20 +4,31 @@ import {
   PortfolioPosition
 } from '@ghostfolio/common/interfaces';
 import { Market } from '@ghostfolio/common/types';
-import type { Order } from '@ghostfolio/prisma/browser';
+import type {
+  AssetClass,
+  AssetSubClass,
+  Order
+} from '@ghostfolio/prisma/browser';
 
 export interface PublicPortfolioResponse extends PublicPortfolioResponseV1 {
   alias?: string;
   hasDetails: boolean;
-  holdings: Pick<
+  holdings: (Pick<
     PortfolioPosition,
     | 'allocationInPercentage'
-    | 'assetProfile'
     | 'dateOfFirstActivity'
     | 'markets'
     | 'netPerformancePercentWithCurrencyEffect'
     | 'valueInPercentage'
-  >[];
+  > & {
+    assetProfile: Omit<
+      PortfolioPosition['assetProfile'],
+      'assetClass' | 'assetSubClass'
+    > & {
+      assetClass?: AssetClass;
+      assetSubClass?: AssetSubClass;
+    };
+  })[];
   latestActivities: (Pick<
     Order,
     'currency' | 'date' | 'fee' | 'quantity' | 'type' | 'unitPrice'
@@ -29,7 +40,7 @@ export interface PublicPortfolioResponse extends PublicPortfolioResponseV1 {
     value: number;
     valueInBaseCurrency: number;
   })[];
-  markets: {
+  markets?: {
     [key in Market]: Pick<
       NonNullable<PortfolioDetails['markets']>[key],
       'id' | 'valueInPercentage'

@@ -24,7 +24,7 @@ import { MatCardModule } from '@angular/material/card';
   templateUrl: './open-page.html'
 })
 export class GfOpenPageComponent implements OnInit {
-  public statistics: Statistics;
+  public statistics?: Statistics;
   public user: User;
 
   public constructor(

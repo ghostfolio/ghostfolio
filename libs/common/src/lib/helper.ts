@@ -484,8 +484,10 @@ export function getHoldingName({
   symbol
 }: Pick<
   PortfolioPosition['assetProfile'],
-  'assetSubClass' | 'assetSubClassLabel' | 'name' | 'symbol'
->) {
+  'assetSubClassLabel' | 'name' | 'symbol'
+> & {
+  assetSubClass?: PortfolioPosition['assetProfile']['assetSubClass'];
+}) {
   if (isCashPosition({ assetSubClass }) && assetSubClassLabel) {
     return `${assetSubClassLabel} (${symbol})`;
   }

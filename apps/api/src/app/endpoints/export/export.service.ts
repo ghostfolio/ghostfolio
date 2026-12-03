@@ -3,6 +3,7 @@ import { AccountService } from '@ghostfolio/api/services/account/account.service
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
+import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import {
   ExportResponse,
   Filter,
@@ -53,11 +54,11 @@ export class ExportService {
       sortColumn: 'date',
       sortDirection: 'asc',
       types: activityTypes,
-      userCurrency: userSettings?.baseCurrency,
+      userCurrency: userSettings?.baseCurrency ?? DEFAULT_CURRENCY,
       withExcludedAccountsAndActivities: true
     });
 
-    if (activityIds?.length > 0) {
+    if (activityIds && activityIds.length > 0) {
       activities = activities.filter(({ id }) => {
         return activityIds.includes(id);
       });
@@ -74,9 +75,9 @@ export class ExportService {
     }
 
     const isFilteredExport =
-      activityIds?.length > 0 ||
-      activityTypes?.length > 0 ||
-      filters?.length > 0 ||
+      (activityIds?.length ?? 0) > 0 ||
+      (activityTypes?.length ?? 0) > 0 ||
+      (filters?.length ?? 0) > 0 ||
       !!endDate ||
       !!startDate;
 
@@ -102,16 +103,16 @@ export class ExportService {
       })
       .map(
         ({
-          balances,
+          balances = [],
           comment,
           currency,
           id,
           name,
           platform,
           platformId,
-          tags
+          tags = []
         }): ExportResponse['accounts'][number] => {
-          if (platformId) {
+          if (platformId && platform) {
             platformsMap[platformId] = platform;
           }
 
@@ -171,11 +172,11 @@ export class ExportService {
       .filter(({ id, isUsed }) => {
         return (
           isUsed &&
-          (accounts.some(({ tags: tagIds }) => {
+          (accounts.some(({ tags: tagIds = [] }) => {
             return tagIds.includes(id);
           }) ||
             activities.some((activity) => {
-              return activity.tags.some(({ id: tagId }) => {
+              return (activity.tags ?? []).some(({ id: tagId }) => {
                 return tagId === id;
               });
             }))
@@ -215,22 +216,22 @@ export class ExportService {
           return {
             assetClass,
             assetSubClass,
-            comment,
+            comment: comment ?? null,
             countries: countries as unknown as Prisma.JsonArray,
-            currency,
-            cusip,
+            currency: currency ?? DEFAULT_CURRENCY,
+            cusip: cusip ?? null,
             dataSource,
-            figi,
-            figiComposite,
-            figiShareClass,
+            figi: figi ?? null,
+            figiComposite: figiComposite ?? null,
+            figiShareClass: figiShareClass ?? null,
             holdings: holdings as unknown as Prisma.JsonArray,
             isActive,
-            isin,
+            isin: isin ?? null,
             marketData: marketDataByAssetProfile[id],
-            name,
+            name: name ?? null,
             sectors: sectors as unknown as Prisma.JsonArray,
             symbol,
-            url
+            url: url ?? null
           };
         }
       ),
@@ -246,7 +247,7 @@ export class ExportService {
           fee,
           id,
           quantity,
-          tags: currentTags,
+          tags: currentTags = [],
           type,
           unitPrice
         }) => {
@@ -258,7 +259,7 @@ export class ExportService {
             quantity,
             type,
             unitPrice,
-            currency: currency ?? assetProfile.currency,
+            currency: currency ?? assetProfile.currency ?? null,
             dataSource: assetProfile.dataSource,
             date: date.toISOString(),
             symbol: assetProfile.symbol,
