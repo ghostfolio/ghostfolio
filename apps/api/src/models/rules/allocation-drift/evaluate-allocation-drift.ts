@@ -1,4 +1,4 @@
-interface AllocationWeights {
+export interface AllocationWeights {
   actualWeight?: number;
   targetWeight?: number;
 }

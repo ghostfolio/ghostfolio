@@ -1,6 +1,7 @@
 export interface XRayRulesSettings {
   AccountClusterRiskCurrentInvestment?: RuleSettings;
   AccountClusterRiskSingleAccount?: RuleSettings;
+  AllocationDriftRule?: RuleSettings;
   AssetClassClusterRiskEquity?: RuleSettings;
   AssetClassClusterRiskFixedIncome?: RuleSettings;
   BuyingPower?: RuleSettings;

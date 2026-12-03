@@ -9475,6 +9475,18 @@
           <context context-type="linenumber">207</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="rule.allocationDrift" datatype="html">
+        <source>Allocation drift</source>
+        <target state="new">Allocation drift</target>
+      </trans-unit>
+      <trans-unit id="rule.allocationDrift.true" datatype="html">
+        <source>All compared holdings are within the allocation drift threshold.</source>
+        <target state="new">All compared holdings are within the allocation drift threshold.</target>
+      </trans-unit>
+      <trans-unit id="rule.allocationDrift.false" datatype="html">
+        <source>At least one holding exceeds the allocation drift threshold.</source>
+        <target state="new">At least one holding exceeds the allocation drift threshold.</target>
+      </trans-unit>
       <trans-unit id="rule.emergencyFund.category" datatype="html">
         <source>Emergency Fund</source>
         <target state="translated">Acil Durum Fonu</target>

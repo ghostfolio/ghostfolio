@@ -8590,6 +8590,15 @@
           <context context-type="linenumber">207</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="rule.allocationDrift" datatype="html">
+        <source>Allocation drift</source>
+      </trans-unit>
+      <trans-unit id="rule.allocationDrift.true" datatype="html">
+        <source>All compared holdings are within the allocation drift threshold.</source>
+      </trans-unit>
+      <trans-unit id="rule.allocationDrift.false" datatype="html">
+        <source>At least one holding exceeds the allocation drift threshold.</source>
+      </trans-unit>
       <trans-unit id="rule.emergencyFund.category" datatype="html">
         <source>Emergency Fund</source>
         <context-group purpose="location">

@@ -14,7 +14,7 @@ Use `feature/allocation-drift` as the shared integration branch. Land the settin
 
 ## Current implementation
 
-Commit `3a1346abf` on Max's branch adds the [comparison](apps/api/src/models/rules/allocation-drift/evaluate-allocation-drift.ts) and [focused tests](apps/api/src/models/rules/allocation-drift/evaluate-allocation-drift.spec.ts). At that commit it is a standalone function. Connecting it to saved targets and the X-Ray report is still pending. Check your branch before assuming another teammate's changes have landed.
+The [allocation drift rule](apps/api/src/models/rules/allocation-drift/allocation-drift.ts) uses the [comparison](apps/api/src/models/rules/allocation-drift/evaluate-allocation-drift.ts) from commit `3a1346abf`. The [engine tests](apps/api/src/models/rules/allocation-drift/allocation-drift.spec.ts) exercise the rule through the X-Ray settings and evaluation services using sample holdings. Browser testing still depends on target storage, the editor, and registration in `PortfolioService.getReport()`.
 
 - Weights and thresholds are fractions. A target of `0.60` means 60%. The initial comparison defaults to `0.05`, or five percentage points.
 - A comparable holding outside the threshold fails the check. Equality passes in either direction. Zero is a valid target. The comparison skips missing or non-finite weights and returns `undefined` when no pair can be evaluated.
@@ -30,8 +30,8 @@ Commit `3a1346abf` on Max's branch adds the [comparison](apps/api/src/models/rul
 
 Save targets of 60% VTI and 40% BND, refresh, and use a synthetic portfolio with actual weights of 70% and 30%. Both holdings have drifted ten percentage points. X-Ray should fail at a five-point threshold and pass at ten. Clear one target and verify the other survives. Clear both and verify there is no drift warning.
 
-To run the comparison tests from the repository root after installing dependencies:
+To run the comparison, rule settings, and X-Ray engine tests from the repository root after installing dependencies:
 
 ```sh
-npx jest --config apps/api/jest.config.ts --runInBand --runTestsByPath apps/api/src/models/rules/allocation-drift/evaluate-allocation-drift.spec.ts
+npx jest --config apps/api/jest.config.ts --runInBand apps/api/src/models/rules
 ```

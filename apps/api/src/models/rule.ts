@@ -69,7 +69,7 @@ export abstract class Rule<T extends RuleSettings> implements RuleInterface<T> {
     );
   }
 
-  public abstract evaluate(aRuleSettings: T): EvaluationResult;
+  public abstract evaluate(aRuleSettings: T): EvaluationResult | undefined;
 
   public abstract getConfiguration(): Partial<
     PortfolioReportRule['configuration']
