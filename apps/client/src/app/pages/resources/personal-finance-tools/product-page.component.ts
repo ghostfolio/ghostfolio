@@ -43,6 +43,7 @@ export class GfProductPageComponent {
     key: 'ghostfolio',
     languages: [
       // 'Català',
+      'Arabic (العربية)',
       'Chinese (简体中文)',
       'Deutsch',
       'English',
