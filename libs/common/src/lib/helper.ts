@@ -234,7 +234,11 @@ export function canMergeAssetProfile({
 
 export function canOpenHoldingDetail({
   assetProfile
-}: Pick<PortfolioPosition, 'assetProfile'>): boolean {
+}: {
+  assetProfile?: {
+    assetSubClass?: PortfolioPosition['assetProfile']['assetSubClass'];
+  };
+}): boolean {
   return assetProfile?.assetSubClass !== AssetSubClass.CASH;
 }
 
