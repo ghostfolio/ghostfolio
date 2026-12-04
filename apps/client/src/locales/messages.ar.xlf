@@ -309,7 +309,7 @@
       </trans-unit>
       <trans-unit id="8264698726451826067" datatype="html">
         <source>Do you really want to revoke this granted access?</source>
-        <target state="translated">هل تريد حقًا سحب هذا الإذن الممنوح؟</target>
+        <target state="translated">هل تريد حقًا سحب هذا الوصول الممنوح؟</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/access-table/access-table.component.ts</context>
           <context context-type="linenumber">153</context>
@@ -725,7 +725,7 @@
       </trans-unit>
       <trans-unit id="340430316261570792" datatype="html">
         <source>Finished</source>
-        <target state="translated">اكتمل</target>
+        <target state="translated">تاريخ الاكتمال</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-jobs/admin-jobs.html</context>
           <context context-type="linenumber">143</context>
@@ -1233,7 +1233,7 @@
       </trans-unit>
       <trans-unit id="5918502349406094800" datatype="html">
         <source>Scraper Configuration</source>
-        <target state="translated">إعدادات أداة الجمع</target>
+        <target state="translated">إعدادات أداة جمع البيانات</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.html</context>
           <context context-type="linenumber">633</context>
@@ -1841,7 +1841,7 @@
       </trans-unit>
       <trans-unit id="504959340312049745" datatype="html">
         <source>Split Ratio</source>
-        <target state="translated">نسبة تجزئة السهم</target>
+        <target state="translated">نسبة تقسيم السهم</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.html</context>
           <context context-type="linenumber">531</context>
@@ -2213,7 +2213,7 @@
       </trans-unit>
       <trans-unit id="5003799027167349722" datatype="html">
         <source>Liabilities</source>
-        <target state="translated">الخصوم</target>
+        <target state="translated">الالتزامات</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">405</context>
@@ -2481,7 +2481,7 @@
       </trans-unit>
       <trans-unit id="7377728350294749129" datatype="html">
         <source>YTD</source>
-        <target state="translated">منذ بداية العام</target>
+        <target state="translated">منذ بداية السنة</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts</context>
           <context context-type="linenumber">269</context>
@@ -3393,7 +3393,7 @@
       </trans-unit>
       <trans-unit id="5134951682994822188" datatype="html">
         <source>Could not parse scraper configuration</source>
-        <target state="translated">تعذّر تحليل إعدادات أداة استخراج البيانات</target>
+        <target state="translated">تعذّر تحليل إعدادات أداة جمع البيانات</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts</context>
           <context context-type="linenumber">680</context>
@@ -3969,7 +3969,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.features" datatype="html">
         <source>Explore the features of Ghostfolio: track stocks, ETFs, bonds, cryptocurrencies, dividends and liabilities, and analyze your portfolio with open source tools.</source>
-        <target state="translated">استكشف ميزات Ghostfolio: تتبّع الأسهم وصناديق ETF والسندات والعملات المشفرة والتوزيعات والالتزامات، وحلّل محفظتك بأدوات مفتوحة المصدر.</target>
+        <target state="translated">استكشف ميزات Ghostfolio: تتبّع الأسهم وصناديق ETF والسندات والعملات المشفرة وتوزيعات الأرباح والالتزامات، وحلّل محفظتك بأدوات مفتوحة المصدر.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">60</context>
@@ -4081,7 +4081,7 @@
       </trans-unit>
       <trans-unit id="9187466252216812080" datatype="html">
         <source>Ghostfolio is a privacy-first, open source dashboard for your personal finances. Break down your asset allocation, know your net worth and make solid, data-driven investment decisions.</source>
-        <target state="translated">Ghostfolio لوحة معلومات مفتوحة المصدر تُعطي الخصوصية الأولوية لأموالك الشخصية. حلّل توزيع أصولك، واعرف صافي ثروتك، واتخذ قرارات استثمارية سليمة قائمة على البيانات.</target>
+        <target state="translated">Ghostfolio لوحة معلومات مفتوحة المصدر لإدارة أموالك الشخصية، وتمنح الخصوصية الأولوية. حلّل توزيع أصولك، واعرف صافي ثروتك، واتخذ قرارات استثمارية سليمة قائمة على البيانات.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/landing/landing-page.html</context>
           <context context-type="linenumber">10</context>
@@ -5630,7 +5630,7 @@
       </trans-unit>
       <trans-unit id="2315631726271602419" datatype="html">
         <source>Let’s dive deeper into the detailed Ghostfolio vs <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> comparison table below to gain a thorough understanding of how Ghostfolio positions itself relative to <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/>. We will explore various aspects such as features, data privacy, pricing, and more, allowing you to make a well-informed choice for your personal requirements.</source>
-        <target state="translated">لنتعمق أكثر في جدول المقارنة التفصيلي بين Ghostfolio و<x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> أدناه، لنفهم بشكل شامل موقع Ghostfolio مقارنةً بـ <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/>. سنستكشف جوانب متعددة مثل الميزات وخصوصية البيانات والأسعار وغيرها، لتتمكن من اتخاذ اختيار مدروس يناسب احتياجاتك الشخصية.</target>
+        <target state="translated">لنتعمق أكثر في جدول المقارنة التفصيلي بين Ghostfolio و <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> أدناه، لنفهم بشكل شامل موقع Ghostfolio مقارنةً بـ <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/>. سنستكشف جوانب متعددة مثل الميزات وخصوصية البيانات والأسعار وغيرها، لتتمكن من اتخاذ قرار مدروس يناسب احتياجاتك الشخصية.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">45</context>
@@ -5826,7 +5826,7 @@
       </trans-unit>
       <trans-unit id="2192861316878557060" datatype="html">
         <source>Please note that the information provided in the Ghostfolio vs <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> comparison table is based on our independent research and analysis. This website is not affiliated with <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> or any other product mentioned in the comparison. As the landscape of personal finance tools evolves, it is essential to verify any specific details or changes directly from the respective product page. Data needs a refresh? Help us maintain accurate data on <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://github.com/ghostfolio/ghostfolio&quot;&gt;"/>GitHub<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
-        <target state="translated">يرجى ملاحظة أن المعلومات الواردة في جدول المقارنة بين Ghostfolio و<x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> مستندة إلى أبحاثنا وتحليلاتنا المستقلة. هذا الموقع غير تابع لـ <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> أو لأي منتج آخر مذكور في المقارنة. ومع تطور مشهد أدوات التمويل الشخصي، من المهم التحقق من أي تفاصيل أو تغييرات محددة مباشرةً من صفحة المنتج المعني. هل تحتاج البيانات إلى تحديث؟ ساعدنا في الحفاظ على دقة البيانات على <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://github.com/ghostfolio/ghostfolio&quot;&gt;"/>GitHub<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</target>
+        <target state="translated">يرجى ملاحظة أن المعلومات الواردة في جدول المقارنة بين Ghostfolio و <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> مستندة إلى أبحاثنا وتحليلاتنا المستقلة. هذا الموقع غير تابع لـ <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> أو لأي منتج آخر مذكور في المقارنة. ومع تطور مشهد أدوات التمويل الشخصي، من المهم التحقق من أي تفاصيل أو تغييرات محددة مباشرةً من صفحة المنتج المعني. هل تحتاج البيانات إلى تحديث؟ ساعدنا في الحفاظ على دقة البيانات على <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://github.com/ghostfolio/ghostfolio&quot;&gt;"/>GitHub<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">379</context>
@@ -6910,7 +6910,7 @@
       </trans-unit>
       <trans-unit id="7754789218064641822" datatype="html">
         <source>Market data is delayed for</source>
-        <target state="translated">بيانات السوق متأخرة بمقدار</target>
+        <target state="translated">بيانات السوق متأخرة للرموز التالية</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
           <context context-type="linenumber">105</context>
@@ -9091,7 +9091,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskSingleAccount.true" datatype="html">
         <source>The net worth is managed by ${accountsLength} accounts</source>
-        <target state="translated">يُدار صافي الثروة من خلال ${accountsLength} حسابات</target>
+        <target state="translated">عدد الحسابات التي يُدار من خلالها صافي الثروة: ${accountsLength}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">137</context>
@@ -9850,7 +9850,7 @@
       </trans-unit>
       <trans-unit id="3394346142616268152" datatype="html">
         <source>Oops! Could not revoke the granted access.</source>
-        <target state="translated">عذرًا! تعذّر إلغاء صلاحية الوصول الممنوح.</target>
+        <target state="translated">عذرًا! تعذّر سحب الوصول الممنوح.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-access/user-account-access.component.ts</context>
           <context context-type="linenumber">135</context>
