@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgraded `bootstrap` from version `5.3.8` to `5.3.9`
 - Upgraded `bull-board` from version `9.10.4` to `9.14.0`
 - Upgraded `chart.js` from version `4.6.1` to `4.6.2`
+- Improved the language localization for French (`fr`)
 
 ### Fixed
 
