@@ -117,9 +117,17 @@ export class GfXRayPageComponent {
       .fetchPortfolioReport()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ xRay: { categories, statistics } }) => {
-        this.categories = categories.filter(({ rules }) => {
-          return rules?.length > 0;
-        });
+        this.categories = categories.filter(
+          (
+            category
+          ): category is {
+            key: string;
+            name: string;
+            rules: PortfolioReportRule[];
+          } => {
+            return (category.rules?.length ?? 0) > 0;
+          }
+        );
 
         this.inactiveRules = this.mergeInactiveRules(categories);
         this.statistics = statistics;

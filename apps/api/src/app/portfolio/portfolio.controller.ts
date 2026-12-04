@@ -15,7 +15,11 @@ import { ActivitiesService } from '@ghostfolio/api/services/activities/activitie
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
-import { UNKNOWN_KEY } from '@ghostfolio/common/config';
+import {
+  DEFAULT_CURRENCY,
+  DEFAULT_DATE_RANGE,
+  UNKNOWN_KEY
+} from '@ghostfolio/common/config';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { isCashPosition } from '@ghostfolio/common/helper';
 import {
@@ -285,7 +289,7 @@ export class PortfolioController {
       assetClasses,
       dataSource,
       groupBy,
-      range,
+      range = DEFAULT_DATE_RANGE,
       symbol,
       tags
     }: GetDividendsDto
@@ -298,7 +302,7 @@ export class PortfolioController {
       filterByTags: tags
     });
 
-    const userCurrency = userSettings.baseCurrency;
+    const userCurrency = userSettings.baseCurrency ?? DEFAULT_CURRENCY;
 
     const { endDate, startDate } = getIntervalFromDateRange({
       dateRange: range
@@ -386,7 +390,7 @@ export class PortfolioController {
       dataSource,
       holdingType,
       query,
-      range,
+      range = DEFAULT_DATE_RANGE,
       symbol,
       tags
     }: GetHoldingsDto
@@ -422,7 +426,7 @@ export class PortfolioController {
       assetClasses,
       dataSource,
       groupBy,
-      range,
+      range = DEFAULT_DATE_RANGE,
       symbol,
       tags
     }: GetInvestmentsDto
@@ -524,7 +528,14 @@ export class PortfolioController {
       isRestrictedView(this.request.user) ||
       this.request.user.settings.settings.viewMode === 'ZEN'
     ) {
-      performanceInformation.chart = performanceInformation.chart.map(
+      const currentNetWorth =
+        performanceInformation.performance.currentNetWorth ?? 0;
+      const currentValueInBaseCurrency =
+        performanceInformation.performance.currentValueInBaseCurrency ?? 0;
+      const totalInvestmentValue =
+        performanceInformation.performance.totalInvestment ?? 0;
+
+      performanceInformation.chart = (performanceInformation.chart ?? []).map(
         ({
           date,
           dividendInPercentageWithCurrencyEffect,
@@ -540,27 +551,19 @@ export class PortfolioController {
             netPerformanceInPercentage,
             netPerformanceInPercentageWithCurrencyEffect,
             netWorthInPercentage:
-              performanceInformation.performance.currentNetWorth === 0
+              currentNetWorth === 0
                 ? 0
-                : new Big(netWorth)
-                    .div(performanceInformation.performance.currentNetWorth)
-                    .toNumber(),
+                : new Big(netWorth ?? 0).div(currentNetWorth).toNumber(),
             totalInvestment:
-              performanceInformation.performance.totalInvestment === 0
+              totalInvestmentValue === 0
                 ? 0
-                : new Big(totalInvestment)
-                    .div(performanceInformation.performance.totalInvestment)
+                : new Big(totalInvestment ?? 0)
+                    .div(totalInvestmentValue)
                     .toNumber(),
             valueInPercentage:
-              performanceInformation.performance.currentValueInBaseCurrency ===
-              0
+              currentValueInBaseCurrency === 0
                 ? 0
-                : new Big(value)
-                    .div(
-                      performanceInformation.performance
-                        .currentValueInBaseCurrency
-                    )
-                    .toNumber()
+                : new Big(value ?? 0).div(currentValueInBaseCurrency).toNumber()
           };
         }
       );
@@ -586,7 +589,7 @@ export class PortfolioController {
       this.request.user.subscription?.type === SubscriptionType.Basic
     ) {
       performanceInformation.chart = nullifyValuesInObjects(
-        performanceInformation.chart,
+        performanceInformation.chart ?? [],
         [
           'dividendInBaseCurrency',
           'totalInvestment',

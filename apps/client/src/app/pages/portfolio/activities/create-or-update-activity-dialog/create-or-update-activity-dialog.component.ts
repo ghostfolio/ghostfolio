@@ -150,7 +150,7 @@ export class GfCreateOrUpdateActivityDialogComponent {
       .subscribe(({ holdings }) => {
         this.defaultLookupItems = holdings
           .filter(({ assetProfile }) => {
-            return !['CASH'].includes(assetProfile.assetSubClass);
+            return assetProfile.assetSubClass !== 'CASH';
           })
           .sort((a, b) => {
             return (a.assetProfile.name ?? '').localeCompare(
