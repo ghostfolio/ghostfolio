@@ -104,14 +104,19 @@ export class SubscriptionController {
     @Req() request: Request,
     @Res() response: Response
   ) {
-    const userId = await this.subscriptionService.createSubscriptionViaStripe(
-      request.query.checkoutSessionId as string
-    );
+    const { checkoutSessionId } = request.query;
 
-    if (userId) {
-      this.logger.log(
-        `Subscription for user '${userId}' has been created via Stripe`
-      );
+    if (checkoutSessionId && typeof checkoutSessionId === 'string') {
+      const userId =
+        await this.subscriptionService.createSubscriptionViaStripe(
+          checkoutSessionId
+        );
+
+      if (userId) {
+        this.logger.log(
+          `Subscription for user '${userId}' has been created via Stripe`
+        );
+      }
     }
 
     response.redirect(
