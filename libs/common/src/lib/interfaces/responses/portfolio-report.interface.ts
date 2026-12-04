@@ -5,7 +5,7 @@ export interface PortfolioReportResponse {
     categories: {
       key: string;
       name: string;
-      rules: PortfolioReportRule[] | null;
+      rules?: PortfolioReportRule[] | null;
     }[];
     statistics: {
       rulesActiveCount: number;

@@ -120,9 +120,10 @@ export class GfXRayPageComponent {
         this.categories = categories.filter(
           (
             category
-          ): category is {
-            key: string;
-            name: string;
+          ): category is Omit<
+            PortfolioReportResponse['xRay']['categories'][number],
+            'rules'
+          > & {
             rules: PortfolioReportRule[];
           } => {
             return (category.rules?.length ?? 0) > 0;
