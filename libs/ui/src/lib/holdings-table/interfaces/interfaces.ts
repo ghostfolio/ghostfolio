@@ -1,5 +1,4 @@
 import { PortfolioPosition } from '@ghostfolio/common/interfaces';
-import type { AssetClass, AssetSubClass } from '@ghostfolio/prisma/browser';
 
 export interface HoldingsTableItem
   extends
@@ -18,8 +17,8 @@ export interface HoldingsTableItem
   assetProfile: Omit<
     PortfolioPosition['assetProfile'],
     'assetClass' | 'assetSubClass'
-  > & {
-    assetClass?: AssetClass;
-    assetSubClass?: AssetSubClass;
-  };
+  > &
+    Partial<
+      Pick<PortfolioPosition['assetProfile'], 'assetClass' | 'assetSubClass'>
+    >;
 }

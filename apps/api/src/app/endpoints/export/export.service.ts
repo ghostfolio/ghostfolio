@@ -58,7 +58,7 @@ export class ExportService {
       withExcludedAccountsAndActivities: true
     });
 
-    if (activityIds && activityIds.length > 0) {
+    if (activityIds?.length) {
       activities = activities.filter(({ id }) => {
         return activityIds.includes(id);
       });
@@ -74,12 +74,13 @@ export class ExportService {
       };
     }
 
-    const isFilteredExport =
-      (activityIds?.length ?? 0) > 0 ||
-      (activityTypes?.length ?? 0) > 0 ||
-      (filters?.length ?? 0) > 0 ||
-      !!endDate ||
-      !!startDate;
+    const isFilteredExport = Boolean(
+      activityIds?.length ||
+      activityTypes?.length ||
+      filters?.length ||
+      endDate ||
+      startDate
+    );
 
     const accounts = (
       await this.accountService.accounts({

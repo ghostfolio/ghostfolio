@@ -93,11 +93,11 @@ export class PublicService {
     if (!this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
       const { activities } = await this.activitiesService.getActivities({
         filters,
+        userCurrency,
         sortColumn: 'date',
         sortDirection: 'desc',
         take: 10,
         types: [ActivityType.BUY, ActivityType.SELL],
-        userCurrency,
         userId: user.id,
         withExcludedAccountsAndActivities: false
       });
@@ -177,6 +177,7 @@ export class PublicService {
       const valueInPercentage = (holding.valueInBaseCurrency ?? 0) / totalValue;
 
       publicPortfolioResponse.holdings.push({
+        valueInPercentage,
         allocationInPercentage: valueInPercentage,
         assetProfile: {
           ...holding.assetProfile,
@@ -213,8 +214,7 @@ export class PublicService {
         dateOfFirstActivity: holding.dateOfFirstActivity,
         markets: hasDetails ? holding.markets : undefined,
         netPerformancePercentWithCurrencyEffect:
-          holding.netPerformancePercentWithCurrencyEffect,
-        valueInPercentage
+          holding.netPerformancePercentWithCurrencyEffect
       });
     }
 

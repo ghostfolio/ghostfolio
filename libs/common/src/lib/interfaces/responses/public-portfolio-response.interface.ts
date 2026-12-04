@@ -4,11 +4,7 @@ import {
   PortfolioPosition
 } from '@ghostfolio/common/interfaces';
 import { Market } from '@ghostfolio/common/types';
-import type {
-  AssetClass,
-  AssetSubClass,
-  Order
-} from '@ghostfolio/prisma/browser';
+import type { Order } from '@ghostfolio/prisma/browser';
 
 export interface PublicPortfolioResponse extends PublicPortfolioResponseV1 {
   alias?: string;
@@ -24,10 +20,10 @@ export interface PublicPortfolioResponse extends PublicPortfolioResponseV1 {
     assetProfile: Omit<
       PortfolioPosition['assetProfile'],
       'assetClass' | 'assetSubClass'
-    > & {
-      assetClass?: AssetClass;
-      assetSubClass?: AssetSubClass;
-    };
+    > &
+      Partial<
+        Pick<PortfolioPosition['assetProfile'], 'assetClass' | 'assetSubClass'>
+      >;
   })[];
   latestActivities: (Pick<
     Order,
