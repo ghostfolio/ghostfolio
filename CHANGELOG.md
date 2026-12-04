@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the quantity of the dividends in the import dividends dialog by excluding the units bought on the ex-dividend date
 - Fixed the date shift of the market data in the portfolio calculation in time zones behind UTC
 - Fixed the date shift of the historical market data in the asset profile dialog and the holding detail dialog for users in a time zone behind UTC
 - Fixed the dates of manually entered historical market data in time zones other than UTC
