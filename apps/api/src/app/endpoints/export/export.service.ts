@@ -44,17 +44,18 @@ export class ExportService {
       return type;
     });
     const platformsMap: { [platformId: string]: Platform } = {};
+    const userCurrency = userSettings?.baseCurrency ?? DEFAULT_CURRENCY;
 
     let { activities } = await this.activitiesService.getActivities({
       endDate,
       filters,
       startDate,
+      userCurrency,
       userId,
       includeDrafts: true,
       sortColumn: 'date',
       sortDirection: 'asc',
       types: activityTypes,
-      userCurrency: userSettings?.baseCurrency ?? DEFAULT_CURRENCY,
       withExcludedAccountsAndActivities: true
     });
 
@@ -219,7 +220,7 @@ export class ExportService {
             assetSubClass,
             comment: comment ?? null,
             countries: countries as unknown as Prisma.JsonArray,
-            currency: currency ?? DEFAULT_CURRENCY,
+            currency: currency as string,
             cusip: cusip ?? null,
             dataSource,
             figi: figi ?? null,
@@ -272,7 +273,7 @@ export class ExportService {
       ),
       user: {
         settings: {
-          currency: userSettings?.baseCurrency,
+          currency: userCurrency,
           performanceCalculationType: userSettings?.performanceCalculationType
         }
       }
