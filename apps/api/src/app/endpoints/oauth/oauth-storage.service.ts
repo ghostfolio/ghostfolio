@@ -1,8 +1,8 @@
+import { hashToken } from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 
 import { Injectable } from '@nestjs/common';
 import ms from 'ms';
-import { createHash } from 'node:crypto';
 
 import { OAuthAuthorizationCode } from './interfaces/oauth-authorization-code.interface';
 import { OAuthStoredToken } from './interfaces/oauth-stored-token.interface';
@@ -157,7 +157,7 @@ export class OAuthStorageService {
   }
 
   private getAccessTokenKey(token: string): string {
-    return `${OAuthStorageService.ACCESS_TOKEN_KEY_PREFIX}${this.hashToken(token)}`;
+    return `${OAuthStorageService.ACCESS_TOKEN_KEY_PREFIX}${hashToken(token)}`;
   }
 
   private getCodeKey(code: string): string {
@@ -165,14 +165,10 @@ export class OAuthStorageService {
   }
 
   private getUsedCodeKey(code: string): string {
-    return `${OAuthStorageService.USED_CODE_KEY_PREFIX}${this.hashToken(code)}`;
+    return `${OAuthStorageService.USED_CODE_KEY_PREFIX}${hashToken(code)}`;
   }
 
   private getUsedRefreshTokenKey(tokenHash: string): string {
     return `${OAuthStorageService.USED_REFRESH_TOKEN_KEY_PREFIX}${tokenHash}`;
-  }
-
-  private hashToken(token: string): string {
-    return createHash('sha256').update(token).digest('hex');
   }
 }

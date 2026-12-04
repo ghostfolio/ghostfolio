@@ -76,7 +76,7 @@ export class AccessController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async createAccess(
     @Body() data: CreateAccessDto
-  ): Promise<AccessModel> {
+  ): Promise<Omit<AccessModel, 'oauthRefreshTokenHash'>> {
     if (
       this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION') &&
       this.request.user.subscription?.type === SubscriptionType.Basic
@@ -123,7 +123,7 @@ export class AccessController {
     }
 
     try {
-      return await this.accessService.createAccess({
+      const access = await this.accessService.createAccess({
         type,
         alias: data.alias || undefined,
         expiresAt: new Date(data.expiresAt),
@@ -137,6 +137,8 @@ export class AccessController {
         settings: this.accessService.buildSettings(data.filters),
         user: { connect: { id: this.request.user.id } }
       });
+
+      return this.omitOAuthRefreshTokenHash(access);
     } catch {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
@@ -175,7 +177,7 @@ export class AccessController {
   public async updateAccess(
     @Body() data: UpdateAccessDto,
     @Param('id') id: string
-  ): Promise<AccessModel> {
+  ): Promise<Omit<AccessModel, 'oauthRefreshTokenHash'>> {
     if (
       this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION') &&
       this.request.user.subscription?.type === SubscriptionType.Basic
@@ -232,7 +234,7 @@ export class AccessController {
     }
 
     try {
-      return await this.accessService.updateAccess({
+      const access = await this.accessService.updateAccess({
         data: {
           alias: data.alias || null,
           expiresAt: new Date(data.expiresAt),
@@ -249,11 +251,22 @@ export class AccessController {
         },
         where: { id }
       });
+
+      return this.omitOAuthRefreshTokenHash(access);
     } catch {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
         StatusCodes.BAD_REQUEST
       );
     }
+  }
+
+  private omitOAuthRefreshTokenHash(
+    access: AccessModel
+  ): Omit<AccessModel, 'oauthRefreshTokenHash'> {
+    const { oauthRefreshTokenHash, ...accessWithoutRefreshTokenHash } = access;
+    void oauthRefreshTokenHash;
+
+    return accessWithoutRefreshTokenHash;
   }
 }

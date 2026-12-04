@@ -1,4 +1,7 @@
-import { getMcpResourceUrl } from '@ghostfolio/api/helper/mcp-oauth.helper';
+import {
+  getMcpResourceUrl,
+  hashToken
+} from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { AccessSettings } from '@ghostfolio/common/interfaces';
@@ -35,6 +38,7 @@ const TOKEN_ENTROPY_BYTES = 32;
 export class OAuthTokenService implements OAuthTokenVerifier {
   private static readonly ACCESS_TOKEN_TTL_MS = ms('1 hour');
   private static readonly REFRESH_REPLAY_GRACE_PERIOD_MS = ms('5 seconds');
+  private static readonly USED_REFRESH_TOKEN_MAX_TTL_MS = ms('30 days');
 
   private readonly logger = new Logger(OAuthTokenService.name);
 
@@ -158,7 +162,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       ? this.generateOpaqueToken(REFRESH_TOKEN_PREFIX)
       : undefined;
     const oauthRefreshTokenHash = refreshToken
-      ? this.hashToken(refreshToken)
+      ? hashToken(refreshToken)
       : undefined;
 
     const settings: AccessSettings = {
@@ -196,8 +200,10 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     } catch (error) {
       try {
         await this.accessService.deleteAccessIfExists(access.id);
-      } catch {
-        // Preserve the original token issuance error if rollback also fails.
+      } catch (rollbackError) {
+        this.logger.warn(
+          `Failed to roll back MCP OAuth access ${access.id} after token issuance failure: ${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}`
+        );
       }
 
       throw error;
@@ -207,9 +213,10 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       await this.oauthStorageService.markAuthorizationCodeUsed(dto.code, {
         accessId: access.id
       });
-    } catch {
-      // Best-effort replay marker so a Redis hiccup after Access creation does
-      // not drop the token response.
+    } catch (error) {
+      this.logger.warn(
+        `Failed to record authorization code replay marker for MCP OAuth access ${access.id}: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
 
     return {
@@ -243,7 +250,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       this.assertMatchingResource(dto.resource, expectedResource);
     }
 
-    const oldRefreshTokenHash = this.hashToken(dto.refresh_token);
+    const oldRefreshTokenHash = hashToken(dto.refresh_token);
     const access = await this.accessService.access({
       oauthRefreshTokenHash: oldRefreshTokenHash,
       type: 'MCP'
@@ -301,7 +308,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     }
 
     const newRefreshToken = this.generateOpaqueToken(REFRESH_TOKEN_PREFIX);
-    const newRefreshTokenHash = this.hashToken(newRefreshToken);
+    const newRefreshTokenHash = hashToken(newRefreshToken);
 
     // Issue and store the new access token before rotating in Postgres so a
     // transient Redis failure leaves the existing refresh token valid.
@@ -335,11 +342,12 @@ export class OAuthTokenService implements OAuthTokenVerifier {
           accessId: access.id,
           rotatedAt: Date.now()
         },
-        remainingMs
+        Math.min(remainingMs, OAuthTokenService.USED_REFRESH_TOKEN_MAX_TTL_MS)
       );
-    } catch {
-      // Best-effort replay marker so a Redis hiccup after DB rotation does not
-      // drop the newly rotated refresh token response.
+    } catch (error) {
+      this.logger.warn(
+        `Failed to record refresh token replay marker for MCP OAuth access ${access.id}: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
 
     return {
@@ -397,10 +405,6 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     return getMcpResourceUrl(this.configurationService)
       .toString()
       .replace(/\/$/, '');
-  }
-
-  private hashToken(token: string): string {
-    return createHash('sha256').update(token).digest('hex');
   }
 
   private async issueAccessToken({

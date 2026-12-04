@@ -612,6 +612,41 @@ describe('OAuthTokenService', () => {
       expect(accessService.access).not.toHaveBeenCalled();
     });
 
+    it('rejects when the Access has no valid MCP scopes', async () => {
+      accessService.access.mockResolvedValueOnce({
+        ...activeAccess,
+        scopes: []
+      } as unknown as AccessWithGranteeUser);
+
+      await expect(
+        service.refreshAccessToken({
+          client_id: clientId,
+          grant_type: 'refresh_token',
+          refresh_token: existingRefreshToken
+        })
+      ).rejects.toMatchObject({ code: OAuthErrorCode.InvalidScope });
+
+      expect(oauthStorageService.storeAccessToken).not.toHaveBeenCalled();
+      expect(accessService.rotateOAuthRefreshToken).not.toHaveBeenCalled();
+    });
+
+    it('caps the used-refresh-token marker TTL at 30 days for long-lived accesses', async () => {
+      accessService.access.mockResolvedValueOnce({
+        ...activeAccess,
+        expiresAt: addDays(new Date(), 90)
+      } as unknown as AccessWithGranteeUser);
+
+      await service.refreshAccessToken({
+        client_id: clientId,
+        grant_type: 'refresh_token',
+        refresh_token: existingRefreshToken
+      });
+
+      const [, , ttl] = oauthStorageService.markRefreshTokenUsed.mock.calls[0];
+
+      expect(ttl).toBe(ms('30 days'));
+    });
+
     it('gives the current scopes of the access', async () => {
       accessService.access.mockResolvedValueOnce({
         ...activeAccess,
