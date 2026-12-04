@@ -1267,6 +1267,22 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "permission": "createActivity",
   },
+  "POST /import/broker": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createActivity",
+  },
+  "POST /import/broker/preview": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createActivity",
+  },
   "POST /market-data/:dataSource/:symbol": {
     "allowDuringImpersonation": true,
     "guards": [

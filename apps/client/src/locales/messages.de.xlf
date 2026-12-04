@@ -9891,6 +9891,302 @@
           <context context-type="linenumber">170</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="broker2_summary" datatype="html">
+        <source>Import summary</source>
+        <target>Zusammenfassung des Imports</target>
+      </trans-unit>
+      <trans-unit id="broker2_instruments" datatype="html">
+        <source>Instruments</source>
+        <target>Wertpapiere</target>
+      </trans-unit>
+      <trans-unit id="broker2_costs" datatype="html">
+        <source>Tax and commission matching</source>
+        <target>Zuordnung von Steuern und Gebühren</target>
+      </trans-unit>
+      <trans-unit id="broker2_details" datatype="html">
+        <source>Source rows and diagnostics</source>
+        <target>Quellzeilen und Hinweise</target>
+      </trans-unit>
+      <trans-unit id="broker2_rows" datatype="html">
+        <source>Source rows</source>
+        <target>Quellzeilen</target>
+      </trans-unit>
+      <trans-unit id="broker2_recognized" datatype="html">
+        <source>Recognized</source>
+        <target>Erkannt</target>
+      </trans-unit>
+      <trans-unit id="broker2_ready" datatype="html">
+        <source>Ready to import</source>
+        <target>Importierbar</target>
+      </trans-unit>
+      <trans-unit id="broker2_existing" datatype="html">
+        <source>Already present</source>
+        <target>Already present</target>
+      </trans-unit>
+      <trans-unit id="broker2_blocked" datatype="html">
+        <source>Blocked</source>
+        <target>Gesperrt</target>
+      </trans-unit>
+      <trans-unit id="broker2_excluded" datatype="html">
+        <source>Excluded</source>
+        <target>Ausgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="broker2_name" datatype="html">
+        <source>Instrument</source>
+        <target>Wertpapier</target>
+      </trans-unit>
+      <trans-unit id="broker2_listing" datatype="html">
+        <source>Listing</source>
+        <target>Notierung</target>
+      </trans-unit>
+      <trans-unit id="broker2_market" datatype="html">
+        <source>Market</source>
+        <target>Börse</target>
+      </trans-unit>
+      <trans-unit id="broker2_currency" datatype="html">
+        <source>Currency</source>
+        <target>Währung</target>
+      </trans-unit>
+      <trans-unit id="broker2_verification" datatype="html">
+        <source>Verification</source>
+        <target>Prüfung</target>
+      </trans-unit>
+      <trans-unit id="broker2_affected" datatype="html">
+        <source>Affected operations</source>
+        <target>Betroffene Vorgänge</target>
+      </trans-unit>
+      <trans-unit id="broker2_action" datatype="html">
+        <source>Action</source>
+        <target>Aktion</target>
+      </trans-unit>
+      <trans-unit id="broker2_automatic" datatype="html">
+        <source>Automatic</source>
+        <target>Automatisch</target>
+      </trans-unit>
+      <trans-unit id="broker2_confirmed" datatype="html">
+        <source>Resolved with confirmation</source>
+        <target>Mit Bestätigung gelöst</target>
+      </trans-unit>
+      <trans-unit id="broker2_choose" datatype="html">
+        <source>Needs confirmation</source>
+        <target>Bestätigung erforderlich</target>
+      </trans-unit>
+      <trans-unit id="broker2_unresolved" datatype="html">
+        <source>Unresolvable</source>
+        <target>Nicht lösbar</target>
+      </trans-unit>
+      <trans-unit id="broker2_source" datatype="html">
+        <source>Source</source>
+        <target>Quelle</target>
+      </trans-unit>
+      <trans-unit id="broker2_planned" datatype="html">
+        <source>To import</source>
+        <target>Zu importieren</target>
+      </trans-unit>
+      <trans-unit id="broker2_difference" datatype="html">
+        <source>Unreconciled</source>
+        <target>Nicht abgestimmt</target>
+      </trans-unit>
+      <trans-unit id="broker2_date" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="broker2_type" datatype="html">
+        <source>Type</source>
+        <target>Typ</target>
+      </trans-unit>
+      <trans-unit id="broker2_gross" datatype="html">
+        <source>Gross</source>
+        <target>Brutto</target>
+      </trans-unit>
+      <trans-unit id="broker2_fee" datatype="html">
+        <source>Fee</source>
+        <target>Gebühr</target>
+      </trans-unit>
+      <trans-unit id="broker2_tax" datatype="html">
+        <source>Tax</source>
+        <target>Tax</target>
+      </trans-unit>
+      <trans-unit id="broker2_net" datatype="html">
+        <source>Net cash</source>
+        <target>Nettogeldfluss</target>
+      </trans-unit>
+      <trans-unit id="broker2_include" datatype="html">
+        <source>Include</source>
+        <target>Einbeziehen</target>
+      </trans-unit>
+      <trans-unit id="broker2_all" datatype="html">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="broker2_status" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="broker2_preview" datatype="html">
+        <source>Refresh preview</source>
+        <target>Vorschau aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_checking" datatype="html">
+        <source>Verifying listings and checking the import…</source>
+        <target>Notierungen und Import werden geprüft…</target>
+      </trans-unit>
+      <trans-unit id="broker2_cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="broker2_import" datatype="html">
+        <source>Import Data</source>
+        <target>Daten importieren</target>
+      </trans-unit>
+      <trans-unit id="broker2_file" datatype="html">
+        <source>Select a Directa CSV</source>
+        <target>Directa-CSV auswählen</target>
+      </trans-unit>
+      <trans-unit id="broker2_destination" datatype="html">
+        <source>Destination account</source>
+        <target>Destination account</target>
+      </trans-unit>
+      <trans-unit id="broker2_buy" datatype="html">
+        <source>Buy</source>
+        <target>Kauf</target>
+      </trans-unit>
+      <trans-unit id="broker2_sell" datatype="html">
+        <source>Sell</source>
+        <target>Verkauf</target>
+      </trans-unit>
+      <trans-unit id="broker2_dividend" datatype="html">
+        <source>Dividend</source>
+        <target>Dividenden</target>
+      </trans-unit>
+      <trans-unit id="broker2_expense" datatype="html">
+        <source>Expense</source>
+        <target>Ausgabe</target>
+      </trans-unit>
+      <trans-unit id="broker2_loadError" datatype="html">
+        <source>Unable to load the preview. Check the file and try again.</source>
+        <target>Die Vorschau konnte nicht geladen werden. Prüfen Sie die Datei und versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="broker2_previewAgain" datatype="html">
+        <source>The choices or destination changed. Refresh the preview.</source>
+        <target>Die Auswahl oder das Zielkonto wurde geändert. Aktualisieren Sie die Vorschau.</target>
+      </trans-unit>
+      <trans-unit id="broker2_permission" datatype="html">
+        <source>Import from your own unrestricted profile with account and activity permissions.</source>
+        <target>Importieren Sie aus Ihrem eigenen uneingeschränkten Profil mit Konto- und Vorgangsberechtigungen.</target>
+      </trans-unit>
+      <trans-unit id="broker2_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 Directa CSV under 2 MB.</source>
+        <target>Wählen Sie eine gültige Directa-CSV in UTF-8 mit weniger als 2 MB.</target>
+      </trans-unit>
+      <trans-unit id="broker2_COST_ASSOCIATION" datatype="html">
+        <source>Choose a compatible activity for this cost. A date alone is not sufficient.</source>
+        <target>Wählen Sie einen passenden Vorgang für diese Kosten. Das Datum allein reicht nicht aus.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INVALID_SOURCE" datatype="html">
+        <source>Check the source value, sign, date or identity in these rows.</source>
+        <target>Prüfen Sie Betrag, Vorzeichen, Datum oder Kennung dieser Zeilen.</target>
+      </trans-unit>
+      <trans-unit id="broker2_CHANGED_IMPORT" datatype="html">
+        <source>Previously imported data changed. Reconcile the existing records.</source>
+        <target>Bereits importierte Daten haben sich geändert. Gleichen Sie vorhandene Datensätze ab.</target>
+      </trans-unit>
+      <trans-unit id="broker2_EXISTING_RECORD" datatype="html">
+        <source>A similar or previously imported record needs manual review.</source>
+        <target>Ein ähnlicher oder bereits importierter Datensatz muss manuell geprüft werden.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_UNRESOLVED" datatype="html">
+        <source>No reliable listing match was found for this ISIN. It remains blocked.</source>
+        <target>Für diese ISIN wurde keine verlässliche Notierung gefunden. Der Import bleibt gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_CHOICE" datatype="html">
+        <source>Choose one of the verified listings below.</source>
+        <target>Wählen Sie unten eine geprüfte Notierung.</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>A data source is unavailable. Retry, or choose a listing already verified.</source>
+        <target>Eine Datenquelle ist nicht verfügbar. Versuchen Sie es erneut oder wählen Sie eine bereits geprüfte Notierung.</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROFILE_CONFLICT" datatype="html">
+        <source>The saved instrument conflicts with verified listing data.</source>
+        <target>Das gespeicherte Wertpapier widerspricht den geprüften Notierungsdaten.</target>
+      </trans-unit>
+      <trans-unit id="broker2_DIVIDEND_QUANTITY" datatype="html">
+        <source>Dividends use one income unit because the source has no share quantity.</source>
+        <target>Dividenden verwenden eine Ertragseinheit, da die Quelle keine Stückzahl enthält.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_instructions" datatype="html">
+        <source>Choose a Directa CSV and a destination account. Account balances are not changed.</source>
+        <target>Wählen Sie eine Directa-CSV und ein Zielkonto. Kontostände werden nicht geändert.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_datePolicy" datatype="html">
+        <source>Use the operation date for activities and retain settlement dates in source details.</source>
+        <target>Verwenden Sie das Transaktionsdatum für Vorgänge und behalten Sie die Wertstellung in den Quelldetails.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_coverage" datatype="html">
+        <source>Source amount coverage</source>
+        <target>Abdeckung der Quellbeträge</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_confirm" datatype="html">
+        <source>I reviewed the selected activities, omissions and instrument choices.</source>
+        <target>Ich habe die ausgewählten Vorgänge, Auslassungen und Wertpapierauswahl geprüft.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_partial" datatype="html">
+        <source>I explicitly accept importing only the selected groups; excluded movements will not be imported.</source>
+        <target>Ich akzeptiere ausdrücklich den Import nur der ausgewählten Gruppen; ausgeschlossene Bewegungen werden nicht importiert.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_unsupported" datatype="html">
+        <source>Unsupported</source>
+        <target>Nicht unterstützt</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_limitations" datatype="html">
+        <source>Taxes and cash transfers cannot be represented by this importer. Exclude a taxed activity together with all its costs.</source>
+        <target>Dieser Importer kann Steuern und Geldübertragungen nicht abbilden. Schließen Sie einen besteuerten Vorgang mit allen zugehörigen Kosten aus.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_TAX_UNSUPPORTED" datatype="html">
+        <source>Taxes cannot be represented faithfully. Exclude this complete activity group.</source>
+        <target>Steuern können nicht korrekt abgebildet werden. Schließen Sie diese vollständige Vorgangsgruppe aus.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_UNSUPPORTED" datatype="html">
+        <source>This movement is unsupported. Review it and explicitly exclude its complete group.</source>
+        <target>Diese Bewegung wird nicht unterstützt. Prüfen Sie sie und schließen Sie ihre vollständige Gruppe ausdrücklich aus.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_PARTIAL_REQUIRED" datatype="html">
+        <source>Confirm the partial import and review all excluded groups.</source>
+        <target>Bestätigen Sie den Teilimport und prüfen Sie alle ausgeschlossenen Gruppen.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_DATE_POLICY" datatype="html">
+        <source>Accept the operation-date policy before importing.</source>
+        <target>Akzeptieren Sie vor dem Import das Transaktionsdatum.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_LIMIT" datatype="html">
+        <source>The selected activities exceed your import limit.</source>
+        <target>Die ausgewählten Vorgänge überschreiten Ihr Importlimit.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_sourceMenu" datatype="html">
+        <source>Choose import source</source>
+        <target>Importquelle auswählen</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_fromGhostfolio" datatype="html">
+        <source>Import from Ghostfolio</source>
+        <target>Aus Ghostfolio importieren</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_fromDirecta" datatype="html">
+        <source>Import from Directa</source>
+        <target>Aus Directa importieren</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_formatError" datatype="html">
+        <source>Check the Directa Movimenti export: keep all 12 original columns, valid dates and Italian decimal numbers.</source>
+        <target>Prüfen Sie den Directa-Movimenti-Export: alle 12 Originalspalten, gültige Datumsangaben und Zahlen im italienischen Format sind erforderlich.</target>
+      </trans-unit>
+      <trans-unit id="broker2_VALUATION_CURRENCY" datatype="html">
+        <source>The chosen listing has another currency. Activity amounts retain the source currency.</source>
+        <target>Die gewählte Notierung hat eine andere Währung. Vorgangsbeträge behalten die Quellwährung.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_excludeUnsupported" datatype="html">
+        <source>Exclude unsupported groups</source>
+        <target>Nicht unterstützte Gruppen ausschließen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
