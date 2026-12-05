@@ -22,7 +22,7 @@ export interface PortfolioPosition {
       assetClassLabel?: string;
       assetSubClassLabel?: string;
     };
-  dateOfFirstActivity: Date;
+  dateOfFirstActivity?: Date;
   dividend: number;
   grossPerformance: number;
   grossPerformancePercent: number;
