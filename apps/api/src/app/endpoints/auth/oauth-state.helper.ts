@@ -36,7 +36,7 @@ export function createOAuthState({
     ...OAUTH_STATE_COOKIE_OPTIONS,
     maxAge: ms('10 minutes'),
     // Browsers do not keep a secure cookie on plain HTTP
-    secure: new URL(callbackUrl).protocol === 'https:'
+    secure: callbackUrl.startsWith('https://')
   });
 
   return getOAuthStateHash(secret);

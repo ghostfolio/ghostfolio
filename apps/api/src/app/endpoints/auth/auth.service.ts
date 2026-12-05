@@ -30,7 +30,7 @@ export class AuthService {
   public createOAuthLoginCode({ state, userId }: OAuthLoginCodePayload) {
     return this.jwtService.sign(
       { state, userId },
-      { expiresIn: '1 minute', secret: this.getOAuthLoginCodeSecret() }
+      { expiresIn: '5 minutes', secret: this.getOAuthLoginCodeSecret() }
     );
   }
 

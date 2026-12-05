@@ -56,6 +56,7 @@ describe('OAuth state', () => {
     });
 
     it.each([
+      ['/api/auth/oidc/callback', false],
       ['http://192.168.1.10:3333/api/auth/oidc/callback', false],
       ['https://ghostfol.io/api/auth/google/callback', true]
     ])(

@@ -41,7 +41,7 @@ export class OidcStateStore implements SessionStore {
    * Store request state.
    */
   public store(
-    req: Request,
+    request: Request,
     ctx: SessionStoreContext,
     appState: unknown,
     meta: unknown,
@@ -51,7 +51,7 @@ export class OidcStateStore implements SessionStore {
       // Generate a unique handle for this state and bind it to the browser
       const handle = createOAuthState({
         callbackUrl: this.callbackUrl,
-        response: req.res
+        response: request.res
       });
 
       this.stateMap.set(handle, {
@@ -73,19 +73,23 @@ export class OidcStateStore implements SessionStore {
   /**
    * Verify request state.
    */
-  public verify(req: Request, handle: string, callback: SessionVerifyCallback) {
+  public verify(
+    request: Request,
+    handle: string,
+    callback: SessionVerifyCallback
+  ) {
     try {
       if (
         !isValidOAuthState({
           actualState: handle,
-          expectedState: getOAuthState(req)
+          expectedState: getOAuthState(request)
         })
       ) {
-        return callback(
-          new Error('Invalid OIDC state parameter'),
-          undefined,
-          undefined
-        );
+        // A missing or wrong state cookie is no server error: reject the
+        // sign-in (403), the same as for Google
+        return callback(null, false, {
+          message: 'Invalid OIDC state parameter'
+        });
       }
 
       const data = this.stateMap.get(handle);

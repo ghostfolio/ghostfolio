@@ -79,10 +79,8 @@ describe('OidcStateStore', () => {
       verifyCallback
     );
 
-    expect(verifyCallback).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid OIDC state parameter' }),
-      undefined,
-      undefined
-    );
+    expect(verifyCallback).toHaveBeenCalledWith(null, false, {
+      message: 'Invalid OIDC state parameter'
+    });
   });
 });
