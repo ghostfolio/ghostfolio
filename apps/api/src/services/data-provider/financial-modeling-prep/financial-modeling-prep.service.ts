@@ -55,6 +55,7 @@ export class FinancialModelingPrepService
 {
   private static countriesMapping = {
     'Aland Islands': 'AX',
+    Congo: 'CG',
     'Congo (Dem. Rep. of the)': 'CD',
     'Congo (Rep. of)': 'CG',
     'Czech Republic': 'CZ',

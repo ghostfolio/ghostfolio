@@ -801,13 +801,15 @@ export class DataService {
         map((response) => {
           if (response.holdings) {
             for (const holding of response.holdings) {
-              holding.assetProfile.assetClassLabel = translate(
-                holding.assetProfile.assetClass
-              );
+              holding.assetProfile.assetClassLabel = holding.assetProfile
+                .assetClass
+                ? translate(holding.assetProfile.assetClass)
+                : undefined;
 
-              holding.assetProfile.assetSubClassLabel = translate(
-                holding.assetProfile.assetSubClass
-              );
+              holding.assetProfile.assetSubClassLabel = holding.assetProfile
+                .assetSubClass
+                ? translate(holding.assetProfile.assetSubClass)
+                : undefined;
             }
           }
 
