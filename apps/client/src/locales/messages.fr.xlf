@@ -7302,7 +7302,7 @@
       </trans-unit>
       <trans-unit id="4310394964982912017" datatype="html">
         <source>Close Account</source>
-        <target state="translated">Supprimer le compte</target>
+        <target state="translated">Clôturer le compte</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">425</context>
