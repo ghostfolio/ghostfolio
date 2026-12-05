@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
+- Upgraded `chart.js` from version `4.6.1` to `4.6.2`
 
 ### Fixed
 
