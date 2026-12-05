@@ -9,10 +9,5 @@ export const routes: Routes = [
     component: GfAuthPageComponent,
     path: '',
     title: internalRoutes.auth.title
-  },
-  {
-    component: GfAuthPageComponent,
-    path: ':jwt',
-    title: internalRoutes.auth.title
   }
 ];

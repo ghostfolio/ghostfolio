@@ -1218,6 +1218,13 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
+  "POST /auth/oauth/exchange-code": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "CustomThrottlerGuard",
+    ],
+    "interceptors": [],
+  },
   "POST /auth/webauthn/generate-authentication-options": {
     "allowDuringImpersonation": true,
     "guards": [
