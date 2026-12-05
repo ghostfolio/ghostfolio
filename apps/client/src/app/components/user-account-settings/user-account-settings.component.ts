@@ -1,3 +1,4 @@
+import { GfTargetAllocationsSettingsComponent } from '@ghostfolio/client/components/target-allocations-settings/target-allocations-settings.component';
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
 import {
   KEY_STAY_SIGNED_IN,
@@ -62,6 +63,7 @@ import { catchError } from 'rxjs/operators';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     GfCurrencySelectorComponent,
+    GfTargetAllocationsSettingsComponent,
     GfValueComponent,
     IonIcon,
     MatButtonModule,
