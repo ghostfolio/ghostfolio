@@ -85,8 +85,6 @@ describe('PortfolioCalculator', () => {
     it.only('with BALN.SW sell and buy on the same day', async () => {
       jest.useFakeTimers().setSystemTime(parseDate('2021-12-18').getTime());
 
-      // The sell activity comes before the buy activity of the same day, e.g.
-      // if both activities have the same date and are ordered by their id
       const activities: Activity[] = [
         {
           ...activityDummyData,
