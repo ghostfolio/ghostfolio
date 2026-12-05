@@ -117,6 +117,10 @@ export class SubscriptionController {
           `Subscription for user '${userId}' has been created via Stripe`
         );
       }
+    } else {
+      this.logger.warn(
+        'Stripe callback has been called without a valid checkout session id'
+      );
     }
 
     response.redirect(
