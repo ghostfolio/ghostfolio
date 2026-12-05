@@ -10,6 +10,7 @@ describe.each([AccessController, AccessesController])('%p', (Controller) => {
   it('does not overwrite the settings of an access which OAuth created', async () => {
     const access = {
       id: 'access-uuid-1',
+      oauthRefreshTokenHash: 'secret-refresh-token-hash',
       scopes: [],
       settings: {
         oauth: { clientId: 'https://client.example.com/client.json' }
@@ -30,7 +31,7 @@ describe.each([AccessController, AccessesController])('%p', (Controller) => {
       { user: { id: 'user-123' } } as RequestWithUser
     );
 
-    await controller.updateAccess(
+    const response = await controller.updateAccess(
       { alias: 'New name', expiresAt: '2099-01-01', id: access.id },
       access.id
     );
@@ -38,5 +39,6 @@ describe.each([AccessController, AccessesController])('%p', (Controller) => {
     const [{ data }] = update.mock.calls[0];
 
     expect(data.settings).toBeUndefined();
+    expect(response).not.toHaveProperty('oauthRefreshTokenHash');
   });
 });

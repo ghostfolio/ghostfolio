@@ -60,17 +60,23 @@ describe('OAuthStorageService', () => {
     );
   });
 
-  it('stores authorization code with oauth:code: prefix and default 5-minute TTL', async () => {
+  it('stores authorization code keyed by SHA-256 hash with default 5-minute TTL', async () => {
+    const expectedHash = createHash('sha256').update('abc123').digest('hex');
+
     await service.storeAuthorizationCode('abc123', sampleAuthCode);
 
     expect(redisCacheService.set).toHaveBeenCalledWith(
-      'oauth:code:abc123',
+      `oauth:code:${expectedHash}`,
       JSON.stringify(sampleAuthCode),
       ms('5 minutes')
     );
   });
 
   it('consumes authorization code once and returns null on second consumption', async () => {
+    const expectedHash = createHash('sha256')
+      .update('single-use-code')
+      .digest('hex');
+
     await service.storeAuthorizationCode('single-use-code', sampleAuthCode);
 
     const first = await service.consumeAuthorizationCode('single-use-code');
@@ -79,7 +85,7 @@ describe('OAuthStorageService', () => {
     expect(first).toEqual(sampleAuthCode);
     expect(second).toBeNull();
     expect(redisCacheService.removeIfExists).toHaveBeenCalledWith(
-      'oauth:code:single-use-code'
+      `oauth:code:${expectedHash}`
     );
   });
 
@@ -129,7 +135,7 @@ describe('OAuthStorageService', () => {
     }
   });
 
-  describe('Access and refresh tokens', () => {
+  describe('Access tokens and replay markers', () => {
     const sampleTokenData: OAuthStoredToken = {
       accessId: 'access-123',
       clientId: 'https://client.example.com/client.json',
@@ -155,33 +161,72 @@ describe('OAuthStorageService', () => {
       expect(await service.getAccessToken('gfoa_unknown')).toBeNull();
     });
 
-    it('stores refresh tokens keyed by SHA-256 hash and consumes them once atomically', async () => {
-      const rawRefreshToken = 'gfor_raw-secret-refresh-token';
-      const expectedHash = createHash('sha256')
-        .update(rawRefreshToken)
-        .digest('hex');
+    it('marks and retrieves used authorization codes keyed by SHA-256 hash', async () => {
+      const rawCode = 'used-auth-code';
+      const expectedHash = createHash('sha256').update(rawCode).digest('hex');
 
-      await service.storeRefreshToken(
-        rawRefreshToken,
-        sampleTokenData,
+      await service.markAuthorizationCodeUsed(rawCode, {
+        accessId: 'access-123'
+      });
+
+      expect(redisCacheService.set).toHaveBeenCalledWith(
+        `oauth:used-code:${expectedHash}`,
+        JSON.stringify({ accessId: 'access-123' }),
+        ms('5 minutes')
+      );
+
+      expect(await service.getUsedAuthorizationCode(rawCode)).toEqual({
+        accessId: 'access-123'
+      });
+      expect(await service.getUsedAuthorizationCode('unknown-code')).toBeNull();
+    });
+
+    it('returns null when used authorization code entry contains invalid JSON', async () => {
+      const rawCode = 'corrupt-code';
+      const expectedHash = createHash('sha256').update(rawCode).digest('hex');
+
+      store.set(`oauth:used-code:${expectedHash}`, {
+        expiresAt: Date.now() + ms('5 minutes'),
+        value: '{invalid-json'
+      });
+
+      expect(await service.getUsedAuthorizationCode(rawCode)).toBeNull();
+    });
+
+    it('marks and retrieves used refresh token hashes', async () => {
+      const tokenHash = createHash('sha256')
+        .update('gfor_rotated-token')
+        .digest('hex');
+      const rotatedAt = Date.now();
+
+      await service.markRefreshTokenUsed(
+        tokenHash,
+        { accessId: 'access-123', rotatedAt },
         ms('30 days')
       );
 
       expect(redisCacheService.set).toHaveBeenCalledWith(
-        `oauth:refresh-token:${expectedHash}`,
-        JSON.stringify(sampleTokenData),
+        `oauth:used-refresh-token:${tokenHash}`,
+        JSON.stringify({ accessId: 'access-123', rotatedAt }),
         ms('30 days')
       );
 
-      const results = await Promise.all([
-        service.consumeRefreshToken(rawRefreshToken),
-        service.consumeRefreshToken(rawRefreshToken)
-      ]);
+      expect(await service.getUsedRefreshToken(tokenHash)).toEqual({
+        accessId: 'access-123',
+        rotatedAt
+      });
+      expect(await service.getUsedRefreshToken('unknown-hash')).toBeNull();
+    });
 
-      expect(results).toEqual([sampleTokenData, null]);
-      expect(redisCacheService.removeIfExists).toHaveBeenCalledWith(
-        `oauth:refresh-token:${expectedHash}`
-      );
+    it('returns null when used refresh token entry contains invalid JSON', async () => {
+      const tokenHash = 'corrupt-hash';
+
+      store.set(`oauth:used-refresh-token:${tokenHash}`, {
+        expiresAt: Date.now() + ms('1 hour'),
+        value: '{invalid-json'
+      });
+
+      expect(await service.getUsedRefreshToken(tokenHash)).toBeNull();
     });
   });
 });

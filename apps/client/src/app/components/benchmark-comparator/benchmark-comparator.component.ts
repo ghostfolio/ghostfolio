@@ -24,6 +24,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   type ElementRef,
+  inject,
   input,
   OnChanges,
   OnDestroy,
@@ -32,8 +33,9 @@ import {
   viewChild
 } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatOptionSelectionChange } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
 import {
   Chart,
@@ -59,8 +61,7 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
     IonIcon,
     MatSelectModule,
     NgxSkeletonLoaderModule,
-    ReactiveFormsModule,
-    RouterModule
+    ReactiveFormsModule
   ],
   selector: 'gf-benchmark-comparator',
   styleUrls: ['./benchmark-comparator.component.scss'],
@@ -86,11 +87,10 @@ export class GfBenchmarkComparatorComponent implements OnChanges, OnDestroy {
 
   protected chart?: Chart<'line'>;
   protected hasPermissionToAccessAdminControl: boolean;
-  protected readonly routerLinkAdminControlMarketData =
-    internalRoutes.adminControl.subRoutes.marketData.routerLink;
 
   private readonly chartCanvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('chartCanvas');
+  private readonly router = inject(Router);
 
   public constructor() {
     Chart.register(
@@ -136,8 +136,20 @@ export class GfBenchmarkComparatorComponent implements OnChanges, OnDestroy {
     this.chart?.destroy();
   }
 
-  protected onChangeBenchmark(symbolProfileId: string) {
+  protected onChangeBenchmark(symbolProfileId?: string) {
+    if (symbolProfileId === undefined) {
+      return;
+    }
+
     this.benchmarkChanged.emit(symbolProfileId);
+  }
+
+  protected onManageBenchmarks({ isUserInput }: MatOptionSelectionChange) {
+    if (isUserInput) {
+      void this.router.navigate(
+        internalRoutes.adminControl.subRoutes.marketData.routerLink
+      );
+    }
   }
 
   private initialize() {

@@ -2,7 +2,6 @@ import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-durin
 import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { OAuthCallbackGuard } from '@ghostfolio/api/guards/oauth-callback.guard';
-import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DEFAULT_LANGUAGE_CODE } from '@ghostfolio/common/config';
 import { AuthDeviceDto } from '@ghostfolio/common/dtos';
 import {
@@ -16,6 +15,7 @@ import {
   Controller,
   Get,
   HttpException,
+  Logger,
   Post,
   Req,
   Res,
@@ -32,7 +32,10 @@ import { Request, Response } from 'express';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 
 import { AuthService } from './auth.service';
+import { ExchangeOAuthLoginCodeDto } from './exchange-oauth-login-code.dto';
 import { GenerateAuthenticationOptionsDto } from './generate-authentication-options.dto';
+import { clearOAuthStateCookie, getOAuthState } from './oauth-state.helper';
+import { OidcEnabledGuard } from './oidc-enabled.guard';
 import { WebAuthService } from './web-auth.service';
 
 @AllowDuringImpersonation()
@@ -40,7 +43,6 @@ import { WebAuthService } from './web-auth.service';
 export class AuthController {
   public constructor(
     private readonly authService: AuthService,
-    private readonly configurationService: ConfigurationService,
     private readonly webAuthService: WebAuthService
   ) {}
 
@@ -62,6 +64,35 @@ export class AuthController {
     }
   }
 
+  @Post('oauth/exchange-code')
+  @UseGuards(CustomThrottlerGuard)
+  public exchangeOAuthLoginCode(
+    @Body() { code }: ExchangeOAuthLoginCodeDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response
+  ): OAuthResponse {
+    try {
+      const authToken = this.authService.exchangeOAuthLoginCode({
+        code,
+        state: getOAuthState(request)
+      });
+
+      clearOAuthStateCookie(response);
+
+      return { authToken };
+    } catch (error) {
+      Logger.warn(
+        `Failed to exchange the OAuth login code: ${(error as Error).message}`,
+        'AuthController'
+      );
+
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.FORBIDDEN),
+        StatusCodes.FORBIDDEN
+      );
+    }
+  }
+
   @Get('google')
   @UseGuards(AuthGuard('google'))
   public googleLogin() {
@@ -75,54 +106,21 @@ export class AuthController {
     @Req() request: Request,
     @Res() response: Response
   ) {
-    const jwt: string = (request.user as any)?.jwt;
-
-    if (jwt) {
-      response.redirect(
-        `${this.configurationService.get(
-          'ROOT_URL'
-        )}/${DEFAULT_LANGUAGE_CODE}/auth/${jwt}`
-      );
-    } else {
-      response.redirect(
-        `${this.configurationService.get(
-          'ROOT_URL'
-        )}/${DEFAULT_LANGUAGE_CODE}/auth`
-      );
-    }
+    this.redirectToAuthPage({ request, response });
   }
 
   @Get('oidc')
-  @UseGuards(AuthGuard('oidc'))
+  @UseGuards(OidcEnabledGuard, AuthGuard('oidc'))
   @Version(VERSION_NEUTRAL)
   public oidcLogin() {
-    if (!this.configurationService.get('ENABLE_FEATURE_AUTH_OIDC')) {
-      throw new HttpException(
-        getReasonPhrase(StatusCodes.FORBIDDEN),
-        StatusCodes.FORBIDDEN
-      );
-    }
+    // Initiates the OIDC login flow
   }
 
   @Get('oidc/callback')
-  @UseGuards(OAuthCallbackGuard('oidc'))
+  @UseGuards(OidcEnabledGuard, OAuthCallbackGuard('oidc'))
   @Version(VERSION_NEUTRAL)
   public oidcLoginCallback(@Req() request: Request, @Res() response: Response) {
-    const jwt: string = (request.user as any)?.jwt;
-
-    if (jwt) {
-      response.redirect(
-        `${this.configurationService.get(
-          'ROOT_URL'
-        )}/${DEFAULT_LANGUAGE_CODE}/auth/${jwt}`
-      );
-    } else {
-      response.redirect(
-        `${this.configurationService.get(
-          'ROOT_URL'
-        )}/${DEFAULT_LANGUAGE_CODE}/auth`
-      );
-    }
+    this.redirectToAuthPage({ request, response });
   }
 
   @Post('webauthn/generate-authentication-options')
@@ -163,6 +161,33 @@ export class AuthController {
         getReasonPhrase(StatusCodes.FORBIDDEN),
         StatusCodes.FORBIDDEN
       );
+    }
+  }
+
+  /**
+   * Redirects to the auth page after an OAuth sign-in. The URL has no access
+   * token, only a login code in the fragment, which the client exchanges for
+   * an access token. The URL is relative: the browser stays on the host of the
+   * callback, which has the state cookie.
+   */
+  private redirectToAuthPage({
+    request,
+    response
+  }: {
+    request: Request;
+    response: Response;
+  }) {
+    const authPageUrl = `/${DEFAULT_LANGUAGE_CODE}/auth`;
+
+    const state = getOAuthState(request);
+    const userId: string = (request.user as any)?.userId;
+
+    if (state && userId) {
+      const code = this.authService.createOAuthLoginCode({ state, userId });
+
+      response.redirect(`${authPageUrl}#code=${code}`);
+    } else {
+      response.redirect(authPageUrl);
     }
   }
 }

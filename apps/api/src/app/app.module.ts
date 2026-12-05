@@ -86,11 +86,7 @@ import { PortfolioModule } from './portfolio/portfolio.module';
       adapter: ExpressAdapter,
       boardOptions: {
         uiConfig: {
-          boardLogo: {
-            height: 0,
-            path: '',
-            width: 0
-          },
+          boardLogo: false,
           boardTitle: 'Job Queues',
           favIcon: {
             alternative: '/assets/favicon-32x32.png',
