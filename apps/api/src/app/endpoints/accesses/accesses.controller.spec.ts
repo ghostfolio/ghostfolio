@@ -3,10 +3,9 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
-import { AccessController } from './access.controller';
 import { AccessesController } from './accesses.controller';
 
-describe.each([AccessController, AccessesController])('%p', (Controller) => {
+describe('AccessesController', () => {
   it('does not overwrite the settings of an access which OAuth created', async () => {
     const access = {
       id: 'access-uuid-1',
@@ -21,7 +20,7 @@ describe.each([AccessController, AccessesController])('%p', (Controller) => {
 
     const update = jest.fn().mockResolvedValue(access);
 
-    const controller = new Controller(
+    const controller = new AccessesController(
       new AccessService({
         access: { findFirst: jest.fn().mockResolvedValue(access), update }
       } as unknown as PrismaService),
