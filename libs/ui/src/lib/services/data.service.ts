@@ -389,6 +389,12 @@ export class DataService {
     );
   }
 
+  public exchangeOAuthLoginCode(code: string) {
+    return this.http.post<OAuthResponse>('/api/v1/auth/oauth/exchange-code', {
+      code
+    });
+  }
+
   public fetchAccesses() {
     return this.http.get<AccessesResponse>('/api/v1/accesses');
   }
