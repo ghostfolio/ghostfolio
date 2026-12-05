@@ -3401,7 +3401,7 @@ describe('redactAttributes', () => {
   });
 
   // The type makes sure that the object keeps the shape of the response of the
-  // endpoint GET api/v1/account/:id/balances
+  // endpoint GET api/v1/accounts/:id/balances
   it('should redact the account balances of a response', () => {
     expect(
       redactPaths({
