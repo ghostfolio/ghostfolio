@@ -1,6 +1,8 @@
 import {
   getMcpResourceUrl,
-  hashToken
+  hashToken,
+  normalizeResourceUrl,
+  sanitizeClientName
 } from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
@@ -19,6 +21,7 @@ import ms from 'ms';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 import { OAuthTokenDto } from './dto/oauth-token.dto';
+import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interface';
 import { OAuthStoredToken } from './interfaces/oauth-stored-token.interface';
 import { OAuthTokenResponse } from './interfaces/oauth-token-response.interface';
 import { OAuthClientService } from './oauth-client.service';
@@ -106,7 +109,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     if (
       authorizationCode.clientId !== dto.client_id ||
       authorizationCode.redirectUri !== dto.redirect_uri ||
-      this.normalizeResourceUrl(authorizationCode.resource) !== expectedResource
+      normalizeResourceUrl(authorizationCode.resource) !== expectedResource
     ) {
       throw new OAuthError(
         OAuthErrorCode.InvalidGrant,
@@ -145,7 +148,20 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       );
     }
 
-    const client = await this.oauthClientService.getClient(dto.client_id);
+    let client: OAuthClientMetadata;
+
+    try {
+      client = await this.oauthClientService.getClient(dto.client_id);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to load MCP OAuth client metadata during token exchange: ${error instanceof Error ? error.message : String(error)}`
+      );
+
+      throw new OAuthError(
+        OAuthErrorCode.InvalidClient,
+        'Unable to verify client metadata'
+      );
+    }
 
     if (
       !client.grant_types.includes('authorization_code') ||
@@ -173,7 +189,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
 
     const access = await this.accessService.createAccess({
       oauthRefreshTokenHash,
-      alias: client.client_name,
+      alias: sanitizeClientName(client.client_name),
       expiresAt: accessExpiresAt,
       scopes: grantedScopes,
       settings: settings as Prisma.InputJsonValue,
@@ -385,7 +401,7 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     resource: string,
     expectedResource: string
   ): void {
-    const normalized = this.normalizeResourceUrl(resource);
+    const normalized = normalizeResourceUrl(resource);
 
     if (!normalized || normalized !== expectedResource) {
       throw new OAuthError(
@@ -460,20 +476,6 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       accessTokenTtlMs,
       remainingMs
     };
-  }
-
-  private normalizeResourceUrl(resource: string): string | null {
-    try {
-      const parsed = new URL(resource);
-
-      if (parsed.hash) {
-        return null;
-      }
-
-      return parsed.href.replace(/\/$/, '');
-    } catch {
-      return null;
-    }
   }
 
   private verifyPkceS256(codeVerifier: string, codeChallenge: string): boolean {
