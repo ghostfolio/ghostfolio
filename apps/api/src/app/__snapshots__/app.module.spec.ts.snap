@@ -2,15 +2,6 @@
 
 exports[`AppModule should keep the security of each route 1`] = `
 {
-  "DELETE /access/:id": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "deleteAccess",
-  },
   "DELETE /accesses/:id": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -260,14 +251,6 @@ exports[`AppModule should keep the security of each route 1`] = `
   },
   "GET /.well-known/oauth-protected-resource/mcp (version neutral)": {
     "guards": [],
-    "interceptors": [],
-  },
-  "GET /access": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
     "interceptors": [],
   },
   "GET /accesses": {
@@ -961,15 +944,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "accessAdminControl",
   },
-  "POST /access": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "createAccess",
-  },
   "POST /accesses": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -1380,15 +1354,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     "scopes": [
       "watchlist:create",
     ],
-  },
-  "PUT /access/:id": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "updateAccess",
   },
   "PUT /accesses/:id": {
     "allowDuringImpersonation": true,
