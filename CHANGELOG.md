@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
+
 ### Fixed
 
 - Fixed the keyboard selection of the _Manage Benchmarks_ option in the benchmark comparator on the analysis page
+- Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
 
 ## 3.102.0 - 2026-12-02
 
