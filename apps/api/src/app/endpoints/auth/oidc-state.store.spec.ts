@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import type { CookieOptions, Request, Response } from 'express';
 
 import { OAUTH_STATE_COOKIE_NAME } from './oauth-state.helper';
@@ -6,13 +7,12 @@ import { OidcStateStore } from './oidc-state.store';
 describe('OidcStateStore', () => {
   const appState = { returnTo: '/' };
   const ctx = { nonce: 'nonce' };
+  const meta = { callbackURL: 'https://ghostfol.io/api/auth/oidc/callback' };
 
   let stateStore: OidcStateStore;
 
   beforeEach(() => {
-    stateStore = new OidcStateStore({
-      callbackUrl: 'https://ghostfol.io/api/auth/oidc/callback'
-    });
+    stateStore = new OidcStateStore();
   });
 
   /**
@@ -26,7 +26,7 @@ describe('OidcStateStore', () => {
       { res: { cookie } as unknown as Response } as Request,
       ctx,
       appState,
-      undefined,
+      meta,
       storeCallback
     );
 
@@ -72,6 +72,9 @@ describe('OidcStateStore', () => {
     // The attacker starts a sign-in and sends the callback URL to the victim
     const { handle } = startSignIn();
     const verifyCallback = jest.fn();
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
 
     stateStore.verify(
       { cookies: getCookies() } as Request,
@@ -82,5 +85,8 @@ describe('OidcStateStore', () => {
     expect(verifyCallback).toHaveBeenCalledWith(null, false, {
       message: 'Invalid OIDC state parameter'
     });
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    warn.mockRestore();
   });
 });

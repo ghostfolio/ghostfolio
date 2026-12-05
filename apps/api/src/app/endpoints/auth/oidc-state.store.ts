@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import type { Request } from 'express';
 import ms from 'ms';
 import type {
@@ -7,6 +8,7 @@ import type {
   SessionVerifyCallback
 } from 'passport-openidconnect';
 
+import { OAuthStateStoreMeta } from './interfaces/interfaces';
 import {
   createOAuthState,
   getOAuthState,
@@ -19,9 +21,9 @@ import {
  * A cookie binds the state to the browser which starts the sign-in.
  */
 export class OidcStateStore implements SessionStore {
-  private readonly STATE_EXPIRY_MS = ms('10 minutes');
+  private readonly logger = new Logger(OidcStateStore.name);
 
-  private readonly callbackUrl: string;
+  private readonly STATE_EXPIRY_MS = ms('10 minutes');
 
   private stateMap = new Map<
     string,
@@ -33,10 +35,6 @@ export class OidcStateStore implements SessionStore {
     }
   >();
 
-  public constructor({ callbackUrl }: { callbackUrl: string }) {
-    this.callbackUrl = callbackUrl;
-  }
-
   /**
    * Store request state.
    */
@@ -44,13 +42,13 @@ export class OidcStateStore implements SessionStore {
     request: Request,
     ctx: SessionStoreContext,
     appState: unknown,
-    meta: unknown,
+    meta: OAuthStateStoreMeta,
     callback: SessionStoreCallback
   ) {
     try {
       // Generate a unique handle for this state and bind it to the browser
       const handle = createOAuthState({
-        callbackUrl: this.callbackUrl,
+        callbackUrl: meta.callbackURL,
         response: request.res
       });
 
@@ -85,6 +83,10 @@ export class OidcStateStore implements SessionStore {
           expectedState: getOAuthState(request)
         })
       ) {
+        this.logger.warn(
+          'The OIDC state cookie is missing or does not match. Start the sign-in on the host name of the callback URL.'
+        );
+
         // A missing or wrong state cookie is no server error: reject the
         // sign-in (403), the same as for Google
         return callback(null, false, {

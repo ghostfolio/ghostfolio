@@ -15,6 +15,8 @@ import { OidcStateStore } from './oidc-state.store';
 
 @Injectable()
 export class OidcStrategy extends PassportStrategy(Strategy, 'oidc') {
+  private static readonly stateStore = new OidcStateStore();
+
   private readonly logger = new Logger(OidcStrategy.name);
 
   public constructor(
@@ -24,7 +26,7 @@ export class OidcStrategy extends PassportStrategy(Strategy, 'oidc') {
     super({
       ...options,
       passReqToCallback: true,
-      store: new OidcStateStore({ callbackUrl: options.callbackURL })
+      store: OidcStrategy.stateStore
     });
   }
 

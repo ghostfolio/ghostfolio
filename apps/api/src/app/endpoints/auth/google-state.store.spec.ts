@@ -1,12 +1,12 @@
+import { Logger } from '@nestjs/common';
 import type { CookieOptions, Request, Response } from 'express';
 
 import { GoogleStateStore } from './google-state.store';
 import { OAUTH_STATE_COOKIE_NAME } from './oauth-state.helper';
 
 describe('GoogleStateStore', () => {
-  const stateStore = new GoogleStateStore({
-    callbackUrl: 'https://ghostfol.io/api/auth/google/callback'
-  });
+  const meta = { callbackURL: 'https://ghostfol.io/api/auth/google/callback' };
+  const stateStore = new GoogleStateStore();
 
   /**
    * Starts a sign-in and returns the state and the cookies of the browser
@@ -17,7 +17,7 @@ describe('GoogleStateStore', () => {
 
     stateStore.store(
       { res: { cookie } as unknown as Response } as Request,
-      {},
+      meta,
       storeCallback
     );
 
@@ -51,18 +51,24 @@ describe('GoogleStateStore', () => {
     // The attacker starts a sign-in and sends the callback URL to the victim
     const { state } = startSignIn();
     const verifyCallback = jest.fn();
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
 
     stateStore.verify({ cookies } as Request, state, {}, verifyCallback);
 
     expect(verifyCallback).toHaveBeenCalledWith(null, false, {
       message: 'Invalid OAuth state parameter'
     });
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    warn.mockRestore();
   });
 
   it('returns an error if the cookie cannot be set', () => {
     const storeCallback = jest.fn();
 
-    stateStore.store({} as Request, {}, storeCallback);
+    stateStore.store({} as Request, meta, storeCallback);
 
     expect(storeCallback).toHaveBeenCalledWith(expect.any(Error));
   });

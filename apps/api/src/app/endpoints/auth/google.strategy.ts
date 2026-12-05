@@ -17,17 +17,15 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     private readonly authService: AuthService,
     configurationService: ConfigurationService
   ) {
-    const callbackURL = `${configurationService.get(
-      'ROOT_URL'
-    )}/api/auth/google/callback`;
-
     super({
-      callbackURL,
+      callbackURL: `${configurationService.get(
+        'ROOT_URL'
+      )}/api/auth/google/callback`,
       clientID: configurationService.get('GOOGLE_CLIENT_ID'),
       clientSecret: configurationService.get('GOOGLE_SECRET'),
       passReqToCallback: true,
       scope: ['profile'],
-      store: new GoogleStateStore({ callbackUrl: callbackURL })
+      store: new GoogleStateStore()
     });
   }
 

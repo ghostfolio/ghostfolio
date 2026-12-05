@@ -2,7 +2,6 @@ import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-durin
 import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { OAuthCallbackGuard } from '@ghostfolio/api/guards/oauth-callback.guard';
-import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DEFAULT_LANGUAGE_CODE } from '@ghostfolio/common/config';
 import { AuthDeviceDto } from '@ghostfolio/common/dtos';
 import {
@@ -16,6 +15,7 @@ import {
   Controller,
   Get,
   HttpException,
+  Logger,
   Post,
   Req,
   Res,
@@ -43,7 +43,6 @@ import { WebAuthService } from './web-auth.service';
 export class AuthController {
   public constructor(
     private readonly authService: AuthService,
-    private readonly configurationService: ConfigurationService,
     private readonly webAuthService: WebAuthService
   ) {}
 
@@ -81,7 +80,12 @@ export class AuthController {
       clearOAuthStateCookie(response);
 
       return { authToken };
-    } catch {
+    } catch (error) {
+      Logger.warn(
+        `Failed to exchange the OAuth login code: ${(error as Error).message}`,
+        'AuthController'
+      );
+
       throw new HttpException(
         getReasonPhrase(StatusCodes.FORBIDDEN),
         StatusCodes.FORBIDDEN
@@ -163,7 +167,8 @@ export class AuthController {
   /**
    * Redirects to the auth page after an OAuth sign-in. The URL has no access
    * token, only a login code in the fragment, which the client exchanges for
-   * an access token.
+   * an access token. The URL is relative: the browser stays on the host of the
+   * callback, which has the state cookie.
    */
   private redirectToAuthPage({
     request,
@@ -172,9 +177,7 @@ export class AuthController {
     request: Request;
     response: Response;
   }) {
-    const authPageUrl = `${this.configurationService.get(
-      'ROOT_URL'
-    )}/${DEFAULT_LANGUAGE_CODE}/auth`;
+    const authPageUrl = `/${DEFAULT_LANGUAGE_CODE}/auth`;
 
     const state = getOAuthState(request);
     const userId: string = (request.user as any)?.userId;

@@ -56,9 +56,9 @@ describe('OAuth state', () => {
     });
 
     it.each([
-      ['/api/auth/oidc/callback', false],
       ['http://192.168.1.10:3333/api/auth/oidc/callback', false],
-      ['https://ghostfol.io/api/auth/google/callback', true]
+      ['https://ghostfol.io/api/auth/google/callback', true],
+      ['HTTPS://ghostfol.io/api/auth/oidc/callback', true]
     ])(
       'sets the secure attribute of the cookie for %s to %s',
       (url, expected) => {

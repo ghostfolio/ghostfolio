@@ -16,6 +16,14 @@ export interface OAuthLoginCodePayload {
   userId: string;
 }
 
+/**
+ * Metadata which passport gives to a state store. The callback URL is
+ * absolute: passport resolves a relative callback URL with the request URL.
+ */
+export interface OAuthStateStoreMeta {
+  callbackURL: string;
+}
+
 export interface OidcContext {
   claims?: {
     sub?: string;
