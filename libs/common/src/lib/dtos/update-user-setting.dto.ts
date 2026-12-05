@@ -134,7 +134,7 @@ export class UpdateUserSettingDto {
   viewMode?: ViewMode;
 
   @IsOptional()
-  targetAllocations?: Record<string, number>;
+  targetAllocations?: Record<string, number | null>;
 
   @IsOptional()
   xRayRules?: XRayRulesSettings;

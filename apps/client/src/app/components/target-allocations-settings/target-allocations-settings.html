@@ -35,7 +35,9 @@
               <td>
                 <span>{{ row.symbol }}</span>
                 @if (row.dataSource) {
-                  <span class="text-body-secondary"> · {{ row.dataSource }}</span>
+                  <span class="text-body-secondary">
+                    · {{ row.dataSource }}</span
+                  >
                 }
                 @if (!row.isCurrentlyHeld) {
                   <span class="badge bg-warning ms-1 text-dark" i18n
@@ -57,11 +59,12 @@
                 >
                   <input
                     matInput
-                    type="number"
-                    min="0"
                     max="100"
+                    min="0"
                     step="0.01"
+                    type="number"
                     [formControl]="row.control"
+                    (input)="onInput(row, $event)"
                   />
                   <span matSuffix>%</span>
                 </mat-form-field>
@@ -76,13 +79,21 @@
       <div class="d-flex flex-column">
         <span>
           <ng-container i18n>Total configured:</ng-container>
-          <strong
-            class="ms-1"
-            [class.text-danger]="!isTotalValid"
-          >{{ totalConfiguredPercent | number: '1.1-2' }}%</strong>
+          <strong class="ms-1" [class.text-danger]="!isTotalValid"
+            >{{ totalConfiguredPercent | number: '1.1-2' }}%</strong
+          >
         </span>
-        @if (!isTotalValid) {
+        @if (hasInvalidTarget) {
+          <span class="text-danger" i18n
+            >Enter a target between 0% and 100%</span
+          >
+        } @else if (!isTotalValid) {
           <span class="text-danger" i18n>Total target weight exceeds 100%</span>
+        }
+        @if (saveFailed) {
+          <span class="text-danger" i18n
+            >Could not save or reload target allocations</span
+          >
         }
       </div>
       <button
@@ -90,7 +101,10 @@
         i18n
         mat-flat-button
         [disabled]="
-          !isTotalValid || isSaving || !hasPermissionToUpdateUserSettings
+          hasInvalidTarget ||
+          !isTotalValid ||
+          isSaving ||
+          !hasPermissionToUpdateUserSettings
         "
         (click)="onSave()"
       >

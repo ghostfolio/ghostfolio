@@ -1,9 +1,6 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
-import {
-  Filter,
-  PortfolioPosition
-} from '@ghostfolio/common/interfaces';
+import { Filter, PortfolioPosition } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { DataService } from '@ghostfolio/ui/services';
 
@@ -22,7 +19,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
-import { merge } from 'rxjs';
+import { finalize, merge, switchMap, tap } from 'rxjs';
 
 interface AllocationRow {
   identifier: string;
@@ -31,7 +28,9 @@ interface AllocationRow {
   dataSource: string;
   currentAllocationFraction: number | null;
   isCurrentlyHeld: boolean;
-  control: FormControl<string>;
+  control: FormControl<number | null>;
+  savedPercent: number | null;
+  hasBadInput?: boolean;
 }
 
 @Component({
@@ -55,6 +54,8 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
   protected isSaving = false;
   protected totalConfiguredPercent = 0;
   protected isTotalValid = true;
+  protected hasInvalidTarget = false;
+  protected saveFailed = false;
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly dataService = inject(DataService);
@@ -73,7 +74,7 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
             state.user.permissions,
             permissions.updateUserSettings
           );
-          this.savedTargets = state.user.settings.targetAllocations ?? {};
+          this.savedTargets = { ...state.user.settings.targetAllocations };
 
           if (!this.isInitialized) {
             this.loadHoldings();
@@ -82,45 +83,66 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
       });
   }
 
+  protected onInput(row: AllocationRow, event: Event) {
+    row.hasBadInput = (event.target as HTMLInputElement).validity.badInput;
+    this.recalculateTotal();
+  }
+
   protected onSave() {
-    if (!this.isTotalValid || this.isSaving) {
+    if (
+      this.hasInvalidTarget ||
+      !this.isTotalValid ||
+      this.isSaving ||
+      !this.hasPermissionToUpdateUserSettings
+    ) {
       return;
     }
 
-    const map: Record<string, number> = {};
-    for (const row of this.allocationRows) {
-      const raw = row.control.value.trim();
-      if (raw !== '') {
-        const pct = parseFloat(raw);
-        if (isFinite(pct) && pct >= 0 && pct <= 100) {
-          map[row.identifier] = pct / 100;
-        }
-      }
+    const changes = this.allocationRows.filter(({ control, savedPercent }) => {
+      return control.value !== savedPercent;
+    });
+
+    if (changes.length === 0) {
+      return;
     }
 
+    const targetAllocations: Record<string, number | null> = Object.fromEntries(
+      changes.map(({ identifier, control }) => {
+        const percent = control.value;
+        return [identifier, percent === null ? null : percent / 100];
+      })
+    );
+
+    this.saveFailed = false;
     this.isSaving = true;
     this.updateControlsDisabled();
-    this.changeDetectorRef.markForCheck();
 
     this.dataService
-      .putUserSetting({ targetAllocations: map })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.userService
-            .get(true)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe();
+      .putUserSetting({ targetAllocations })
+      .pipe(
+        tap(() => {
+          for (const row of changes) {
+            row.savedPercent = row.control.value;
+            const weight = targetAllocations[row.identifier];
 
+            if (weight === null) {
+              delete this.savedTargets[row.identifier];
+            } else {
+              this.savedTargets[row.identifier] = weight;
+            }
+          }
+        }),
+        switchMap(() => this.userService.get(true)),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
           this.isSaving = false;
           this.updateControlsDisabled();
           this.changeDetectorRef.markForCheck();
-        },
+        })
+      )
+      .subscribe({
         error: () => {
-          // Preserve edits on failure; just re-enable the controls
-          this.isSaving = false;
-          this.updateControlsDisabled();
-          this.changeDetectorRef.markForCheck();
+          this.saveFailed = true;
         }
       });
   }
@@ -158,7 +180,7 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
 
       const savedValue = this.savedTargets[identifier];
       const inputValue =
-        savedValue !== undefined ? String(Number((savedValue * 100).toFixed(4))) : '';
+        savedValue === undefined ? null : Number((savedValue * 100).toFixed(4));
 
       rows.push({
         identifier,
@@ -167,7 +189,8 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
         dataSource: holding.assetProfile.dataSource,
         currentAllocationFraction: holding.allocationInPercentage ?? null,
         isCurrentlyHeld: true,
-        control: new FormControl<string>(inputValue, { nonNullable: true })
+        control: new FormControl<number | null>(inputValue),
+        savedPercent: inputValue
       });
     }
 
@@ -182,6 +205,8 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
         const symbol =
           firstDash >= 0 ? identifier.slice(firstDash + 1) : identifier;
 
+        const inputValue = Number((targetFraction * 100).toFixed(4));
+
         rows.push({
           identifier,
           name: symbol,
@@ -189,10 +214,8 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
           dataSource,
           currentAllocationFraction: null,
           isCurrentlyHeld: false,
-          control: new FormControl<string>(
-            String(Number((targetFraction * 100).toFixed(4))),
-            { nonNullable: true }
-          )
+          control: new FormControl<number | null>(inputValue),
+          savedPercent: inputValue
         });
       }
     }
@@ -208,9 +231,7 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
       return;
     }
 
-    merge(
-      ...this.allocationRows.map((row) => row.control.valueChanges)
-    )
+    merge(...this.allocationRows.map((row) => row.control.valueChanges))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.recalculateTotal();
@@ -220,15 +241,27 @@ export class GfTargetAllocationsSettingsComponent implements OnInit {
 
   private recalculateTotal() {
     let total = 0;
-    for (const row of this.allocationRows) {
-      const val = parseFloat(row.control.value);
-      if (!isNaN(val)) {
-        total += val;
+    this.hasInvalidTarget = false;
+
+    for (const { control, hasBadInput, identifier, savedPercent } of this
+      .allocationRows) {
+      const percent = control.value;
+
+      if (
+        hasBadInput ||
+        (percent !== null &&
+          (!Number.isFinite(percent) || percent < 0 || percent > 100))
+      ) {
+        this.hasInvalidTarget = true;
+      } else if (percent === savedPercent) {
+        total += this.savedTargets[identifier] ?? 0;
+      } else if (percent !== null) {
+        total += percent / 100;
       }
     }
-    this.totalConfiguredPercent = total;
-    // Tolerance: 1e-9 in fraction space = 1e-7 in percent space
-    this.isTotalValid = total <= 100 + 1e-7;
+
+    this.totalConfiguredPercent = total * 100;
+    this.isTotalValid = total <= 1 + 1e-9;
   }
 
   private updateControlsDisabled() {
