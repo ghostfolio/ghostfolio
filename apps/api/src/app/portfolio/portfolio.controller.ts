@@ -528,13 +528,6 @@ export class PortfolioController {
       isRestrictedView(this.request.user) ||
       this.request.user.settings.settings.viewMode === 'ZEN'
     ) {
-      const currentNetWorth =
-        performanceInformation.performance.currentNetWorth ?? 0;
-      const {
-        currentValueInBaseCurrency,
-        totalInvestment: totalInvestmentValue
-      } = performanceInformation.performance;
-
       performanceInformation.chart = (performanceInformation.chart ?? []).map(
         ({
           date,
@@ -550,26 +543,19 @@ export class PortfolioController {
             dividendInPercentageWithCurrencyEffect,
             netPerformanceInPercentage,
             netPerformanceInPercentageWithCurrencyEffect,
-            netWorthInPercentage:
-              netWorth === undefined
-                ? undefined
-                : currentNetWorth === 0
-                  ? 0
-                  : new Big(netWorth).div(currentNetWorth).toNumber(),
-            totalInvestment:
-              totalInvestment === undefined
-                ? undefined
-                : totalInvestmentValue === 0
-                  ? 0
-                  : new Big(totalInvestment)
-                      .div(totalInvestmentValue)
-                      .toNumber(),
-            valueInPercentage:
-              value === undefined
-                ? undefined
-                : currentValueInBaseCurrency === 0
-                  ? 0
-                  : new Big(value).div(currentValueInBaseCurrency).toNumber()
+            netWorthInPercentage: this.getPercentageOfTotal({
+              total: performanceInformation.performance.currentNetWorth ?? 0,
+              value: netWorth
+            }),
+            totalInvestment: this.getPercentageOfTotal({
+              total: performanceInformation.performance.totalInvestment,
+              value: totalInvestment
+            }),
+            valueInPercentage: this.getPercentageOfTotal({
+              value,
+              total:
+                performanceInformation.performance.currentValueInBaseCurrency
+            })
           };
         }
       );
@@ -677,5 +663,19 @@ export class PortfolioController {
       userId,
       tags: data.tags
     });
+  }
+
+  private getPercentageOfTotal({
+    total,
+    value
+  }: {
+    total: number;
+    value?: number;
+  }) {
+    if (value === undefined) {
+      return undefined;
+    }
+
+    return total === 0 ? 0 : new Big(value).div(total).toNumber();
   }
 }
