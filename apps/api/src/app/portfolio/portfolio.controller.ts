@@ -530,10 +530,10 @@ export class PortfolioController {
     ) {
       const currentNetWorth =
         performanceInformation.performance.currentNetWorth ?? 0;
-      const currentValueInBaseCurrency =
-        performanceInformation.performance.currentValueInBaseCurrency ?? 0;
-      const totalInvestmentValue =
-        performanceInformation.performance.totalInvestment ?? 0;
+      const {
+        currentValueInBaseCurrency,
+        totalInvestment: totalInvestmentValue
+      } = performanceInformation.performance;
 
       performanceInformation.chart = (performanceInformation.chart ?? []).map(
         ({
@@ -551,19 +551,25 @@ export class PortfolioController {
             netPerformanceInPercentage,
             netPerformanceInPercentageWithCurrencyEffect,
             netWorthInPercentage:
-              currentNetWorth === 0
-                ? 0
-                : new Big(netWorth ?? 0).div(currentNetWorth).toNumber(),
+              netWorth === undefined
+                ? undefined
+                : currentNetWorth === 0
+                  ? 0
+                  : new Big(netWorth).div(currentNetWorth).toNumber(),
             totalInvestment:
-              totalInvestmentValue === 0
-                ? 0
-                : new Big(totalInvestment ?? 0)
-                    .div(totalInvestmentValue)
-                    .toNumber(),
+              totalInvestment === undefined
+                ? undefined
+                : totalInvestmentValue === 0
+                  ? 0
+                  : new Big(totalInvestment)
+                      .div(totalInvestmentValue)
+                      .toNumber(),
             valueInPercentage:
-              currentValueInBaseCurrency === 0
-                ? 0
-                : new Big(value ?? 0).div(currentValueInBaseCurrency).toNumber()
+              value === undefined
+                ? undefined
+                : currentValueInBaseCurrency === 0
+                  ? 0
+                  : new Big(value).div(currentValueInBaseCurrency).toNumber()
           };
         }
       );
