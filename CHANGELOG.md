@@ -10,9 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added an empty state to the benchmark detail dialog
+- Added `oauthRefreshTokenHash` to the `Access` database schema
 
 ### Changed
 
+- Moved the refresh tokens of OAuth 2.1 in the server of the Model Context Protocol (MCP) from _Redis_ to the database (experimental)
 - Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
 - Upgraded `bootstrap` from version `5.3.8` to `5.3.9`
 - Upgraded `bull-board` from version `9.10.4` to `9.14.0`
@@ -22,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the missing error state in the benchmark detail dialog
 - Fixed the keyboard selection of the _Manage Benchmarks_ option in the benchmark comparator on the analysis page
+- Fixed the swapped percentages in the static portfolio analysis rule: _Fees_ (Fee Ratio)
 - Fixed the missing historical market data of watchlist items before the date of the first activity
 - Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
 - Fixed an internal server error in the authentication with _OpenID Connect_ (`OIDC`) if it is disabled (experimental)
