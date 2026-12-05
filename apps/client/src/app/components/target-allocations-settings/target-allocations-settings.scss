@@ -2,6 +2,22 @@
   display: block;
 }
 
+.allocation-table {
+  th,
+  td {
+    padding-inline: 0.75rem;
+  }
+
+  .holding-name {
+    min-width: 12rem;
+  }
+
+  .weight-column {
+    min-width: 6rem;
+    white-space: nowrap;
+  }
+}
+
 .target-input {
   width: 6rem;
 
