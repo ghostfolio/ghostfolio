@@ -14,8 +14,10 @@ import {
   IsISO8601,
   IsIn,
   IsNumber,
+  IsObject,
   IsOptional,
-  IsString
+  IsString,
+  ValidateIf
 } from 'class-validator';
 import { eachYearOfInterval, format } from 'date-fns';
 
@@ -128,6 +130,10 @@ export class UpdateUserSettingDto {
   @IsNumber()
   @IsOptional()
   savingsRate?: number;
+
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsObject()
+  targetAllocations?: Record<string, number | null>;
 
   @IsIn(['DEFAULT', 'ZEN'] as ViewMode[])
   @IsOptional()

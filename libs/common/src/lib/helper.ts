@@ -369,6 +369,19 @@ export function getAssetProfileIdentifier({
   return `${dataSource}-${symbol}`;
 }
 
+export function splitAssetProfileIdentifier(identifier: string) {
+  const separator = identifier.indexOf('-');
+
+  if (separator < 1) {
+    return undefined;
+  }
+
+  return {
+    dataSource: identifier.slice(0, separator),
+    symbol: identifier.slice(separator + 1)
+  };
+}
+
 export function getBackgroundColor(aColorScheme?: ColorScheme) {
   return getCssVariable(
     isDarkColorScheme(aColorScheme) ? '--dark-background' : '--light-background'

@@ -55,6 +55,9 @@ import { User as UserModel } from '@prisma/client';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 import { merge, size } from 'lodash-es';
 
+import { applyTargetAllocationsPatch } from './target-allocations.helper';
+import { ValidateTargetAllocationsKeysInterceptor } from './validate-target-allocations-keys.interceptor';
+
 @AllowDuringImpersonation()
 @Controller('user')
 export class UserController {
@@ -181,7 +184,10 @@ export class UserController {
 
   @Put('setting')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard, ImpersonationGuard)
-  @UseInterceptors(TransformDataSourceInResponseInterceptor)
+  @UseInterceptors(
+    ValidateTargetAllocationsKeysInterceptor,
+    TransformDataSourceInResponseInterceptor
+  )
   public async updateUserSetting(
     @Body() data: UpdateUserSettingDto,
     @Impersonation() { isActive }: ImpersonationContext
@@ -220,12 +226,20 @@ export class UserController {
     }
 
     const emitPortfolioChangedEvent = 'baseCurrency' in data;
+    const { targetAllocations, ...settingsPatch } = data;
 
-    const userSettings: UserSettings = merge(
-      {},
-      this.request.user.settings.settings as UserSettings,
-      data
-    );
+    const { targetAllocations: savedTargets, ...savedSettings } =
+      (this.request.user.settings.settings as UserSettings) ?? {};
+    const userSettings: UserSettings = merge({}, savedSettings, settingsPatch);
+    const updatedTargetAllocations = applyTargetAllocationsPatch({
+      configurationService: this.configurationService,
+      patch: targetAllocations,
+      savedTargets
+    });
+
+    if (updatedTargetAllocations !== undefined) {
+      userSettings.targetAllocations = updatedTargetAllocations;
+    }
 
     if (userSettings['filters.dataSource']) {
       userSettings['filters.dataSource'] = decodeDataSource(
