@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
+
 ## 3.103.0 - 2026-12-05
 
 ### Added
@@ -29,10 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the missing historical market data of watchlist items before the date of the first activity
 - Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
 - Fixed an internal server error in the authentication with _OpenID Connect_ (`OIDC`) if it is disabled (experimental)
-
-### Fixed
-
-- Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
 
 ## 3.102.0 - 2026-12-02
 
