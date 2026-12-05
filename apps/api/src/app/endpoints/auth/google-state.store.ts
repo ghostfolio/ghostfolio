@@ -1,4 +1,5 @@
 import type { Request } from 'express';
+import type { StateStore } from 'passport-oauth2';
 
 import {
   createOAuthState,
@@ -11,10 +12,10 @@ import {
  * which starts the sign-in with a cookie, without a server-side session.
  *
  * Passport calls the methods with the metadata of the request. The callbacks
- * are optional only for the types of passport-oauth2, which declare the
- * methods with and without the metadata as overloads.
+ * are optional only for the `StateStore` type of passport-oauth2, which
+ * declares the methods with and without the metadata as overloads.
  */
-export class GoogleStateStore {
+export class GoogleStateStore implements StateStore {
   private readonly callbackUrl: string;
 
   public constructor({ callbackUrl }: { callbackUrl: string }) {
