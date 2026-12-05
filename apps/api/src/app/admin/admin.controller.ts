@@ -26,8 +26,6 @@ import {
 } from '@ghostfolio/common/helper';
 import {
   AdminData,
-  AdminUserResponse,
-  AdminUsersResponse,
   EnhancedAssetProfile,
   ScraperConfiguration
 } from '@ghostfolio/common/interfaces';
@@ -48,7 +46,6 @@ import {
   Inject,
   Logger,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Put,
@@ -354,27 +351,5 @@ export class AdminController {
     @Body() data: UpdatePropertyDto
   ) {
     return this.adminService.putSetting(key, data.value);
-  }
-
-  /** @deprecated */
-  @Get('user')
-  @HasPermission(permissions.accessAdminControl)
-  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async getUsers(
-    @Query('skip', new ParseIntPipe({ optional: true })) skip?: number,
-    @Query('take', new ParseIntPipe({ optional: true })) take?: number
-  ): Promise<AdminUsersResponse> {
-    return this.adminService.getUsers({
-      skip,
-      take
-    });
-  }
-
-  /** @deprecated */
-  @Get('user/:id')
-  @HasPermission(permissions.accessAdminControl)
-  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async getUser(@Param('id') id: string): Promise<AdminUserResponse> {
-    return this.adminService.getUser(id);
   }
 }
