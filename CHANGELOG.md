@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
 - Upgraded `bootstrap` from version `5.3.8` to `5.3.9`
+- Upgraded `chart.js` from version `4.6.1` to `4.6.2`
 
 ### Fixed
 
