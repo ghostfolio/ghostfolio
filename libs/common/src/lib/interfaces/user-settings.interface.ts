@@ -31,6 +31,7 @@ export interface UserSettings {
   retirementDate?: string;
   safeWithdrawalRate?: number;
   savingsRate?: number;
+  targetAllocations?: Record<string, number>;
   viewMode?: ViewMode;
   xRayRules?: XRayRulesSettings;
 }

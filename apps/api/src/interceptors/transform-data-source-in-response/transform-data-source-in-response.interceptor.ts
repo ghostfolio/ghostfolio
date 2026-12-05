@@ -5,6 +5,8 @@ import {
 } from '@ghostfolio/api/helper/data-source.helper';
 import { redactPaths } from '@ghostfolio/api/helper/object.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { splitAssetProfileIdentifier } from '@ghostfolio/common/helper';
+import type { UserSettings } from '@ghostfolio/common/interfaces';
 import { hasRole } from '@ghostfolio/common/permissions';
 
 import {
@@ -48,7 +50,12 @@ export class TransformDataSourceInResponseInterceptor<
     context: ExecutionContext,
     next: CallHandler<T>
   ): Observable<any> {
-    const isExportMode = context.getClass().name === 'ExportController';
+    const controllerName = context.getClass().name;
+    const isExportMode = controllerName === 'ExportController';
+    const userHandler =
+      controllerName === 'UserController'
+        ? context.getHandler().name
+        : undefined;
     const { user } = context.switchToHttp().getRequest();
 
     return next.handle().pipe(
@@ -69,6 +76,12 @@ export class TransformDataSourceInResponseInterceptor<
                 ghostfolioDataSources
               });
             }
+          }
+
+          if (userHandler === 'getUser') {
+            data = { ...data, settings: data.settings && { ...data.settings } };
+          } else if (userHandler === 'updateUserSetting') {
+            data = { ...data };
           }
 
           data.dataProviderInfo = undefined;
@@ -97,6 +110,35 @@ export class TransformDataSourceInResponseInterceptor<
               'watchlist[*].dataSource'
             ]
           });
+
+          const settings: UserSettings | undefined =
+            userHandler === 'getUser'
+              ? data.settings
+              : userHandler === 'updateUserSetting'
+                ? data
+                : undefined;
+
+          if (settings?.targetAllocations) {
+            settings.targetAllocations = Object.fromEntries(
+              Object.entries(settings.targetAllocations).map(
+                ([key, weight]) => {
+                  const assetProfile = splitAssetProfileIdentifier(key);
+
+                  if (
+                    assetProfile &&
+                    Object.hasOwn(valueMap, assetProfile.dataSource)
+                  ) {
+                    return [
+                      `${valueMap[assetProfile.dataSource]}-${assetProfile.symbol}`,
+                      weight
+                    ];
+                  }
+
+                  return [key, weight];
+                }
+              )
+            );
+          }
         }
 
         return data;
