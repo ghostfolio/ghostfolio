@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the missing error state in the benchmark detail dialog
 - Fixed the keyboard selection of the _Manage Benchmarks_ option in the benchmark comparator on the analysis page
+- Fixed the swapped percentages in the static portfolio analysis rule: _Fees_ (Fee Ratio)
 - Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
 - Fixed an internal server error in the authentication with _OpenID Connect_ (`OIDC`) if it is disabled (experimental)
 
