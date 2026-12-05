@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the missing error state in the benchmark detail dialog
 - Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
 
 ## 3.102.0 - 2026-12-02
