@@ -258,13 +258,17 @@ export class PortfolioTableService {
       },
       {
         getValue: ({ assetProfile }, { assetClassTranslations }) => {
-          return assetClassTranslations[assetProfile.assetClass] ?? '';
+          return assetProfile.assetClass
+            ? (assetClassTranslations[assetProfile.assetClass] ?? '')
+            : '';
         },
         name: 'Asset Class'
       },
       {
         getValue: ({ assetProfile }, { assetSubClassTranslations }) => {
-          return assetSubClassTranslations[assetProfile.assetSubClass] ?? '';
+          return assetProfile.assetSubClass
+            ? (assetSubClassTranslations[assetProfile.assetSubClass] ?? '')
+            : '';
         },
         name: 'Asset Sub Class'
       },
