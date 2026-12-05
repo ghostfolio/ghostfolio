@@ -15,6 +15,10 @@ describe('OidcStateStore', () => {
     stateStore = new OidcStateStore();
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   /**
    * Starts a sign-in and returns the handle and the cookies of the browser
    */
@@ -86,7 +90,5 @@ describe('OidcStateStore', () => {
       message: 'Invalid OIDC state parameter'
     });
     expect(warn).toHaveBeenCalledTimes(1);
-
-    warn.mockRestore();
   });
 });

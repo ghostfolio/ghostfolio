@@ -8,6 +8,10 @@ describe('GoogleStateStore', () => {
   const meta = { callbackURL: 'https://ghostfol.io/api/auth/google/callback' };
   const stateStore = new GoogleStateStore();
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   /**
    * Starts a sign-in and returns the state and the cookies of the browser
    */
@@ -61,8 +65,6 @@ describe('GoogleStateStore', () => {
       message: 'Invalid OAuth state parameter'
     });
     expect(warn).toHaveBeenCalledTimes(1);
-
-    warn.mockRestore();
   });
 
   it('returns an error if the cookie cannot be set', () => {
