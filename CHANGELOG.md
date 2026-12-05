@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the missing error state in the benchmark detail dialog
 - Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
 - Fixed the exposed `X-Powered-By` header in the responses of _Bull Board_
+- Fixed the blocked _Google Fonts_ stylesheet in _Bull Board_ by removing it
 
 ## 3.102.0 - 2026-12-02
 
