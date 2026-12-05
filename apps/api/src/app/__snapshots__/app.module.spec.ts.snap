@@ -513,6 +513,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /auth/oidc (version neutral)": {
     "allowDuringImpersonation": true,
     "guards": [
+      "OidcEnabledGuard",
       "AuthGuard('oidc')",
     ],
     "interceptors": [],
@@ -520,6 +521,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /auth/oidc/callback (version neutral)": {
     "allowDuringImpersonation": true,
     "guards": [
+      "OidcEnabledGuard",
       "OAuthCallbackGuardMixin('oidc')",
     ],
     "interceptors": [],
