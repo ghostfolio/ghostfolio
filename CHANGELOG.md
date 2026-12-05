@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an empty state to the benchmark detail dialog
 - Added `oauthRefreshTokenHash` to the `Access` database schema
 
+### Added
+
+- Set up the language localization for Arabic (`ar`)
+- Added support for right-to-left languages
+
 ### Changed
 
 - Moved the refresh tokens of OAuth 2.1 in the server of the Model Context Protocol (MCP) from _Redis_ to the database (experimental)
