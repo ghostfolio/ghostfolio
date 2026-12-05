@@ -2461,10 +2461,10 @@ export abstract class PortfolioCalculator {
   }
 
   /**
-   * The time of the activities on the same day is unknown. If a sell activity
-   * would exceed the quantity held before it, process the buy activities of
-   * this day first, so that the sell activity does not come before the buy
-   * activity of its quantity.
+   * The time of the activities on the same day is unknown. If the quantity of
+   * a holding is not negative at the start and at the end of a day, but the
+   * activities of this day in their given order take it below zero, process
+   * the buy activities of this day first.
    */
   private sortActivitiesOfSameDay(
     activities: PortfolioCalculatorActivity[]
@@ -2485,8 +2485,11 @@ export abstract class PortfolioCalculator {
           return getAssetProfileIdentifier(assetProfile);
         })
       )) {
+        const quantityAtStartOfDay =
+          quantities[assetProfileIdentifier] ?? new Big(0);
+
         let hasNegativeQuantity = false;
-        let quantity = quantities[assetProfileIdentifier] ?? new Big(0);
+        let quantity = quantityAtStartOfDay;
 
         for (const activity of activitiesOfAssetProfile) {
           quantity = quantity.plus(
@@ -2501,7 +2504,9 @@ export abstract class PortfolioCalculator {
         quantities[assetProfileIdentifier] = quantity;
 
         sortedActivities.push(
-          ...(hasNegativeQuantity
+          ...(hasNegativeQuantity &&
+          quantityAtStartOfDay.gte(0) &&
+          quantity.gte(0)
             ? sortBy(activitiesOfAssetProfile, ({ type }) => {
                 return -getFactor(type);
               })
