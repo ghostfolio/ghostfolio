@@ -8,12 +8,12 @@ export interface InfoItem {
   benchmarks: Partial<SymbolProfile>[];
   countriesOfSubscribers?: string[];
   currencies: string[];
-  demoAuthToken: string;
+  demoAuthToken?: string;
   fearAndGreedStocksMarketPrice?: number;
   globalPermissions: string[];
   isDataGatheringEnabled?: string;
   isReadOnlyMode?: boolean;
-  statistics: Statistics;
+  statistics?: Statistics;
   subscriptionOffer?: SubscriptionOffer;
   subscriptionOfferMax?: SubscriptionOffer;
 }

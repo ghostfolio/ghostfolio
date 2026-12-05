@@ -14,7 +14,7 @@ export class ExchangeRatesService {
   }: {
     date: Date;
     symbol: string;
-  }): Promise<number> {
+  }): Promise<number | undefined> {
     const [currency1, currency2] = symbol.split('-');
 
     return this.exchangeRateDataService.toCurrencyAtDate(
