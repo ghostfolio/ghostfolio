@@ -11,11 +11,13 @@ import {
   WatchlistResponse
 } from '@ghostfolio/common/interfaces';
 
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class WatchlistService {
+  private readonly logger = new Logger(WatchlistService.name);
+
   public constructor(
     private readonly benchmarkService: BenchmarkService,
     private readonly dataGatheringService: DataGatheringService,
@@ -55,8 +57,6 @@ export class WatchlistService {
       );
     }
 
-    // Connect the watchlist item first, because the start date of the data
-    // gathering depends on it
     await this.prismaService.user.update({
       data: {
         watchlist: {
@@ -68,10 +68,17 @@ export class WatchlistService {
       where: { id: userId }
     });
 
-    await this.dataGatheringService.gatherSymbol({
-      dataSource,
-      symbol
-    });
+    try {
+      await this.dataGatheringService.gatherSymbol({
+        dataSource,
+        symbol
+      });
+    } catch (error) {
+      this.logger.error(
+        `Could not gather the historical market data of ${symbol} (${dataSource})`,
+        error
+      );
+    }
   }
 
   public async deleteWatchlistItem({
