@@ -9,12 +9,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added an empty state to the benchmark detail dialog
+
+### Changed
+
+- Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
+- Upgraded `bootstrap` from version `5.3.8` to `5.3.9`
+- Upgraded `bull-board` from version `9.10.4` to `9.14.0`
+- Upgraded `chart.js` from version `4.6.1` to `4.6.2`
+
+### Fixed
+
+- Fixed the missing error state in the benchmark detail dialog
+- Fixed the keyboard selection of the _Manage Benchmarks_ option in the benchmark comparator on the analysis page
+- Fixed the missing historical market data of watchlist items before the date of the first activity
+- Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
+- Fixed an internal server error in the authentication with _OpenID Connect_ (`OIDC`) if it is disabled (experimental)
+
+## 3.102.0 - 2026-12-02
+
+### Added
+
 - Added a _Manage Asset Profile_ button for administrators to the benchmark detail dialog
+- Added a _Manage Currencies_ option for administrators to the base currency selector in the user settings of the user account page
+- Added the token endpoint of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
 
 ### Changed
 
 - Extended the coupon system to support the duration extension of the current subscription offer
 - Pinned the _Node.js_ version in `.nvmrc` and reused it in the _Build code_ _GitHub Action_
+- Improved the language localization for German (`de`)
 - Improved the language localization for Spanish (`es`)
 - Upgraded `@ionic/angular` from version `8.8.12` to `8.8.19`
 - Upgraded `ionicons` from version `8.0.13` to `8.1.0`
@@ -24,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the date shift of the market data in the portfolio calculation in time zones behind UTC
 - Fixed the date shift of the historical market data in the asset profile dialog and the holding detail dialog for users in a time zone behind UTC
 - Fixed the dates of manually entered historical market data in time zones other than UTC
-- Fixed the missing historical market data of watchlist items before the date of the first activity
+- Fixed the missing labels of the docker image
 
 ## 3.101.0 - 2026-11-28
 
