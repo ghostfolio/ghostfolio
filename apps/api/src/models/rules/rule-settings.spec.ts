@@ -109,6 +109,7 @@ describe('Rule settings', () => {
     expect(Object.keys(getXRayRulesSettings({})).sort()).toEqual([
       'AccountClusterRiskCurrentInvestment',
       'AccountClusterRiskSingleAccount',
+      'AllocationDriftRule',
       'AssetClassClusterRiskEquity',
       'AssetClassClusterRiskFixedIncome',
       'BuyingPower',

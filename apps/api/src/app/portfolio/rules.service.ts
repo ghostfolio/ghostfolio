@@ -14,18 +14,21 @@ export class RulesService {
     aRules: Rule<T>[],
     aUserSettings: UserSettings
   ): Promise<PortfolioReportRule[]> {
-    return aRules.map((rule) => {
+    return aRules.flatMap<PortfolioReportRule>((rule) => {
       const settings = getRuleSettings<T>({
         key: rule.getKey(),
         userSettings: aUserSettings
       });
 
       if (settings.isActive) {
-        const { evaluation, value } = rule.evaluate(settings);
+        const result = rule.evaluate(settings);
+
+        if (!result) {
+          return [];
+        }
 
         return {
-          evaluation,
-          value,
+          ...result,
           configuration: rule.getConfiguration(),
           isActive: true,
           key: rule.getKey(),
