@@ -39,6 +39,7 @@ describe('PUT /api/v1/user/setting', () => {
     }
   );
   let savedSettings: UserSettings;
+  let isDemo: boolean;
   let app: INestApplication;
   let url: string;
 
@@ -81,8 +82,8 @@ describe('PUT /api/v1/user/setting', () => {
         canActivate(context: ExecutionContext) {
           context.switchToHttp().getRequest().user = {
             id: 'authenticated-user',
-            permissions: [permissions.updateUserSettings],
-            role: 'USER',
+            permissions: isDemo ? [] : [permissions.updateUserSettings],
+            role: isDemo ? 'DEMO' : 'USER',
             settings: { settings: savedSettings }
           };
 
@@ -120,6 +121,7 @@ describe('PUT /api/v1/user/setting', () => {
   });
 
   beforeEach(() => {
+    isDemo = false;
     savedSettings = initialSettings;
     updateUserSetting.mockClear();
   });
@@ -187,6 +189,51 @@ describe('PUT /api/v1/user/setting', () => {
     );
 
     expect(response.status).toBe(StatusCodes.FORBIDDEN);
+    expect(updateUserSetting).not.toHaveBeenCalled();
+  });
+
+  it('keeps the map absent on legacy users and preserves X-Ray preferences when the first target is saved', async () => {
+    const xRayRules = {
+      AllocationDriftRule: { isActive: true, thresholdMax: 0.1 },
+      BuyingPower: { isActive: false }
+    };
+    savedSettings = { colorScheme: 'DARK', xRayRules };
+
+    const preferenceUpdate = await put('{"colorScheme":"LIGHT"}');
+
+    expect(preferenceUpdate.status).toBe(StatusCodes.OK);
+    expect(savedSettings).toEqual({ colorScheme: 'LIGHT', xRayRules });
+
+    const firstTarget = await put('{"targetAllocations":{"YAHOO-VTI":0.2}}');
+
+    expect(firstTarget.status).toBe(StatusCodes.OK);
+    expect(savedSettings).toEqual({
+      colorScheme: 'LIGHT',
+      targetAllocations: { 'YAHOO-VTI': 0.2 },
+      xRayRules
+    });
+  });
+
+  it('keeps the demo exception limited to a standalone benchmark change', async () => {
+    isDemo = true;
+
+    const rejected = await put(
+      '{"benchmark":"VTI","targetAllocations":{"YAHOO-VTI":0.2}}'
+    );
+
+    expect(rejected.status).toBe(StatusCodes.FORBIDDEN);
+    expect(updateUserSetting).not.toHaveBeenCalled();
+
+    expect((await put('{"benchmark":"VTI"}')).status).toBe(StatusCodes.OK);
+    expect(savedSettings.benchmark).toBe('VTI');
+  });
+
+  it('rejects a payload that tries to supply a different settings owner', async () => {
+    const response = await put(
+      '{"userId":"another-user","targetAllocations":{"YAHOO-VTI":0.2}}'
+    );
+
+    expect(response.status).toBe(StatusCodes.BAD_REQUEST);
     expect(updateUserSetting).not.toHaveBeenCalled();
   });
 
