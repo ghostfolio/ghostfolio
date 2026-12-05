@@ -10,6 +10,10 @@ const OAUTH_STATE_COOKIE_OPTIONS: CookieOptions = {
   sameSite: 'lax'
 };
 
+export function clearOAuthStateCookie(response: Response) {
+  response.clearCookie(OAUTH_STATE_COOKIE_NAME, OAUTH_STATE_COOKIE_OPTIONS);
+}
+
 /**
  * Creates the state of an OAuth sign-in: a random secret goes into a cookie of
  * the browser which starts the sign-in, its hash is the state parameter. Only

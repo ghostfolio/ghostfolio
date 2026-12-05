@@ -1,6 +1,7 @@
 import type { CookieOptions, Request, Response } from 'express';
 
 import {
+  clearOAuthStateCookie,
   createOAuthState,
   getOAuthState,
   isValidOAuthState,
@@ -15,11 +16,13 @@ describe('OAuth state', () => {
   };
 
   const createResponse = () => {
+    const clearCookie = jest.fn();
     const cookie = jest.fn<void, [string, string, CookieOptions]>();
 
     return {
+      clearCookie,
       cookie,
-      response: { cookie } as unknown as Response
+      response: { clearCookie, cookie } as unknown as Response
     };
   };
 
@@ -115,6 +118,19 @@ describe('OAuth state', () => {
       expect(
         isValidOAuthState({ actualState: state, expectedState: undefined })
       ).toBe(false);
+    });
+  });
+
+  describe('clearOAuthStateCookie', () => {
+    it('clears the cookie on the same path', () => {
+      const { clearCookie, response } = createResponse();
+
+      clearOAuthStateCookie(response);
+
+      expect(clearCookie).toHaveBeenCalledWith(
+        OAUTH_STATE_COOKIE_NAME,
+        expect.objectContaining({ path: '/api' })
+      );
     });
   });
 });

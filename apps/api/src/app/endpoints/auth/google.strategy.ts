@@ -39,12 +39,12 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     done: DoneCallback
   ) {
     try {
-      const jwt = await this.authService.validateOAuthLogin({
+      const userId = await this.authService.validateOAuthLogin({
         provider: Provider.GOOGLE,
         thirdPartyId: profile.id
       });
 
-      done(null, { jwt });
+      done(null, { userId });
     } catch (error) {
       this.logger.error(error);
       done(error, false);

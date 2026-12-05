@@ -6,6 +6,16 @@ export interface AuthDeviceDialogParams {
   authDevice: AuthDeviceDto;
 }
 
+export interface ExchangeOAuthLoginCodeParams {
+  code: string;
+  state?: string;
+}
+
+export interface OAuthLoginCodePayload {
+  state: string;
+  userId: string;
+}
+
 export interface OidcContext {
   claims?: {
     sub?: string;
