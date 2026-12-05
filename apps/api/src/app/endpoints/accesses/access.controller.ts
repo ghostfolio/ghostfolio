@@ -30,6 +30,7 @@ import { REQUEST } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { Access as AccessModel } from '@prisma/client';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
+import { omit } from 'lodash-es';
 
 /** @deprecated */
 @AllowDuringImpersonation()
@@ -138,7 +139,7 @@ export class AccessController {
         user: { connect: { id: this.request.user.id } }
       });
 
-      return this.omitOAuthRefreshTokenHash(access);
+      return omit(access, ['oauthRefreshTokenHash']);
     } catch {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
@@ -252,21 +253,12 @@ export class AccessController {
         where: { id }
       });
 
-      return this.omitOAuthRefreshTokenHash(access);
+      return omit(access, ['oauthRefreshTokenHash']);
     } catch {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
         StatusCodes.BAD_REQUEST
       );
     }
-  }
-
-  private omitOAuthRefreshTokenHash(
-    access: AccessModel
-  ): Omit<AccessModel, 'oauthRefreshTokenHash'> {
-    const { oauthRefreshTokenHash, ...accessWithoutRefreshTokenHash } = access;
-    void oauthRefreshTokenHash;
-
-    return accessWithoutRefreshTokenHash;
   }
 }

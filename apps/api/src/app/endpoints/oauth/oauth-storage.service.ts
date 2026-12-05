@@ -161,7 +161,7 @@ export class OAuthStorageService {
   }
 
   private getCodeKey(code: string): string {
-    return `${OAuthStorageService.CODE_KEY_PREFIX}${code}`;
+    return `${OAuthStorageService.CODE_KEY_PREFIX}${hashToken(code)}`;
   }
 
   private getUsedCodeKey(code: string): string {

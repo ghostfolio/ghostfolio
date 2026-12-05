@@ -310,8 +310,6 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     const newRefreshToken = this.generateOpaqueToken(REFRESH_TOKEN_PREFIX);
     const newRefreshTokenHash = hashToken(newRefreshToken);
 
-    // Issue and store the new access token before rotating in Postgres so a
-    // transient Redis failure leaves the existing refresh token valid.
     const { accessToken, accessTokenTtlMs, remainingMs } =
       await this.issueAccessToken({
         accessExpiresAt: access.expiresAt,

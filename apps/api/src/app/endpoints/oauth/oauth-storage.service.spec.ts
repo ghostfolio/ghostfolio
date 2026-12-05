@@ -60,17 +60,23 @@ describe('OAuthStorageService', () => {
     );
   });
 
-  it('stores authorization code with oauth:code: prefix and default 5-minute TTL', async () => {
+  it('stores authorization code keyed by SHA-256 hash with default 5-minute TTL', async () => {
+    const expectedHash = createHash('sha256').update('abc123').digest('hex');
+
     await service.storeAuthorizationCode('abc123', sampleAuthCode);
 
     expect(redisCacheService.set).toHaveBeenCalledWith(
-      'oauth:code:abc123',
+      `oauth:code:${expectedHash}`,
       JSON.stringify(sampleAuthCode),
       ms('5 minutes')
     );
   });
 
   it('consumes authorization code once and returns null on second consumption', async () => {
+    const expectedHash = createHash('sha256')
+      .update('single-use-code')
+      .digest('hex');
+
     await service.storeAuthorizationCode('single-use-code', sampleAuthCode);
 
     const first = await service.consumeAuthorizationCode('single-use-code');
@@ -79,7 +85,7 @@ describe('OAuthStorageService', () => {
     expect(first).toEqual(sampleAuthCode);
     expect(second).toBeNull();
     expect(redisCacheService.removeIfExists).toHaveBeenCalledWith(
-      'oauth:code:single-use-code'
+      `oauth:code:${expectedHash}`
     );
   });
 
