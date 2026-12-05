@@ -7,6 +7,7 @@ import { DoneCallback } from 'passport';
 import { Profile, Strategy } from 'passport-google-oauth20';
 
 import { AuthService } from './auth.service';
+import { GoogleStateStore } from './google-state.store';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
@@ -16,14 +17,17 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     private readonly authService: AuthService,
     configurationService: ConfigurationService
   ) {
+    const callbackURL = `${configurationService.get(
+      'ROOT_URL'
+    )}/api/auth/google/callback`;
+
     super({
-      callbackURL: `${configurationService.get(
-        'ROOT_URL'
-      )}/api/auth/google/callback`,
+      callbackURL,
       clientID: configurationService.get('GOOGLE_CLIENT_ID'),
       clientSecret: configurationService.get('GOOGLE_SECRET'),
       passReqToCallback: true,
-      scope: ['profile']
+      scope: ['profile'],
+      store: new GoogleStateStore({ callbackUrl: callbackURL })
     });
   }
 

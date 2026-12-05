@@ -1,6 +1,5 @@
 import type { Request } from 'express';
 import ms from 'ms';
-import { randomBytes } from 'node:crypto';
 import type {
   SessionStore,
   SessionStoreCallback,
@@ -8,12 +7,21 @@ import type {
   SessionVerifyCallback
 } from 'passport-openidconnect';
 
+import {
+  createOAuthState,
+  getOAuthState,
+  isValidOAuthState
+} from './oauth-state.helper';
+
 /**
  * Custom state store for OIDC authentication that doesn't rely on express-session.
  * This store manages OAuth2 state parameters in memory with automatic cleanup.
+ * A cookie binds the state to the browser which starts the sign-in.
  */
 export class OidcStateStore implements SessionStore {
   private readonly STATE_EXPIRY_MS = ms('10 minutes');
+
+  private readonly callbackUrl: string;
 
   private stateMap = new Map<
     string,
@@ -25,19 +33,26 @@ export class OidcStateStore implements SessionStore {
     }
   >();
 
+  public constructor({ callbackUrl }: { callbackUrl: string }) {
+    this.callbackUrl = callbackUrl;
+  }
+
   /**
    * Store request state.
    */
   public store(
-    _req: Request,
+    req: Request,
     ctx: SessionStoreContext,
     appState: unknown,
     meta: unknown,
     callback: SessionStoreCallback
   ) {
     try {
-      // Generate a unique handle for this state
-      const handle = this.generateHandle();
+      // Generate a unique handle for this state and bind it to the browser
+      const handle = createOAuthState({
+        callbackUrl: this.callbackUrl,
+        response: req.res
+      });
 
       this.stateMap.set(handle, {
         appState,
@@ -58,12 +73,21 @@ export class OidcStateStore implements SessionStore {
   /**
    * Verify request state.
    */
-  public verify(
-    _req: Request,
-    handle: string,
-    callback: SessionVerifyCallback
-  ) {
+  public verify(req: Request, handle: string, callback: SessionVerifyCallback) {
     try {
+      if (
+        !isValidOAuthState({
+          actualState: handle,
+          expectedState: getOAuthState(req)
+        })
+      ) {
+        return callback(
+          new Error('Invalid OIDC state parameter'),
+          undefined,
+          undefined
+        );
+      }
+
       const data = this.stateMap.get(handle);
 
       if (!data) {
@@ -108,12 +132,5 @@ export class OidcStateStore implements SessionStore {
     for (const key of expiredKeys) {
       this.stateMap.delete(key);
     }
-  }
-
-  /**
-   * Generate a cryptographically secure random handle
-   */
-  private generateHandle() {
-    return randomBytes(32).toString('hex');
   }
 }
