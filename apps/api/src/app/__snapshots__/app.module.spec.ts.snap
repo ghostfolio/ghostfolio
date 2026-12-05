@@ -184,15 +184,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "accessAdminControl",
   },
-  "DELETE /platform/:id": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "deletePlatform",
-  },
   "DELETE /platforms/:id": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -698,15 +689,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
     "permission": "readMarketDataOfMarkets",
-  },
-  "GET /platform": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "readPlatformsWithAccountCount",
   },
   "GET /platforms": {
     "allowDuringImpersonation": true,
@@ -1289,15 +1271,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
-  "POST /platform": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "createPlatform",
-  },
   "POST /platforms": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -1453,15 +1426,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
     "permission": "accessAdminControl",
-  },
-  "PUT /platform/:id": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "updatePlatform",
   },
   "PUT /platforms/:id": {
     "allowDuringImpersonation": true,
