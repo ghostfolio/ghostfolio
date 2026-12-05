@@ -7,6 +7,9 @@ import {
 } from '@modelcontextprotocol/server';
 import { createHash } from 'node:crypto';
 
+export const MAX_CLIENT_ID_LENGTH = 2048;
+export const MAX_CLIENT_NAME_LENGTH = 100;
+
 /**
  * Gives the metadata of the authorization server (RFC 8414). The protected
  * resource metadata (RFC 9728) names its issuer.
@@ -94,4 +97,41 @@ export function isValidMcpOAuthIssuerUrl(
     hostname === '127.0.0.1' ||
     hostname === 'localhost'
   );
+}
+
+/**
+ * Normalizes a resource indicator URL (RFC 8707) by stripping a trailing slash
+ * and rejecting URLs that are malformed or contain a fragment.
+ */
+export function normalizeResourceUrl(resource: string): string | null {
+  try {
+    const parsed = new URL(resource);
+
+    if (parsed.hash) {
+      return null;
+    }
+
+    return parsed.href.replace(/\/$/, '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Strips ASCII control characters, trims whitespace, and caps length before
+ * displaying a client name or persisting it as an Access alias.
+ */
+export function sanitizeClientName(clientName: string): string {
+  const sanitized = Array.from(clientName)
+    .filter((character) => {
+      const code = character.charCodeAt(0);
+
+      return code >= 0x20 && code !== 0x7f;
+    })
+    .join('')
+    .trim()
+    .slice(0, MAX_CLIENT_NAME_LENGTH)
+    .trim();
+
+  return sanitized || 'MCP Client';
 }

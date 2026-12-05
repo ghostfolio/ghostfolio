@@ -1276,6 +1276,24 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
+  "POST /oauth/authorize/consent": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "CustomThrottlerGuard",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createAccess",
+  },
+  "POST /oauth/authorize/preview": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "CustomThrottlerGuard",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createAccess",
+  },
   "POST /oauth/token": {
     "guards": [
       "CustomThrottlerGuard",

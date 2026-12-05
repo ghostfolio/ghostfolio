@@ -9,7 +9,9 @@ import {
   getMcpResourceUrl,
   hashToken,
   isMcpOAuthEnabled,
-  isValidMcpOAuthIssuerUrl
+  isValidMcpOAuthIssuerUrl,
+  normalizeResourceUrl,
+  sanitizeClientName
 } from './mcp-oauth.helper';
 
 describe('mcp-oauth.helper', () => {
@@ -139,6 +141,31 @@ describe('mcp-oauth.helper', () => {
       mockConfig.ROOT_URL = rootUrl;
 
       expect(isValidMcpOAuthIssuerUrl(configurationService)).toBe(false);
+    });
+  });
+
+  describe('normalizeResourceUrl', () => {
+    it('strips a trailing slash from a valid URL', () => {
+      expect(normalizeResourceUrl('https://ghostfol.io/mcp/')).toBe(
+        'https://ghostfol.io/mcp'
+      );
+    });
+
+    it('returns null for malformed URLs or URLs with fragments', () => {
+      expect(normalizeResourceUrl('not-a-url')).toBeNull();
+      expect(normalizeResourceUrl('https://ghostfol.io/mcp#frag')).toBeNull();
+    });
+  });
+
+  describe('sanitizeClientName', () => {
+    it('strips control characters, trims, and caps at 100 characters', () => {
+      expect(
+        sanitizeClientName(`  \u0000MCP\n\tClient\u007f ${'a'.repeat(120)}`)
+      ).toBe(`MCPClient ${'a'.repeat(90)}`);
+    });
+
+    it('falls back to MCP Client when empty after sanitization', () => {
+      expect(sanitizeClientName('\u0000\n\r\t   ')).toBe('MCP Client');
     });
   });
 });

@@ -4,6 +4,8 @@ import { RedisCacheModule } from '@ghostfolio/api/services/redis-cache/redis-cac
 
 import { Module } from '@nestjs/common';
 
+import { OAuthAuthorizeController } from './oauth-authorize.controller';
+import { OAuthAuthorizeService } from './oauth-authorize.service';
 import { OAuthClientService } from './oauth-client.service';
 import { OAuthMetadataController } from './oauth-metadata.controller';
 import { OAuthStorageService } from './oauth-storage.service';
@@ -11,9 +13,23 @@ import { OAuthTokenController } from './oauth-token.controller';
 import { OAuthTokenService } from './oauth-token.service';
 
 @Module({
-  controllers: [OAuthMetadataController, OAuthTokenController],
-  exports: [OAuthClientService, OAuthStorageService, OAuthTokenService],
+  controllers: [
+    OAuthAuthorizeController,
+    OAuthMetadataController,
+    OAuthTokenController
+  ],
+  exports: [
+    OAuthAuthorizeService,
+    OAuthClientService,
+    OAuthStorageService,
+    OAuthTokenService
+  ],
   imports: [AccessModule, ConfigurationModule, RedisCacheModule],
-  providers: [OAuthClientService, OAuthStorageService, OAuthTokenService]
+  providers: [
+    OAuthAuthorizeService,
+    OAuthClientService,
+    OAuthStorageService,
+    OAuthTokenService
+  ]
 })
 export class OAuthModule {}
