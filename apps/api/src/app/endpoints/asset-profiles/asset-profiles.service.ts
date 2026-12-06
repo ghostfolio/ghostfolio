@@ -871,11 +871,22 @@ export class AssetProfilesService {
 
       try {
         await this.prismaService.$transaction(operations);
-      } catch {
-        throw new HttpException(
-          getReasonPhrase(StatusCodes.BAD_REQUEST),
-          StatusCodes.BAD_REQUEST
-        );
+      } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError) {
+          if (error.code === 'P2002') {
+            throw new HttpException(
+              getReasonPhrase(StatusCodes.CONFLICT),
+              StatusCodes.CONFLICT
+            );
+          } else if (error.code === 'P2025') {
+            throw new HttpException(
+              getReasonPhrase(StatusCodes.NOT_FOUND),
+              StatusCodes.NOT_FOUND
+            );
+          }
+        }
+
+        throw error;
       }
 
       const [updatedAssetProfile] =
@@ -910,13 +921,27 @@ export class AssetProfilesService {
         )
       };
 
-      await this.symbolProfileService.updateSymbolProfile(
-        {
-          dataSource,
-          symbol
-        },
-        updatedSymbolProfile
-      );
+      try {
+        await this.symbolProfileService.updateSymbolProfile(
+          {
+            dataSource,
+            symbol
+          },
+          updatedSymbolProfile
+        );
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2025'
+        ) {
+          throw new HttpException(
+            getReasonPhrase(StatusCodes.NOT_FOUND),
+            StatusCodes.NOT_FOUND
+          );
+        }
+
+        throw error;
+      }
 
       const [updatedAssetProfile] =
         await this.symbolProfileService.getSymbolProfiles([

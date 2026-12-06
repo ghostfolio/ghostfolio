@@ -5,10 +5,12 @@ import { DataProviderService } from '@ghostfolio/api/services/data-provider/data
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 
 import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AssetProfileSplit, DataSource } from '@prisma/client';
+import { AssetProfileSplit, DataSource, Prisma } from '@prisma/client';
+import { StatusCodes } from 'http-status-codes';
 
 import { AssetProfilesService } from './asset-profiles.service';
 
@@ -19,7 +21,10 @@ describe('AssetProfilesService', () => {
   let findMany: jest.Mock;
   let finished: jest.Mock;
   let gatherSymbol: jest.Mock;
+  let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
+  let transaction: jest.Mock;
+  let updateSymbolProfile: jest.Mock;
   let upsert: jest.Mock;
 
   beforeEach(() => {
@@ -28,7 +33,10 @@ describe('AssetProfilesService', () => {
     findMany = jest.fn();
     finished = jest.fn().mockResolvedValue(undefined);
     gatherSymbol = jest.fn().mockResolvedValue([{ finished }]);
+    getSymbolProfiles = jest.fn().mockResolvedValue([]);
     getUserIdsBySymbolProfileId = jest.fn().mockResolvedValue([]);
+    transaction = jest.fn();
+    updateSymbolProfile = jest.fn();
     upsert = jest.fn();
 
     assetProfilesService = new AssetProfilesService(
@@ -47,9 +55,11 @@ describe('AssetProfilesService', () => {
       { emit } as unknown as EventEmitter2,
       null,
       {
-        getLatest: jest.fn().mockResolvedValue(undefined)
+        getLatest: jest.fn().mockResolvedValue(undefined),
+        updateAssetProfileIdentifier: jest.fn()
       } as unknown as MarketDataService,
       {
+        $transaction: transaction,
         marketData: {
           count: jest.fn().mockResolvedValue(0)
         },
@@ -59,7 +69,12 @@ describe('AssetProfilesService', () => {
         }
       } as unknown as PrismaService,
       null,
-      null
+      {
+        getSymbolProfiles,
+        updateSymbolProfile,
+        getAssetProfileUpdateInput: jest.fn().mockReturnValue({}),
+        updateAssetProfileIdentifier: jest.fn()
+      } as unknown as SymbolProfileService
     );
   });
 
@@ -234,7 +249,68 @@ describe('AssetProfilesService', () => {
       });
     });
   });
+
+  describe('patchAssetProfileData', () => {
+    it('throws a 409 when the new asset profile identifier is already in use', async () => {
+      transaction.mockRejectedValue(
+        createPrismaClientKnownRequestError('P2002')
+      );
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+        )
+      ).rejects.toMatchObject({ status: StatusCodes.CONFLICT });
+    });
+
+    it('throws a 404 when the asset profile to rename does not exist', async () => {
+      transaction.mockRejectedValue(
+        createPrismaClientKnownRequestError('P2025')
+      );
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+        )
+      ).rejects.toMatchObject({ status: StatusCodes.NOT_FOUND });
+    });
+
+    it('rethrows an unexpected error of the rename', async () => {
+      const error = new Error('Connection lost');
+
+      transaction.mockRejectedValue(error);
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+        )
+      ).rejects.toBe(error);
+    });
+
+    it('throws a 404 when the asset profile to update does not exist', async () => {
+      updateSymbolProfile.mockRejectedValue(
+        createPrismaClientKnownRequestError('P2025')
+      );
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { name: 'Apple Inc.' }
+        )
+      ).rejects.toMatchObject({ status: StatusCodes.NOT_FOUND });
+    });
+  });
 });
+
+function createPrismaClientKnownRequestError(code: string) {
+  return new Prisma.PrismaClientKnownRequestError(code, {
+    code,
+    clientVersion: 'test'
+  });
+}
 
 function createSymbolProfile({
   activitiesCount,
