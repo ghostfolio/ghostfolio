@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Extended the benchmark detail dialog to include the minimum and the maximum price (experimental)
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
 
