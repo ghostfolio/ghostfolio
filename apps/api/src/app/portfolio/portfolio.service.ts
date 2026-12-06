@@ -1854,8 +1854,12 @@ export class PortfolioService {
     const cashSymbols = [
       ...new Set(
         cashDetails.accounts
-          .map(({ currency }) => currency)
-          .filter((currency): currency is string => Boolean(currency))
+          .map(({ currency }) => {
+            return currency;
+          })
+          .filter((currency): currency is string => {
+            return Boolean(currency);
+          })
       )
     ];
 
@@ -2493,7 +2497,9 @@ export class PortfolioService {
             .map(({ accountId }) => {
               return accountId;
             })
-            .filter((accountId): accountId is string => Boolean(accountId))
+            .filter((accountId): accountId is string => {
+              return Boolean(accountId);
+            })
         )
       );
 
