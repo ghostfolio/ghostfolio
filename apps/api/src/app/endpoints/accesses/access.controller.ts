@@ -30,6 +30,7 @@ import { REQUEST } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { Access as AccessModel } from '@prisma/client';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
+import { omit } from 'lodash-es';
 
 /** @deprecated */
 @AllowDuringImpersonation()
@@ -76,7 +77,7 @@ export class AccessController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async createAccess(
     @Body() data: CreateAccessDto
-  ): Promise<AccessModel> {
+  ): Promise<Omit<AccessModel, 'oauthRefreshTokenHash'>> {
     if (
       this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION') &&
       this.request.user.subscription?.type === SubscriptionType.Basic
@@ -123,7 +124,7 @@ export class AccessController {
     }
 
     try {
-      return await this.accessService.createAccess({
+      const access = await this.accessService.createAccess({
         type,
         alias: data.alias || undefined,
         expiresAt: new Date(data.expiresAt),
@@ -137,6 +138,8 @@ export class AccessController {
         settings: this.accessService.buildSettings(data.filters),
         user: { connect: { id: this.request.user.id } }
       });
+
+      return omit(access, ['oauthRefreshTokenHash']);
     } catch {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
@@ -175,7 +178,7 @@ export class AccessController {
   public async updateAccess(
     @Body() data: UpdateAccessDto,
     @Param('id') id: string
-  ): Promise<AccessModel> {
+  ): Promise<Omit<AccessModel, 'oauthRefreshTokenHash'>> {
     if (
       this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION') &&
       this.request.user.subscription?.type === SubscriptionType.Basic
@@ -232,7 +235,7 @@ export class AccessController {
     }
 
     try {
-      return await this.accessService.updateAccess({
+      const access = await this.accessService.updateAccess({
         data: {
           alias: data.alias || null,
           expiresAt: new Date(data.expiresAt),
@@ -243,10 +246,14 @@ export class AccessController {
             scopes: data.scopes ?? originalAccess.scopes,
             type: originalAccess.type
           }),
-          settings: this.accessService.buildSettings(data.filters)
+          settings: canApplyFiltersToAccess({ type: originalAccess.type })
+            ? this.accessService.buildSettings(data.filters)
+            : undefined
         },
         where: { id }
       });
+
+      return omit(access, ['oauthRefreshTokenHash']);
     } catch {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),

@@ -19,7 +19,10 @@ import {
   UpdateTagDto,
   UpdateUserSettingDto
 } from '@ghostfolio/common/dtos';
-import { DATE_FORMAT } from '@ghostfolio/common/helper';
+import {
+  DATE_FORMAT,
+  getLocalDateFromUtcDate
+} from '@ghostfolio/common/helper';
 import {
   AccessResponse,
   AccessTokenResponse,
@@ -386,6 +389,12 @@ export class DataService {
     );
   }
 
+  public exchangeOAuthLoginCode(code: string) {
+    return this.http.post<OAuthResponse>('/api/v1/auth/oauth/exchange-code', {
+      code
+    });
+  }
+
   public fetchAccesses() {
     return this.http.get<AccessesResponse>('/api/v1/accesses');
   }
@@ -593,7 +602,7 @@ export class DataService {
       .pipe(
         map((data) => {
           for (const item of data.marketData) {
-            item.date = parseISO(item.date);
+            item.date = getLocalDateFromUtcDate(parseISO(item.date));
           }
 
           for (const item of data.splits ?? []) {
@@ -798,13 +807,15 @@ export class DataService {
         map((response) => {
           if (response.holdings) {
             for (const holding of response.holdings) {
-              holding.assetProfile.assetClassLabel = translate(
-                holding.assetProfile.assetClass
-              );
+              holding.assetProfile.assetClassLabel = holding.assetProfile
+                .assetClass
+                ? translate(holding.assetProfile.assetClass)
+                : undefined;
 
-              holding.assetProfile.assetSubClassLabel = translate(
-                holding.assetProfile.assetSubClass
-              );
+              holding.assetProfile.assetSubClassLabel = holding.assetProfile
+                .assetSubClass
+                ? translate(holding.assetProfile.assetSubClass)
+                : undefined;
             }
           }
 

@@ -234,7 +234,11 @@ export function canMergeAssetProfile({
 
 export function canOpenHoldingDetail({
   assetProfile
-}: Pick<PortfolioPosition, 'assetProfile'>): boolean {
+}: {
+  assetProfile?: Partial<
+    Pick<PortfolioPosition['assetProfile'], 'assetSubClass'>
+  >;
+}): boolean {
   return assetProfile?.assetSubClass !== AssetSubClass.CASH;
 }
 
@@ -334,8 +338,8 @@ export function formatAssetProfileName({
   assetSubClass,
   name
 }: {
-  assetSubClass?: AssetSubClass;
-  name?: string;
+  assetSubClass?: AssetSubClass | null;
+  name?: string | null;
 }) {
   if (assetSubClass === 'CRYPTOCURRENCY') {
     // Remove DEFAULT_CURRENCY at the end of cryptocurrency names
@@ -484,13 +488,22 @@ export function getHoldingName({
   symbol
 }: Pick<
   PortfolioPosition['assetProfile'],
-  'assetSubClass' | 'assetSubClassLabel' | 'name' | 'symbol'
->) {
+  'assetSubClassLabel' | 'name' | 'symbol'
+> &
+  Partial<Pick<PortfolioPosition['assetProfile'], 'assetSubClass'>>) {
   if (isCashPosition({ assetSubClass }) && assetSubClassLabel) {
     return `${assetSubClassLabel} (${symbol})`;
   }
 
   return name ?? symbol;
+}
+
+export function getLocalDateFromUtcDate(aUtcDate: Date) {
+  return new Date(
+    aUtcDate.getUTCFullYear(),
+    aUtcDate.getUTCMonth(),
+    aUtcDate.getUTCDate()
+  );
 }
 
 export function getLocale() {

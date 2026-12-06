@@ -152,8 +152,11 @@ export class GfHistoricalMarketDataEditorComponent
 
     const marketDataItems = [...missingMarketData, ...this.marketData()];
 
-    const lastDate = marketDataItems.at(-1)?.date;
-    if (!lastDate || !isToday(lastDate)) {
+    const hasMarketDataOfToday = marketDataItems.some(({ date }) => {
+      return isToday(date);
+    });
+
+    if (!hasMarketDataOfToday) {
       marketDataItems.push({ date: new Date() });
     }
 
@@ -236,7 +239,9 @@ export class GfHistoricalMarketDataEditorComponent
         dateString: `${yearMonth}-${day}`,
         symbol: this.symbol
       },
-      height: this.deviceType() === 'mobile' ? '98vh' : '80vh',
+      height: this.deviceType() === 'mobile' ? '98dvh' : '80vh',
+      panelClass:
+        this.deviceType() === 'mobile' ? 'gf-mobile-dialog' : undefined,
       width: this.deviceType() === 'mobile' ? '100vw' : '50rem'
     });
 

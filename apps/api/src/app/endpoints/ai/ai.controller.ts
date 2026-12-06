@@ -11,6 +11,8 @@ import {
   AI_ACTIVITIES_FILE_MAXIMUM_SIZE,
   AI_ACTIVITIES_TIMEOUT,
   AI_MAX_ACTIVITIES,
+  DEFAULT_CURRENCY,
+  DEFAULT_LANGUAGE_CODE,
   THROTTLE_AI_ACTIVITIES_LIMIT,
   THROTTLE_AI_ACTIVITIES_TTL
 } from '@ghostfolio/common/config';
@@ -103,7 +105,7 @@ export class AiController {
         })
       : undefined;
 
-    if (!mediaType) {
+    if (!file || !mediaType) {
       throw new HttpException(
         {
           error: getReasonPhrase(StatusCodes.BAD_REQUEST),
@@ -199,8 +201,9 @@ export class AiController {
       filters,
       mode,
       userId,
-      languageCode: this.request.user.settings.settings.language,
-      userCurrency: userSettings.baseCurrency
+      languageCode:
+        this.request.user.settings.settings.language ?? DEFAULT_LANGUAGE_CODE,
+      userCurrency: userSettings.baseCurrency ?? DEFAULT_CURRENCY
     });
 
     return { prompt };

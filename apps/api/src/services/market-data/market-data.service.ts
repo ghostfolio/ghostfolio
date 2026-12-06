@@ -30,7 +30,7 @@ export class MarketDataService {
     dataSource,
     date = new Date(),
     symbol
-  }: DataGatheringItem): Promise<MarketData> {
+  }: DataGatheringItem): Promise<MarketData | null> {
     return await this.prismaService.marketData.findFirst({
       where: {
         dataSource,
@@ -43,7 +43,7 @@ export class MarketDataService {
   public async getLatest({
     dataSource,
     symbol
-  }: AssetProfileIdentifier): Promise<MarketData> {
+  }: AssetProfileIdentifier): Promise<MarketData | null> {
     return this.prismaService.marketData.findFirst({
       orderBy: [{ date: 'desc' }],
       where: {
@@ -224,12 +224,14 @@ export class MarketDataService {
 
   /**
    * Upsert market data by imitating missing upsertMany functionality
-   * with $transaction
+   * with $transaction. Optionally delete market data in the same transaction.
    */
   public async updateMany({
-    data
+    data,
+    whereToDelete
   }: {
     data: Prisma.MarketDataUpdateInput[];
+    whereToDelete?: Prisma.MarketDataWhereInput;
   }): Promise<MarketData[]> {
     const upsertPromises = data.map(
       ({ dataSource, date, isCarriedForward, marketPrice, symbol, state }) => {
@@ -258,6 +260,15 @@ export class MarketDataService {
       }
     );
 
-    return this.prismaService.$transaction(upsertPromises);
+    if (!whereToDelete) {
+      return this.prismaService.$transaction(upsertPromises);
+    }
+
+    const [, ...marketData] = await this.prismaService.$transaction([
+      this.prismaService.marketData.deleteMany({ where: whereToDelete }),
+      ...upsertPromises
+    ]);
+
+    return marketData;
   }
 }

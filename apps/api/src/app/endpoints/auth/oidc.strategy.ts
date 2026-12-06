@@ -56,12 +56,12 @@ export class OidcStrategy extends PassportStrategy(Strategy, 'oidc') {
         throw new Error('Missing subject identifier in OIDC response');
       }
 
-      const jwt = await this.authService.validateOAuthLogin({
+      const userId = await this.authService.validateOAuthLogin({
         thirdPartyId,
         provider: Provider.OIDC
       });
 
-      return { jwt };
+      return { userId };
     } catch (error) {
       this.logger.error(error);
       throw error;

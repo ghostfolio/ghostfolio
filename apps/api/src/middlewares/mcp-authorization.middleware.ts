@@ -1,4 +1,10 @@
+import { OAUTH_ACCESS_TOKEN_PREFIX } from '@ghostfolio/api/app/endpoints/oauth/oauth-token.service';
 import { getAccessIdOfBearerToken } from '@ghostfolio/api/helper/bearer-token.helper';
+import {
+  getMcpProtectedResourceMetadataUrl,
+  getMcpResourceUrl,
+  isMcpOAuthEnabled
+} from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { ImpersonationService } from '@ghostfolio/api/services/impersonation/impersonation.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
@@ -6,6 +12,13 @@ import { HEADER_KEY_TOKEN, MCP_REALM } from '@ghostfolio/common/config';
 import { hasRole } from '@ghostfolio/common/permissions';
 import type { ImpersonationContext } from '@ghostfolio/common/types';
 
+import {
+  bearerAuthChallengeResponse,
+  OAuthError,
+  OAuthErrorCode,
+  OAuthTokenVerifier,
+  verifyBearerToken
+} from '@modelcontextprotocol/server';
 import { RequestClient } from '@prisma/client';
 import { NextFunction, Request, Response } from 'express';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
@@ -17,9 +30,13 @@ import { getReasonPhrase, StatusCodes } from 'http-status-codes';
  * cannot come from a guard: a guard runs while the transport dispatches the
  * message and can no longer set the status of the response.
  *
- * The challenge names no resource metadata, because Ghostfolio has no
- * authorization server. A client which reads the challenge asks the user for
- * the identifier of the access instead of starting a flow which would fail.
+ * The challenge names the protected resource metadata (RFC 9728) only if the
+ * authorization with OAuth 2.1 is enabled. Otherwise, a client which reads the
+ * challenge asks the user for the identifier of the access instead of starting
+ * a flow which would fail. When OAuth 2.1 is enabled, opaque `gfoa_` bearer
+ * tokens are verified via `@modelcontextprotocol/server`'s `verifyBearerToken`
+ * and resolved to their linked MCP access, while static access UUIDs remain
+ * supported for backward compatibility.
  *
  * With the subscription, the user who granted the access has the same limits
  * as with the other clients: an inactive user and a user who exceeds the daily
@@ -31,10 +48,12 @@ import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 export function createMcpAuthorizationMiddleware({
   configurationService,
   impersonationService,
+  oauthTokenService,
   userService
 }: {
   configurationService: ConfigurationService;
   impersonationService: ImpersonationService;
+  oauthTokenService?: OAuthTokenVerifier;
   userService: UserService;
 }) {
   return async (
@@ -42,24 +61,81 @@ export function createMcpAuthorizationMiddleware({
     response: Response,
     next: NextFunction
   ) => {
-    const accessId = getAccessIdOfBearerToken(
-      request.headers[HEADER_KEY_TOKEN.toLowerCase()] as string
-    );
+    const authorizationHeader = request.headers[
+      HEADER_KEY_TOKEN.toLowerCase()
+    ] as string | undefined;
+    const bearerToken = getAccessIdOfBearerToken(authorizationHeader);
 
-    const impersonation = await impersonationService.resolve({
-      impersonationId: accessId,
-      types: ['MCP']
-    });
+    let impersonation: ImpersonationContext;
 
-    if (!impersonation.isActive) {
-      return sendUnauthorizedResponse({ accessId, response });
+    if (
+      isMcpOAuthEnabled(configurationService) &&
+      oauthTokenService &&
+      bearerToken?.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)
+    ) {
+      const resourceMetadataUrl =
+        getMcpProtectedResourceMetadataUrl(configurationService);
+
+      try {
+        const authInfo = await verifyBearerToken(`Bearer ${bearerToken}`, {
+          resourceMetadataUrl,
+          expectedResource: getMcpResourceUrl(configurationService),
+          verifier: oauthTokenService
+        });
+
+        const accessId = authInfo.extra?.accessId as string | undefined;
+
+        impersonation = await impersonationService.resolve({
+          allowOAuthAccess: true,
+          impersonationId: accessId,
+          types: ['MCP']
+        });
+
+        if (!impersonation.isActive) {
+          return sendOAuthChallengeResponse({
+            resourceMetadataUrl,
+            response,
+            error: new OAuthError(
+              OAuthErrorCode.InvalidToken,
+              'The access cannot be resolved'
+            )
+          });
+        }
+      } catch (error) {
+        if (!(error instanceof OAuthError)) {
+          return next(error);
+        }
+
+        return sendOAuthChallengeResponse({
+          error,
+          resourceMetadataUrl,
+          response
+        });
+      }
+    } else {
+      impersonation = await impersonationService.resolve({
+        impersonationId: bearerToken,
+        types: ['MCP']
+      });
+
+      if (!impersonation.isActive) {
+        return sendUnauthorizedResponse({
+          configurationService,
+          response,
+          accessId: bearerToken
+        });
+      }
     }
 
     if (configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
       const user = await userService.user({ id: impersonation.userId });
 
       if (!user) {
-        return sendUnauthorizedResponse({ accessId, response });
+        return sendUnauthorizedResponse({
+          configurationService,
+          response,
+          accessId: bearerToken
+        });
       }
 
       const isRequestLimitExceeded =
@@ -88,14 +164,45 @@ export function createMcpAuthorizationMiddleware({
   };
 }
 
+async function sendOAuthChallengeResponse({
+  error,
+  resourceMetadataUrl,
+  response
+}: {
+  error: unknown;
+  resourceMetadataUrl: string;
+  response: Response;
+}) {
+  const challengeResponse = bearerAuthChallengeResponse(error, {
+    resourceMetadataUrl
+  });
+  const wwwAuthenticate = challengeResponse.headers.get('WWW-Authenticate');
+
+  if (wwwAuthenticate) {
+    response.setHeader('WWW-Authenticate', wwwAuthenticate);
+  }
+
+  return response
+    .status(challengeResponse.status)
+    .json(await challengeResponse.json());
+}
+
 function sendUnauthorizedResponse({
   accessId,
+  configurationService,
   response
 }: {
   accessId?: string;
+  configurationService: ConfigurationService;
   response: Response;
 }) {
   const parameters = [`realm="${MCP_REALM}"`];
+
+  if (isMcpOAuthEnabled(configurationService)) {
+    parameters.push(
+      `resource_metadata="${getMcpProtectedResourceMetadataUrl(configurationService)}"`
+    );
+  }
 
   if (accessId) {
     parameters.push(

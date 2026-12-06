@@ -236,11 +236,10 @@ export class GfAllocationsPageComponent implements OnInit {
     assetClass,
     assetSubClass,
     currency
-  }: {
-    assetClass: PortfolioPosition['assetProfile']['assetClass'];
-    assetSubClass: PortfolioPosition['assetProfile']['assetSubClass'];
-    currency?: PortfolioPosition['assetProfile']['currency'];
-  }) {
+  }: Pick<
+    PortfolioPosition['assetProfile'],
+    'assetClass' | 'assetSubClass' | 'currency'
+  >) {
     if (
       assetClass === AssetClass.COMMODITY ||
       assetSubClass === AssetSubClass.CRYPTOCURRENCY
@@ -398,10 +397,10 @@ export class GfAllocationsPageComponent implements OnInit {
 
       this.holdings[assetProfileIdentifier] = {
         assetClass:
-          position.assetProfile.assetClass || (UNKNOWN_KEY as AssetClass),
+          position.assetProfile.assetClass ?? (UNKNOWN_KEY as AssetClass),
         assetClassLabel: position.assetProfile.assetClassLabel ?? UNKNOWN_KEY,
         assetSubClass:
-          position.assetProfile.assetSubClass || (UNKNOWN_KEY as AssetSubClass),
+          position.assetProfile.assetSubClass ?? (UNKNOWN_KEY as AssetSubClass),
         assetSubClassLabel:
           position.assetProfile.assetSubClassLabel ?? UNKNOWN_KEY,
         currency: this.extractCurrency(position.assetProfile),
@@ -670,7 +669,9 @@ export class GfAllocationsPageComponent implements OnInit {
           !this.user?.settings?.isRestrictedView,
         impersonationId: this.impersonationId
       },
-      height: this.deviceType() === 'mobile' ? '98vh' : '80vh',
+      height: this.deviceType() === 'mobile' ? '98dvh' : '80vh',
+      panelClass:
+        this.deviceType() === 'mobile' ? 'gf-mobile-dialog' : undefined,
       width: this.deviceType() === 'mobile' ? '100vw' : '50rem'
     });
 
