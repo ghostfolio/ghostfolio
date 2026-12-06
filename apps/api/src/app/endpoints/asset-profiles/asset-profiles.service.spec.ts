@@ -22,7 +22,8 @@ describe('AssetProfilesService', () => {
   let assetProfilesService: AssetProfilesService;
   let deleteById: jest.Mock;
   let deleteMany: jest.Mock;
-  let deleteSymbolProfile: jest.Mock;
+  let deleteManyMarketData: jest.Mock;
+  let deleteManySymbolProfiles: jest.Mock;
   let emit: jest.Mock;
   let findMany: jest.Mock;
   let finished: jest.Mock;
@@ -31,12 +32,14 @@ describe('AssetProfilesService', () => {
   let getByKey: jest.Mock;
   let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
+  let transaction: jest.Mock;
   let upsert: jest.Mock;
 
   beforeEach(() => {
     deleteById = jest.fn();
     deleteMany = jest.fn();
-    deleteSymbolProfile = jest.fn();
+    deleteManyMarketData = jest.fn();
+    deleteManySymbolProfiles = jest.fn();
     emit = jest.fn();
     findMany = jest.fn();
     finished = jest.fn().mockResolvedValue(undefined);
@@ -45,6 +48,7 @@ describe('AssetProfilesService', () => {
     getByKey = jest.fn().mockResolvedValue([]);
     getSymbolProfiles = jest.fn().mockResolvedValue([]);
     getUserIdsBySymbolProfileId = jest.fn().mockResolvedValue([]);
+    transaction = jest.fn().mockResolvedValue([]);
     upsert = jest.fn();
 
     assetProfilesService = new AssetProfilesService(
@@ -67,19 +71,19 @@ describe('AssetProfilesService', () => {
         getLatest: jest.fn().mockResolvedValue(undefined)
       } as unknown as MarketDataService,
       {
+        $transaction: transaction,
         marketData: {
-          count: jest.fn().mockResolvedValue(0)
+          count: jest.fn().mockResolvedValue(0),
+          deleteMany: deleteManyMarketData
         },
         symbolProfile: {
           findMany,
-          count: jest.fn().mockResolvedValue(0)
+          count: jest.fn().mockResolvedValue(0),
+          deleteMany: deleteManySymbolProfiles
         }
       } as unknown as PrismaService,
       { getByKey } as unknown as PropertyService,
-      {
-        getSymbolProfiles,
-        delete: deleteSymbolProfile
-      } as unknown as SymbolProfileService
+      { getSymbolProfiles } as unknown as SymbolProfileService
     );
   });
 
@@ -248,7 +252,7 @@ describe('AssetProfilesService', () => {
         ).rejects.toMatchObject({ status: StatusCodes.FORBIDDEN });
 
         expect(deleteMany).not.toHaveBeenCalled();
-        expect(deleteSymbolProfile).not.toHaveBeenCalled();
+        expect(transaction).not.toHaveBeenCalled();
       }
     );
 
@@ -266,8 +270,13 @@ describe('AssetProfilesService', () => {
         assetProfilesService.deleteProfileData(assetProfileIdentifier)
       ).resolves.toBeUndefined();
 
-      expect(deleteMany).toHaveBeenCalledWith(assetProfileIdentifier);
-      expect(deleteSymbolProfile).toHaveBeenCalledWith(assetProfileIdentifier);
+      expect(deleteManyMarketData).toHaveBeenCalledWith({
+        where: assetProfileIdentifier
+      });
+      expect(deleteManySymbolProfiles).toHaveBeenCalledWith({
+        where: assetProfileIdentifier
+      });
+      expect(transaction).toHaveBeenCalledTimes(1);
     });
   });
 
