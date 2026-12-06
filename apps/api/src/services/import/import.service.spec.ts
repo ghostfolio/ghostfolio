@@ -151,6 +151,59 @@ describe('ImportService', () => {
         })
       ).resolves.toEqual([]);
     });
+
+    it('uses the quantity held before the ex-dividend date', async () => {
+      const service = new ImportService(
+        null,
+        {
+          getActivities: jest.fn().mockResolvedValue({ activities: [] })
+        } as unknown as ActivitiesService,
+        {
+          buildFiltersFromQueryParams: jest.fn().mockReturnValue([])
+        } as unknown as ApiService,
+        null,
+        null,
+        {
+          getDividends: jest.fn().mockResolvedValue({
+            '2024-03-15': { marketPrice: 0.5 }
+          })
+        } as unknown as DataProviderService,
+        null,
+        null,
+        null,
+        {
+          getAccountsWithAggregations: jest
+            .fn()
+            .mockResolvedValue({ accounts: [] }),
+          getHolding: jest.fn().mockResolvedValue({
+            dateOfFirstActivity: '2024-03-01',
+            historicalData: [
+              { date: '2024-03-14', quantity: 10 },
+              { date: '2024-03-15', quantity: 15 },
+              { date: '2024-03-18', quantity: 15 }
+            ]
+          })
+        } as unknown as PortfolioService,
+        {
+          getSymbolProfiles: jest
+            .fn()
+            .mockResolvedValue([
+              { currency: 'USD', dataSource: DataSource.YAHOO, symbol: 'VTI' }
+            ])
+        } as unknown as SymbolProfileService,
+        null
+      );
+
+      const [dividend] = await service.getDividends({
+        dataSource: DataSource.YAHOO,
+        symbol: 'VTI',
+        userCurrency: 'USD',
+        userId: 'user-id'
+      });
+
+      expect(dividend.quantity).toBe(10);
+      expect(dividend.value).toBe(5);
+    });
   });
 
   describe('import', () => {
