@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
+- Removed the deprecated `api/v1/exchange-rate` endpoint in favor of the `api/v1/exchange-rates` endpoint
 
 ### Fixed
 
