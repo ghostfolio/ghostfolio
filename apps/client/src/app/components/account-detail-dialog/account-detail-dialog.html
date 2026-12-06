@@ -152,11 +152,9 @@
                 >Platform</gf-value
               >
             </div>
-            @if (user?.settings?.isExperimentalFeatures) {
-              <div class="col-12 mb-3">
-                <gf-tags-selector [readonly]="true" [tags]="tags" />
-              </div>
-            }
+            <div class="col-12 mb-3">
+              <gf-tags-selector [readonly]="true" [tags]="tags" />
+            </div>
           </div>
         </div>
       </mat-tab>

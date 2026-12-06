@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Moved the tags in the overview tab of the account detail dialog from experimental to general availability
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
 
