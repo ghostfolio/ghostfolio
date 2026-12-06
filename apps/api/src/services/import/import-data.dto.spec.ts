@@ -62,17 +62,6 @@ describe('ImportDataDto', () => {
 
   it.each([
     {
-      fileName: 'invalid-holding.json',
-      messages: [
-        'assetProfiles.0.holdings.0.allocationInPercentage must not be less than 0',
-        'assetProfiles.0.holdings.0.allocationInPercentage must not be greater than 1',
-        'assetProfiles.0.holdings.0.allocationInPercentage must be a number conforming to the specified constraints',
-        'assetProfiles.0.holdings.0.weight must not be less than 0',
-        'assetProfiles.0.holdings.0.weight must not be greater than 1',
-        'assetProfiles.0.holdings.0.weight must be a number conforming to the specified constraints'
-      ]
-    },
-    {
       fileName: 'invalid-data-source.json',
       messages: [
         `activities.0.dataSource must be one of the following values: ${Object.values(DataSource).join(', ')}`
@@ -87,6 +76,17 @@ describe('ImportDataDto', () => {
       messages: [
         'activities.0.date must be after 1970',
         'activities.0.date must be a valid ISO 8601 date string'
+      ]
+    },
+    {
+      fileName: 'invalid-holding.json',
+      messages: [
+        'assetProfiles.0.holdings.0.allocationInPercentage must not be less than 0',
+        'assetProfiles.0.holdings.0.allocationInPercentage must not be greater than 1',
+        'assetProfiles.0.holdings.0.allocationInPercentage must be a number conforming to the specified constraints',
+        'assetProfiles.0.holdings.0.weight must not be less than 0',
+        'assetProfiles.0.holdings.0.weight must not be greater than 1',
+        'assetProfiles.0.holdings.0.weight must be a number conforming to the specified constraints'
       ]
     },
     {

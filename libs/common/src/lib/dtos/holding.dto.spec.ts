@@ -13,24 +13,24 @@ describe('HoldingDto', () => {
     });
   };
 
-  it('Accepts the allocation as weight', () => {
+  it('accepts the allocation as weight', () => {
     expect(getInvalidProperties({ name: 'Apple', weight: 0.5 })).toEqual([]);
   });
 
-  it('Accepts the allocation as allocationInPercentage', () => {
+  it('accepts the allocation as allocationInPercentage', () => {
     expect(
       getInvalidProperties({ allocationInPercentage: 0.5, name: 'Apple' })
     ).toEqual([]);
   });
 
-  it('Rejects a holding without an allocation', () => {
+  it('refuses a holding without an allocation', () => {
     expect(getInvalidProperties({ name: 'Apple' })).toEqual([
       'allocationInPercentage',
       'weight'
     ]);
   });
 
-  it('Rejects an allocation out of range', () => {
+  it('refuses an allocation out of range', () => {
     expect(getInvalidProperties({ name: 'Apple', weight: 1.5 })).toEqual([
       'weight'
     ]);
@@ -39,7 +39,7 @@ describe('HoldingDto', () => {
     ).toEqual(['allocationInPercentage']);
   });
 
-  it('Rejects an invalid allocation next to a valid one', () => {
+  it('refuses an invalid allocation next to a valid one', () => {
     expect(
       getInvalidProperties({
         allocationInPercentage: 1.5,
@@ -49,7 +49,7 @@ describe('HoldingDto', () => {
     ).toEqual(['allocationInPercentage']);
   });
 
-  it('Rejects an unknown property', () => {
+  it('refuses an unknown property', () => {
     expect(
       getInvalidProperties({ name: 'Apple', value: 100, weight: 0.5 })
     ).toEqual(['value']);

@@ -19,6 +19,10 @@
         {
           "allocationInPercentage": 0.5,
           "name": "Apple"
+        },
+        {
+          "name": "Microsoft",
+          "weight": 0.5
         }
       ],
       "isActive": true,

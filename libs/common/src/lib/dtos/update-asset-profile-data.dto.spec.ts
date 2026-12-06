@@ -17,13 +17,13 @@ describe('UpdateAssetProfileDataDto', () => {
     });
   };
 
-  it('Accepts a holding with weight', () => {
+  it('accepts a holding with weight', () => {
     expect(
       getInvalidProperties({ holdings: [{ name: 'Apple', weight: 0.5 }] })
     ).toEqual([]);
   });
 
-  it('Accepts a holding with allocationInPercentage', () => {
+  it('accepts a holding with allocationInPercentage', () => {
     expect(
       getInvalidProperties({
         holdings: [{ allocationInPercentage: 0.5, name: 'Apple' }]
@@ -31,13 +31,20 @@ describe('UpdateAssetProfileDataDto', () => {
     ).toEqual([]);
   });
 
-  it('Rejects a holding without an allocation', () => {
+  it('refuses a holding without an allocation', () => {
     expect(getInvalidProperties({ holdings: [{ name: 'Apple' }] })).toEqual([
       'holdings'
     ]);
   });
 
-  it('Rejects a holding which is null', () => {
+  it('refuses a holding which is null', () => {
     expect(getInvalidProperties({ holdings: [null] })).toEqual(['holdings']);
+  });
+
+  it('refuses a holding which is an array', () => {
+    expect(getInvalidProperties({ holdings: [[]] })).toEqual(['holdings']);
+    expect(
+      getInvalidProperties({ holdings: [[{ name: 'Apple', weight: 0.5 }]] })
+    ).toEqual(['holdings']);
   });
 });
