@@ -2501,6 +2501,11 @@ export abstract class PortfolioCalculator {
           }
         }
 
+        if (quantity.abs().lt(Number.EPSILON)) {
+          // Reset to zero if quantity is (almost) zero to avoid rounding issues
+          quantity = new Big(0);
+        }
+
         quantities[assetProfileIdentifier] = quantity;
 
         sortedActivities.push(
@@ -2508,7 +2513,7 @@ export abstract class PortfolioCalculator {
           quantityAtStartOfDay.gte(0) &&
           quantity.gte(0)
             ? sortBy(activitiesOfAssetProfile, ({ type }) => {
-                return -getFactor(type);
+                return type === 'BUY' ? 0 : 1;
               })
             : activitiesOfAssetProfile)
         );
