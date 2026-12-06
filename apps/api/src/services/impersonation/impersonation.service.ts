@@ -36,41 +36,16 @@ export class ImpersonationService {
    * An access tagged as OAuth-managed is rejected unless `allowOAuthAccess` is
    * set, so its database UUID can never be used directly as a static token.
    */
-  public resolve(params: {
-    allowOAuthAccess?: boolean;
-    impersonationId?: string;
-    types?: AccessType[];
-    user: UserWithSettings;
-  }): Promise<ImpersonationContext>;
-  public resolve(params: {
-    allowOAuthAccess?: boolean;
-    impersonationId?: string;
-    types?: AccessType[];
-    user?: UserWithSettings;
-  }): Promise<
-    | (ImpersonationContext & { isActive: true })
-    | (Omit<ImpersonationContext, 'isActive' | 'userId'> & {
-        isActive: false;
-        userId?: string;
-      })
-  >;
+  public resolve(
+    params: ResolveParams & { user: UserWithSettings }
+  ): Promise<ImpersonationContext>;
+  public resolve(params: ResolveParams): Promise<ResolveResult>;
   public async resolve({
     allowOAuthAccess,
     impersonationId,
     types,
     user
-  }: {
-    allowOAuthAccess?: boolean;
-    impersonationId?: string;
-    types?: AccessType[];
-    user?: UserWithSettings;
-  }): Promise<
-    | (ImpersonationContext & { isActive: true })
-    | (Omit<ImpersonationContext, 'isActive' | 'userId'> & {
-        isActive: false;
-        userId?: string;
-      })
-  > {
+  }: ResolveParams): Promise<ResolveResult> {
     const { access, userId: impersonatedUserId } =
       await this.validateImpersonation({
         allowOAuthAccess,
@@ -189,3 +164,17 @@ export class ImpersonationService {
     return { userId: null };
   }
 }
+
+interface ResolveParams {
+  allowOAuthAccess?: boolean;
+  impersonationId?: string;
+  types?: AccessType[];
+  user?: UserWithSettings;
+}
+
+type ResolveResult =
+  | (ImpersonationContext & { isActive: true })
+  | (Omit<ImpersonationContext, 'isActive' | 'userId'> & {
+      isActive: false;
+      userId?: string;
+    });
