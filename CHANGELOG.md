@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
 
+### Fixed
+
+- Fixed the validation of the holdings in the asset profile endpoints
+- Fixed the allocation of the holdings in imported asset profiles
+
 ## 3.103.0 - 2026-12-05
 
 ### Added

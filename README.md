@@ -376,11 +376,11 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 }
 ```
 
-| Field       | Type               | Description                                                            |
-| ----------- | ------------------ | ---------------------------------------------------------------------- |
-| `countries` | `array` (optional) | Countries with `code` (`ISO 3166-1 alpha-2`) and `weight` (`0` to `1`) |
-| `holdings`  | `array` (optional) | Holdings with `name` and `weight` (`0` to `1`)                         |
-| `sectors`   | `array` (optional) | Sectors with `name` and `weight` (`0` to `1`)                          |
+| Field       | Type               | Description                                                                |
+| ----------- | ------------------ | -------------------------------------------------------------------------- |
+| `countries` | `array` (optional) | Countries with `code` (`ISO 3166-1 alpha-2`) and `weight` (`0` to `1`)     |
+| `holdings`  | `array` (optional) | Holdings with `name` and `weight` or `allocationInPercentage` (`0` to `1`) |
+| `sectors`   | `array` (optional) | Sectors with `name` and `weight` (`0` to `1`)                              |
 
 #### Response
 
