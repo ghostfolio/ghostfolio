@@ -41,7 +41,6 @@ import {
   Headers,
   HttpException,
   Inject,
-  Param,
   Post,
   Put,
   UseGuards,
@@ -87,33 +86,6 @@ export class UserController {
     return this.userService.deleteUser({
       id: user.id
     });
-  }
-
-  /** @deprecated */
-  @Delete(':id')
-  @HasPermission(permissions.deleteUser)
-  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async deleteUser(@Param('id') id: string): Promise<UserModel> {
-    if (id === this.request.user.id) {
-      throw new HttpException(
-        getReasonPhrase(StatusCodes.FORBIDDEN),
-        StatusCodes.FORBIDDEN
-      );
-    }
-
-    return this.userService.deleteUser({
-      id
-    });
-  }
-
-  /** @deprecated */
-  @HasPermission(permissions.accessAdminControl)
-  @Post(':id/access-token')
-  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async updateUserAccessToken(
-    @Param('id') id: string
-  ): Promise<AccessTokenResponse> {
-    return this.userService.rotateAccessToken({ userId: id });
   }
 
   @HasPermission(permissions.updateOwnAccessToken)
