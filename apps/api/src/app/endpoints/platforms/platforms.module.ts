@@ -2,11 +2,10 @@ import { PlatformModule } from '@ghostfolio/api/services/platform/platform.modul
 
 import { Module } from '@nestjs/common';
 
-import { PlatformController } from './platform.controller';
 import { PlatformsController } from './platforms.controller';
 
 @Module({
-  controllers: [PlatformController, PlatformsController],
+  controllers: [PlatformsController],
   imports: [PlatformModule]
 })
 export class PlatformsModule {}
