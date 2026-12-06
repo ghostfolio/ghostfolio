@@ -36,6 +36,24 @@ export class ImpersonationService {
    * An access tagged as OAuth-managed is rejected unless `allowOAuthAccess` is
    * set, so its database UUID can never be used directly as a static token.
    */
+  public resolve(params: {
+    allowOAuthAccess?: boolean;
+    impersonationId?: string;
+    types?: AccessType[];
+    user: UserWithSettings;
+  }): Promise<ImpersonationContext>;
+  public resolve(params: {
+    allowOAuthAccess?: boolean;
+    impersonationId?: string;
+    types?: AccessType[];
+    user?: UserWithSettings;
+  }): Promise<
+    | (ImpersonationContext & { isActive: true })
+    | (Omit<ImpersonationContext, 'isActive' | 'userId'> & {
+        isActive: false;
+        userId?: string;
+      })
+  >;
   public async resolve({
     allowOAuthAccess,
     impersonationId,
@@ -46,7 +64,13 @@ export class ImpersonationService {
     impersonationId?: string;
     types?: AccessType[];
     user?: UserWithSettings;
-  }): Promise<ImpersonationContext> {
+  }): Promise<
+    | (ImpersonationContext & { isActive: true })
+    | (Omit<ImpersonationContext, 'isActive' | 'userId'> & {
+        isActive: false;
+        userId?: string;
+      })
+  > {
     const { access, userId: impersonatedUserId } =
       await this.validateImpersonation({
         allowOAuthAccess,
@@ -56,14 +80,11 @@ export class ImpersonationService {
       });
 
     if (!impersonatedUserId) {
-      const userId = user?.id;
-
       return {
         authenticatedUserSubscription: user?.subscription,
         isActive: false,
         scopes: getScopesOfOwnAccess(),
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        userId: userId!,
+        userId: user?.id,
         userSettings: user?.settings?.settings ?? {},
         userSubscription: user?.subscription
       };
