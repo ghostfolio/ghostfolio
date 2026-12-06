@@ -1504,6 +1504,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ImpersonationGuard",
     ],
     "interceptors": [
+      "ValidateTargetAllocationsKeysInterceptor",
       "TransformDataSourceInResponseInterceptor",
     ],
   },

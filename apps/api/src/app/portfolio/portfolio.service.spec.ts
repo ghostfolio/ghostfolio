@@ -9,6 +9,7 @@ import { ActivitiesService } from '@ghostfolio/api/services/activities/activitie
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
@@ -21,9 +22,15 @@ import {
   Activity,
   AssetProfileIdentifier,
   Filter,
-  PortfolioSummary
+  PortfolioSummary,
+  UserSettings
 } from '@ghostfolio/common/interfaces';
-import { AccountWithBalance, DateRange } from '@ghostfolio/common/types';
+import {
+  AccountWithBalance,
+  DateRange,
+  RequestWithUser,
+  UserWithSettings
+} from '@ghostfolio/common/types';
 
 import { AssetClass, DataSource, Prisma } from '@prisma/client';
 import { Big } from 'big.js';
@@ -31,6 +38,7 @@ import { endOfDay } from 'date-fns';
 import { randomUUID } from 'node:crypto';
 
 import { PortfolioService } from './portfolio.service';
+import { RulesService } from './rules.service';
 
 describe('PortfolioService', () => {
   let accountBalanceService: AccountBalanceService;
@@ -42,6 +50,7 @@ describe('PortfolioService', () => {
   let exchangeRateDataService: ExchangeRateDataService;
   let portfolioCalculatorFactory: PortfolioCalculatorFactory;
   let portfolioService: PortfolioService;
+  let request: RequestWithUser;
   let symbolProfileService: SymbolProfileService;
   let userService: UserService;
 
@@ -121,6 +130,14 @@ describe('PortfolioService', () => {
       null
     );
 
+    const i18nService = new I18nService();
+    jest
+      .spyOn(i18nService, 'getTranslation')
+      .mockImplementation(({ id }) => id);
+    request = {
+      user: { ...userDummyData, settings: { settings: {} } }
+    } as RequestWithUser;
+
     portfolioService = new PortfolioService(
       accountBalanceService,
       accountService,
@@ -130,11 +147,128 @@ describe('PortfolioService', () => {
       currentRateService,
       dataProviderService,
       exchangeRateDataService,
-      null,
-      null,
-      null,
+      i18nService,
+      request,
+      new RulesService(),
       symbolProfileService,
       userService
+    );
+  });
+
+  describe('allocation drift in getReport', () => {
+    async function report({
+      hasErrors = false,
+      portfolioValue = 1000,
+      settings = {},
+      viewedSettings,
+      viewedUserId = userDummyData.id
+    }: {
+      hasErrors?: boolean;
+      portfolioValue?: number;
+      settings?: UserSettings;
+      viewedSettings?: UserSettings;
+      viewedUserId?: string;
+    } = {}) {
+      request.user.settings.settings =
+        settings as typeof request.user.settings.settings;
+      jest.spyOn(userService, 'user').mockResolvedValue({
+        id: viewedUserId,
+        settings: viewedSettings && { settings: viewedSettings }
+      } as UserWithSettings);
+      jest.spyOn(portfolioService, 'getDetails').mockResolvedValue({
+        accounts: {},
+        hasErrors,
+        holdings: [
+          {
+            allocationInPercentage: 0.7,
+            assetProfile: {
+              currency: 'USD',
+              dataSource: DataSource.YAHOO,
+              symbol: 'VTI'
+            },
+            investment: 700,
+            marketPrice: 100,
+            quantity: 7
+          },
+          {
+            allocationInPercentage: 0.3,
+            assetProfile: {
+              currency: 'USD',
+              dataSource: DataSource.MANUAL,
+              symbol: 'VTI'
+            },
+            investment: 300,
+            marketPrice: 100,
+            quantity: 3
+          }
+        ],
+        markets: {
+          developedMarkets: { valueInBaseCurrency: 0 },
+          emergingMarkets: { valueInBaseCurrency: 0 }
+        },
+        marketsAdvanced: {
+          asiaPacific: { valueInBaseCurrency: 0 },
+          emergingMarkets: { valueInBaseCurrency: 0 },
+          europe: { valueInBaseCurrency: 0 },
+          japan: { valueInBaseCurrency: 0 },
+          northAmerica: { valueInBaseCurrency: 0 }
+        },
+        summary: {
+          activityCount: 0,
+          cash: 0,
+          emergencyFund: { cash: 0 },
+          fees: 0,
+          filteredValueInBaseCurrency: portfolioValue,
+          totalBuy: 1000,
+          totalSell: 0
+        }
+      } as Awaited<ReturnType<PortfolioService['getDetails']>>);
+
+      return (await portfolioService.getReport({ userId: viewedUserId })).xRay;
+    }
+
+    const targetAllocations = { 'YAHOO-VTI': 0.6, 'MANUAL-VTI': 0.4 };
+
+    it('adds a failed drift result and counts it as an active rule by default', async () => {
+      const baseline = await report();
+      const result = await report({ settings: { targetAllocations } });
+
+      expect(
+        result.categories.find(({ key }) => key === 'allocationDrift')?.rules
+      ).toMatchObject([{ key: 'AllocationDriftRule', value: false }]);
+      expect(result.statistics).toEqual({
+        ...baseline.statistics,
+        rulesActiveCount: baseline.statistics.rulesActiveCount + 1
+      });
+    });
+
+    it('honors the saved threshold and distinguishes the same symbol across providers', async () => {
+      const result = await report({
+        settings: {
+          targetAllocations,
+          xRayRules: {
+            AllocationDriftRule: { isActive: true, thresholdMax: 0.1 }
+          }
+        }
+      });
+
+      expect(
+        result.categories.find(({ key }) => key === 'allocationDrift')?.rules
+      ).toMatchObject([{ key: 'AllocationDriftRule', value: true }]);
+    });
+
+    it.each([
+      { settings: { targetAllocations: {} } },
+      { settings: { targetAllocations: { 'YAHOO-BND': 0.4 } } },
+      { settings: { targetAllocations }, hasErrors: true },
+      { settings: { targetAllocations }, portfolioValue: 0 },
+      { settings: { targetAllocations }, viewedUserId: 'another-user' }
+    ])(
+      'keeps the report unchanged without comparable targets (%j)',
+      async (options) => {
+        const baseline = await report();
+        expect(await report(options)).toEqual(baseline);
+      }
     );
   });
 

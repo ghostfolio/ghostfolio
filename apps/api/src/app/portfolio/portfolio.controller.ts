@@ -620,6 +620,10 @@ export class PortfolioController {
       (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION') &&
         this.request.user.subscription?.type === SubscriptionType.Basic)
     ) {
+      report.xRay.categories = report.xRay.categories.filter(
+        ({ key }) => key !== 'allocationDrift'
+      );
+
       for (const category of report.xRay.categories) {
         category.rules = null;
       }

@@ -1,6 +1,7 @@
 import { getFactor } from '@ghostfolio/api/helper/portfolio.helper';
 import { AccountClusterRiskCurrentInvestment } from '@ghostfolio/api/models/rules/account-cluster-risk/current-investment';
 import { AccountClusterRiskSingleAccount } from '@ghostfolio/api/models/rules/account-cluster-risk/single-account';
+import { AllocationDriftRule } from '@ghostfolio/api/models/rules/allocation-drift/allocation-drift';
 import { AssetClassClusterRiskEquity } from '@ghostfolio/api/models/rules/asset-class-cluster-risk/equity';
 import { AssetClassClusterRiskFixedIncome } from '@ghostfolio/api/models/rules/asset-class-cluster-risk/fixed-income';
 import { CurrencyClusterRiskBaseCurrencyCurrentInvestment } from '@ghostfolio/api/models/rules/currency-cluster-risk/base-currency-current-investment';
@@ -1336,7 +1337,7 @@ export class PortfolioService {
 
     const languageCode = userSettings.language ?? DEFAULT_LANGUAGE_CODE;
 
-    const { accounts, holdings, markets, marketsAdvanced, summary } =
+    const { accounts, hasErrors, holdings, markets, marketsAdvanced, summary } =
       await this.getDetails({
         user,
         userId,
@@ -1614,6 +1615,62 @@ export class PortfolioService {
         )
       }
     ];
+
+    const targetAllocations =
+      userId === this.request.user.id
+        ? userSettings.targetAllocations
+        : (user?.settings?.settings as UserSettings)?.targetAllocations;
+
+    // A partial valuation can distort the denominator even for holdings with a price.
+    if (
+      targetAllocations &&
+      !hasErrors &&
+      Number.isFinite(summary.filteredValueInBaseCurrency) &&
+      summary.filteredValueInBaseCurrency > 0
+    ) {
+      const allocations = holdings.flatMap(
+        ({ allocationInPercentage, assetProfile, quantity }) => {
+          const key = getAssetProfileIdentifier(assetProfile);
+
+          if (quantity === 0 || !Object.hasOwn(targetAllocations, key)) {
+            return [];
+          }
+
+          const targetWeight = targetAllocations[key];
+
+          if (
+            !Number.isFinite(allocationInPercentage) ||
+            !Number.isFinite(targetWeight) ||
+            targetWeight < 0 ||
+            targetWeight > 1
+          ) {
+            return [];
+          }
+
+          return [{ actualWeight: allocationInPercentage, targetWeight }];
+        }
+      );
+
+      if (allocations.length > 0) {
+        const rules = await this.rulesService.evaluate(
+          [
+            new AllocationDriftRule({
+              allocations,
+              languageCode,
+              exchangeRateDataService: this.exchangeRateDataService,
+              i18nService: this.i18nService
+            })
+          ],
+          userSettings
+        );
+
+        categories.push({
+          key: 'allocationDrift',
+          name: rules[0].name,
+          rules
+        });
+      }
+    }
 
     return {
       xRay: {

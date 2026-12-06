@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added a static portfolio analysis rule: _Allocation Drift_
+- Added a target allocations editor to the user settings of the user account page
+
 ### Changed
 
 - Hardened the authentication with _Google_
