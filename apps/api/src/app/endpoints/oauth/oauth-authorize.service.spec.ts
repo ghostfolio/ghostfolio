@@ -148,6 +148,20 @@ describe('OAuthAuthorizeService', () => {
       ).rejects.toThrow(new BadRequestException('Invalid redirect_uri'));
     });
 
+    it('returns redirect error for invalid_request when response_type is missing', async () => {
+      const result = await service.preview({
+        ...validPreviewDto,
+        response_type: undefined
+      });
+
+      expect('redirectUrl' in result).toBe(true);
+      const url = new URL((result as { redirectUrl: string }).redirectUrl);
+
+      expect(url.searchParams.get('error')).toBe('invalid_request');
+      expect(url.searchParams.get('iss')).toBe(rootUrl);
+      expect(url.searchParams.get('state')).toBe('opaque-state-123');
+    });
+
     it('returns redirect error for unsupported_response_type after verifying client and redirect_uri', async () => {
       const result = await service.preview({
         ...validPreviewDto,

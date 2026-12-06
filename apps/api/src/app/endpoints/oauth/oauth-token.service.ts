@@ -155,8 +155,12 @@ export class OAuthTokenService implements OAuthTokenVerifier {
     try {
       client = await this.oauthClientService.getClient(dto.client_id);
     } catch (error) {
+      if (!(error instanceof OAuthError)) {
+        throw error;
+      }
+
       this.logger.warn(
-        `Failed to load MCP OAuth client metadata during token exchange: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to load MCP OAuth client metadata during token exchange: ${error.message}`
       );
 
       throw new OAuthError(

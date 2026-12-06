@@ -202,7 +202,7 @@ describe('OAuthTokenService', () => {
       );
     });
 
-    it('maps client metadata fetch errors to invalid_client with a generic message', async () => {
+    it('maps client metadata OAuthError to invalid_client with a generic message', async () => {
       oauthClientService.getClient.mockRejectedValueOnce(
         new OAuthError(
           OAuthErrorCode.InvalidClientMetadata,
@@ -216,6 +216,15 @@ describe('OAuthTokenService', () => {
         code: OAuthErrorCode.InvalidClient,
         message: 'Unable to verify client metadata'
       });
+    });
+
+    it('rethrows non-OAuthError failures from client metadata lookup', async () => {
+      const redisError = new Error('Redis connection lost');
+      oauthClientService.getClient.mockRejectedValueOnce(redisError);
+
+      await expect(
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toBe(redisError);
     });
 
     it('sanitizes client_name before storing it as Access.alias', async () => {

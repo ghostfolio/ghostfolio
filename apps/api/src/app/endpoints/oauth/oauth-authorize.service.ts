@@ -186,6 +186,16 @@ export class OAuthAuthorizeService {
       };
     }
 
+    if (!dto.response_type) {
+      return {
+        errorRedirectUrl: this.buildRedirectUrl(dto.redirect_uri, {
+          error: 'invalid_request',
+          error_description: 'Missing required parameter: response_type',
+          state: dto.state
+        })
+      };
+    }
+
     if (dto.response_type !== 'code') {
       return {
         errorRedirectUrl: this.buildRedirectUrl(dto.redirect_uri, {
