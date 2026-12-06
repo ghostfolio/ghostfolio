@@ -82,7 +82,7 @@ describe('PortfolioCalculator', () => {
   });
 
   describe('get current positions', () => {
-    it.only('with BALN.SW sell and buy on the same day', async () => {
+    it.only('with BALN.SW sell before buy on the same day', async () => {
       jest.useFakeTimers().setSystemTime(parseDate('2021-12-18').getTime());
 
       const activities: Activity[] = [
