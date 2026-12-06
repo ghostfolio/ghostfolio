@@ -18,12 +18,7 @@ import { OAuthTokenService } from './oauth-token.service';
     OAuthMetadataController,
     OAuthTokenController
   ],
-  exports: [
-    OAuthAuthorizeService,
-    OAuthClientService,
-    OAuthStorageService,
-    OAuthTokenService
-  ],
+  exports: [OAuthClientService, OAuthStorageService, OAuthTokenService],
   imports: [AccessModule, ConfigurationModule, RedisCacheModule],
   providers: [
     OAuthAuthorizeService,

@@ -1,5 +1,7 @@
 import {
-  getMcpResourceUrl,
+  getMcpOAuthBaseUrl,
+  getNormalizedMcpResourceUrl,
+  LOOPBACK_HOSTNAMES,
   normalizeResourceUrl,
   sanitizeClientName
 } from '@ghostfolio/api/helper/mcp-oauth.helper';
@@ -20,7 +22,6 @@ import { OAuthClientService } from './oauth-client.service';
 import { OAuthStorageService } from './oauth-storage.service';
 
 const AUTHORIZATION_CODE_ENTROPY_BYTES = 32;
-const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', '[::1]', 'localhost']);
 const PKCE_CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 type ValidationResult =
@@ -140,6 +141,8 @@ export class OAuthAuthorizeService {
       }
     }
 
+    url.searchParams.set('iss', getMcpOAuthBaseUrl(this.configurationService));
+
     return url.toString();
   }
 
@@ -208,9 +211,9 @@ export class OAuthAuthorizeService {
       };
     }
 
-    const expectedResource = getMcpResourceUrl(this.configurationService)
-      .toString()
-      .replace(/\/$/, '');
+    const expectedResource = getNormalizedMcpResourceUrl(
+      this.configurationService
+    );
 
     if (dto.resource) {
       const normalizedResource = normalizeResourceUrl(dto.resource);

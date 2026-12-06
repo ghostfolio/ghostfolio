@@ -1,4 +1,6 @@
+import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { scopes } from '@ghostfolio/common/scopes';
 
 import { OAuthError, OAuthErrorCode } from '@modelcontextprotocol/server';
@@ -10,6 +12,7 @@ import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interfac
 import { OAuthAuthorizeService } from './oauth-authorize.service';
 import { OAuthClientService } from './oauth-client.service';
 import { OAuthStorageService } from './oauth-storage.service';
+import { OAuthTokenService } from './oauth-token.service';
 
 describe('OAuthAuthorizeService', () => {
   const clientId = 'https://client.example.com/client.json';
@@ -100,7 +103,7 @@ describe('OAuthAuthorizeService', () => {
       const result = await service.preview(validPreviewDto);
 
       expect('clientName' in result && result.clientName).toBe(
-        `EvilClient${'x'.repeat(90)}`
+        `Evil Client ${'x'.repeat(88)}`
       );
     });
 
@@ -157,6 +160,7 @@ describe('OAuthAuthorizeService', () => {
 
       expect(url.searchParams.get('existing')).toBe('1');
       expect(url.searchParams.get('error')).toBe('unsupported_response_type');
+      expect(url.searchParams.get('iss')).toBe(rootUrl);
       expect(url.searchParams.get('state')).toBe('opaque-state-123');
     });
 
@@ -237,7 +241,69 @@ describe('OAuthAuthorizeService', () => {
       expect(url.origin).toBe('http://127.0.0.1:6274');
       expect(url.pathname).toBe('/callback');
       expect(url.searchParams.get('code')).toBe(storedCode);
+      expect(url.searchParams.get('iss')).toBe(rootUrl);
       expect(url.searchParams.get('state')).toBe('opaque-state-123');
+    });
+
+    it('issues a code which the token endpoint exchanges for an access', async () => {
+      const store = new Map<string, string>();
+      const redisCacheService = {
+        get: jest.fn(async (key: string) => store.get(key)),
+        removeIfExists: jest.fn(async (key: string) => store.delete(key)),
+        set: jest.fn(async (key: string, value: string) => {
+          store.set(key, value);
+        })
+      };
+      const storageService = new OAuthStorageService(
+        redisCacheService as unknown as RedisCacheService
+      );
+      const accessService = {
+        createAccess: jest.fn().mockResolvedValue({
+          expiresAt: new Date(futureDate),
+          id: 'access-123'
+        }),
+        isExpired: jest.fn().mockReturnValue(false)
+      };
+
+      const authorizeService = new OAuthAuthorizeService(
+        configurationService,
+        oauthClientService as unknown as OAuthClientService,
+        storageService
+      );
+      const tokenService = new OAuthTokenService(
+        accessService as unknown as AccessService,
+        configurationService,
+        oauthClientService as unknown as OAuthClientService,
+        storageService
+      );
+
+      const { redirectUrl } = await authorizeService.consent(
+        validApproveDto,
+        userId
+      );
+      const url = new URL(redirectUrl);
+
+      expect(url.searchParams.get('iss')).toBe(rootUrl);
+
+      const tokenResponse = await tokenService.exchangeAuthorizationCode({
+        client_id: clientId,
+        code: url.searchParams.get('code'),
+        // Code verifier of RFC 7636 (Appendix B) for codeChallenge above
+        code_verifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+        grant_type: 'authorization_code',
+        redirect_uri: redirectUri,
+        resource: `${rootUrl}/mcp`
+      });
+
+      expect(tokenResponse.access_token).toMatch(/^gfoa_/);
+      expect(tokenResponse.refresh_token).toMatch(/^gfor_/);
+      expect(accessService.createAccess).toHaveBeenCalledWith(
+        expect.objectContaining({
+          alias: 'MCP Inspector',
+          expiresAt: new Date(futureDate),
+          scopes: [scopes.accountRead, scopes.portfolioRead]
+        })
+      );
     });
 
     it('returns access_denied redirectUrl without storing a code when denied', async () => {
@@ -254,6 +320,7 @@ describe('OAuthAuthorizeService', () => {
       const url = new URL(result.redirectUrl);
 
       expect(url.searchParams.get('error')).toBe('access_denied');
+      expect(url.searchParams.get('iss')).toBe(rootUrl);
       expect(url.searchParams.get('state')).toBe('opaque-state-123');
     });
 

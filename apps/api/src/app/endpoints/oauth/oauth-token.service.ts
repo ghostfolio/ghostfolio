@@ -1,5 +1,5 @@
 import {
-  getMcpResourceUrl,
+  getNormalizedMcpResourceUrl,
   hashToken,
   normalizeResourceUrl,
   sanitizeClientName
@@ -73,7 +73,9 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       );
     }
 
-    const expectedResource = this.getNormalizedExpectedResource();
+    const expectedResource = getNormalizedMcpResourceUrl(
+      this.configurationService
+    );
 
     if (dto.resource) {
       this.assertMatchingResource(dto.resource, expectedResource);
@@ -260,7 +262,9 @@ export class OAuthTokenService implements OAuthTokenVerifier {
       );
     }
 
-    const expectedResource = this.getNormalizedExpectedResource();
+    const expectedResource = getNormalizedMcpResourceUrl(
+      this.configurationService
+    );
 
     if (dto.resource) {
       this.assertMatchingResource(dto.resource, expectedResource);
@@ -413,12 +417,6 @@ export class OAuthTokenService implements OAuthTokenVerifier {
 
   private generateOpaqueToken(prefix: string): string {
     return `${prefix}${randomBytes(TOKEN_ENTROPY_BYTES).toString('base64url')}`;
-  }
-
-  private getNormalizedExpectedResource(): string {
-    return getMcpResourceUrl(this.configurationService)
-      .toString()
-      .replace(/\/$/, '');
   }
 
   private async issueAccessToken({

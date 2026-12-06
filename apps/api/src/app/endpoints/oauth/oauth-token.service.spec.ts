@@ -235,7 +235,7 @@ describe('OAuthTokenService', () => {
 
       expect(accessService.createAccess).toHaveBeenCalledWith(
         expect.objectContaining({
-          alias: `DemoClient${'z'.repeat(90)}`
+          alias: `Demo Client ${'z'.repeat(88)}`
         })
       );
     });

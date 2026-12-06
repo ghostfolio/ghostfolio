@@ -7,6 +7,7 @@ import {
   getMcpOAuthBaseUrl,
   getMcpProtectedResourceMetadataUrl,
   getMcpResourceUrl,
+  getNormalizedMcpResourceUrl,
   hashToken,
   isMcpOAuthEnabled,
   isValidMcpOAuthIssuerUrl,
@@ -38,6 +39,7 @@ describe('mcp-oauth.helper', () => {
 
       expect(getMcpAuthorizationServerMetadata(configurationService)).toEqual({
         authorization_endpoint: 'http://localhost:3333/oauth/authorize',
+        authorization_response_iss_parameter_supported: true,
         client_id_metadata_document_supported: true,
         code_challenge_methods_supported: ['S256'],
         grant_types_supported: ['authorization_code', 'refresh_token'],
@@ -75,6 +77,16 @@ describe('mcp-oauth.helper', () => {
 
       expect(getMcpResourceUrl(configurationService)).toEqual(
         new URL('http://localhost:3333/mcp')
+      );
+    });
+  });
+
+  describe('getNormalizedMcpResourceUrl', () => {
+    it('returns the resource URL without a trailing slash', () => {
+      mockConfig.ROOT_URL = 'http://localhost:3333/';
+
+      expect(getNormalizedMcpResourceUrl(configurationService)).toBe(
+        'http://localhost:3333/mcp'
       );
     });
   });
@@ -158,10 +170,16 @@ describe('mcp-oauth.helper', () => {
   });
 
   describe('sanitizeClientName', () => {
-    it('strips control characters, trims, and caps at 100 characters', () => {
+    it('strips control and format characters, normalizes whitespace, and caps at 100 code points', () => {
       expect(
         sanitizeClientName(`  \u0000MCP\n\tClient\u007f ${'a'.repeat(120)}`)
-      ).toBe(`MCPClient ${'a'.repeat(90)}`);
+      ).toBe(`MCP Client ${'a'.repeat(89)}`);
+      expect(sanitizeClientName('Claude \u202Eedoc\u202C')).toBe('Claude edoc');
+      expect(sanitizeClientName('Cl\u200Baude')).toBe('Claude');
+      expect(sanitizeClientName('A\u0085B\u009bC')).toBe('A B C');
+      expect(sanitizeClientName(`${'a'.repeat(99)}😀`)).toBe(
+        `${'a'.repeat(99)}😀`
+      );
     });
 
     it('falls back to MCP Client when empty after sanitization', () => {
