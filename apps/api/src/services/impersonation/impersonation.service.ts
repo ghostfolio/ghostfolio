@@ -56,11 +56,14 @@ export class ImpersonationService {
       });
 
     if (!impersonatedUserId) {
+      const userId = user?.id;
+
       return {
         authenticatedUserSubscription: user?.subscription,
         isActive: false,
         scopes: getScopesOfOwnAccess(),
-        userId: user?.id ?? '',
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        userId: userId!,
         userSettings: user?.settings?.settings ?? {},
         userSubscription: user?.subscription
       };
