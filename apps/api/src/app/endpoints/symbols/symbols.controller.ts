@@ -30,11 +30,7 @@ import { isEmpty } from 'lodash-es';
 
 import { GetLookupDto } from './get-lookup.dto';
 
-@Controller([
-  'symbols',
-  /** @deprecated */
-  'symbol'
-])
+@Controller('symbols')
 export class SymbolsController {
   public constructor(
     @Inject(REQUEST) private readonly request: RequestWithUser,
