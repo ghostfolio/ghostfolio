@@ -779,9 +779,15 @@ export class ActivitiesService {
           )
         ]);
 
+        if (!assetProfile) {
+          throw new Error(
+            `Asset profile not found for ${order.SymbolProfile.dataSource}:${order.SymbolProfile.symbol}`
+          );
+        }
+
         return {
           ...omit(order, ['SymbolProfile']),
-          assetProfile: assetProfile as EnhancedAssetProfile,
+          assetProfile,
           feeInAssetProfileCurrency,
           feeInBaseCurrency,
           unitPriceInAssetProfileCurrency,

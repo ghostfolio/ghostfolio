@@ -497,10 +497,12 @@ export class UserService {
 
         // Reset offer (createStripeCheckoutSession() in SubscriptionService
         // validates the checkout against this offer)
-        user.subscription.offer.coupon = undefined;
-        user.subscription.offer.couponId = undefined;
-        user.subscription.offer.durationExtension = undefined;
-        user.subscription.offer.label = undefined;
+        if (user.subscription.offer) {
+          user.subscription.offer.coupon = undefined;
+          user.subscription.offer.couponId = undefined;
+          user.subscription.offer.durationExtension = undefined;
+          user.subscription.offer.label = undefined;
+        }
       }
 
       if (
