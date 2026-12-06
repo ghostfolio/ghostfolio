@@ -1,3 +1,4 @@
+import { GfBrokerImportDialogComponent } from '@ghostfolio/client/components/broker-import-dialog/broker-import-dialog.component';
 import { IcsService } from '@ghostfolio/client/services/ics/ics.service';
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
@@ -214,6 +215,26 @@ export class GfActivitiesPageComponent implements OnInit {
           }-${format(parseISO(data.meta.date), 'yyyyMMddHHmmss')}.ics`,
           format: 'string'
         });
+      });
+  }
+
+  protected onImportBroker(format: string) {
+    if (
+      !this.hasPermissionToImportActivities ||
+      this.user.settings.isRestrictedView ||
+      format !== 'DIRECTA'
+    )
+      return;
+    this.dialog
+      .open(GfBrokerImportDialogComponent, {
+        width: this.deviceType === 'mobile' ? '100vw' : '75rem',
+        maxWidth: '98vw',
+        height: '95dvh'
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((imported) => {
+        if (imported) this.fetchActivities();
       });
   }
 
