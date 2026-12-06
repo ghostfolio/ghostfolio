@@ -18,6 +18,9 @@ import type {
 import { Injectable } from '@nestjs/common';
 import { Access, AccessType } from '@prisma/client';
 
+import type { ResolveParams } from './interfaces/resolve-params.interface';
+import type { ResolveResult } from './types/resolve-result.type';
+
 @Injectable()
 export class ImpersonationService {
   public constructor(
@@ -164,17 +167,3 @@ export class ImpersonationService {
     return { userId: null };
   }
 }
-
-interface ResolveParams {
-  allowOAuthAccess?: boolean;
-  impersonationId?: string;
-  types?: AccessType[];
-  user?: UserWithSettings;
-}
-
-type ResolveResult =
-  | (ImpersonationContext & { isActive: true })
-  | (Omit<ImpersonationContext, 'isActive' | 'userId'> & {
-      isActive: false;
-      userId?: string;
-    });
