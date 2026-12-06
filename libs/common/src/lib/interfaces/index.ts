@@ -30,6 +30,13 @@ import type {
 } from './line-chart-item.interface';
 import type { LookupItem } from './lookup-item.interface';
 import type { MarketData } from './market-data.interface';
+import type {
+  OAuthAuthorizeConsentRequest,
+  OAuthAuthorizeConsentResponse,
+  OAuthAuthorizePreviewDetails,
+  OAuthAuthorizePreviewRequest,
+  OAuthAuthorizePreviewResponse
+} from './oauth-authorize.interface';
 import type { PortfolioChart } from './portfolio-chart.interface';
 import type { PortfolioDetails } from './portfolio-details.interface';
 import type { PortfolioPerformance } from './portfolio-performance.interface';
@@ -182,6 +189,11 @@ export {
   MarketData,
   MarketDataOfMarketsResponse,
   NullableLineChartItem,
+  OAuthAuthorizeConsentRequest,
+  OAuthAuthorizeConsentResponse,
+  OAuthAuthorizePreviewDetails,
+  OAuthAuthorizePreviewRequest,
+  OAuthAuthorizePreviewResponse,
   OAuthResponse,
   PlatformResponse,
   PlatformsResponse,
