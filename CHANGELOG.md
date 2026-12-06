@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the validation of the holdings in the asset profile endpoints
 - Fixed the allocation of the holdings in imported asset profiles
 - Fixed the exposed `X-Powered-By` header in the responses of _Bull Board_
+- Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
 
 ## 3.103.0 - 2026-12-05
 

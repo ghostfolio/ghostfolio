@@ -192,6 +192,8 @@ export abstract class PortfolioCalculator {
         return a.date?.localeCompare(b.date);
       });
 
+    this.activities = this.sortActivitiesOfSameDay(this.activities);
+
     this.activitiesByAssetProfileIdentifier = groupBy(
       this.activities,
       ({ assetProfile }) => {
@@ -2456,5 +2458,68 @@ export abstract class PortfolioCalculator {
 
       await this.initialize(attempt + 1);
     }
+  }
+
+  /**
+   * The time of the activities on the same day is unknown. If the quantity of
+   * a holding is not negative at the start and at the end of a day, but the
+   * activities of this day in their given order take it below zero, process
+   * the buy activities of this day first.
+   */
+  private sortActivitiesOfSameDay(
+    activities: PortfolioCalculatorActivity[]
+  ): PortfolioCalculatorActivity[] {
+    const quantities: { [assetProfileIdentifier: string]: Big } = {};
+    const sortedActivities: PortfolioCalculatorActivity[] = [];
+
+    for (const activitiesOfDate of Object.values(
+      groupBy(activities, ({ date }) => {
+        return date;
+      })
+    )) {
+      for (const [
+        assetProfileIdentifier,
+        activitiesOfAssetProfile
+      ] of Object.entries(
+        groupBy(activitiesOfDate, ({ assetProfile }) => {
+          return getAssetProfileIdentifier(assetProfile);
+        })
+      )) {
+        const quantityAtStartOfDay =
+          quantities[assetProfileIdentifier] ?? new Big(0);
+
+        let hasNegativeQuantity = false;
+        let quantity = quantityAtStartOfDay;
+
+        for (const activity of activitiesOfAssetProfile) {
+          quantity = quantity.plus(
+            activity.quantity.mul(getFactor(activity.type))
+          );
+
+          if (quantity.lt(0)) {
+            hasNegativeQuantity = true;
+          }
+        }
+
+        if (quantity.abs().lt(Number.EPSILON)) {
+          // Reset to zero if quantity is (almost) zero to avoid rounding issues
+          quantity = new Big(0);
+        }
+
+        quantities[assetProfileIdentifier] = quantity;
+
+        sortedActivities.push(
+          ...(hasNegativeQuantity &&
+          quantityAtStartOfDay.gte(0) &&
+          quantity.gte(0)
+            ? sortBy(activitiesOfAssetProfile, ({ type }) => {
+                return type === 'BUY' ? 0 : 1;
+              })
+            : activitiesOfAssetProfile)
+        );
+      }
+    }
+
+    return sortedActivities;
   }
 }
