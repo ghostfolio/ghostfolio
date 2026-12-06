@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { moduleMetadata } from '@storybook/angular';
-import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular-vite';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 
 import { GfLineChartComponent } from './line-chart.component';

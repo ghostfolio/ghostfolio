@@ -26,12 +26,18 @@
       }
     },
     "storybook": {
-      "executor": "@storybook/angular:start-storybook",
+      "executor": "@storybook/angular-vite:start-storybook",
       "options": {
         "browserTarget": "ui:build-storybook",
         "compodoc": false,
         "configDir": "libs/ui/.storybook",
-        "port": 4400
+        "port": 4400,
+        "styles": [
+          "../../apps/client/src/assets/fonts/inter.css",
+          "../../apps/client/src/styles/theme.scss",
+          "../../apps/client/src/styles.scss"
+        ],
+        "zoneless": false
       },
       "configurations": {
         "ci": {
@@ -40,7 +46,7 @@
       }
     },
     "build-storybook": {
-      "executor": "@storybook/angular:build-storybook",
+      "executor": "@storybook/angular-vite:build-storybook",
       "outputs": ["{options.outputDir}"],
       "options": {
         "browserTarget": "ui:build-storybook",
@@ -48,10 +54,11 @@
         "configDir": "libs/ui/.storybook",
         "outputDir": "dist/apps/client/development/storybook",
         "styles": [
-          "apps/client/src/assets/fonts/inter.css",
-          "apps/client/src/styles/theme.scss",
-          "apps/client/src/styles.scss"
-        ]
+          "../../apps/client/src/assets/fonts/inter.css",
+          "../../apps/client/src/styles/theme.scss",
+          "../../apps/client/src/styles.scss"
+        ],
+        "zoneless": false
       },
       "configurations": {
         "ci": {
