@@ -151,7 +151,9 @@ export class BenchmarksService {
 
     const exchangeRates =
       await this.exchangeRateDataService.getExchangeRatesByCurrency({
-        currencies: [currentSymbolItem.currency],
+        currencies: currentSymbolItem.currency
+          ? [currentSymbolItem.currency]
+          : [],
         startDate: min([baselineDate, startDate]),
         targetCurrency: userCurrency
       });

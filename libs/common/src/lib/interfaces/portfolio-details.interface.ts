@@ -8,8 +8,8 @@ export interface PortfolioDetails {
   accounts: {
     [id: string]: {
       balance: number;
-      currency: string;
-      name: string;
+      currency?: string | null;
+      name?: string | null;
       /** Only set if the activities are filtered by a single holding */
       quantity?: number;
       valueInBaseCurrency: number;
@@ -35,8 +35,8 @@ export interface PortfolioDetails {
   platforms: {
     [id: string]: {
       balance: number;
-      currency: string;
-      name: string;
+      currency?: string | null;
+      name?: string | null;
       valueInBaseCurrency: number;
       valueInPercentage?: number;
     };

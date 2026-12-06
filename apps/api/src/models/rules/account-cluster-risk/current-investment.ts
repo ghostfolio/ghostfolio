@@ -32,7 +32,7 @@ export class AccountClusterRiskCurrentInvestment extends Rule<Settings> {
 
   public evaluate(ruleSettings: Settings) {
     const accounts: {
-      [symbol: string]: Pick<Account, 'name'> & {
+      [symbol: string]: Partial<Pick<Account, 'name'>> & {
         investment: number;
       };
     } = {};

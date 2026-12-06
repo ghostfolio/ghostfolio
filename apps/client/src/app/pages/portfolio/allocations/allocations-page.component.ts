@@ -77,7 +77,7 @@ import { AllocationsPageParams } from './interfaces/interfaces';
 })
 export class GfAllocationsPageComponent implements OnInit {
   protected accounts: {
-    [id: string]: Pick<Account, 'name'> & {
+    [id: string]: Partial<Pick<Account, 'name'>> & {
       id: string;
       value: number;
     };
@@ -113,7 +113,7 @@ export class GfAllocationsPageComponent implements OnInit {
     };
   };
   protected platforms: {
-    [id: string]: Pick<Platform, 'name'> & {
+    [id: string]: Partial<Pick<Platform, 'name'>> & {
       id: string;
       value: number;
     };
