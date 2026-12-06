@@ -12,6 +12,7 @@ import {
 } from '@ghostfolio/common/interfaces';
 import { getScopesOfAccess } from '@ghostfolio/common/scopes';
 
+import { OAuthError } from '@modelcontextprotocol/server';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 
@@ -20,18 +21,10 @@ import { OAuthAuthorizePreviewDto } from './dto/oauth-authorize-preview.dto';
 import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interface';
 import { OAuthClientService } from './oauth-client.service';
 import { OAuthStorageService } from './oauth-storage.service';
+import { OAuthAuthorizationRequestValidationResult } from './types/oauth-authorization-request-validation-result.type';
 
 const AUTHORIZATION_CODE_ENTROPY_BYTES = 32;
 const PKCE_CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
-
-type ValidationResult =
-  | { errorRedirectUrl: string }
-  | {
-      client: OAuthClientMetadata;
-      codeChallenge: string;
-      expectedResource: string;
-      redirectUri: string;
-    };
 
 @Injectable()
 export class OAuthAuthorizeService {
@@ -153,14 +146,18 @@ export class OAuthAuthorizeService {
    */
   private async validateAuthorizationRequest(
     dto: OAuthAuthorizePreviewDto
-  ): Promise<ValidationResult> {
+  ): Promise<OAuthAuthorizationRequestValidationResult> {
     let client: OAuthClientMetadata;
 
     try {
       client = await this.oauthClientService.getClient(dto.client_id);
     } catch (error) {
+      if (!(error instanceof OAuthError)) {
+        throw error;
+      }
+
       this.logger.warn(
-        `Failed to load MCP OAuth client metadata during authorization: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to load MCP OAuth client metadata during authorization: ${error.message}`
       );
 
       throw new BadRequestException('Unable to verify client metadata');

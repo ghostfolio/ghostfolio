@@ -137,6 +137,14 @@ describe('OAuthAuthorizeService', () => {
       );
     });
 
+    it('rethrows non-OAuthError failures from client metadata lookup', async () => {
+      const error = new Error('Redis connection lost');
+
+      oauthClientService.getClient.mockRejectedValueOnce(error);
+
+      await expect(service.preview(validPreviewDto)).rejects.toBe(error);
+    });
+
     it('throws 400 and never redirects when redirect_uri is not registered', async () => {
       oauthClientService.validateRedirectUri.mockReturnValueOnce(false);
 
@@ -190,6 +198,22 @@ describe('OAuthAuthorizeService', () => {
       expect(url.searchParams.get('error')).toBe('invalid_request');
       expect(url.searchParams.get('state')).toBe('opaque-state-123');
     });
+
+    it.each([undefined, 'plain'])(
+      'returns redirect error for invalid_request when code_challenge_method is %s',
+      async (codeChallengeMethod) => {
+        const result = await service.preview({
+          ...validPreviewDto,
+          code_challenge_method: codeChallengeMethod
+        });
+
+        expect('redirectUrl' in result).toBe(true);
+        const url = new URL((result as { redirectUrl: string }).redirectUrl);
+
+        expect(url.searchParams.get('error')).toBe('invalid_request');
+        expect(url.searchParams.get('state')).toBe('opaque-state-123');
+      }
+    );
 
     it('returns redirect error for mismatched resource indicator', async () => {
       const result = await service.preview({
