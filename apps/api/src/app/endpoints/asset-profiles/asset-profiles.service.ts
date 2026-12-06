@@ -88,7 +88,7 @@ export class AssetProfilesService {
           );
         }
 
-        return this.symbolProfileService.add({
+        return await this.symbolProfileService.add({
           currency,
           dataSource,
           symbol
@@ -108,7 +108,7 @@ export class AssetProfilesService {
         );
       }
 
-      return this.symbolProfileService.add(
+      return await this.symbolProfileService.add(
         assetProfile as Prisma.SymbolProfileCreateInput
       );
     } catch (error) {
