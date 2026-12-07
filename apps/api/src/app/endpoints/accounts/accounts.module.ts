@@ -9,11 +9,10 @@ import { UserModule } from '@ghostfolio/api/services/user/user.module';
 
 import { Module } from '@nestjs/common';
 
-import { AccountBalanceController } from './account-balance.controller';
 import { AccountsController } from './accounts.controller';
 
 @Module({
-  controllers: [AccountBalanceController, AccountsController],
+  controllers: [AccountsController],
   imports: [
     AccountBalanceModule,
     AccountModule,

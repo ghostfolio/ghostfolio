@@ -42,11 +42,7 @@ import { pick } from 'lodash-es';
 
 import { GetAllAccountsDto } from './get-all-accounts.dto';
 
-@Controller([
-  'accounts',
-  /** @deprecated */
-  'account'
-])
+@Controller('accounts')
 export class AccountsController {
   public constructor(
     private readonly accountBalanceService: AccountBalanceService,

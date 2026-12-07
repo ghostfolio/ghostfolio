@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
+- Removed the deprecated `api/v1/account` and `api/v1/account-balance` endpoints in favor of the `api/v1/accounts` endpoints
 
 ### Fixed
 
