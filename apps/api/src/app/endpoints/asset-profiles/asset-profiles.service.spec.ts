@@ -58,6 +58,7 @@ describe('AssetProfilesService', () => {
           count: jest.fn().mockResolvedValue(0)
         }
       } as unknown as PrismaService,
+      null,
       null
     );
   });

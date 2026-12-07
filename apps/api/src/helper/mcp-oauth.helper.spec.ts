@@ -1,10 +1,13 @@
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 
+import { createHash } from 'node:crypto';
+
 import {
   getMcpAuthorizationServerMetadata,
   getMcpOAuthBaseUrl,
   getMcpProtectedResourceMetadataUrl,
   getMcpResourceUrl,
+  hashToken,
   isMcpOAuthEnabled,
   isValidMcpOAuthIssuerUrl
 } from './mcp-oauth.helper';
@@ -70,6 +73,16 @@ describe('mcp-oauth.helper', () => {
 
       expect(getMcpResourceUrl(configurationService)).toEqual(
         new URL('http://localhost:3333/mcp')
+      );
+    });
+  });
+
+  describe('hashToken', () => {
+    it('returns the hex-encoded SHA-256 hash of a token', () => {
+      const token = 'gfor_sample-refresh-token';
+
+      expect(hashToken(token)).toBe(
+        createHash('sha256').update(token).digest('hex')
       );
     });
   });

@@ -513,6 +513,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /auth/oidc (version neutral)": {
     "allowDuringImpersonation": true,
     "guards": [
+      "OidcEnabledGuard",
       "AuthGuard('oidc')",
     ],
     "interceptors": [],
@@ -520,6 +521,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /auth/oidc/callback (version neutral)": {
     "allowDuringImpersonation": true,
     "guards": [
+      "OidcEnabledGuard",
       "OAuthCallbackGuardMixin('oidc')",
     ],
     "interceptors": [],
@@ -1216,6 +1218,13 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
+  "POST /auth/oauth/exchange-code": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "CustomThrottlerGuard",
+    ],
+    "interceptors": [],
+  },
   "POST /auth/webauthn/generate-authentication-options": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -1271,6 +1280,12 @@ exports[`AppModule should keep the security of each route 1`] = `
     "allowDuringImpersonation": true,
     "guards": [
       "AuthGuard('jwt')",
+    ],
+    "interceptors": [],
+  },
+  "POST /oauth/token": {
+    "guards": [
+      "CustomThrottlerGuard",
     ],
     "interceptors": [],
   },

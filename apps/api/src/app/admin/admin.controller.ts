@@ -1,3 +1,4 @@
+import { AssetProfilesService } from '@ghostfolio/api/app/endpoints/asset-profiles/asset-profiles.service';
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
 import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
@@ -72,6 +73,7 @@ export class AdminController {
 
   public constructor(
     private readonly adminService: AdminService,
+    private readonly assetProfilesService: AssetProfilesService,
     private readonly benchmarkService: BenchmarkService,
     private readonly dataGatheringService: DataGatheringService,
     private readonly demoService: DemoService,
@@ -272,7 +274,7 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<SymbolProfile | never> {
-    return this.adminService.addAssetProfile({
+    return this.assetProfilesService.addAssetProfile({
       dataSource,
       symbol,
       currency:
@@ -314,7 +316,7 @@ export class AdminController {
       }
     }
 
-    return this.adminService.deleteProfileData({ dataSource, symbol });
+    return this.assetProfilesService.deleteProfileData({ dataSource, symbol });
   }
 
   @HasPermission(permissions.accessAdminControl)
@@ -326,7 +328,7 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
-    return this.adminService.mergeAssetProfile(
+    return this.assetProfilesService.mergeAssetProfile(
       { dataSource, symbol },
       targetAssetProfile
     );
@@ -340,7 +342,7 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
-    return this.adminService.patchAssetProfileData(
+    return this.assetProfilesService.patchAssetProfileData(
       { dataSource, symbol },
       assetProfile
     );

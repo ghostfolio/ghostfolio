@@ -177,9 +177,9 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected marketPriceMin: number;
   protected marketPriceMinPrecision = 2;
   protected marketPricePrecision = 2;
-  protected netPerformancePercentWithCurrencyEffect: number;
+  protected netPerformancePercentWithCurrencyEffect: number | undefined;
   protected netPerformancePercentWithCurrencyEffectPrecision = 2;
-  protected netPerformanceWithCurrencyEffect: number;
+  protected netPerformanceWithCurrencyEffect: number | undefined;
   protected netPerformanceWithCurrencyEffectPrecision = 2;
   protected pageIndex = 0;
   protected readonly pageSize = DEFAULT_PAGE_SIZE;
@@ -447,6 +447,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
 
           if (
             this.data.deviceType === 'mobile' &&
+            isNumber(this.netPerformancePercentWithCurrencyEffect) &&
             this.netPerformancePercentWithCurrencyEffect >=
               NUMERICAL_PRECISION_THRESHOLD_3_FIGURES
           ) {
@@ -458,6 +459,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
 
           if (
             this.data.deviceType === 'mobile' &&
+            isNumber(this.netPerformanceWithCurrencyEffect) &&
             this.netPerformanceWithCurrencyEffect >=
               NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
           ) {

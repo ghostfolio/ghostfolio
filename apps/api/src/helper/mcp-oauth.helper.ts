@@ -5,6 +5,7 @@ import {
   getOAuthProtectedResourceMetadataUrl,
   OAuthMetadata
 } from '@modelcontextprotocol/server';
+import { createHash } from 'node:crypto';
 
 /**
  * Gives the metadata of the authorization server (RFC 8414). The protected
@@ -53,6 +54,14 @@ export function getMcpProtectedResourceMetadataUrl(
  */
 export function getMcpResourceUrl(configurationService: ConfigurationService) {
   return new URL(`${getMcpOAuthBaseUrl(configurationService)}${MCP_ENDPOINT}`);
+}
+
+/**
+ * Returns the hex-encoded SHA-256 hash of an OAuth token or authorization code
+ * so plaintext secrets are never stored in Redis or PostgreSQL.
+ */
+export function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
 }
 
 /**
