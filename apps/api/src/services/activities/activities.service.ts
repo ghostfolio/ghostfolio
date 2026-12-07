@@ -745,6 +745,12 @@ export class ActivitiesService {
           );
         });
 
+        if (!assetProfile) {
+          throw new Error(
+            `Asset profile not found for ${order.SymbolProfile.dataSource}:${order.SymbolProfile.symbol}`
+          );
+        }
+
         const value = new Big(order.quantity).mul(order.unitPrice).toNumber();
 
         const [
@@ -778,12 +784,6 @@ export class ActivitiesService {
             order.date
           )
         ]);
-
-        if (!assetProfile) {
-          throw new Error(
-            `Asset profile not found for ${order.SymbolProfile.dataSource}:${order.SymbolProfile.symbol}`
-          );
-        }
 
         return {
           ...omit(order, ['SymbolProfile']),
