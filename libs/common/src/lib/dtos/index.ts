@@ -17,6 +17,8 @@ import { CreateWatchlistItemDto } from './create-watchlist-item.dto';
 import { DeleteOwnUserDto } from './delete-own-user.dto';
 import { HoldingDto } from './holding.dto';
 import { MergeAssetProfileDto } from './merge-asset-profile.dto';
+import { OAuthAuthorizeConsentDto } from './oauth-authorize-consent.dto';
+import { OAuthAuthorizePreviewDto } from './oauth-authorize-preview.dto';
 import { ScraperConfigurationDto } from './scraper-configuration.dto';
 import { SectorDto } from './sector.dto';
 import { TransferBalanceDto } from './transfer-balance.dto';
@@ -53,6 +55,8 @@ export {
   DeleteOwnUserDto,
   HoldingDto,
   MergeAssetProfileDto,
+  OAuthAuthorizeConsentDto,
+  OAuthAuthorizePreviewDto,
   ScraperConfigurationDto,
   SectorDto,
   TransferBalanceDto,

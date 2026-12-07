@@ -40,5 +40,10 @@ describe.each([AccessController, AccessesController])('%p', (Controller) => {
 
     expect(data.settings).toBeUndefined();
     expect(response).not.toHaveProperty('oauthRefreshTokenHash');
+    expect(response.settings).toEqual(
+      expect.objectContaining({
+        oauth: { clientId: 'https://client.example.com/client.json' }
+      })
+    );
   });
 });

@@ -1,3 +1,4 @@
+import { OAuthReturnUrlService } from '@ghostfolio/client/services/oauth-return-url.service';
 import {
   KEY_STAY_SIGNED_IN,
   SettingsStorageService
@@ -26,6 +27,7 @@ export class GfAuthPageComponent implements OnInit {
   public constructor(
     private dataService: DataService,
     private destroyRef: DestroyRef,
+    private oauthReturnUrlService: OAuthReturnUrlService,
     private route: ActivatedRoute,
     private router: Router,
     private settingsStorageService: SettingsStorageService,
@@ -59,7 +61,13 @@ export class GfAuthPageComponent implements OnInit {
           this.settingsStorageService.getSetting(KEY_STAY_SIGNED_IN) === 'true'
         );
 
-        this.navigateToHome();
+        const returnUrl = this.oauthReturnUrlService.consume();
+
+        if (returnUrl) {
+          void this.router.navigateByUrl(returnUrl, { replaceUrl: true });
+        } else {
+          this.navigateToHome();
+        }
       });
   }
 

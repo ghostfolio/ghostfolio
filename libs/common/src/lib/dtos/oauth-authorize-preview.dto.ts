@@ -1,7 +1,6 @@
-import { MAX_CLIENT_ID_LENGTH } from '@ghostfolio/api/helper/mcp-oauth.helper';
-
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
+const MAX_CLIENT_ID_LENGTH = 2048;
 const MAX_CODE_CHALLENGE_LENGTH = 256;
 const MAX_PARAM_LENGTH = 2048;
 const MAX_SHORT_PARAM_LENGTH = 64;

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
 - Added the authorization preview and consent endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
 
 ### Changed
