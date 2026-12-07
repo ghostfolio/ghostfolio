@@ -3,7 +3,7 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { SubscriptionService } from '@ghostfolio/api/services/subscription/subscription.service';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
-import { UserSettings } from '@ghostfolio/common/interfaces';
+import { AccessSettings, UserSettings } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import {
   getScopesOfAccess,
@@ -32,18 +32,28 @@ export class ImpersonationService {
    * which the caller accepts as a credential of its own, hence a caller which
    * has no authenticated user has to name them. An empty list rejects every
    * identifier, so that an access can never be a credential by accident.
+   *
+   * An access tagged as OAuth-managed is rejected unless `allowOAuthAccess` is
+   * set, so its database UUID can never be used directly as a static token.
    */
   public async resolve({
+    allowOAuthAccess,
     impersonationId,
     types,
     user
   }: {
+    allowOAuthAccess?: boolean;
     impersonationId?: string;
     types?: AccessType[];
     user?: UserWithSettings;
   }): Promise<ImpersonationContext> {
     const { access, userId: impersonatedUserId } =
-      await this.validateImpersonation({ impersonationId, types, user });
+      await this.validateImpersonation({
+        allowOAuthAccess,
+        impersonationId,
+        types,
+        user
+      });
 
     if (!impersonatedUserId) {
       return {
@@ -92,10 +102,12 @@ export class ImpersonationService {
   }
 
   private async validateImpersonation({
+    allowOAuthAccess,
     impersonationId,
     types,
     user
   }: {
+    allowOAuthAccess?: boolean;
     impersonationId?: string;
     types?: AccessType[];
     user?: UserWithSettings;
@@ -136,7 +148,14 @@ export class ImpersonationService {
         }
       });
 
-      if (accessObject?.userId && !this.accessService.isExpired(accessObject)) {
+      const settings = accessObject?.settings as AccessSettings | null;
+      const isOAuthAccess = Boolean(settings?.oauth);
+
+      if (
+        accessObject?.userId &&
+        !this.accessService.isExpired(accessObject) &&
+        (allowOAuthAccess || !isOAuthAccess)
+      ) {
         await this.accessService.updateLastUsedAt(accessObject);
 
         return { access: accessObject, userId: accessObject.userId };

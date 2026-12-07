@@ -649,10 +649,10 @@ export class GfAssistantComponent implements OnChanges, OnDestroy, OnInit {
               return {
                 currency,
                 dataSource,
-                name,
                 symbol,
                 assetSubClassString: translate(assetSubClass ?? ''),
-                mode: SearchMode.ASSET_PROFILE as const
+                mode: SearchMode.ASSET_PROFILE as const,
+                name: name ?? ''
               };
             }
           );

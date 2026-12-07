@@ -55,6 +55,7 @@ export class FinancialModelingPrepService
 {
   private static countriesMapping = {
     'Aland Islands': 'AX',
+    Congo: 'CG',
     'Congo (Dem. Rep. of the)': 'CD',
     'Congo (Rep. of)': 'CG',
     'Czech Republic': 'CZ',
@@ -174,6 +175,9 @@ export class FinancialModelingPrepService
             .then((res) => res.json());
 
           response.countries = etfCountryWeightings
+            .filter(({ country: countryName }) => {
+              return countryName?.toLowerCase() !== 'supranational';
+            })
             .map(({ country: countryName, weightPercentage }) => {
               return {
                 code: getCountryCodeByName({

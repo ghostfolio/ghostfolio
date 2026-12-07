@@ -51,6 +51,7 @@ Ghostfolio is for you if you are...
 - ✅ Various charts
 - ✅ Static analysis to identify potential risks in your portfolio
 - ✅ Import and export transactions
+- ✅ Model Context Protocol (MCP) server for AI clients (experimental)
 - ✅ Dark Mode
 - ✅ Zen Mode
 - ✅ Progressive Web App (PWA) with a mobile-first design
@@ -119,7 +120,7 @@ Find answers to commonly asked questions about self-hosting Ghostfolio in our [F
 | -------------------------- | --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `ENABLE_FEATURE_AUTH_OIDC` | `boolean` (optional)  | `false`                              | Enables authentication via _OpenID Connect_                                                          |
 | `OIDC_AUTHORIZATION_URL`   | `string` (optional)   |                                      | Manual override for the OIDC authorization endpoint (falls back to the discovery from the issuer)    |
-| `OIDC_CALLBACK_URL`        | `string` (optional)   | `${ROOT_URL}/api/auth/oidc/callback` | The OIDC callback URL                                                                                |
+| `OIDC_CALLBACK_URL`        | `string` (optional)   | `${ROOT_URL}/api/auth/oidc/callback` | The OIDC callback URL. The sign-in works only if it starts on the host name of this URL              |
 | `OIDC_CLIENT_ID`           | `string`              |                                      | The OIDC client ID                                                                                   |
 | `OIDC_CLIENT_SECRET`       | `string`              |                                      | The OIDC client secret                                                                               |
 | `OIDC_ISSUER`              | `string`              |                                      | The OIDC issuer URL, used to discover the OIDC configuration via `/.well-known/openid-configuration` |
@@ -375,11 +376,11 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 }
 ```
 
-| Field       | Type               | Description                                                            |
-| ----------- | ------------------ | ---------------------------------------------------------------------- |
-| `countries` | `array` (optional) | Countries with `code` (`ISO 3166-1 alpha-2`) and `weight` (`0` to `1`) |
-| `holdings`  | `array` (optional) | Holdings with `name` and `weight` (`0` to `1`)                         |
-| `sectors`   | `array` (optional) | Sectors with `name` and `weight` (`0` to `1`)                          |
+| Field       | Type               | Description                                                                |
+| ----------- | ------------------ | -------------------------------------------------------------------------- |
+| `countries` | `array` (optional) | Countries with `code` (`ISO 3166-1 alpha-2`) and `weight` (`0` to `1`)     |
+| `holdings`  | `array` (optional) | Holdings with `name` and `weight` or `allocationInPercentage` (`0` to `1`) |
+| `sectors`   | `array` (optional) | Sectors with `name` and `weight` (`0` to `1`)                              |
 
 #### Response
 

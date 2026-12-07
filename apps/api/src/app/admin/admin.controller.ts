@@ -1,3 +1,4 @@
+import { AssetProfilesService } from '@ghostfolio/api/app/endpoints/asset-profiles/asset-profiles.service';
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
 import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
@@ -11,6 +12,7 @@ import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper'
 import {
   DATA_GATHERING_QUEUE_PRIORITY_HIGH,
   DATA_GATHERING_QUEUE_PRIORITY_MEDIUM,
+  DEFAULT_CURRENCY,
   GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
   GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS
 } from '@ghostfolio/common/config';
@@ -71,6 +73,7 @@ export class AdminController {
 
   public constructor(
     private readonly adminService: AdminService,
+    private readonly assetProfilesService: AssetProfilesService,
     private readonly benchmarkService: BenchmarkService,
     private readonly dataGatheringService: DataGatheringService,
     private readonly demoService: DemoService,
@@ -271,10 +274,11 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<SymbolProfile | never> {
-    return this.adminService.addAssetProfile({
+    return this.assetProfilesService.addAssetProfile({
       dataSource,
       symbol,
-      currency: this.request.user.settings.settings.baseCurrency
+      currency:
+        this.request.user.settings.settings.baseCurrency ?? DEFAULT_CURRENCY
     });
   }
 
@@ -302,7 +306,7 @@ export class AdminController {
           isBenchmark,
           activitiesCount: assetProfile.activitiesCount,
           symbol: assetProfile.symbol,
-          watchedByCount: assetProfile.watchedByCount
+          watchedByCount: assetProfile.watchedByCount ?? 0
         })
       ) {
         throw new HttpException(
@@ -312,7 +316,7 @@ export class AdminController {
       }
     }
 
-    return this.adminService.deleteProfileData({ dataSource, symbol });
+    return this.assetProfilesService.deleteProfileData({ dataSource, symbol });
   }
 
   @HasPermission(permissions.accessAdminControl)
@@ -324,7 +328,7 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
-    return this.adminService.mergeAssetProfile(
+    return this.assetProfilesService.mergeAssetProfile(
       { dataSource, symbol },
       targetAssetProfile
     );
@@ -338,7 +342,7 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
-    return this.adminService.patchAssetProfileData(
+    return this.assetProfilesService.patchAssetProfileData(
       { dataSource, symbol },
       assetProfile
     );

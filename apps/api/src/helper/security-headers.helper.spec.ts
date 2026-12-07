@@ -1,7 +1,11 @@
+import { Request, Response } from 'express';
 import helmet from 'helmet';
 import { IncomingMessage, ServerResponse } from 'node:http';
 
-import { getHelmetOptions } from './security-headers.helper';
+import {
+  getHelmetOptions,
+  oauthAuthorizeSecurityHeadersMiddleware
+} from './security-headers.helper';
 
 /**
  * Gives the headers which the helmet middleware sets on a response with the
@@ -106,5 +110,79 @@ describe('getHelmetOptions', () => {
         'https://js.stripe.com'
       );
     });
+  });
+});
+
+describe('oauthAuthorizeSecurityHeadersMiddleware', () => {
+  function runMiddleware(
+    path: string,
+    initialHeaders: Record<string, string> = {}
+  ) {
+    const headers = new Map<string, string>(
+      Object.entries(initialHeaders).map(([key, value]) => [
+        key.toLowerCase(),
+        value
+      ])
+    );
+    const next = jest.fn();
+
+    const response = {
+      getHeader: (name: string) => headers.get(name.toLowerCase()),
+      setHeader: (name: string, value: string) => {
+        headers.set(name.toLowerCase(), value);
+      }
+    };
+
+    oauthAuthorizeSecurityHeadersMiddleware(
+      { path } as Request,
+      response as unknown as Response,
+      next
+    );
+
+    return { headers, next };
+  }
+
+  it.each(['/oauth/authorize', '/en/oauth/authorize', '/de/oauth/authorize/'])(
+    'sets frame-ancestors none and X-Frame-Options DENY on %s without Helmet CSP',
+    (path) => {
+      const { headers, next } = runMiddleware(path);
+
+      expect(next).toHaveBeenCalledWith();
+      expect(headers.get('x-frame-options')).toBe('DENY');
+      expect(headers.get('content-security-policy')).toBe(
+        "frame-ancestors 'none'"
+      );
+    }
+  );
+
+  it('replaces existing Helmet frame-ancestors directive while preserving other CSP directives', () => {
+    const { headers, next } = runMiddleware('/en/oauth/authorize', {
+      'Content-Security-Policy':
+        "default-src 'self'; frame-ancestors 'self'; script-src 'self'"
+    });
+
+    expect(next).toHaveBeenCalledWith();
+    expect(headers.get('x-frame-options')).toBe('DENY');
+    expect(headers.get('content-security-policy')).toBe(
+      "default-src 'self'; frame-ancestors 'none'; script-src 'self'"
+    );
+  });
+
+  it('appends frame-ancestors none when existing CSP has no frame-ancestors directive', () => {
+    const { headers } = runMiddleware('/oauth/authorize', {
+      'Content-Security-Policy': "default-src 'self'"
+    });
+
+    expect(headers.get('content-security-policy')).toBe(
+      "default-src 'self'; frame-ancestors 'none'"
+    );
+  });
+
+  it('does not modify headers on unrelated routes', () => {
+    const { headers, next } = runMiddleware('/en/home');
+
+    expect(next).toHaveBeenCalledWith();
+    expect(headers.has('x-frame-options')).toBe(false);
+    expect(headers.has('content-security-policy')).toBe(false);
   });
 });
