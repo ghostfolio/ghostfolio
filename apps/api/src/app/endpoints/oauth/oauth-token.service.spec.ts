@@ -202,6 +202,53 @@ describe('OAuthTokenService', () => {
       );
     });
 
+    it('maps client metadata OAuthError to invalid_client with a generic message', async () => {
+      oauthClientService.getClient.mockRejectedValueOnce(
+        new OAuthError(
+          OAuthErrorCode.InvalidClientMetadata,
+          'Resolved IP 169.254.169.254 is blocked'
+        )
+      );
+
+      await expect(
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toMatchObject({
+        code: OAuthErrorCode.InvalidClient,
+        message: 'Unable to verify client metadata'
+      });
+    });
+
+    it('rethrows non-OAuthError failures from client metadata lookup', async () => {
+      const redisError = new Error('Redis connection lost');
+      oauthClientService.getClient.mockRejectedValueOnce(redisError);
+
+      await expect(
+        service.exchangeAuthorizationCode(validRequest)
+      ).rejects.toBe(redisError);
+    });
+
+    it('sanitizes client_name before storing it as Access.alias', async () => {
+      oauthClientService.getClient.mockResolvedValueOnce({
+        ...validClient,
+        client_name: `\u0000Demo\nClient\t${'z'.repeat(120)}`
+      });
+      accessService.createAccess.mockResolvedValueOnce({
+        expiresAt: addDays(new Date(), 30),
+        id: 'access-uuid-sanitized',
+        scopes: [scopes.accountRead, scopes.portfolioRead],
+        type: 'MCP',
+        userId
+      } as unknown as Access);
+
+      await service.exchangeAuthorizationCode(validRequest);
+
+      expect(accessService.createAccess).toHaveBeenCalledWith(
+        expect.objectContaining({
+          alias: `Demo Client ${'z'.repeat(88)}`
+        })
+      );
+    });
+
     it('revokes the created Access when an already-exchanged authorization code is replayed', async () => {
       oauthStorageService.consumeAuthorizationCode.mockResolvedValueOnce(null);
       oauthStorageService.getUsedAuthorizationCode.mockResolvedValueOnce({

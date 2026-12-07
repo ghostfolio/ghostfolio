@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added the authorization preview and consent endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
 ### Changed
 
 - Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
