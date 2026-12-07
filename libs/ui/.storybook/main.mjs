@@ -31,6 +31,7 @@ const config = {
       ...viteConfig,
       resolve: {
         ...viteConfig.resolve,
+        // Needed by the dev server to resolve the paths of tsconfig.base.json
         tsconfigPaths: true
       }
     };
