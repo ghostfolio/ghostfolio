@@ -26,13 +26,15 @@ const config = {
     }
   ],
   stories: ['../**/*.stories.@(js|jsx|ts|tsx|mdx)'],
-  viteFinal: (config) => ({
-    ...config,
-    resolve: {
-      ...config.resolve,
-      tsconfigPaths: true
-    }
-  })
+  viteFinal: (viteConfig) => {
+    return {
+      ...viteConfig,
+      resolve: {
+        ...viteConfig.resolve,
+        tsconfigPaths: true
+      }
+    };
+  }
 };
 
 export default config;
