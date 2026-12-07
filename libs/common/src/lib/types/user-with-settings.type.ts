@@ -11,7 +11,7 @@ export type UserWithSettings = User & {
   settings: Settings & { settings: UserSettings };
   subscription?: {
     expiresAt?: Date;
-    offer: SubscriptionOffer;
+    offer?: SubscriptionOffer;
     subscribedAt?: Date;
     type: SubscriptionType;
   };
