@@ -7,9 +7,12 @@ import {
   getMcpOAuthBaseUrl,
   getMcpProtectedResourceMetadataUrl,
   getMcpResourceUrl,
+  getNormalizedMcpResourceUrl,
   hashToken,
   isMcpOAuthEnabled,
-  isValidMcpOAuthIssuerUrl
+  isValidMcpOAuthIssuerUrl,
+  normalizeResourceUrl,
+  sanitizeClientName
 } from './mcp-oauth.helper';
 
 describe('mcp-oauth.helper', () => {
@@ -36,6 +39,7 @@ describe('mcp-oauth.helper', () => {
 
       expect(getMcpAuthorizationServerMetadata(configurationService)).toEqual({
         authorization_endpoint: 'http://localhost:3333/oauth/authorize',
+        authorization_response_iss_parameter_supported: true,
         client_id_metadata_document_supported: true,
         code_challenge_methods_supported: ['S256'],
         grant_types_supported: ['authorization_code', 'refresh_token'],
@@ -73,6 +77,16 @@ describe('mcp-oauth.helper', () => {
 
       expect(getMcpResourceUrl(configurationService)).toEqual(
         new URL('http://localhost:3333/mcp')
+      );
+    });
+  });
+
+  describe('getNormalizedMcpResourceUrl', () => {
+    it('returns the resource URL without a trailing slash', () => {
+      mockConfig.ROOT_URL = 'http://localhost:3333/';
+
+      expect(getNormalizedMcpResourceUrl(configurationService)).toBe(
+        'http://localhost:3333/mcp'
       );
     });
   });
@@ -139,6 +153,37 @@ describe('mcp-oauth.helper', () => {
       mockConfig.ROOT_URL = rootUrl;
 
       expect(isValidMcpOAuthIssuerUrl(configurationService)).toBe(false);
+    });
+  });
+
+  describe('normalizeResourceUrl', () => {
+    it('strips a trailing slash from a valid URL', () => {
+      expect(normalizeResourceUrl('https://ghostfol.io/mcp/')).toBe(
+        'https://ghostfol.io/mcp'
+      );
+    });
+
+    it('returns null for malformed URLs or URLs with fragments', () => {
+      expect(normalizeResourceUrl('not-a-url')).toBeNull();
+      expect(normalizeResourceUrl('https://ghostfol.io/mcp#frag')).toBeNull();
+    });
+  });
+
+  describe('sanitizeClientName', () => {
+    it('strips control and format characters, normalizes whitespace, and caps at 100 code points', () => {
+      expect(
+        sanitizeClientName(`  \u0000MCP\n\tClient\u007f ${'a'.repeat(120)}`)
+      ).toBe(`MCP Client ${'a'.repeat(89)}`);
+      expect(sanitizeClientName('Claude \u202Eedoc\u202C')).toBe('Claude edoc');
+      expect(sanitizeClientName('Cl\u200Baude')).toBe('Claude');
+      expect(sanitizeClientName('A\u0085B\u009bC')).toBe('A B C');
+      expect(sanitizeClientName(`${'a'.repeat(99)}😀`)).toBe(
+        `${'a'.repeat(99)}😀`
+      );
+    });
+
+    it('falls back to MCP Client when empty after sanitization', () => {
+      expect(sanitizeClientName('\u0000\n\r\t   ')).toBe('MCP Client');
     });
   });
 });
