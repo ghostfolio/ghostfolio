@@ -3,11 +3,10 @@ import { ConfigurationModule } from '@ghostfolio/api/services/configuration/conf
 
 import { Module } from '@nestjs/common';
 
-import { AccessController } from './access.controller';
 import { AccessesController } from './accesses.controller';
 
 @Module({
-  controllers: [AccessController, AccessesController],
+  controllers: [AccessesController],
   imports: [AccessModule, ConfigurationModule]
 })
 export class AccessesModule {}
