@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hardened the validation of the request bodies in the authentication endpoints
 - Hardened the validation of the request bodies in the subscription endpoints
 - Improved the language localization for Korean (`ko`)
+- Upgraded `chartjs-chart-treemap` from version `4.2.2` to `5.0.2`
 
 ### Fixed
 
