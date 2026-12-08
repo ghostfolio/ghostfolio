@@ -18,17 +18,14 @@ export const activityDummyData = {
   comment: null,
   createdAt: new Date(),
   currency: null,
-  fee: 0,
-  feeInAssetProfileCurrency: 0,
-  feeInBaseCurrency: 0,
+  fee: undefined as unknown as number,
   id: '',
   symbolProfileId: '',
-  unitPrice: 0,
-  unitPriceInAssetProfileCurrency: 0,
+  unitPrice: undefined as unknown as number,
   updatedAt: new Date(),
   userId: '',
-  value: 0,
-  valueInBaseCurrency: 0
+  value: undefined as unknown as number,
+  valueInBaseCurrency: undefined as unknown as number
 };
 
 export const assetProfileDummyData = {
@@ -95,17 +92,23 @@ export function loadActivitiesFromExportFile(fileName: string): {
   );
 
   const activities: Activity[] = exportResponse.activities.map((activity) => {
+    const date = parseDate(activity.date);
+
+    if (!date) {
+      throw new Error(`Invalid date "${activity.date}" in ${fileName}`);
+    }
+
     return {
       ...activityDummyData,
       ...activity,
+      date,
       assetProfile: {
         ...assetProfileDummyData,
-        currency: activity.currency ?? '',
+        currency: activity.currency ?? undefined,
         dataSource: activity.dataSource,
         name: activity.symbol,
         symbol: activity.symbol
       },
-      date: parseDate(activity.date) ?? new Date(activity.date),
       feeInAssetProfileCurrency: activity.fee,
       feeInBaseCurrency: activity.fee,
       tags: [],

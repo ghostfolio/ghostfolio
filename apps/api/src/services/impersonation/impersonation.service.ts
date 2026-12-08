@@ -16,7 +16,7 @@ import type {
 } from '@ghostfolio/common/types';
 
 import { Injectable } from '@nestjs/common';
-import { Access, AccessType } from '@prisma/client';
+import { Access } from '@prisma/client';
 
 import type { ResolveParams } from './interfaces/resolve-params.interface';
 import type { ResolveResult } from './types/resolve-result.type';
@@ -108,12 +108,7 @@ export class ImpersonationService {
     impersonationId,
     types,
     user
-  }: {
-    allowOAuthAccess?: boolean;
-    impersonationId?: string;
-    types?: AccessType[];
-    user?: UserWithSettings;
-  }): Promise<{ access?: Access; userId: string | null }> {
+  }: ResolveParams): Promise<{ access?: Access; userId: string | null }> {
     if (!impersonationId) {
       return { userId: null };
     }
