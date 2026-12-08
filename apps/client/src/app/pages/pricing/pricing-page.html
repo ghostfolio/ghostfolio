@@ -407,6 +407,17 @@
                   </span>
                 </li>
                 <li class="align-items-center d-flex mb-1">
+                  <gf-premium-indicator class="me-1" [enableLink]="false" />
+                  <span i18n>Professional Data Provider</span>
+                  <span
+                    class="align-items-center d-flex ms-1"
+                    matTooltipPosition="above"
+                    [matTooltip]="professionalDataProviderTooltipOSS"
+                  >
+                    <ion-icon name="information-circle-outline" />
+                  </span>
+                </li>
+                <li class="align-items-center d-flex mb-1">
                   <ion-icon class="me-1" name="checkmark-circle-outline" />
                   <a i18n [routerLink]="routerLinkFeatures"
                     >and more Features...</a
