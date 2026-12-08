@@ -101,6 +101,7 @@ export function loadActivitiesFromExportFile(fileName: string): {
     return {
       ...activityDummyData,
       ...activity,
+      date,
       assetProfile: {
         ...assetProfileDummyData,
         currency: activity.currency ?? undefined,
@@ -108,7 +109,6 @@ export function loadActivitiesFromExportFile(fileName: string): {
         name: activity.symbol,
         symbol: activity.symbol
       },
-      date,
       feeInAssetProfileCurrency: activity.fee,
       feeInBaseCurrency: activity.fee,
       tags: [],

@@ -953,6 +953,9 @@ function createActivity({
       symbol
     },
     date: parseDate(date),
+    fee: 0,
+    feeInAssetProfileCurrency: 0,
+    feeInBaseCurrency: 0,
     quantity,
     type: 'BUY',
     unitPrice,
