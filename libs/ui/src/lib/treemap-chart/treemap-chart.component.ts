@@ -331,6 +331,7 @@ export class GfTreemapChartComponent
               ];
             },
             hoverColor: undefined,
+            overflow: 'ellipsis',
             position: 'top'
           },
           spacing: 1
