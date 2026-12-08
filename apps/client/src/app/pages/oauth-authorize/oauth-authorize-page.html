@@ -80,8 +80,9 @@
                     type="button"
                     (click)="onReturnToClient()"
                   >
-                    <ng-container i18n>Return to</ng-container>
-                    {{ redirectError.redirectHost }}
+                    <ng-container i18n
+                      >Return to {{ redirectError.redirectHost }}</ng-container
+                    >
                   </button>
                 </div>
               </mat-card-content>
@@ -103,6 +104,13 @@
                     <ng-container i18n
                       >OAuth authorization for the Model Context Protocol (MCP)
                       is not enabled on this Ghostfolio instance.</ng-container
+                    >
+                  }
+                  @case ('experimental-features') {
+                    <ng-container i18n
+                      >Experimental features must be enabled in your account
+                      settings to authorize Model Context Protocol (MCP)
+                      applications.</ng-container
                     >
                   }
                   @case ('impersonation') {
@@ -138,7 +146,15 @@
                 }
               </p>
 
-              @if (errorType() === 'subscription') {
+              @if (errorType() === 'experimental-features') {
+                <a
+                  color="primary"
+                  mat-flat-button
+                  [routerLink]="routerLinkAccount"
+                >
+                  <ng-container i18n>Settings</ng-container>
+                </a>
+              } @else if (errorType() === 'subscription') {
                 <a
                   color="primary"
                   mat-flat-button

@@ -78,8 +78,7 @@ export class HttpResponseInterceptor implements HttpInterceptor {
                 }
               );
             } else if (
-              !error.url?.includes(internalRoutes.auth.routerLink.join('')) &&
-              !error.url?.includes('/oauth/authorize')
+              !error.url?.includes(internalRoutes.auth.routerLink.join(''))
             ) {
               this.snackBarRef = this.snackBar.open(
                 $localize`This action is not allowed.`,

@@ -94,11 +94,15 @@ export class LoginService {
       this.settingsStorageService.getSetting(KEY_STAY_SIGNED_IN) === 'true'
     );
 
+    // Consume before userService.get() because UserService.fetchUser() emits
+    // stateChanged synchronously inside map(), which lets the consent page
+    // clear sessionStorage before this subscriber runs.
+    const returnUrl = this.oauthReturnUrlService.consume();
+
     this.userService
       .get()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((user) => {
-        const returnUrl = this.oauthReturnUrlService.consume();
         const userLanguage = user?.settings?.language;
 
         if (userLanguage && document.documentElement.lang !== userLanguage) {

@@ -105,6 +105,7 @@ describe('GfOAuthAuthorizePageComponent', () => {
         globalPermissions: [
           permissions.enableAuthGoogle,
           permissions.enableAuthToken,
+          permissions.enableMcp,
           permissions.enableSubscription
         ]
       }),
@@ -142,7 +143,7 @@ describe('GfOAuthAuthorizePageComponent', () => {
     userService = {
       get: jest.fn().mockReturnValue(
         of({
-          settings: { isExperimentalFeatures: false },
+          settings: { isExperimentalFeatures: true },
           subscription: { type: SubscriptionType.Premium }
         })
       ),
@@ -236,6 +237,54 @@ describe('GfOAuthAuthorizePageComponent', () => {
     expect(redirectSpy).toHaveBeenCalledWith(
       'http://127.0.0.1:6274/callback?code=auth-code-1&state=state-123'
     );
+    expect((component as any).isSubmitting()).toBe(true);
+  });
+
+  it('re-enables submit buttons when consent submission fails', async () => {
+    dataService.postOAuthAuthorizeConsent.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: StatusCodes.INTERNAL_SERVER_ERROR
+          })
+      )
+    );
+
+    const { component } = createComponent();
+
+    await (component as any).onApprove();
+
+    expect((component as any).isSubmitting()).toBe(false);
+    expect((component as any).viewState()).toBe('error');
+  });
+
+  it('shows experimental-features error when user has not enabled experimental features', () => {
+    userService.get.mockReturnValue(
+      of({
+        settings: { isExperimentalFeatures: false },
+        subscription: { type: SubscriptionType.Premium }
+      })
+    );
+
+    const { fixture } = createComponent();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Experimental features must be enabled'
+    );
+    expect(dataService.postOAuthAuthorizePreview).not.toHaveBeenCalled();
+  });
+
+  it('shows disabled error when enableMcp global permission is absent', () => {
+    dataService.fetchInfo.mockReturnValue({
+      globalPermissions: [permissions.enableAuthToken]
+    });
+
+    const { fixture } = createComponent();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'not enabled on this Ghostfolio instance'
+    );
+    expect(dataService.postOAuthAuthorizePreview).not.toHaveBeenCalled();
   });
 
   it('submits denial without scopes or expiresAt and redirects', () => {
@@ -312,7 +361,7 @@ describe('GfOAuthAuthorizePageComponent', () => {
   it('renders subscription message on 403 for Basic users', () => {
     userService.get.mockReturnValue(
       of({
-        settings: { isExperimentalFeatures: false },
+        settings: { isExperimentalFeatures: true },
         subscription: { type: SubscriptionType.Basic }
       })
     );

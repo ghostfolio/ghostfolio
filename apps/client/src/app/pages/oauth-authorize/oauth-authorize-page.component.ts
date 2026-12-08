@@ -13,7 +13,7 @@ import {
   User
 } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
-import { publicRoutes } from '@ghostfolio/common/routes/routes';
+import { internalRoutes, publicRoutes } from '@ghostfolio/common/routes/routes';
 import {
   canGrantRestrictedWriteAccess,
   canGrantUnrestrictedReadAccess,
@@ -60,10 +60,11 @@ import {
   warningOutline
 } from 'ionicons/icons';
 import { EMPTY } from 'rxjs';
-import { catchError, finalize } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 
 type OAuthErrorType =
   | 'disabled'
+  | 'experimental-features'
   | 'forbidden'
   | 'impersonation'
   | 'invalid-request'
@@ -136,6 +137,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
   protected readonly previewRedirectError = signal<
     PreviewRedirectError | undefined
   >(undefined);
+  protected readonly routerLinkAccount = internalRoutes.account.routerLink;
   protected readonly routerLinkPricing = publicRoutes.pricing.routerLink;
   protected readonly today = startOfDay(new Date());
   protected readonly viewState = signal<OAuthViewState>('loading');
@@ -144,6 +146,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
   private hasPermissionForAuthOidc = false;
   private hasPermissionForAuthToken = false;
   private hasPermissionForSubscription = false;
+  private hasPermissionToEnableMcp = false;
   private previewDto: OAuthAuthorizePreviewDto | undefined;
   private user: User | undefined;
 
@@ -201,6 +204,10 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
       globalPermissions,
       permissions.enableSubscription
     );
+    this.hasPermissionToEnableMcp = hasPermission(
+      globalPermissions,
+      permissions.enableMcp
+    );
 
     this.previewDto = this.buildPreviewDtoFromQueryParams();
 
@@ -222,7 +229,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
 
           if (this.viewState() === 'unauthenticated') {
             this.oauthReturnUrlService.clear();
-            this.loadPreview();
+            this.handleAuthenticatedUser(state.user);
           }
         }
       });
@@ -365,6 +372,29 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
     this.viewState.set('unauthenticated');
   }
 
+  private handleAuthenticatedUser(user: User) {
+    this.user = user;
+    this.hasExperimentalFeatures.set(
+      user.settings?.isExperimentalFeatures ?? false
+    );
+
+    if (!this.hasPermissionToEnableMcp) {
+      this.errorType.set('disabled');
+      this.viewState.set('error');
+
+      return;
+    }
+
+    if (!user.settings?.isExperimentalFeatures) {
+      this.errorType.set('experimental-features');
+      this.viewState.set('error');
+
+      return;
+    }
+
+    this.loadPreview();
+  }
+
   private handleHttpError(error: HttpErrorResponse) {
     if (error.status === StatusCodes.UNAUTHORIZED) {
       this.enterUnauthenticatedState();
@@ -440,11 +470,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((user) => {
-        this.user = user;
-        this.hasExperimentalFeatures.set(
-          user.settings?.isExperimentalFeatures ?? false
-        );
-        this.loadPreview();
+        this.handleAuthenticatedUser(user);
       });
   }
 
@@ -475,12 +501,10 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
       .postOAuthAuthorizeConsent(dto)
       .pipe(
         catchError((error: HttpErrorResponse) => {
+          this.isSubmitting.set(false);
           this.handleHttpError(error);
 
           return EMPTY;
-        }),
-        finalize(() => {
-          this.isSubmitting.set(false);
         }),
         takeUntilDestroyed(this.destroyRef)
       )
