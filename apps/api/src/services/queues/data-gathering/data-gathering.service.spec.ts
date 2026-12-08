@@ -1,3 +1,6 @@
+import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import {
   DATA_GATHERING_QUEUE_PRIORITY_HIGH,
   GATHER_HISTORICAL_MARKET_DATA_COOLDOWN_IN_MS
@@ -45,10 +48,10 @@ describe('DataGatheringService', () => {
       [],
       dataGatheringQueue as any,
       dataProviderService as any,
-      null,
-      null,
+      {} as ExchangeRateDataService,
+      {} as MarketDataService,
       prismaService as any,
-      null,
+      {} as PropertyService,
       symbolProfileService as any
     );
   });
@@ -324,7 +327,7 @@ describe('DataGatheringService', () => {
 
       await dataGatheringService.gatherSymbolForDate({
         dataSource: 'YAHOO',
-        date: parseDate('2026-08-22'),
+        date: parseRequiredDate('2026-08-22'),
         symbol: 'AAPL'
       });
 
@@ -347,7 +350,7 @@ describe('DataGatheringService', () => {
 
       await dataGatheringService.gatherSymbolForDate({
         dataSource: 'YAHOO',
-        date: parseDate('2026-08-22'),
+        date: parseRequiredDate('2026-08-22'),
         symbol: 'AAPL'
       });
 
@@ -368,7 +371,7 @@ describe('DataGatheringService', () => {
 
       const marketData = await dataGatheringService.gatherSymbolForDate({
         dataSource: 'YAHOO',
-        date: parseDate('2026-08-22'),
+        date: parseRequiredDate('2026-08-22'),
         symbol: 'AAPL'
       });
 
@@ -380,7 +383,7 @@ describe('DataGatheringService', () => {
 
       const marketData = await dataGatheringService.gatherSymbolForDate({
         dataSource: 'YAHOO',
-        date: parseDate('2026-08-22'),
+        date: parseRequiredDate('2026-08-22'),
         symbol: 'AAPL'
       });
 
@@ -388,3 +391,13 @@ describe('DataGatheringService', () => {
     });
   });
 });
+
+function parseRequiredDate(dateString: string): Date {
+  const date = parseDate(dateString);
+
+  if (!date) {
+    throw new Error(`Invalid date "${dateString}"`);
+  }
+
+  return date;
+}
