@@ -188,7 +188,8 @@ export class GfInvestmentChartComponent implements OnChanges, OnDestroy {
                 `rgba(${primaryColorRgb.r}, ${primaryColorRgb.g}, ${primaryColorRgb.b}, 0.67)`
               ),
             borderDash: (context) => this.isInFuture(context, [2, 2])
-          }
+          },
+          type: 'line'
         }
       ]
     };
@@ -286,7 +287,7 @@ export class GfInvestmentChartComponent implements OnChanges, OnDestroy {
       colorScheme: this.colorScheme,
       currency: this.isInPercentage ? undefined : this.currency,
       groupBy: this.groupBy,
-      locale: this.isInPercentage ? undefined : this.locale,
+      locale: this.locale,
       unit: this.isInPercentage ? '%' : undefined
     });
   }

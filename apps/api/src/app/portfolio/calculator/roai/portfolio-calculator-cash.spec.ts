@@ -1,6 +1,3 @@
-import { AccountBalanceService } from '@ghostfolio/api/app/account-balance/account-balance.service';
-import { AccountService } from '@ghostfolio/api/app/account/account.service';
-import { ActivitiesService } from '@ghostfolio/api/app/activities/activities.service';
 import {
   activityDummyData,
   assetProfileDummyData,
@@ -9,8 +6,9 @@ import {
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
 import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';
-import { RedisCacheService } from '@ghostfolio/api/app/redis-cache/redis-cache.service';
-import { RedisCacheServiceMock } from '@ghostfolio/api/app/redis-cache/redis-cache.service.mock';
+import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
+import { AccountService } from '@ghostfolio/api/services/account/account.service';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
@@ -18,6 +16,8 @@ import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-
 import { ExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
 import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
+import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
 import { parseDate } from '@ghostfolio/common/helper';
 import { PortfolioSnapshotHolding } from '@ghostfolio/common/models';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
@@ -57,7 +57,7 @@ jest.mock(
   }
 );
 
-jest.mock('@ghostfolio/api/app/redis-cache/redis-cache.service', () => {
+jest.mock('@ghostfolio/api/services/redis-cache/redis-cache.service', () => {
   return {
     RedisCacheService: jest.fn().mockImplementation(() => {
       return RedisCacheServiceMock;
@@ -161,6 +161,7 @@ describe('PortfolioCalculator', () => {
           balances: [
             {
               accountId,
+              comment: null,
               date: parseDate('2023-12-31'),
               id: randomUUID(),
               value: 1000,
@@ -168,6 +169,7 @@ describe('PortfolioCalculator', () => {
             },
             {
               accountId,
+              comment: null,
               date: parseDate('2024-12-31'),
               id: randomUUID(),
               value: 2000,
@@ -176,6 +178,7 @@ describe('PortfolioCalculator', () => {
             {
               // Ignored future account balance
               accountId,
+              comment: null,
               date: parseDate('2050-12-31'),
               id: randomUUID(),
               value: 0,
@@ -348,6 +351,7 @@ describe('PortfolioCalculator', () => {
           balances: [
             {
               accountId,
+              comment: null,
               date: parseDate('2023-12-31'),
               id: randomUUID(),
               value: 1000,
@@ -355,6 +359,7 @@ describe('PortfolioCalculator', () => {
             },
             {
               accountId,
+              comment: null,
               date: parseDate('2024-12-31'),
               id: randomUUID(),
               value: 2000,
@@ -488,6 +493,7 @@ describe('PortfolioCalculator', () => {
           balances: [
             {
               accountId,
+              comment: null,
               date: parseDate('2023-12-31'),
               id: randomUUID(),
               value: 2000,

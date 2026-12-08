@@ -14,19 +14,20 @@ datasource db {
 }
 
 model Access {
-  alias         String?
-  createdAt     DateTime   @default(now())
-  expiresAt     DateTime
-  granteeUser   User?      @relation("accessGet", fields: [granteeUserId], onDelete: Cascade, references: [id])
-  granteeUserId String?
-  id            String     @id @default(uuid())
-  lastUsedAt    DateTime?
-  scopes        String[]   @default([])
-  settings      Json       @default("{}")
-  type          AccessType @default(PRIVATE)
-  updatedAt     DateTime   @updatedAt
-  userId        String
-  user          User       @relation("accessGive", fields: [userId], onDelete: Cascade, references: [id])
+  alias                 String?
+  createdAt             DateTime   @default(now())
+  expiresAt             DateTime
+  granteeUser           User?      @relation("accessGet", fields: [granteeUserId], onDelete: Cascade, references: [id])
+  granteeUserId         String?
+  id                    String     @id @default(uuid())
+  lastUsedAt            DateTime?
+  oauthRefreshTokenHash String?    @unique
+  scopes                String[]   @default([])
+  settings              Json       @default("{}")
+  type                  AccessType @default(PRIVATE)
+  updatedAt             DateTime   @updatedAt
+  userId                String
+  user                  User       @relation("accessGive", fields: [userId], onDelete: Cascade, references: [id])
 
   @@index([alias])
   @@index([granteeUserId])
@@ -58,6 +59,7 @@ model Account {
 model AccountBalance {
   account   Account  @relation(fields: [accountId, userId], onDelete: Cascade, references: [id, userId])
   accountId String
+  comment   String?
   createdAt DateTime @default(now())
   date      DateTime @default(now())
   id        String   @id @default(uuid())

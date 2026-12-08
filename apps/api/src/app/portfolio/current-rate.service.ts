@@ -1,5 +1,5 @@
-import { ActivitiesService } from '@ghostfolio/api/app/activities/activities.service';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import {
@@ -143,13 +143,15 @@ export class CurrentRateService {
       } of assetProfileIdentifiersWithoutQuotes) {
         try {
           // If missing quote, fallback to the latest available historical market price
-          let value: GetValueObject = response.values.find((currentValue) => {
-            return (
-              currentValue.dataSource === dataSource &&
-              currentValue.symbol === symbol &&
-              isSameDay(currentValue.date, today, { in: utc })
-            );
-          });
+          let value: GetValueObject | undefined = response.values.find(
+            (currentValue) => {
+              return (
+                currentValue.dataSource === dataSource &&
+                currentValue.symbol === symbol &&
+                isSameDay(currentValue.date, today, { in: utc })
+              );
+            }
+          );
 
           if (!value) {
             const latestMarketData = await this.marketDataService.getLatest({

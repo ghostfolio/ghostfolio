@@ -1,9 +1,14 @@
-import { UserService } from '@ghostfolio/api/app/user/user.service';
-import { getHelmetOptions } from '@ghostfolio/api/helper/security-headers.helper';
+import { OAuthTokenService } from '@ghostfolio/api/app/endpoints/oauth/oauth-token.service';
+import { isValidMcpOAuthIssuerUrl } from '@ghostfolio/api/helper/mcp-oauth.helper';
+import {
+  getHelmetOptions,
+  oauthAuthorizeSecurityHeadersMiddleware
+} from '@ghostfolio/api/helper/security-headers.helper';
 import { languageRedirectMiddleware } from '@ghostfolio/api/middlewares/language-redirect.middleware';
 import { createMcpAuthorizationMiddleware } from '@ghostfolio/api/middlewares/mcp-authorization.middleware';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { ImpersonationService } from '@ghostfolio/api/services/impersonation/impersonation.service';
+import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
   BULL_BOARD_ROUTE,
   DEFAULT_HOST,
@@ -53,7 +58,7 @@ async function bootstrap() {
 
   try {
     customLogLevels = JSON.parse(
-      configService.get<string>('LOG_LEVELS')
+      configService.get<string>('LOG_LEVELS') ?? ''
     ) as LogLevel[];
   } catch {}
 
@@ -83,6 +88,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api', {
     exclude: [
       `${BULL_BOARD_ROUTE.substring(1)}{/*wildcard}`,
+      '.well-known{/*wildcard}',
       'sitemap.xml',
       ...SUPPORTED_LANGUAGE_CODES.map((languageCode) => {
         // Exclude language-specific routes with an optional wildcard
@@ -126,6 +132,7 @@ async function bootstrap() {
     });
   }
 
+  app.use(oauthAuthorizeSecurityHeadersMiddleware);
   app.use(languageRedirectMiddleware);
 
   const trustProxy = configurationService.get('TRUST_PROXY');
@@ -151,7 +158,16 @@ async function bootstrap() {
       const { hostname } = new URL(configurationService.get('ROOT_URL'));
 
       logger.warn(
-        `The Model Context Protocol (MCP) is enabled, but ROOT_URL is not set. A client which calls the endpoint from a browser page is accepted only with the origin ${hostname}.`
+        `The Model Context Protocol (MCP) is enabled, but ROOT_URL is not set. The endpoint accepts only requests to the host name ${hostname}. Set ROOT_URL to the public URL of the instance.`
+      );
+    }
+
+    if (
+      configurationService.get('ENABLE_FEATURE_MCP_OAUTH') &&
+      !isValidMcpOAuthIssuerUrl(configurationService)
+    ) {
+      logger.warn(
+        'The authorization with OAuth 2.1 of the Model Context Protocol (MCP) is enabled, but ROOT_URL does not use HTTPS. The authorization stays disabled. Set ROOT_URL to the public HTTPS URL of the instance.'
       );
     }
 
@@ -163,6 +179,7 @@ async function bootstrap() {
       createMcpAuthorizationMiddleware({
         configurationService,
         impersonationService: app.get(ImpersonationService),
+        oauthTokenService: app.get(OAuthTokenService),
         userService: app.get(UserService)
       })
     );
@@ -191,7 +208,7 @@ async function bootstrap() {
 
     let address = app.getHttpServer().address();
 
-    if (typeof address === 'object') {
+    if (address && typeof address === 'object') {
       const addressObject = address;
       let host = addressObject.address;
 

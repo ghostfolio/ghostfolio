@@ -75,6 +75,9 @@ export class ConfigurationService {
       // TODO: Change the default to true, when the server of the Model Context
       // Protocol (MCP) was moved from experimental to general availability
       ENABLE_FEATURE_MCP: bool({ default: false }),
+      // TODO: Change the default to true, when the authorization with OAuth 2.1
+      // was moved from experimental to general availability
+      ENABLE_FEATURE_MCP_OAUTH: bool({ default: false }),
       ENABLE_FEATURE_RATE_LIMITING: bool({ default: false }),
       ENABLE_FEATURE_READ_ONLY_MODE: bool({ default: false }),
       // TODO: Change the default to true, when the security headers were
@@ -145,10 +148,10 @@ export class ConfigurationService {
       }),
       STRIPE_SECRET_KEY: str({ default: '' }),
       TRUST_PROXY: trustProxy({ default: '' }),
-      TWITTER_ACCESS_TOKEN: str({ default: 'dummyAccessToken' }),
-      TWITTER_ACCESS_TOKEN_SECRET: str({ default: 'dummyAccessTokenSecret' }),
-      TWITTER_API_KEY: str({ default: 'dummyApiKey' }),
-      TWITTER_API_SECRET: str({ default: 'dummyApiSecret' })
+      TWITTER_ACCESS_TOKEN: str({ default: '' }),
+      TWITTER_ACCESS_TOKEN_SECRET: str({ default: '' }),
+      TWITTER_API_KEY: str({ default: '' }),
+      TWITTER_API_SECRET: str({ default: '' })
     });
   }
 

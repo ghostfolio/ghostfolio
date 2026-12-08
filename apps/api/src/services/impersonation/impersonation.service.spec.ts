@@ -1,7 +1,7 @@
-import { AccessService } from '@ghostfolio/api/app/access/access.service';
-import { SubscriptionService } from '@ghostfolio/api/app/subscription/subscription.service';
+import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { SubscriptionService } from '@ghostfolio/api/services/subscription/subscription.service';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { permissions } from '@ghostfolio/common/permissions';
@@ -392,6 +392,47 @@ describe('Impersonation service', () => {
 
       expect(isActive).toEqual(false);
       expect(userId).toBeUndefined();
+    });
+
+    it('Refuses an OAuth-managed access UUID when allowOAuthAccess is not enabled', async () => {
+      const { isActive, userId } = await createService({
+        access: {
+          ...accessOfMcp,
+          settings: {
+            oauth: {
+              clientId: 'https://client.example.com/client.json'
+            }
+          }
+        } as unknown as Access,
+        impersonatedUser
+      }).service.resolve({
+        impersonationId: accessId,
+        types: ['MCP']
+      });
+
+      expect(isActive).toEqual(false);
+      expect(userId).toBeUndefined();
+    });
+
+    it('Resolves an OAuth-managed access UUID when allowOAuthAccess is true', async () => {
+      const { isActive, userId } = await createService({
+        access: {
+          ...accessOfMcp,
+          settings: {
+            oauth: {
+              clientId: 'https://client.example.com/client.json'
+            }
+          }
+        } as unknown as Access,
+        impersonatedUser
+      }).service.resolve({
+        allowOAuthAccess: true,
+        impersonationId: accessId,
+        types: ['MCP']
+      });
+
+      expect(isActive).toEqual(true);
+      expect(userId).toEqual(impersonatedUserId);
     });
   });
 

@@ -1,9 +1,9 @@
-import { ActivitiesService } from '@ghostfolio/api/app/activities/activities.service';
 import { WatchlistService } from '@ghostfolio/api/app/endpoints/watchlist/watchlist.service';
 import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { transformDataSourceInResponse } from '@ghostfolio/api/helper/data-source.helper';
 import { TableColumnDefinition } from '@ghostfolio/api/helper/interfaces/table-column-definition.interface';
 import { getMarkdownTable } from '@ghostfolio/api/helper/markdown-table.helper';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import {
@@ -52,7 +52,10 @@ function getDataSourceColumnDefinition<T>(
       const dataSource = getDataSource(row);
 
       return dataSource
-        ? transformDataSourceInResponse({ configurationService, dataSource })
+        ? (transformDataSourceInResponse({
+            configurationService,
+            dataSource
+          }) ?? '')
         : '';
     },
     name: DATA_SOURCE_COLUMN_NAME
@@ -176,7 +179,7 @@ export class PortfolioTableService {
     }),
     {
       getValue: ({ assetProfile, currency }) => {
-        return currency ?? assetProfile.currency;
+        return currency ?? assetProfile.currency ?? '';
       },
       name: 'Currency'
     },
@@ -226,7 +229,7 @@ export class PortfolioTableService {
     [
       {
         getValue: ({ assetProfile }) => {
-          return assetProfile.name;
+          return assetProfile.name ?? '';
         },
         name: 'Name'
       },
@@ -249,19 +252,23 @@ export class PortfolioTableService {
       }),
       {
         getValue: ({ assetProfile }) => {
-          return assetProfile.currency;
+          return assetProfile.currency ?? '';
         },
         name: 'Currency'
       },
       {
         getValue: ({ assetProfile }, { assetClassTranslations }) => {
-          return assetClassTranslations[assetProfile.assetClass] ?? '';
+          return assetProfile.assetClass
+            ? (assetClassTranslations[assetProfile.assetClass] ?? '')
+            : '';
         },
         name: 'Asset Class'
       },
       {
         getValue: ({ assetProfile }, { assetSubClassTranslations }) => {
-          return assetSubClassTranslations[assetProfile.assetSubClass] ?? '';
+          return assetProfile.assetSubClass
+            ? (assetSubClassTranslations[assetProfile.assetSubClass] ?? '')
+            : '';
         },
         name: 'Asset Sub Class'
       },
@@ -696,7 +703,7 @@ export class PortfolioTableService {
 
     const performanceSection = ['## Performance', ''];
 
-    if (chart?.length > 0) {
+    if (chart && chart.length > 0) {
       performanceSection.push(
         await getMarkdownTable({
           columnDefinitions: this.getColumnDefinitions({

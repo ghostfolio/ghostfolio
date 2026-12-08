@@ -144,6 +144,7 @@ export const DEFAULT_REDACTED_PATHS = [
   'balance',
   'balanceInBaseCurrency',
   'balances[*].account.comment',
+  'balances[*].comment',
   'balances[*].value',
   'balances[*].valueInBaseCurrency',
   'comment',
@@ -208,6 +209,12 @@ export const DERIVED_CURRENCIES = [
 
 export const E_MAIL_LINE_BREAK = '%0D%0A';
 
+/**
+ * Keep equal to GATHER_HISTORICAL_MARKET_DATA_COOLDOWN_IN_MS: Bull removes the
+ * completed jobs of all job names by age, so the lower value applies to both.
+ */
+export const GATHER_ASSET_PROFILE_COOLDOWN_IN_MS = ms('12 hours');
+
 export const GATHER_ASSET_PROFILE_PROCESS_JOB_NAME = 'GATHER_ASSET_PROFILE';
 export const GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS: JobOptions = {
   attempts: 6, // Retries after 1, 3, 7, 15 and 31 minutes (57 minutes in total)
@@ -220,7 +227,12 @@ export const GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS: JobOptions = {
   timeout: ms('5 minutes')
 };
 
+/**
+ * Keep equal to GATHER_ASSET_PROFILE_COOLDOWN_IN_MS: Bull removes the
+ * completed jobs of all job names by age, so the lower value applies to both.
+ */
 export const GATHER_HISTORICAL_MARKET_DATA_COOLDOWN_IN_MS = ms('12 hours');
+
 export const GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_NAME =
   'GATHER_HISTORICAL_MARKET_DATA';
 export const GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_OPTIONS: JobOptions = {
@@ -279,6 +291,25 @@ export const HEADER_KEY_SKIP_INTERCEPTOR = 'X-Skip-Interceptor';
 
 export const HTTP_RESPONSE_MESSAGE_IMPERSONATION_UNRESOLVED =
   'The impersonation identifier cannot be resolved';
+
+export const MAX_PLAN_MAIL_HREF = `mailto:hi@ghostfol.io?subject=${encodeURIComponent(
+  'Ghostfolio Max'
+)}&body=${[
+  'Hello,',
+  '',
+  'I am interested in Ghostfolio Max.',
+  '',
+  'Who will use it (me, family, friends, family office, wealth manager, other):',
+  'Number of persons or clients:',
+  'How I track their portfolios today:',
+  'Main reason to choose this plan:',
+  '',
+  'Kind regards'
+]
+  .map((line) => {
+    return encodeURIComponent(line);
+  })
+  .join(E_MAIL_LINE_BREAK)}`;
 
 export const MAX_TOP_HOLDINGS = 50;
 
@@ -410,5 +441,19 @@ export const THROTTLE_DEFAULT_LIMIT = 10;
 export const THROTTLE_DEFAULT_TTL = ms('1 minute');
 export const THROTTLE_SIGNUP_LIMIT = 5;
 export const THROTTLE_SIGNUP_TTL = ms('1 hour');
+
+export const TRY_SUBSCRIPTION_MAIL_HREF = `mailto:hi@ghostfol.io?subject=${encodeURIComponent(
+  'Ghostfolio Premium Trial'
+)}&body=${[
+  'Hello',
+  '',
+  'I am interested in Ghostfolio Premium. Can you please send me a coupon code to try it for some time?',
+  '',
+  'Kind regards'
+]
+  .map((line) => {
+    return encodeURIComponent(line);
+  })
+  .join(E_MAIL_LINE_BREAK)}`;
 
 export const UNKNOWN_KEY = 'UNKNOWN';

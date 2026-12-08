@@ -30,6 +30,11 @@ import type {
 } from './line-chart-item.interface';
 import type { LookupItem } from './lookup-item.interface';
 import type { MarketData } from './market-data.interface';
+import type {
+  OAuthAuthorizeConsentResponse,
+  OAuthAuthorizePreviewDetails,
+  OAuthAuthorizePreviewResponse
+} from './oauth-authorize.interface';
 import type { PortfolioChart } from './portfolio-chart.interface';
 import type { PortfolioDetails } from './portfolio-details.interface';
 import type { PortfolioPerformance } from './portfolio-performance.interface';
@@ -38,7 +43,10 @@ import type { PortfolioReportRule } from './portfolio-report-rule.interface';
 import type { PortfolioSummary } from './portfolio-summary.interface';
 import type { Product } from './product.interface';
 import type { ReferralPartner } from './referral-partner.interface';
+import type { AccessResponse } from './responses/access-response.interface';
 import type { AccessTokenResponse } from './responses/access-token-response.interface';
+import type { AccessesResponse } from './responses/accesses-response.interface';
+import type { AccountBalanceResponse } from './responses/account-balance-response.interface';
 import type { AccountBalancesResponse } from './responses/account-balances-response.interface';
 import type { AccountResponse } from './responses/account-response.interface';
 import type { AccountsResponse } from './responses/accounts-response.interface';
@@ -65,8 +73,10 @@ import type {
   DataProviderResponse,
   DataProviderHistoricalResponse
 } from './responses/data-provider-response.interface';
+import type { DeleteOrUpdateActivityResponse } from './responses/delete-or-update-activity-response.interface';
 import type { DividendsResponse } from './responses/dividends-response.interface';
 import type { ResponseError } from './responses/errors.interface';
+import type { ExchangeRateResponse } from './responses/exchange-rate-response.interface';
 import type { ExportResponse } from './responses/export-response.interface';
 import type { HistoricalResponse } from './responses/historical-response.interface';
 import type { ImportResponse } from './responses/import-response.interface';
@@ -75,6 +85,7 @@ import type { LivenessHealthResponse } from './responses/liveness-health-respons
 import type { LookupResponse } from './responses/lookup-response.interface';
 import type { MarketDataOfMarketsResponse } from './responses/market-data-of-markets-response.interface';
 import type { OAuthResponse } from './responses/oauth-response.interface';
+import type { PlatformResponse } from './responses/platform-response.interface';
 import type { PlatformsResponse } from './responses/platforms-response.interface';
 import type { PortfolioDividendsResponse } from './responses/portfolio-dividends-response.interface';
 import type { PortfolioHoldingResponse } from './responses/portfolio-holding-response.interface';
@@ -84,6 +95,8 @@ import type { PortfolioPerformanceResponse } from './responses/portfolio-perform
 import type { PortfolioReportResponse } from './responses/portfolio-report.interface';
 import type { PublicPortfolioResponse } from './responses/public-portfolio-response.interface';
 import type { QuotesResponse } from './responses/quotes-response.interface';
+import type { RedeemCouponResponse } from './responses/redeem-coupon-response.interface';
+import type { SymbolResponse } from './responses/symbol-response.interface';
 import type { WatchlistResponse } from './responses/watchlist-response.interface';
 import type { RuleSettings } from './rule-settings.interface';
 import type { ScraperConfiguration } from './scraper-configuration.interface';
@@ -104,9 +117,12 @@ import type { XRayRulesSettings } from './x-ray-rules-settings.interface';
 
 export {
   Access,
+  AccessResponse,
   AccessSettings,
   AccessTokenResponse,
+  AccessesResponse,
   AccountBalance,
+  AccountBalanceResponse,
   AccountBalancesResponse,
   AccountResponse,
   AccountsResponse,
@@ -147,8 +163,10 @@ export {
   DataProviderHistoricalResponse,
   DataProviderInfo,
   DataProviderResponse,
+  DeleteOrUpdateActivityResponse,
   DividendsResponse,
   EnhancedAssetProfile,
+  ExchangeRateResponse,
   ExportResponse,
   Filter,
   FilterGroup,
@@ -169,7 +187,11 @@ export {
   MarketData,
   MarketDataOfMarketsResponse,
   NullableLineChartItem,
+  OAuthAuthorizeConsentResponse,
+  OAuthAuthorizePreviewDetails,
+  OAuthAuthorizePreviewResponse,
   OAuthResponse,
+  PlatformResponse,
   PlatformsResponse,
   PortfolioChart,
   PortfolioDetails,
@@ -188,6 +210,7 @@ export {
   PublicKeyCredentialRequestOptionsJSON,
   PublicPortfolioResponse,
   QuotesResponse,
+  RedeemCouponResponse,
   ReferralPartner,
   ResponseError,
   RuleSettings,
@@ -195,6 +218,7 @@ export {
   Statistics,
   SubscriptionOffer,
   SymbolItem,
+  SymbolResponse,
   SystemMessage,
   User,
   UserItem,

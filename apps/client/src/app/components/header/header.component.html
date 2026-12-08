@@ -103,7 +103,7 @@
             <span class="align-items-center d-flex">
               <span i18n>Pricing</span>
               @if (currentRoute() !== routePricing && hasPromotion()) {
-                <span class="badge bg-warning ms-1 text-dark">%</span>
+                <span class="badge gf-promotion-badge ms-1 text-dark">%</span>
               }
             </span>
           </a>
@@ -305,7 +305,7 @@
               <span class="align-items-center d-flex">
                 <span i18n>Pricing</span>
                 @if (currentRoute() !== routePricing && hasPromotion()) {
-                  <span class="badge bg-warning ms-1 text-dark">%</span>
+                  <span class="badge gf-promotion-badge ms-1 text-dark">%</span>
                 }
               </span>
             </a>
@@ -339,7 +339,10 @@
       </a>
     </div>
     <span class="gf-spacer"></span>
-    <ul class="align-items-center d-flex list-inline m-0 px-2">
+    <ul
+      class="align-items-center d-flex list-inline m-0 px-2"
+      [class.invisible]="isInitialNavigationPending"
+    >
       <li class="list-inline-item">
         <a
           class="d-none d-sm-block rounded"
@@ -380,7 +383,7 @@
             <span class="align-items-center d-flex">
               <span i18n>Pricing</span>
               @if (currentRoute() !== routePricing && hasPromotion()) {
-                <span class="badge bg-warning ms-1 text-dark">%</span>
+                <span class="badge gf-promotion-badge ms-1 text-dark">%</span>
               }
             </span>
           </a>

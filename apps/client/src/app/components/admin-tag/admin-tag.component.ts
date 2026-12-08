@@ -178,7 +178,6 @@ export class GfAdminTagComponent implements OnInit {
 
         this.dataSource = new MatTableDataSource(this.tags);
         this.dataSource.paginator = this.paginator();
-        this.dataSource.sort = this.sort();
 
         this.dataSource.sortingDataAccessor = (tag, path) => {
           if (path === 'name') {
@@ -189,6 +188,8 @@ export class GfAdminTagComponent implements OnInit {
 
           return getLowercase(tag, path) as number | string;
         };
+
+        this.dataSource.sort = this.sort();
 
         this.dataService.updateInfo();
 
@@ -204,7 +205,9 @@ export class GfAdminTagComponent implements OnInit {
       CreateOrUpdateTagDialogParams
     >(GfCreateOrUpdateTagDialogComponent, {
       data: {} satisfies CreateOrUpdateTagDialogParams,
-      height: this.deviceType() === 'mobile' ? '98vh' : undefined,
+      height: this.deviceType() === 'mobile' ? '98dvh' : undefined,
+      panelClass:
+        this.deviceType() === 'mobile' ? 'gf-mobile-dialog' : undefined,
       width: this.deviceType() === 'mobile' ? '100vw' : '50rem'
     });
 
@@ -243,7 +246,9 @@ export class GfAdminTagComponent implements OnInit {
           name
         }
       } satisfies CreateOrUpdateTagDialogParams,
-      height: this.deviceType() === 'mobile' ? '98vh' : undefined,
+      height: this.deviceType() === 'mobile' ? '98dvh' : undefined,
+      panelClass:
+        this.deviceType() === 'mobile' ? 'gf-mobile-dialog' : undefined,
       width: this.deviceType() === 'mobile' ? '100vw' : '50rem'
     });
 

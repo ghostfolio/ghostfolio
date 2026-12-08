@@ -43,8 +43,8 @@
           <ion-icon name="reader-outline" />
           <div class="d-none d-sm-block ms-2" i18n>Overview</div>
         </ng-template>
-        <div class="container mt-3 p-0">
-          <div class="row w-100">
+        <div class="container mt-3 overflow-hidden p-0">
+          <div class="row">
             <div class="col-6 mb-3">
               <gf-value
                 i18n
@@ -71,6 +71,37 @@
                 >Equity</gf-value
               >
             </div>
+            @if (user?.settings?.isExperimentalFeatures) {
+              <div class="col-6 mb-3">
+                <gf-value
+                  i18n
+                  size="medium"
+                  [colorizeSign]="true"
+                  [isCurrency]="true"
+                  [isLoading]="isLoadingChart"
+                  [locale]="user?.settings?.locale"
+                  [precision]="netPerformanceWithCurrencyEffectPrecision"
+                  [unit]="user?.settings?.baseCurrency"
+                  [value]="netPerformanceWithCurrencyEffect"
+                  >Change</gf-value
+                >
+              </div>
+              <div class="col-6 mb-3">
+                <gf-value
+                  i18n
+                  size="medium"
+                  [colorizeSign]="true"
+                  [isLoading]="isLoadingChart"
+                  [isPercent]="true"
+                  [locale]="user?.settings?.locale"
+                  [precision]="
+                    netPerformancePercentageWithCurrencyEffectPrecision
+                  "
+                  [value]="netPerformancePercentageWithCurrencyEffect"
+                  >Performance</gf-value
+                >
+              </div>
+            }
             <div class="col-6 mb-3">
               <gf-value
                 i18n
@@ -180,8 +211,8 @@
         <gf-account-balances
           [accountBalances]="accountBalances"
           [accountCurrency]="currency"
-          [accountId]="data.accountId"
           [currentBalance]="balance"
+          [isSubmitting]="isSubmitting()"
           [locale]="user?.settings?.locale"
           [showActions]="
             hasPermissionToDeleteAccountBalance &&

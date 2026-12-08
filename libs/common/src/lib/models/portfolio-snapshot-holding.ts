@@ -7,41 +7,16 @@ import type { Tag } from '@ghostfolio/prisma/browser';
 import { DataSource } from '@ghostfolio/prisma/enums';
 
 import { Big } from 'big.js';
-import { Expose, Transform, Type } from 'class-transformer';
-
-/**
- * @deprecated Backward compatibility to read the portfolio snapshots which
- * have been cached with the former name of the property
- *
- * TODO: Remove the fallback with the next release, together with the
- * `@Expose()` decorators of `averageInvestment` and
- * `averageInvestmentWithCurrencyEffect`
- */
-function transformToBigWithFallback(formerKey: string) {
-  return ({ obj, value }: { obj: Record<string, string>; value: string }) => {
-    const valueOrFallback = value ?? obj[formerKey];
-
-    return valueOrFallback === undefined
-      ? undefined
-      : transformToBig({ value: valueOrFallback });
-  };
-}
+import { Transform, Type } from 'class-transformer';
 
 export class PortfolioSnapshotHolding {
   activitiesCount: number;
 
-  @Expose()
-  @Transform(transformToBigWithFallback('timeWeightedInvestment'), {
-    toClassOnly: true
-  })
+  @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
   averageInvestment: Big;
 
-  @Expose()
-  @Transform(
-    transformToBigWithFallback('timeWeightedInvestmentWithCurrencyEffect'),
-    { toClassOnly: true }
-  )
+  @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
   averageInvestmentWithCurrencyEffect: Big;
 
@@ -79,19 +54,19 @@ export class PortfolioSnapshotHolding {
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  grossPerformance: Big;
+  grossPerformance: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  grossPerformancePercentage: Big;
+  grossPerformancePercentage: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  grossPerformancePercentageWithCurrencyEffect: Big;
+  grossPerformancePercentageWithCurrencyEffect: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  grossPerformanceWithCurrencyEffect: Big;
+  grossPerformanceWithCurrencyEffect: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
@@ -106,17 +81,19 @@ export class PortfolioSnapshotHolding {
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  netPerformance: Big;
+  netPerformance: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  netPerformancePercentage: Big;
+  netPerformancePercentage: Big | null;
 
   @Transform(transformToMapOfBig, { toClassOnly: true })
-  netPerformancePercentageWithCurrencyEffectMap: { [key: DateRange]: Big };
+  netPerformancePercentageWithCurrencyEffectMap: {
+    [key: DateRange]: Big;
+  } | null;
 
   @Transform(transformToMapOfBig, { toClassOnly: true })
-  netPerformanceWithCurrencyEffectMap: { [key: DateRange]: Big };
+  netPerformanceWithCurrencyEffectMap: { [key: DateRange]: Big } | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)

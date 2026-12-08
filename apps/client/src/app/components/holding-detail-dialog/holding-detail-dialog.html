@@ -48,8 +48,8 @@
           <ion-icon name="reader-outline" />
           <div class="d-none d-sm-block ms-2" i18n>Overview</div>
         </ng-template>
-        <div class="container mt-3 p-0">
-          <div class="row w-100">
+        <div class="container mt-3 overflow-hidden p-0">
+          <div class="row">
             <div class="col-6 mb-3">
               <gf-value
                 i18n
@@ -413,10 +413,10 @@
           [hasPermissionToOpenDetails]="false"
           [locale]="user?.settings?.locale"
           [showActivitiesCount]="false"
-          [showAllocationInPercentage]="user?.settings?.isExperimentalFeatures"
+          [showAllocationInPercentage]="true"
           [showBalance]="false"
           [showFooter]="false"
-          [showQuantity]="user?.settings?.isExperimentalFeatures"
+          [showQuantity]="true"
           [showValue]="false"
           [showValueInBaseCurrency]="false"
         />
@@ -437,7 +437,6 @@
             [locale]="data.locale"
             [marketData]="marketDataItems"
             [symbol]="assetProfile?.symbol"
-            [user]="user"
             (marketDataChanged)="onMarketDataChanged($event)"
           />
         </mat-tab>
@@ -487,7 +486,6 @@
                     assetProfile?.symbol ?? data.symbol
                   )
                 "
-                (click)="onClose()"
                 ><ion-icon class="me-1" name="create-outline" /><span i18n
                   >Manage Asset Profile</span
                 >...</a

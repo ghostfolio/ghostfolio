@@ -9,6 +9,305 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added the authorization preview and consent endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
+- Hardened the authentication with _Google_
+- Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
+- Hardened the validation of the request bodies in the authentication endpoints
+- Hardened the validation of the request bodies in the subscription endpoints
+- Improved the language localization for Korean (`ko`)
+
+### Fixed
+
+- Fixed the validation of the holdings in the asset profile endpoints
+- Fixed the allocation of the holdings in imported asset profiles
+- Fixed the exposed `X-Powered-By` header in the responses of _Bull Board_
+
+## 3.103.0 - 2026-12-05
+
+### Added
+
+- Added an empty state to the benchmark detail dialog
+- Added `oauthRefreshTokenHash` to the `Access` database schema
+
+### Changed
+
+- Moved the refresh tokens of OAuth 2.1 in the server of the Model Context Protocol (MCP) from _Redis_ to the database (experimental)
+- Improved the language localization for French (`fr`)
+- Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
+- Upgraded `bootstrap` from version `5.3.8` to `5.3.9`
+- Upgraded `bull-board` from version `9.10.4` to `9.14.0`
+- Upgraded `chart.js` from version `4.6.1` to `4.6.2`
+
+### Fixed
+
+- Fixed the missing error state in the benchmark detail dialog
+- Fixed the keyboard selection of the _Manage Benchmarks_ option in the benchmark comparator on the analysis page
+- Fixed the swapped percentages in the static portfolio analysis rule: _Fees_ (Fee Ratio)
+- Fixed the missing historical market data of watchlist items before the date of the first activity
+- Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
+- Fixed an internal server error in the authentication with _OpenID Connect_ (`OIDC`) if it is disabled (experimental)
+
+## 3.102.0 - 2026-12-02
+
+### Added
+
+- Added a _Manage Asset Profile_ button for administrators to the benchmark detail dialog
+- Added a _Manage Currencies_ option for administrators to the base currency selector in the user settings of the user account page
+- Added the token endpoint of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Extended the coupon system to support the duration extension of the current subscription offer
+- Pinned the _Node.js_ version in `.nvmrc` and reused it in the _Build code_ _GitHub Action_
+- Improved the language localization for German (`de`)
+- Improved the language localization for Spanish (`es`)
+- Upgraded `@ionic/angular` from version `8.8.12` to `8.8.19`
+- Upgraded `ionicons` from version `8.0.13` to `8.1.0`
+
+### Fixed
+
+- Fixed the date shift of the market data in the portfolio calculation in time zones behind UTC
+- Fixed the date shift of the historical market data in the asset profile dialog and the holding detail dialog for users in a time zone behind UTC
+- Fixed the dates of manually entered historical market data in time zones other than UTC
+- Fixed the missing labels of the docker image
+
+## 3.101.0 - 2026-11-28
+
+### Changed
+
+- Improved the language localization for Chinese (`zh`)
+- Upgraded `dotenv` from version `18.0.9` to `18.0.10`
+- Upgraded `ng-extract-i18n-merge` from version `3.4.0` to `3.5.0`
+- Upgraded `prettier` from version `3.9.10` to `3.10.1`
+- Upgraded `prisma` from version `7.10.0` to `7.10.1`
+- Upgraded `yahoo-finance2` from version `4.0.5` to `4.0.6`
+
+### Fixed
+
+- Fixed the duplicate data point of today in the chart of the holding detail dialog
+- Fixed the case-insensitive sorting in the platform management of the admin control panel
+- Fixed the case-insensitive sorting in the tag management of the admin control panel
+- Fixed the missing localization of the range label in the paginator
+- Fixed the requests of the twitter bot service with dummy credentials
+
+## 3.100.0 - 2026-11-15
+
+### Changed
+
+- Upgraded the `Node.js` engine from version `>=22.23.4` to `>=22.23.5` (`package.json`)
+- Upgraded `@modelcontextprotocol/core` and `@modelcontextprotocol/server` from version `2.3.1` to `2.4.0`
+- Upgraded `@modelcontextprotocol/node` from version `2.1.1` to `2.1.2`
+- Upgraded `@rekog/mcp-nest` from version `2.0.8` to `2.0.9`
+- Upgraded `dotenv` from version `18.0.3` to `18.0.9`
+- Upgraded `stripe` from version `23.0.1` to `23.1.0`
+- Upgraded `undici` from version `8.12.3` to `8.12.4`
+
+## 3.99.0 - 2026-11-07
+
+### Added
+
+- Added `comment` to the `AccountBalance` database schema as a preparation for notes in the account balances
+- Added the discovery endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Improved the _Storybook_ stories of the accounts table component
+- Improved the _Storybook_ stories of the activities table component
+- Changed the build executor of the client from `@nx/angular:browser-esbuild` to `@nx/angular:application`
+- Improved the language localization for German (`de`)
+- Improved the language localization for Polish (`pl`)
+- Improved the language localization for Spanish (`es`)
+- Upgraded `ngx-skeleton-loader` from version `13.0.0` to `14.0.0`
+
+## 3.98.0 - 2026-11-04
+
+### Changed
+
+- Improved the content of the pricing page
+- Changed the viewport to resize the content when the on-screen keyboard opens on _Android_ (`interactive-widget=resizes-content`)
+- Improved the meta descriptions of the public pages and the blog posts
+- Disabled the biometric authentication on all devices when generating a new _Security Token_
+- Improved the language localization for German (`de`)
+
+### Fixed
+
+- Fixed the flickering of the navigation items in the header for logged-in users
+- Fixed the height of the dialogs on mobile
+- Fixed the description of the `ROOT_URL` requirement for the server of the Model Context Protocol (MCP) (experimental)
+
+## 3.97.0 - 2026-11-02
+
+### Changed
+
+- Improved the content of the pricing page
+- Improved the language localization for German (`de`)
+- Upgraded `stripe` from version `23.0.0` to `23.0.1`
+
+### Fixed
+
+- Fixed the value of zero in the portfolio performance for date ranges starting after the end of an expired portfolio snapshot
+
+## 3.96.0 - 2026-10-31
+
+### Added
+
+- Added a blog post: _Black Weeks 2026_
+
+### Changed
+
+- Extended the sectors mapping in the data enhancer for asset profile data via _Trackinsight_
+- Improved the logging of the `web_fetch` tool in the `FetchService`
+- Improved the validation of the `WEB_FETCH_ROUTES` setting in the `FetchService`
+- Improved the validation of the response of the `web_fetch` tool in the `FetchService`
+- Deprecated the `api/v1/admin/user`, `api/v1/user/:id` and `api/v1/user/:id/access-token` endpoints in favor of the `api/v1/users` endpoints
+- Improved the language localization for German (`de`)
+- Upgraded `chart.js` from version `4.5.1` to `4.6.1`
+
+### Fixed
+
+- Fixed the overwrite of `countries`, `holdings` and `sectors` with empty values in the data gathering of asset profiles
+- Fixed the validation of the responses in the data enhancer for asset profile data via _Trackinsight_
+
+## 3.95.0 - 2026-10-31
+
+### Changed
+
+- Localized the number formatting in the tooltip of the line chart, the investment chart and the benchmark comparator
+- Deprecated the `api/v1/symbol` endpoints in favor of the `api/v1/symbols` endpoints
+- Removed the redundant currency from the activities in the currency of the asset profile
+- Changed the _Redis_ image from `redis:alpine` to `redis:8-alpine` in the `docker-compose` file (`docker-compose.yml`)
+- Upgraded `@internationalized/number` from version `3.6.8` to `3.6.9`
+- Upgraded `countries-and-timezones` from version `3.10.0` to `3.11.0`
+- Upgraded `envalid` from version `8.2.0` to `9.0.0`
+- Upgraded `uuid` from version `14.0.2` to `14.0.3`
+- Upgraded `yahoo-finance2` from version `4.0.2` to `4.0.5`
+
+### Fixed
+
+- Fixed the sign-out logic which deleted all cookies of the origin and did not delete the _Bull Board_ cookie on plain HTTP
+- Fixed the validation of the asset profile in the update activity endpoint
+
+## 3.94.0 - 2026-10-28
+
+### Changed
+
+- Improved the data source filter in the historical market data table of the admin control panel to only list the data providers in use
+- Restricted the health check endpoint of the AI service (`GET api/v1/health/ai`) to administrators
+- Increased the timeout in the health check endpoint of the AI service to 30 seconds
+- Deprecated the `api/v1/access` endpoints in favor of the `api/v1/accesses` endpoints
+- Deprecated the `api/v1/account` and `api/v1/account-balance` endpoints in favor of the `api/v1/accounts` endpoints
+- Improved the performance of the code style check in the build workflow by skipping the warning-level rules of _ESLint_
+- Refreshed the cryptocurrencies list
+- Upgraded `undici` from version `8.12.2` to `8.12.3`
+
+### Fixed
+
+- Fixed the double submission of forms in the account detail dialog, the create or update access dialog, the historical market data editor, the import activities dialog, the coupon system and the create asset profile dialog of the admin control panel
+- Fixed an issue where the benchmarks in the markets overview were not updated after adding or deleting a benchmark
+- Fixed an issue where users could grant a private access to themselves
+- Fixed the status code of the endpoints to add and delete a benchmark if the asset profile does not exist
+- Fixed the git-hook via `husky` to lint and check the formatting of the uncommitted changes before a commit
+
+## 3.93.0 - 2026-10-25
+
+### Changed
+
+- Moved the support for filtering by activity type on the activities page from experimental to general availability
+- Moved the allocation in the accounts tab of the holding detail dialog from experimental to general availability
+- Moved the quantity in the accounts tab of the holding detail dialog from experimental to general availability
+- Improved the style of the menu button in the asset profile details dialog of the admin control panel
+- Improved the style of the menu button in the user detail dialog of the admin control panel
+- Improved the consistency of the import of activities with _Ghostfolio AI_ (experimental)
+
+### Fixed
+
+- Fixed a race condition in the creation of an account balance
+- Fixed the handling of an output of the model which does not agree with the schema in the import of activities with _Ghostfolio AI_ (experimental)
+
+## 3.92.0 - 2026-10-24
+
+### Changed
+
+- Extended the creation and the import of activities to support the asset profiles of a premium data provider which the user already has
+- Improved the performance of the historical market data table of the admin control panel by counting the market data per asset profile
+- Improved the performance of the historical market data table of the admin control panel by querying subscription usage in a single database query
+- Improved the matching of assets in the import of activities with _Ghostfolio AI_ to include closed positions and excluded accounts (experimental)
+- Hardened the `POST api/v1/import` endpoint by hiding internal error messages
+- Upgraded `Nx` from version `23.2.1` to `23.3.1`
+- Upgraded `zod` from version `4.6.5` to `4.6.7`
+
+### Fixed
+
+- Fixed the width of the content in the overview tab of the account detail dialog, the asset profile details dialog of the admin control panel and the holding detail dialog
+- Fixed the state of the market data in the historical market data gathering endpoint for a specific date
+
+## 3.91.0 - 2026-10-23
+
+### Added
+
+- Added a link to the holdings tab in the holdings table on the overview tab of the home page (experimental)
+
+### Changed
+
+- Extended the account detail dialog to include the change and the performance (experimental)
+- Improved the market price in the benchmark detail dialog by adding the currency and reducing the precision on mobile
+- Improved the style of the close button in the dialog footer component
+- Improved the style of the close button in the dialog header component
+- Restricted the asset endpoint (`GET api/v1/asset/:dataSource/:symbol`) to authenticated users
+- Refined the MCP server instructions based on the user’s subscription (experimental)
+- Improved the language localization for German (`de`)
+- Upgraded `prettier` from version `3.9.9` to `3.9.10`
+
+### Fixed
+
+- Fixed a transaction timeout for presets in the historical market data table of the admin control panel
+- Added the missing permission check in the `GET api/v1/import/dividends/:dataSource/:symbol` endpoint
+
+## 3.90.0 - 2026-10-21
+
+### Changed
+
+- Extended the variations of the interstitials for the subscription by a trial
+- Deprecated the `api/v1/auth-device` endpoint in favor of the `api/v1/auth-devices` endpoint
+- Deprecated the `api/v1/exchange-rate` endpoint in favor of the `api/v1/exchange-rates` endpoint
+- Upgraded the `Node.js` engine from version `>=22.22.3` to `>=22.23.4` (`package.json`)
+- Upgraded `@modelcontextprotocol/core` and `@modelcontextprotocol/server` from version `2.0.0` to `2.3.1`
+- Upgraded `@modelcontextprotocol/node` from version `2.0.0` to `2.1.1`
+- Upgraded `@rekog/mcp-nest` from version `2.0.7` to `2.0.8`
+- Upgraded `undici` from version `8.11.2` to `8.12.2`
+
+## 3.89.0 - 2026-10-20
+
+### Added
+
+- Added a _Storybook_ story for the file drop area component
+
+### Changed
+
+- Improved the layout of the user account settings on mobile
+- Improved the usability of the activities page by eliminating the reload on canceling the import activities dialog
+- Improved the loading state of the file drop area component
+- Improved the accessibility of the _Buy me a coffee_ button on the about page
+- Improved the accessibility of the entity logo component
+- Extracted the file drop area of the import activities dialog to a reusable component
+- Improved the performance of the historical market data table of the admin control panel by loading only the latest market price per asset profile
+- Introduced a cooldown of 12 hours for the asset profile and exchange rate gathering on activity creation by retaining the completed jobs
+- Deprecated the `api/v1/platform` endpoints in favor of the `api/v1/platforms` endpoints
+
+### Fixed
+
+- Fixed the missing localization of the date picker in the _FIRE_ calculator
+- Fixed the missing localization of the date picker in the asset profile details dialog of the admin control panel
+- Fixed the missing tooltip of the client of the last request in the users table of the admin control panel
+
+## 3.88.0 - 2026-10-17
+
+### Added
+
 - Added the _Return on Investment_ (ROI) performance calculation type (experimental)
 - Added a tool to update the cash balance of an account to the server of the Model Context Protocol (MCP) (experimental)
 - Exposed the `REDIS_TLS` environment variable to enable the TLS connection to _Redis_
@@ -22,6 +321,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the alignment of the bars in the investment chart component
 - Fixed the data source mapping in the data provider service to apply only to the mapped data source
 
 ## 3.87.0 - 2026-10-17

@@ -4,13 +4,15 @@
       assetProfile?.name ?? data.symbol
     }}</span>
     <button
-      class="ms-1 no-min-width px-2"
-      mat-button
+      mat-icon-button
       type="button"
       [matMenuTriggerFor]="assetProfileActionsMenu"
       (click)="$event.stopPropagation()"
     >
-      <ion-icon name="ellipsis-vertical" />
+      <ion-icon
+        class="d-block mat-icon text-body-secondary"
+        name="ellipsis-vertical"
+      />
     </button>
     <mat-menu
       #assetProfileActionsMenu="matMenu"
@@ -114,8 +116,8 @@
           <ion-icon name="reader-outline" />
           <div class="d-none d-sm-block ms-2" i18n>Overview</div>
         </ng-template>
-        <div class="container px-0 py-3">
-          <div class="row w-100">
+        <div class="container overflow-hidden px-0 py-3">
+          <div class="row">
             @if (isEditAssetProfileIdentifierMode) {
               <div class="col-12 mb-4">
                 <form
@@ -505,7 +507,6 @@
                 [locale]="data.locale"
                 [marketData]="marketDataItems"
                 [symbol]="data.symbol"
-                [user]="user"
                 (marketDataChanged)="onMarketDataChanged($event)"
               />
             </div>
