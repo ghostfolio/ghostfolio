@@ -155,10 +155,16 @@ describe('McpService', () => {
     it('Decodes an encoded data source', async () => {
       configuration.ENABLE_FEATURE_SUBSCRIPTION = true;
 
+      const encodedDataSource = encodeDataSource(DataSource.YAHOO);
+
+      if (!encodedDataSource) {
+        throw new Error('Expected encoded data source');
+      }
+
       await mcpService.getAccounts({
         userId,
         holding: {
-          dataSource: encodeDataSource(DataSource.YAHOO),
+          dataSource: encodedDataSource,
           symbol: 'AAPL'
         }
       });
@@ -243,9 +249,15 @@ describe('McpService', () => {
     it('Decodes an encoded data source', async () => {
       configuration.ENABLE_FEATURE_SUBSCRIPTION = true;
 
+      const encodedDataSource = encodeDataSource(DataSource.YAHOO);
+
+      if (!encodedDataSource) {
+        throw new Error('Expected encoded data source');
+      }
+
       await getActivities({
         holding: {
-          dataSource: encodeDataSource(DataSource.YAHOO),
+          dataSource: encodedDataSource,
           symbol: 'AAPL'
         }
       });
@@ -406,10 +418,16 @@ describe('McpService', () => {
     it('Decodes an encoded data source', async () => {
       configuration.ENABLE_FEATURE_SUBSCRIPTION = true;
 
+      const encodedDataSource = encodeDataSource(DataSource.YAHOO);
+
+      if (!encodedDataSource) {
+        throw new Error('Expected encoded data source');
+      }
+
       await mcpService.getPerformance({
         userId,
         holding: {
-          dataSource: encodeDataSource(DataSource.YAHOO),
+          dataSource: encodedDataSource,
           symbol: 'AAPL'
         },
         range: 'max'

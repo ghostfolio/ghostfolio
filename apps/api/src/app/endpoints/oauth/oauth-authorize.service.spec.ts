@@ -325,7 +325,7 @@ describe('OAuthAuthorizeService', () => {
 
       const tokenResponse = await tokenService.exchangeAuthorizationCode({
         client_id: clientId,
-        code: url.searchParams.get('code'),
+        code: url.searchParams.get('code') ?? undefined,
         // Code verifier of RFC 7636 (Appendix B) for codeChallenge above
         code_verifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
         grant_type: 'authorization_code',

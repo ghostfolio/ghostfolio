@@ -78,6 +78,12 @@ describe('adjustActivityBySplits', () => {
 });
 
 function createActivity(date: string): Activity {
+  const parsedDate = parseDate(date);
+
+  if (!parsedDate) {
+    throw new Error(`Invalid date "${date}"`);
+  }
+
   return {
     ...activityDummyData,
     assetProfile: {
@@ -85,14 +91,17 @@ function createActivity(date: string): Activity {
       dataSource: DataSource.YAHOO,
       symbol: 'AAPL'
     },
-    date: parseDate(date),
+    date: parsedDate,
+    fee: 0,
+    feeInAssetProfileCurrency: 0,
+    feeInBaseCurrency: 0,
     quantity: 10,
     type: 'BUY',
     unitPrice: 100,
     unitPriceInAssetProfileCurrency: 100,
     value: 1000,
     valueInBaseCurrency: 1000
-  } as Activity;
+  };
 }
 
 function createSplit(
