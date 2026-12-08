@@ -964,16 +964,24 @@ export class AssetProfilesService {
   ): Promise<EnhancedAssetProfile> {
     const notFoundMessage = `Could not find the asset profile for ${symbol} (${dataSource})`;
 
+    this.validateAssetProfileIdentifierUpdate(assetProfileData);
+
     const hasChanges = Object.values(assetProfileData).some((value) => {
       return value !== undefined;
     });
 
     if (hasChanges) {
       try {
-        return await this.patchAssetProfileData(
+        const updatedAssetProfile = await this.patchAssetProfileData(
           { dataSource, symbol },
           assetProfileData
         );
+
+        if (!updatedAssetProfile) {
+          throw new NotFoundException(notFoundMessage);
+        }
+
+        return updatedAssetProfile;
       } catch (error) {
         if (
           error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -1098,5 +1106,35 @@ export class AssetProfilesService {
         return id;
       })
     );
+  }
+
+  private validateAssetProfileIdentifierUpdate({
+    dataSource,
+    symbol,
+    ...otherFields
+  }: UpdateAssetProfileDto) {
+    if (dataSource === undefined && symbol === undefined) {
+      return;
+    }
+
+    const hasOtherFields = Object.values(otherFields).some((value) => {
+      return value !== undefined;
+    });
+
+    if (hasOtherFields) {
+      throw new BadRequestException(
+        'dataSource and symbol must not be combined with other fields'
+      );
+    }
+
+    if (dataSource === undefined) {
+      throw new BadRequestException('symbol must be combined with dataSource');
+    }
+
+    if (symbol === undefined && dataSource !== DataSource.MANUAL) {
+      throw new BadRequestException(
+        `dataSource must be combined with symbol, except for ${DataSource.MANUAL}`
+      );
+    }
   }
 }

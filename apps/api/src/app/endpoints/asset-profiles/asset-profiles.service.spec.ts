@@ -9,8 +9,9 @@ import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
+import { EnhancedAssetProfile } from '@ghostfolio/common/interfaces';
 
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AssetProfileSplit, DataSource } from '@prisma/client';
 
@@ -236,6 +237,101 @@ describe('AssetProfilesService', () => {
         force: true,
         symbol: 'AAPL'
       });
+    });
+  });
+
+  describe('updateAssetProfile', () => {
+    const assetProfileIdentifier = {
+      dataSource: DataSource.YAHOO,
+      symbol: 'AAPL'
+    };
+
+    let patchAssetProfileData: jest.SpyInstance;
+
+    beforeEach(() => {
+      patchAssetProfileData = jest
+        .spyOn(assetProfilesService, 'patchAssetProfileData')
+        .mockResolvedValue(assetProfileIdentifier as EnhancedAssetProfile);
+    });
+
+    it('accepts other fields without dataSource and symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          countries: [{ code: 'US', weight: 1 }]
+        })
+      ).resolves.toEqual(assetProfileIdentifier);
+
+      expect(patchAssetProfileData).toHaveBeenCalledTimes(1);
+    });
+
+    it('accepts dataSource together with symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.COINGECKO,
+          symbol: 'apple'
+        })
+      ).resolves.toEqual(assetProfileIdentifier);
+
+      expect(patchAssetProfileData).toHaveBeenCalledTimes(1);
+    });
+
+    it('accepts the data source MANUAL without symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.MANUAL
+        })
+      ).resolves.toEqual(assetProfileIdentifier);
+
+      expect(patchAssetProfileData).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses symbol without dataSource', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          symbol: 'AAPL2'
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(patchAssetProfileData).not.toHaveBeenCalled();
+    });
+
+    it('refuses a data source other than MANUAL without symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.COINGECKO
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(patchAssetProfileData).not.toHaveBeenCalled();
+    });
+
+    it('refuses dataSource and symbol together with other fields', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          countries: [{ code: 'US', weight: 1 }],
+          dataSource: DataSource.MANUAL
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          currency: 'EUR',
+          dataSource: DataSource.COINGECKO,
+          symbol: 'apple'
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(patchAssetProfileData).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the updated asset profile cannot be read', async () => {
+      patchAssetProfileData.mockResolvedValue(undefined);
+
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          countries: [{ code: 'US', weight: 1 }]
+        })
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 });

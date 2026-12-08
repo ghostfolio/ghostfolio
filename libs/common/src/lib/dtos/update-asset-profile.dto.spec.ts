@@ -74,6 +74,17 @@ describe('UpdateAssetProfileDto', () => {
     ).toEqual(['countries']);
   });
 
+  it('refuses a country which is null', () => {
+    expect(getInvalidProperties({ countries: [null] })).toEqual(['countries']);
+  });
+
+  it('refuses a country which is an array', () => {
+    expect(getInvalidProperties({ countries: [[]] })).toEqual(['countries']);
+    expect(
+      getInvalidProperties({ countries: [[{ code: 'US', weight: 1 }]] })
+    ).toEqual(['countries']);
+  });
+
   it('accepts a sector with name and weight', () => {
     expect(
       getInvalidProperties({ sectors: [{ name: 'Technology', weight: 1 }] })
@@ -84,5 +95,16 @@ describe('UpdateAssetProfileDto', () => {
     expect(getInvalidProperties({ sectors: [{ weight: 1 }] })).toEqual([
       'sectors'
     ]);
+  });
+
+  it('refuses a sector which is null', () => {
+    expect(getInvalidProperties({ sectors: [null] })).toEqual(['sectors']);
+  });
+
+  it('refuses a sector which is an array', () => {
+    expect(getInvalidProperties({ sectors: [[]] })).toEqual(['sectors']);
+    expect(
+      getInvalidProperties({ sectors: [[{ name: 'Technology', weight: 1 }]] })
+    ).toEqual(['sectors']);
   });
 });

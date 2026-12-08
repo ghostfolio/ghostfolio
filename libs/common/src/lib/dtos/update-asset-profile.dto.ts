@@ -44,6 +44,7 @@ export class UpdateAssetProfileDto {
   comment?: string | null;
 
   @IsArray()
+  @IsObject({ each: true })
   @IsOptional()
   @Type(() => CountryDto)
   @ValidateNested({ each: true })
@@ -83,6 +84,7 @@ export class UpdateAssetProfileDto {
   scraperConfiguration?: Prisma.InputJsonObject;
 
   @IsArray()
+  @IsObject({ each: true })
   @IsOptional()
   @Type(() => SectorDto)
   @ValidateNested({ each: true })
