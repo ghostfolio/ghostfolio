@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hardened the validation of the request bodies in the authentication endpoints
 - Hardened the validation of the request bodies in the subscription endpoints
 - Improved the language localization for Korean (`ko`)
+- Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`
 
 ### Fixed
 
