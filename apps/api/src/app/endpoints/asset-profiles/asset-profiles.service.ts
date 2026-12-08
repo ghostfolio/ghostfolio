@@ -13,9 +13,10 @@ import {
   ghostfolioPrefix,
   PROPERTY_CURRENCIES
 } from '@ghostfolio/common/config';
-import { UpdateAssetProfileDataDto } from '@ghostfolio/common/dtos';
+import { UpdateAssetProfileDto } from '@ghostfolio/common/dtos';
 import {
   applyAssetProfileOverrides,
+  canDeleteAssetProfile,
   canMergeAssetProfile,
   getAssetProfileIdentifier,
   getCurrencyFromSymbol,
@@ -157,6 +158,33 @@ export class AssetProfilesService {
     dataSource,
     symbol
   }: AssetProfileIdentifier) {
+    const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
+      { dataSource, symbol }
+    ]);
+
+    if (assetProfile) {
+      const benchmarkAssetProfiles =
+        await this.benchmarkService.getBenchmarkAssetProfiles();
+
+      const isBenchmark = benchmarkAssetProfiles.some(({ id }) => {
+        return id === assetProfile.id;
+      });
+
+      if (
+        !canDeleteAssetProfile({
+          isBenchmark,
+          activitiesCount: assetProfile.activitiesCount,
+          symbol: assetProfile.symbol,
+          watchedByCount: assetProfile.watchedByCount ?? 0
+        })
+      ) {
+        throw new HttpException(
+          getReasonPhrase(StatusCodes.FORBIDDEN),
+          StatusCodes.FORBIDDEN
+        );
+      }
+    }
+
     await this.marketDataService.deleteMany({ dataSource, symbol });
 
     const currency = getCurrencyFromSymbol(symbol);
@@ -930,25 +958,21 @@ export class AssetProfilesService {
     }
   }
 
-  public async updateAssetProfileData(
+  public async updateAssetProfile(
     { dataSource, symbol }: AssetProfileIdentifier,
-    assetProfileData: UpdateAssetProfileDataDto
+    assetProfileData: UpdateAssetProfileDto
   ): Promise<EnhancedAssetProfile> {
     const notFoundMessage = `Could not find the asset profile for ${symbol} (${dataSource})`;
 
-    const data = this.getAssetProfileDataUpdate(assetProfileData);
+    const hasChanges = Object.values(assetProfileData).some((value) => {
+      return value !== undefined;
+    });
 
-    if (Object.keys(data).length > 0) {
+    if (hasChanges) {
       try {
-        await this.symbolProfileService.updateSymbolProfile(
-          {
-            dataSource,
-            symbol
-          },
-          this.symbolProfileService.getAssetProfileUpdateInput(
-            { dataSource, symbol },
-            data
-          )
+        return await this.patchAssetProfileData(
+          { dataSource, symbol },
+          assetProfileData
         );
       } catch (error) {
         if (
@@ -986,34 +1010,6 @@ export class AssetProfilesService {
         new PortfolioChangedEvent({ userId })
       );
     }
-  }
-
-  private getAssetProfileDataUpdate({
-    countries,
-    holdings,
-    sectors
-  }: UpdateAssetProfileDataDto): Pick<
-    Prisma.SymbolProfileUpdateInput,
-    'countries' | 'holdings' | 'sectors'
-  > {
-    const data: Pick<
-      Prisma.SymbolProfileUpdateInput,
-      'countries' | 'holdings' | 'sectors'
-    > = {};
-
-    if (countries !== undefined) {
-      data.countries = countries as Prisma.JsonArray;
-    }
-
-    if (holdings !== undefined) {
-      data.holdings = holdings as Prisma.JsonArray;
-    }
-
-    if (sectors !== undefined) {
-      data.sectors = sectors as Prisma.JsonArray;
-    }
-
-    return data;
   }
 
   private async getAssetProfilesForCurrencies(): Promise<AssetProfilesResponse> {

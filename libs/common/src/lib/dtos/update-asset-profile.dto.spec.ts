@@ -2,12 +2,12 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import 'reflect-metadata';
 
-import { UpdateAssetProfileDataDto } from './update-asset-profile-data.dto';
+import { UpdateAssetProfileDto } from './update-asset-profile.dto';
 
-describe('UpdateAssetProfileDataDto', () => {
+describe('UpdateAssetProfileDto', () => {
   const getInvalidProperties = (assetProfileData: object) => {
     return validateSync(
-      plainToInstance(UpdateAssetProfileDataDto, assetProfileData),
+      plainToInstance(UpdateAssetProfileDto, assetProfileData),
       {
         forbidNonWhitelisted: true,
         whitelist: true
@@ -46,5 +46,43 @@ describe('UpdateAssetProfileDataDto', () => {
     expect(
       getInvalidProperties({ holdings: [[{ name: 'Apple', weight: 0.5 }]] })
     ).toEqual(['holdings']);
+  });
+
+  it('accepts a country with code and weight', () => {
+    expect(
+      getInvalidProperties({ countries: [{ code: 'US', weight: 1 }] })
+    ).toEqual([]);
+  });
+
+  it('refuses a country with a code which is not ISO 3166-1 alpha-2', () => {
+    expect(
+      getInvalidProperties({ countries: [{ code: 'USA', weight: 1 }] })
+    ).toEqual(['countries']);
+  });
+
+  it('refuses a country with a weight above 1', () => {
+    expect(
+      getInvalidProperties({ countries: [{ code: 'US', weight: 100 }] })
+    ).toEqual(['countries']);
+  });
+
+  it('refuses a country with an unknown field', () => {
+    expect(
+      getInvalidProperties({
+        countries: [{ code: 'US', name: 'United States', weight: 1 }]
+      })
+    ).toEqual(['countries']);
+  });
+
+  it('accepts a sector with name and weight', () => {
+    expect(
+      getInvalidProperties({ sectors: [{ name: 'Technology', weight: 1 }] })
+    ).toEqual([]);
+  });
+
+  it('refuses a sector without a name', () => {
+    expect(getInvalidProperties({ sectors: [{ weight: 1 }] })).toEqual([
+      'sectors'
+    ]);
   });
 });

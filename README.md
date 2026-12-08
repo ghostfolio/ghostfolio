@@ -347,7 +347,7 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 }
 ```
 
-### Update Asset Profile Data (experimental)
+### Update Asset Profile Data
 
 #### Prerequisites
 
@@ -389,6 +389,17 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 `200 OK`
 
 ##### Error
+
+`400 Bad Request`
+
+```
+{
+  "error": "Bad Request",
+  "message": [
+    "countries.0.weight must not be greater than 1"
+  ]
+}
+```
 
 `404 Not Found`
 
