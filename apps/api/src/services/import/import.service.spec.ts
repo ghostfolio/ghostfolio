@@ -57,7 +57,7 @@ describe('ImportService', () => {
 
         for (const { currency, dataSource, symbol } of activitiesDto) {
           if (!dataSource) {
-            continue;
+            throw new Error(`Expected dataSource for ${symbol}`);
           }
 
           assetProfiles[getAssetProfileIdentifier({ dataSource, symbol })] ??= {
