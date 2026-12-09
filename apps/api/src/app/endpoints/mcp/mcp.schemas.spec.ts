@@ -60,11 +60,12 @@ describe('GET_ACCOUNTS_PARAMETERS', () => {
 
   it('Gives the valid data sources in the error of an unknown data source of the holding', () => {
     for (const dataSource of ['yahoo', 1]) {
-      const { error } = GET_ACCOUNTS_PARAMETERS.safeParse({
+      const result = GET_ACCOUNTS_PARAMETERS.safeParse({
         holding: { dataSource, symbol: 'AAPL' }
       });
 
-      expect(error.issues).toEqual([
+      expect(result.success).toBe(false);
+      expect(result.error?.issues).toEqual([
         expect.objectContaining({
           message: expect.stringContaining(`|${DataSource.YAHOO}`),
           path: ['holding', 'dataSource']

@@ -1,3 +1,5 @@
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { FetchService } from '@ghostfolio/api/services/fetch/fetch.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { EnhancedAssetProfile } from '@ghostfolio/common/interfaces';
@@ -28,11 +30,11 @@ describe('ManualService', () => {
       }
     };
 
-    symbolProfileService = new SymbolProfileService(null);
+    symbolProfileService = new SymbolProfileService({} as PrismaService);
 
     manualService = new ManualService(
-      null,
-      null,
+      {} as ConfigurationService,
+      {} as FetchService,
       prismaService as unknown as PrismaService,
       symbolProfileService
     );

@@ -1,3 +1,5 @@
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+
 import { Logger } from '@nestjs/common';
 
 import { TrackinsightDataEnhancerService } from './trackinsight.service';
@@ -82,7 +84,7 @@ describe('TrackinsightDataEnhancerService', () => {
     fetchService = { fetch: jest.fn() };
 
     trackinsightDataEnhancerService = new TrackinsightDataEnhancerService(
-      null,
+      {} as ConfigurationService,
       fetchService as any
     );
   });

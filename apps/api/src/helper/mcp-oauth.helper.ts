@@ -7,6 +7,10 @@ import {
 } from '@modelcontextprotocol/server';
 import { createHash } from 'node:crypto';
 
+export const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', '[::1]', 'localhost']);
+export const MAX_CLIENT_ID_LENGTH = 2048;
+export const MAX_CLIENT_NAME_LENGTH = 100;
+
 /**
  * Gives the metadata of the authorization server (RFC 8414). The protected
  * resource metadata (RFC 9728) names its issuer.
@@ -18,6 +22,7 @@ export function getMcpAuthorizationServerMetadata(
 
   return {
     authorization_endpoint: `${rootUrl}/oauth/authorize`,
+    authorization_response_iss_parameter_supported: true,
     client_id_metadata_document_supported: true,
     code_challenge_methods_supported: ['S256'],
     grant_types_supported: ['authorization_code', 'refresh_token'],
@@ -54,6 +59,16 @@ export function getMcpProtectedResourceMetadataUrl(
  */
 export function getMcpResourceUrl(configurationService: ConfigurationService) {
   return new URL(`${getMcpOAuthBaseUrl(configurationService)}${MCP_ENDPOINT}`);
+}
+
+/**
+ * Gives the URL of the server of the Model Context Protocol (MCP) without a
+ * trailing slash. The resource indicator (RFC 8707) has to match it.
+ */
+export function getNormalizedMcpResourceUrl(
+  configurationService: ConfigurationService
+) {
+  return getMcpResourceUrl(configurationService).toString().replace(/\/$/, '');
 }
 
 /**
@@ -94,4 +109,42 @@ export function isValidMcpOAuthIssuerUrl(
     hostname === '127.0.0.1' ||
     hostname === 'localhost'
   );
+}
+
+/**
+ * Normalizes a resource indicator URL (RFC 8707) by stripping a trailing slash
+ * and rejecting URLs that are malformed or contain a fragment.
+ */
+export function normalizeResourceUrl(resource: string): string | null {
+  try {
+    const parsed = new URL(resource);
+
+    if (parsed.hash) {
+      return null;
+    }
+
+    return parsed.href.replace(/\/$/, '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Removes control characters and format characters (such as bidi overrides and
+ * zero-width characters), joins whitespace and limits the length by code
+ * points, before the client name is shown or saved as the alias of an access.
+ */
+export function sanitizeClientName(clientName: string): string {
+  const sanitized = Array.from(
+    clientName
+      .replace(/\p{Cf}/gu, '')
+      .replace(/\p{Cc}/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  )
+    .slice(0, MAX_CLIENT_NAME_LENGTH)
+    .join('')
+    .trim();
+
+  return sanitized || 'MCP Client';
 }

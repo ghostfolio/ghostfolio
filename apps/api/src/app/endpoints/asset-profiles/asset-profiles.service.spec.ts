@@ -1,10 +1,14 @@
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.service';
+import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
+import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 
 import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -37,7 +41,7 @@ describe('AssetProfilesService', () => {
         deleteById,
         upsert
       } as unknown as AssetProfileSplitService,
-      null,
+      {} as BenchmarkService,
       { gatherSymbol } as unknown as DataGatheringService,
       {
         getDataProvider: jest.fn().mockReturnValue({
@@ -45,7 +49,7 @@ describe('AssetProfilesService', () => {
         })
       } as unknown as DataProviderService,
       { emit } as unknown as EventEmitter2,
-      null,
+      {} as ExchangeRateDataService,
       {
         getLatest: jest.fn().mockResolvedValue(undefined)
       } as unknown as MarketDataService,
@@ -58,7 +62,8 @@ describe('AssetProfilesService', () => {
           count: jest.fn().mockResolvedValue(0)
         }
       } as unknown as PrismaService,
-      null
+      {} as PropertyService,
+      {} as SymbolProfileService
     );
   });
 
@@ -114,7 +119,7 @@ describe('AssetProfilesService', () => {
     });
 
     it('emits the events only once the market data has been gathered', async () => {
-      let completeJob: () => void;
+      let completeJob: (() => void) | undefined;
 
       finished.mockReturnValue(
         new Promise<void>((resolve) => {
@@ -136,7 +141,7 @@ describe('AssetProfilesService', () => {
 
       expect(emit).not.toHaveBeenCalled();
 
-      completeJob();
+      completeJob?.();
       await flushPendingPromises();
 
       expect(emit.mock.calls.map(([, event]) => event.getUserId())).toEqual([

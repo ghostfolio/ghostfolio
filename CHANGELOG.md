@@ -7,16 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added the authorization preview and consent endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
 ### Changed
 
 - Extended the benchmark detail dialog to include the minimum and the maximum price (experimental)
+- Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
+- Hardened the validation of the request bodies in the authentication endpoints
+- Hardened the validation of the request bodies in the subscription endpoints
+- Improved the language localization for Korean (`ko`)
+- Upgraded `ionicons` from version `8.1.0` to `8.1.1`
 
 ### Fixed
 
 - Fixed the validation of the holdings in the asset profile endpoints
 - Fixed the allocation of the holdings in imported asset profiles
+- Fixed the exposed `X-Powered-By` header in the responses of _Bull Board_
 
 ## 3.103.0 - 2026-12-05
 
