@@ -1,6 +1,6 @@
 import { PortfolioCalculator } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator';
+import { parseRequiredDate } from '@ghostfolio/api/helper/test.helper';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
-import { parseDate } from '@ghostfolio/common/helper';
 import {
   Activity,
   ExportResponse,
@@ -92,16 +92,9 @@ export function loadActivitiesFromExportFile(fileName: string): {
   );
 
   const activities: Activity[] = exportResponse.activities.map((activity) => {
-    const date = parseDate(activity.date);
-
-    if (!date) {
-      throw new Error(`Invalid date "${activity.date}" in ${fileName}`);
-    }
-
     return {
       ...activityDummyData,
       ...activity,
-      date,
       assetProfile: {
         ...assetProfileDummyData,
         currency: activity.currency ?? undefined,
@@ -109,6 +102,7 @@ export function loadActivitiesFromExportFile(fileName: string): {
         name: activity.symbol,
         symbol: activity.symbol
       },
+      date: parseRequiredDate(activity.date),
       feeInAssetProfileCurrency: activity.fee,
       feeInBaseCurrency: activity.fee,
       tags: [],

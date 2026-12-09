@@ -2,8 +2,8 @@ import {
   activityDummyData,
   assetProfileDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
+import { parseRequiredDate } from '@ghostfolio/api/helper/test.helper';
 import * as commonHelper from '@ghostfolio/common/helper';
-import { parseDate } from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
 
 import { AssetProfileSplit, DataSource } from '@prisma/client';
@@ -78,12 +78,6 @@ describe('adjustActivityBySplits', () => {
 });
 
 function createActivity(date: string): Activity {
-  const parsedDate = parseDate(date);
-
-  if (!parsedDate) {
-    throw new Error(`Invalid date "${date}"`);
-  }
-
   return {
     ...activityDummyData,
     assetProfile: {
@@ -91,7 +85,7 @@ function createActivity(date: string): Activity {
       dataSource: DataSource.YAHOO,
       symbol: 'AAPL'
     },
-    date: parsedDate,
+    date: parseRequiredDate(date),
     fee: 0,
     feeInAssetProfileCurrency: 0,
     feeInBaseCurrency: 0,
