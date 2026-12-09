@@ -1,5 +1,5 @@
 import { PortfolioCalculator } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator';
-import { parseRequiredDate } from '@ghostfolio/api/helper/test.helper';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import {
   Activity,

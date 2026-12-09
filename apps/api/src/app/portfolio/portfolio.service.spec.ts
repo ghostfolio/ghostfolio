@@ -3,7 +3,7 @@ import { userDummyData } from '@ghostfolio/api/app/portfolio/calculator/portfoli
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
 import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { RulesService } from '@ghostfolio/api/app/portfolio/rules.service';
-import { parseRequiredDate } from '@ghostfolio/api/helper/test.helper';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { CashDetails } from '@ghostfolio/api/services/account/interfaces/cash-details.interface';
@@ -207,8 +207,8 @@ describe('PortfolioService', () => {
       return {
         where,
         whereOfActivities: (
-          include?.activities as { where?: Prisma.OrderWhereInput } | undefined
-        )?.where
+          include as { activities: { where?: Prisma.OrderWhereInput } }
+        ).activities.where
       };
     };
 

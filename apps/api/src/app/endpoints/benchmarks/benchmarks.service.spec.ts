@@ -1,5 +1,5 @@
 import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
-import { parseRequiredDate } from '@ghostfolio/api/helper/test.helper';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';

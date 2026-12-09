@@ -1,4 +1,4 @@
-import { parseRequiredDate } from '@ghostfolio/api/helper/test.helper';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import {

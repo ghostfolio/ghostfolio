@@ -44,14 +44,10 @@ jest.mock('@ghostfolio/api/services/market-data/market-data.service', () => {
           dateQuery
         }: {
           assetProfileIdentifiers: AssetProfileIdentifier[];
-          dateQuery: DateQuery;
+          dateQuery: Required<Pick<DateQuery, 'gte' | 'lt'>>;
           skip?: number;
           take?: number;
         }) => {
-          if (!dateQuery.gte || !dateQuery.lt) {
-            return Promise.resolve<MarketData[]>([]);
-          }
-
           return Promise.resolve<MarketData[]>([
             {
               createdAt: dateQuery.gte,

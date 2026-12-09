@@ -1,4 +1,4 @@
-import { parseRequiredDate } from '@ghostfolio/api/helper/test.helper';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
