@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Extended the benchmark detail dialog to include the minimum and the maximum price (experimental)
+- Extended the content of the pricing page
 - Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
