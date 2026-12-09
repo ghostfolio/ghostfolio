@@ -39,10 +39,13 @@ describe('ImportDataDto', () => {
 
   it('refuses a comment of an account balance which exceeds the maximum length', async () => {
     const importData = loadImportData('ok', 'sample.json');
+    const balance = importData.accounts?.[0]?.balances?.[0];
 
-    importData.accounts[0].balances[0].comment = 'a'.repeat(
-      COMMENT_MAXIMUM_LENGTH + 1
-    );
+    if (!balance) {
+      throw new Error('Expected account balance in sample.json');
+    }
+
+    balance.comment = 'a'.repeat(COMMENT_MAXIMUM_LENGTH + 1);
 
     const error: unknown = await validationPipe
       .transform(importData, {

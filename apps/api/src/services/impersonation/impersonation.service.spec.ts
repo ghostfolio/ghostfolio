@@ -78,7 +78,10 @@ describe('Impersonation service', () => {
             return null;
           }
 
-          if (where?.type?.in && !where.type.in.includes(access.type)) {
+          if (
+            where?.type?.in &&
+            (!access.type || !where.type.in.includes(access.type))
+          ) {
             return null;
           }
 
