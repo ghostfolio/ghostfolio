@@ -771,6 +771,21 @@ export const personalFinanceTools: Product[] = (
     },
     {
       categories: ['CRYPTOCURRENCY', 'TAX_REPORTING'],
+      founded: 2017,
+      hasFreePlan: true,
+      hasSelfHostingAbility: false,
+      key: 'cointracker',
+      languages: ['English'],
+      name: 'CoinTracker',
+      origin: 'US',
+      platforms: ['ANDROID', 'IOS', 'WEB'],
+      pricingPerYear: '$59',
+      slogan: 'Easy crypto taxes and tracking',
+      updatedAt: '2026-12-09',
+      url: 'https://www.cointracker.com'
+    },
+    {
+      categories: ['CRYPTOCURRENCY', 'TAX_REPORTING'],
       founded: 2013,
       hasFreePlan: true,
       hasSelfHostingAbility: false,
@@ -3133,6 +3148,25 @@ export const personalFinanceTools: Product[] = (
       useAnonymously: true
     },
     {
+      categories: [
+        'CRYPTOCURRENCY',
+        'FINANCIAL_PLANNING',
+        'INVESTMENT_RESEARCH',
+        'NET_WORTH_TRACKING'
+      ],
+      hasFreePlan: true,
+      hasSelfHostingAbility: false,
+      key: 'portfoliopilot',
+      languages: ['English'],
+      name: 'PortfolioPilot',
+      origin: 'US',
+      platforms: ['WEB'],
+      pricingPerYear: '$240',
+      slogan: 'Complete financial advice for self-directed investors',
+      updatedAt: '2026-12-09',
+      url: 'https://portfoliopilot.com'
+    },
+    {
       categories: ['FAMILY_OFFICE', 'TAX_REPORTING', 'WEALTH_MANAGEMENT'],
       founded: 1999,
       hasSelfHostingAbility: false,
@@ -4045,6 +4079,28 @@ export const personalFinanceTools: Product[] = (
       slogan: 'Take Control Of Trader Taxes',
       updatedAt: '2026-08-28',
       url: 'https://tradelog.com'
+    },
+    {
+      categories: ['CRYPTOCURRENCY', 'STOCK_TRACKING'],
+      founded: 2016,
+      hasFreePlan: true,
+      hasSelfHostingAbility: false,
+      key: 'trademetria',
+      languages: [
+        'Deutsch',
+        'English',
+        'Español',
+        'Français',
+        'Italiano',
+        'Português'
+      ],
+      name: 'Trademetria',
+      origin: 'US',
+      platforms: ['WEB'],
+      pricingPerYear: '$169',
+      slogan: 'Trading Journal for Traders and Investors',
+      updatedAt: '2026-12-09',
+      url: 'https://trademetria.com'
     },
     {
       categories: ['CRYPTOCURRENCY', 'ETF_TRACKING', 'STOCK_TRACKING'],
