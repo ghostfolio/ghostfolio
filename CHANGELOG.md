@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hardened the validation of the request bodies in the authentication endpoints
 - Hardened the validation of the request bodies in the subscription endpoints
 - Improved the language localization for Korean (`ko`)
+- Upgraded the `Node.js` engine from version `>=22.23.5` to `>=22.24.0` (`package.json`)
 - Upgraded `ionicons` from version `8.1.0` to `8.1.1`
 
 ### Fixed
