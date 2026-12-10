@@ -3,6 +3,7 @@ import {
   assetProfileDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { WHERE_ACTIVITY_NOT_DRAFT } from '@ghostfolio/api/helper/activity.helper';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.service';
@@ -971,14 +972,4 @@ function createSplit(
     symbolProfileId: 'YAHOO-AAPL-profile',
     updatedAt: date
   };
-}
-
-function parseRequiredDate(dateString: string): Date {
-  const date = parseDate(dateString);
-
-  if (!date) {
-    throw new Error(`Invalid date "${dateString}"`);
-  }
-
-  return date;
 }

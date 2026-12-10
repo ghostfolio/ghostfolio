@@ -3,6 +3,7 @@
  * @jest-environment-options {"timeZone": "America/New_York"}
  */
 import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
@@ -57,17 +58,11 @@ describe('BenchmarksService in a time zone behind UTC', () => {
     const getMarketDataForUser = ({
       endDate = parseDate('2010-07-19')
     }: { endDate?: Date } = {}) => {
-      const startDate = parseDate('2010-07-18');
-
-      if (!startDate) {
-        throw new Error('Invalid start date');
-      }
-
       return benchmarksService.getMarketDataForUser({
         endDate,
-        startDate,
         dataSource: DataSource.COINGECKO,
         dateRange: 'max',
+        startDate: parseRequiredDate('2010-07-18'),
         symbol: 'bitcoin',
         userId: 'user-id',
         userSettings: { baseCurrency: 'USD' }
