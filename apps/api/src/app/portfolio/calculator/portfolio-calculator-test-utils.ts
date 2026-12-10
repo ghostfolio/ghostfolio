@@ -1,5 +1,16 @@
 import { PortfolioCalculator } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator';
+import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
+import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
+import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import {
   Activity,
@@ -8,7 +19,9 @@ import {
 } from '@ghostfolio/common/interfaces';
 import { DateRange } from '@ghostfolio/common/types';
 
+import { Cache } from '@nestjs/cache-manager';
 import { AssetClass, AssetSubClass } from '@prisma/client';
+import { Queue } from 'bull';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -44,6 +57,43 @@ export const assetProfileDummyData = {
 export const userDummyData = {
   id: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
 };
+
+export function createPortfolioCalculatorFactory({
+  configurationService = new ConfigurationService(),
+  currentRateService = new CurrentRateService(
+    {} as ActivitiesService,
+    {} as DataProviderService,
+    {} as MarketDataService
+  ),
+  exchangeRateDataService = new ExchangeRateDataService(
+    {} as DataProviderService,
+    {} as MarketDataService,
+    {} as PrismaService,
+    {} as PropertyService
+  ),
+  portfolioSnapshotService = new PortfolioSnapshotService(
+    {} as ConfigurationService,
+    {} as Queue
+  ),
+  redisCacheService = new RedisCacheService(
+    {} as Cache,
+    {} as ConfigurationService
+  )
+}: {
+  configurationService?: ConfigurationService;
+  currentRateService?: CurrentRateService;
+  exchangeRateDataService?: ExchangeRateDataService;
+  portfolioSnapshotService?: PortfolioSnapshotService;
+  redisCacheService?: RedisCacheService;
+} = {}): PortfolioCalculatorFactory {
+  return new PortfolioCalculatorFactory(
+    configurationService,
+    currentRateService,
+    exchangeRateDataService,
+    portfolioSnapshotService,
+    redisCacheService
+  );
+}
 
 /**
  * Returns the last chart item of getPerformance() for each date range

@@ -9,9 +9,16 @@ import {
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
 import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { parseDate } from '@ghostfolio/common/helper';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
 import { Big } from 'big.js';
@@ -27,12 +34,16 @@ describe('PortfolioCalculator market data dates', () => {
     async (calculationType) => {
       jest.useFakeTimers().setSystemTime(new Date('2026-11-10T03:46:09.994Z'));
 
-      const currentRateService = new CurrentRateService(null, null, null);
+      const currentRateService = new CurrentRateService(
+        {} as ActivitiesService,
+        {} as DataProviderService,
+        {} as MarketDataService
+      );
       const exchangeRateDataService = new ExchangeRateDataService(
-        null,
-        null,
-        null,
-        null
+        {} as DataProviderService,
+        {} as MarketDataService,
+        {} as PrismaService,
+        {} as PropertyService
       );
 
       jest.spyOn(currentRateService, 'getValues').mockResolvedValue({
@@ -61,8 +72,8 @@ describe('PortfolioCalculator market data dates', () => {
         new ConfigurationService(),
         currentRateService,
         exchangeRateDataService,
-        null,
-        null
+        {} as PortfolioSnapshotService,
+        {} as RedisCacheService
       );
       const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
         calculationType,
@@ -76,7 +87,7 @@ describe('PortfolioCalculator market data dates', () => {
               name: 'VBAL.TO',
               symbol: 'VBAL.TO'
             },
-            date: parseDate('2026-11-08'),
+            date: parseRequiredDate('2026-11-08'),
             feeInAssetProfileCurrency: 0,
             feeInBaseCurrency: 0,
             quantity: 1,
