@@ -198,11 +198,11 @@ describe('AiController', () => {
       const [[{ abortSignal }]] = jest.mocked(aiService.getActivitiesFromFile)
         .mock.calls;
 
-      expect(abortSignal.aborted).toBe(false);
+      expect(abortSignal?.aborted).toBe(false);
 
       response.emit('close');
 
-      expect(abortSignal.aborted).toBe(true);
+      expect(abortSignal?.aborted).toBe(true);
     });
 
     it('Does not stop the models when the response is finished', async () => {
@@ -216,7 +216,7 @@ describe('AiController', () => {
       Object.assign(response, { writableFinished: true });
       response.emit('close');
 
-      expect(abortSignal.aborted).toBe(false);
+      expect(abortSignal?.aborted).toBe(false);
     });
 
     it('Gives the status 400 with the message of an error for the caller', async () => {

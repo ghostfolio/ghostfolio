@@ -3,9 +3,14 @@ import {
   assetProfileDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { WHERE_ACTIVITY_NOT_DRAFT } from '@ghostfolio/api/helper/activity.helper';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
+import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.service';
+import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
+import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
@@ -45,20 +50,12 @@ describe('ActivitiesService', () => {
     getSplitsByUserId = jest.fn().mockResolvedValue([]);
     accountService = { getCashDetails: jest.fn() };
 
-    activitiesService = new ActivitiesService(
-      null,
-      accountService as unknown as AccountService,
-      { getSplitsByUserId } as unknown as AssetProfileSplitService,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    );
+    activitiesService = createActivitiesService({
+      accountService: accountService as unknown as AccountService,
+      assetProfileSplitService: {
+        getSplitsByUserId
+      } as unknown as AssetProfileSplitService
+    });
   });
 
   describe('createActivity', () => {
@@ -89,17 +86,12 @@ describe('ActivitiesService', () => {
     it('retains the completed asset profile job for the duration of the cooldown', async () => {
       const addJobToQueue = jest.fn();
 
-      const service = new ActivitiesService(
-        null,
-        null,
-        null,
-        null,
-        { addJobToQueue } as unknown as DataGatheringService,
-        null,
-        { emit: jest.fn() } as unknown as EventEmitter2,
-        null,
-        null,
-        {
+      const service = createActivitiesService({
+        dataGatheringService: {
+          addJobToQueue
+        } as unknown as DataGatheringService,
+        eventEmitter: { emit: jest.fn() } as unknown as EventEmitter2,
+        prismaService: {
           order: {
             create: jest.fn().mockResolvedValue({
               SymbolProfile: {
@@ -112,13 +104,12 @@ describe('ActivitiesService', () => {
           },
           symbolProfile: { findUnique: jest.fn().mockResolvedValue(null) }
         } as unknown as PrismaService,
-        null,
-        { validateTagIds: jest.fn() } as unknown as TagService
-      );
+        tagService: { validateTagIds: jest.fn() } as unknown as TagService
+      });
 
       await service.createActivity({
         currency: 'USD',
-        date: parseDate('2026-10-01'),
+        date: parseRequiredDate('2026-10-01'),
         fee: 0,
         quantity: 1,
         SymbolProfile: {
@@ -208,7 +199,7 @@ describe('ActivitiesService', () => {
       const data = await getCreatedActivityData({
         currency: 'USD',
         findUnique: jest.fn(({ where }: Prisma.SymbolProfileFindUniqueArgs) => {
-          return where.dataSource_symbol.dataSource === DataSource.MANUAL
+          return where.dataSource_symbol?.dataSource === DataSource.MANUAL
             ? null
             : { currency: 'EUR' };
         }),
@@ -236,32 +227,26 @@ describe('ActivitiesService', () => {
       const create = jest.fn(({ data }: Prisma.OrderCreateArgs) => {
         return {
           ...data,
-          SymbolProfile: data.SymbolProfile.connectOrCreate.create
+          SymbolProfile: data.SymbolProfile?.connectOrCreate?.create
         };
       });
 
-      const service = new ActivitiesService(
-        null,
-        null,
-        null,
-        null,
-        { addJobToQueue: jest.fn() } as unknown as DataGatheringService,
-        null,
-        { emit: jest.fn() } as unknown as EventEmitter2,
-        null,
-        null,
-        {
+      const service = createActivitiesService({
+        dataGatheringService: {
+          addJobToQueue: jest.fn()
+        } as unknown as DataGatheringService,
+        eventEmitter: { emit: jest.fn() } as unknown as EventEmitter2,
+        prismaService: {
           order: { create },
           symbolProfile: { findUnique }
         } as unknown as PrismaService,
-        null,
-        { validateTagIds: jest.fn() } as unknown as TagService
-      );
+        tagService: { validateTagIds: jest.fn() } as unknown as TagService
+      });
 
       await service.createActivity({
         currency,
         type,
-        date: parseDate('2026-10-01'),
+        date: parseRequiredDate('2026-10-01'),
         fee: 0,
         quantity: 1,
         SymbolProfile: {
@@ -288,21 +273,13 @@ describe('ActivitiesService', () => {
       const create = jest.fn(({ data }: Prisma.OrderCreateArgs) => {
         return {
           ...data,
-          SymbolProfile: data.SymbolProfile.connectOrCreate.create
+          SymbolProfile: data.SymbolProfile?.connectOrCreate?.create
         };
       });
 
-      const service = new ActivitiesService(
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        { emit: jest.fn() } as unknown as EventEmitter2,
-        null,
-        null,
-        {
+      const service = createActivitiesService({
+        eventEmitter: { emit: jest.fn() } as unknown as EventEmitter2,
+        prismaService: {
           order: { create },
           symbolProfile: {
             findUnique: jest
@@ -310,13 +287,12 @@ describe('ActivitiesService', () => {
               .mockResolvedValue(existingAssetProfile ?? null)
           }
         } as unknown as PrismaService,
-        null,
-        { validateTagIds: jest.fn() } as unknown as TagService
-      );
+        tagService: { validateTagIds: jest.fn() } as unknown as TagService
+      });
 
       await service.createActivity({
         currency: 'USD',
-        date: parseDate('2024-01-01'),
+        date: parseRequiredDate('2024-01-01'),
         fee: 0,
         quantity: 1,
         SymbolProfile: {
@@ -333,8 +309,14 @@ describe('ActivitiesService', () => {
         userId: 'user-id'
       });
 
-      const { create: assetProfile, where } =
-        create.mock.calls[0][0].data.SymbolProfile.connectOrCreate;
+      const connectOrCreate =
+        create.mock.calls[0][0].data.SymbolProfile?.connectOrCreate;
+
+      if (!connectOrCreate) {
+        throw new Error('Expected SymbolProfile.connectOrCreate');
+      }
+
+      const { create: assetProfile, where } = connectOrCreate;
 
       expect(where.dataSource_symbol).toEqual({
         dataSource: DataSource.MANUAL,
@@ -379,34 +361,25 @@ describe('ActivitiesService', () => {
         }
       ]);
 
-      const service = new ActivitiesService(
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        {
+      const service = createActivitiesService({
+        exchangeRateDataService: {
           toCurrencyAtDate: jest.fn().mockResolvedValue(0)
         } as unknown as ExchangeRateDataService,
-        null,
-        {
+        prismaService: {
           order: {
             findMany,
             count: jest.fn().mockResolvedValue(1)
           }
         } as unknown as PrismaService,
-        {
+        symbolProfileService: {
           getSymbolProfiles: jest
             .fn()
             .mockResolvedValue([
               { ...assetProfile, dataSource: DataSource.MANUAL },
               assetProfile
             ])
-        } as unknown as SymbolProfileService,
-        null
-      );
+        } as unknown as SymbolProfileService
+      });
 
       const { activities } = await service.getActivities({
         userCurrency: 'USD',
@@ -428,12 +401,14 @@ describe('ActivitiesService', () => {
     });
 
     it('excludes the activities of the start date of a date range', async () => {
-      jest.useFakeTimers().setSystemTime(parseDate('2024-06-15').getTime());
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2024-06-15').getTime());
 
       expect(await getDateConditions('ytd')).toEqual(
         expect.arrayContaining([
-          { date: { gt: endOfDay(parseDate('2023-12-31')) } },
-          { date: { lte: endOfDay(parseDate('2024-06-15')) } }
+          { date: { gt: endOfDay(parseRequiredDate('2023-12-31')) } },
+          { date: { lte: endOfDay(parseRequiredDate('2024-06-15')) } }
         ])
       );
     });
@@ -447,27 +422,17 @@ describe('ActivitiesService', () => {
     async function getDateConditions(dateRange: DateRange) {
       const findMany = jest.fn().mockResolvedValue([]);
 
-      const service = new ActivitiesService(
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        {
+      const service = createActivitiesService({
+        prismaService: {
           order: {
             findMany,
             count: jest.fn().mockResolvedValue(0)
           }
         } as unknown as PrismaService,
-        {
+        symbolProfileService: {
           getSymbolProfiles: jest.fn().mockResolvedValue([])
-        } as unknown as SymbolProfileService,
-        null
-      );
+        } as unknown as SymbolProfileService
+      });
 
       const { endDate, startDate } = getIntervalFromDateRange({ dateRange });
 
@@ -745,20 +710,9 @@ describe('ActivitiesService', () => {
     it('filters by type and unit price and excludes draft activities', async () => {
       const findFirst = jest.fn().mockResolvedValue(null);
 
-      const service = new ActivitiesService(
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        { order: { findFirst } } as unknown as PrismaService,
-        null,
-        null
-      );
+      const service = createActivitiesService({
+        prismaService: { order: { findFirst } } as unknown as PrismaService
+      });
 
       await service.getLatestActivity({
         dataSource: DataSource.YAHOO,
@@ -862,17 +816,12 @@ describe('ActivitiesService', () => {
     }) {
       const update = jest.fn().mockResolvedValue({ userId: 'user-id' });
 
-      const service = new ActivitiesService(
-        null,
-        null,
-        null,
-        null,
-        { gatherSymbols: jest.fn() } as unknown as DataGatheringService,
-        null,
-        { emit: jest.fn() } as unknown as EventEmitter2,
-        null,
-        null,
-        {
+      const service = createActivitiesService({
+        dataGatheringService: {
+          gatherSymbols: jest.fn()
+        } as unknown as DataGatheringService,
+        eventEmitter: { emit: jest.fn() } as unknown as EventEmitter2,
+        prismaService: {
           order: {
             update,
             findUnique: jest.fn().mockResolvedValue({
@@ -882,17 +831,16 @@ describe('ActivitiesService', () => {
           symbolProfile: {
             findUnique: jest.fn(
               ({ where }: Prisma.SymbolProfileFindUniqueArgs) => {
-                return where.dataSource_symbol.dataSource ===
-                  DataSource.YAHOO && where.dataSource_symbol.symbol === 'AAPL'
+                return where.dataSource_symbol?.dataSource ===
+                  DataSource.YAHOO && where.dataSource_symbol?.symbol === 'AAPL'
                   ? { currency: 'EUR' }
                   : null;
               }
             )
           }
         } as unknown as PrismaService,
-        null,
-        { validateTagIds: jest.fn() } as unknown as TagService
-      );
+        tagService: { validateTagIds: jest.fn() } as unknown as TagService
+      });
 
       await service.updateActivity({
         data: {
@@ -900,7 +848,7 @@ describe('ActivitiesService', () => {
           type,
           assetClass: AssetClass.COMMODITY,
           assetSubClass: AssetSubClass.PRECIOUS_METAL,
-          date: parseDate('2024-01-01'),
+          date: parseRequiredDate('2024-01-01'),
           SymbolProfile: {
             connect: {
               dataSource_symbol: {
@@ -915,7 +863,7 @@ describe('ActivitiesService', () => {
             }
           }
         },
-        originalDate: parseDate('2024-01-01'),
+        originalDate: parseRequiredDate('2024-01-01'),
         userId: 'user-id',
         where: { id: 'activity-id' }
       });
@@ -925,8 +873,51 @@ describe('ActivitiesService', () => {
   });
 });
 
+function createActivitiesService({
+  accountBalanceService = {} as AccountBalanceService,
+  accountService = {} as AccountService,
+  assetProfileSplitService = {} as AssetProfileSplitService,
+  benchmarkService = {} as BenchmarkService,
+  dataGatheringService = {} as DataGatheringService,
+  dataProviderService = {} as DataProviderService,
+  eventEmitter = {} as EventEmitter2,
+  exchangeRateDataService = {} as ExchangeRateDataService,
+  marketDataService = {} as MarketDataService,
+  prismaService = {} as PrismaService,
+  symbolProfileService = {} as SymbolProfileService,
+  tagService = {} as TagService
+}: {
+  accountBalanceService?: AccountBalanceService;
+  accountService?: AccountService;
+  assetProfileSplitService?: AssetProfileSplitService;
+  benchmarkService?: BenchmarkService;
+  dataGatheringService?: DataGatheringService;
+  dataProviderService?: DataProviderService;
+  eventEmitter?: EventEmitter2;
+  exchangeRateDataService?: ExchangeRateDataService;
+  marketDataService?: MarketDataService;
+  prismaService?: PrismaService;
+  symbolProfileService?: SymbolProfileService;
+  tagService?: TagService;
+} = {}) {
+  return new ActivitiesService(
+    accountBalanceService,
+    accountService,
+    assetProfileSplitService,
+    benchmarkService,
+    dataGatheringService,
+    dataProviderService,
+    eventEmitter,
+    exchangeRateDataService,
+    marketDataService,
+    prismaService,
+    symbolProfileService,
+    tagService
+  );
+}
+
 function createActivity({
-  assetSubClass,
+  assetSubClass = assetProfileDummyData.assetSubClass,
   currency,
   dataSource = DataSource.YAHOO,
   date = '2020-01-01',
@@ -934,7 +925,7 @@ function createActivity({
   symbol,
   unitPrice = 100
 }: {
-  assetSubClass?: string;
+  assetSubClass?: AssetSubClass;
   currency?: string;
   dataSource?: DataSource;
   date?: string;
@@ -944,22 +935,25 @@ function createActivity({
 }): Activity {
   return {
     ...activityDummyData,
+    quantity,
+    unitPrice,
     assetProfile: {
       ...assetProfileDummyData,
       assetSubClass,
       currency,
       dataSource,
-      id: `${dataSource}-${symbol}-profile`,
-      symbol
+      symbol,
+      id: `${dataSource}-${symbol}-profile`
     },
-    date: parseDate(date),
-    quantity,
+    date: parseRequiredDate(date),
+    fee: 0,
+    feeInAssetProfileCurrency: 0,
+    feeInBaseCurrency: 0,
     type: 'BUY',
-    unitPrice,
     unitPriceInAssetProfileCurrency: unitPrice,
     value: quantity * unitPrice,
     valueInBaseCurrency: quantity * unitPrice
-  } as Activity;
+  };
 }
 
 function createSplit(
@@ -967,14 +961,14 @@ function createSplit(
   numerator = 2,
   denominator = 1
 ): AssetProfileSplit {
-  const date = parseDate(dateString);
+  const date = parseRequiredDate(dateString);
 
   return {
-    createdAt: date,
     date,
     denominator,
-    id: `${dateString}-${numerator}-${denominator}`,
     numerator,
+    createdAt: date,
+    id: `${dateString}-${numerator}-${denominator}`,
     symbolProfileId: 'YAHOO-AAPL-profile',
     updatedAt: date
   };
