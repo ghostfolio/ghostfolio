@@ -3233,6 +3233,26 @@ export const personalFinanceTools: Product[] = (
       url: 'https://www.portseido.com'
     },
     {
+      categories: [
+        'BUDGETING',
+        'CRYPTOCURRENCY',
+        'ETF_TRACKING',
+        'FINANCIAL_PLANNING',
+        'STOCK_TRACKING'
+      ],
+      hasFreePlan: true,
+      hasSelfHostingAbility: false,
+      key: 'porttrack',
+      languages: ['Deutsch', 'English', 'Français', 'Italiano'],
+      name: 'PortTrack',
+      origin: 'CH',
+      platforms: ['WEB'],
+      pricingPerYear: 'CHF 29',
+      slogan: 'Your finances. One clear overview.',
+      updatedAt: '2026-12-10',
+      url: 'https://porttrack.ch'
+    },
+    {
       categories: ['FAMILY_OFFICE', 'FINANCIAL_ADVISOR', 'WEALTH_MANAGEMENT'],
       key: 'private-wealth-systems',
       name: 'Private Wealth Systems',
