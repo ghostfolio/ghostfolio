@@ -5,19 +5,17 @@
 import {
   activityDummyData,
   assetProfileDummyData,
+  createPortfolioCalculatorFactory,
   userDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
-import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
 import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
-import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
-import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
@@ -68,13 +66,11 @@ describe('PortfolioCalculator market data dates', () => {
         .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
         .mockResolvedValue({ CADCAD: {} });
 
-      const portfolioCalculatorFactory = new PortfolioCalculatorFactory(
-        new ConfigurationService(),
+      const portfolioCalculatorFactory = createPortfolioCalculatorFactory({
         currentRateService,
         exchangeRateDataService,
-        {} as PortfolioSnapshotService,
-        {} as RedisCacheService
-      );
+        redisCacheService: {} as RedisCacheService
+      });
       const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
         calculationType,
         activities: [
