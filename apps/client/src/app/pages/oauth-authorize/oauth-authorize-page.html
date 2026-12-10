@@ -234,7 +234,6 @@
                         @if (canGrantRestrictedWriteAccess) {
                           <mat-option
                             value="CREATE_READ_RESTRICTED_UPDATE_DELETE"
-                            [disabled]="!hasExperimentalFeatures()"
                           >
                             <gf-access-level-icon
                               accessLevel="CREATE_READ_RESTRICTED_UPDATE_DELETE"
@@ -245,10 +244,7 @@
                           <mat-option value="READ">
                             <gf-access-level-icon accessLevel="READ" />
                           </mat-option>
-                          <mat-option
-                            value="CREATE_READ_UPDATE_DELETE"
-                            [disabled]="!hasExperimentalFeatures()"
-                          >
+                          <mat-option value="CREATE_READ_UPDATE_DELETE">
                             <gf-access-level-icon
                               accessLevel="CREATE_READ_UPDATE_DELETE"
                             />

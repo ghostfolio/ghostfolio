@@ -5,11 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 3.104.0 - 2026-12-10
+## Unreleased
 
 ### Added
 
 - Added the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+
+## 3.104.0 - 2026-12-10
+
+### Added
+
 - Added the authorization preview and consent endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
 
 ### Changed

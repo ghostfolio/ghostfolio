@@ -14,8 +14,7 @@ import { NotificationService } from '@ghostfolio/ui/notifications';
 import { DataService } from '@ghostfolio/ui/services';
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, inject, Service } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { inject, Service } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { StatusCodes } from 'http-status-codes';
@@ -25,7 +24,6 @@ import { catchError } from 'rxjs/operators';
 @Service()
 export class LoginService {
   private readonly dataService = inject(DataService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
   private readonly notificationService = inject(NotificationService);
   private readonly oauthReturnUrlService = inject(OAuthReturnUrlService);
@@ -43,6 +41,8 @@ export class LoginService {
     hasPermissionToUseAuthOidc: boolean;
     hasPermissionToUseAuthToken: boolean;
   }) {
+    this.oauthReturnUrlService.save(this.router.url);
+
     const dialogRef = this.dialog.open<
       GfLoginWithAccessTokenDialogComponent,
       LoginWithAccessTokenDialogParams,
@@ -59,33 +59,29 @@ export class LoginService {
       width: '30rem'
     });
 
-    dialogRef
-      .afterClosed()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((data) => {
-        if (data?.accessToken) {
-          this.dataService
-            .loginAnonymous(data.accessToken)
-            .pipe(
-              catchError((error: HttpErrorResponse) => {
-                if (error.status !== StatusCodes.TOO_MANY_REQUESTS) {
-                  // The notification for too many requests is handled in the
-                  // HttpResponseInterceptor
+    dialogRef.afterClosed().subscribe((data) => {
+      if (data?.accessToken) {
+        this.dataService
+          .loginAnonymous(data.accessToken)
+          .pipe(
+            catchError((error: HttpErrorResponse) => {
+              if (error.status !== StatusCodes.TOO_MANY_REQUESTS) {
+                // The notification for too many requests is handled in the
+                // HttpResponseInterceptor
 
-                  this.notificationService.alert({
-                    title: $localize`Oops! Incorrect Security Token.`
-                  });
-                }
+                this.notificationService.alert({
+                  title: $localize`Oops! Incorrect Security Token.`
+                });
+              }
 
-                return EMPTY;
-              }),
-              takeUntilDestroyed(this.destroyRef)
-            )
-            .subscribe(({ authToken }) => {
-              this.setToken(authToken);
-            });
-        }
-      });
+              return EMPTY;
+            })
+          )
+          .subscribe(({ authToken }) => {
+            this.setToken(authToken);
+          });
+      }
+    });
   }
 
   private setToken(aToken: string) {
@@ -94,28 +90,26 @@ export class LoginService {
       this.settingsStorageService.getSetting(KEY_STAY_SIGNED_IN) === 'true'
     );
 
-    // Consume before userService.get() because UserService.fetchUser() emits
-    // stateChanged synchronously inside map(), which lets the consent page
-    // clear sessionStorage before this subscriber runs.
-    const returnUrl = this.oauthReturnUrlService.consume();
+    const returnUrl =
+      this.oauthReturnUrlService.consume() ??
+      (this.oauthReturnUrlService.isValid(this.router.url)
+        ? this.router.url
+        : null);
 
-    this.userService
-      .get()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((user) => {
-        const userLanguage = user?.settings?.language;
+    this.userService.get().subscribe((user) => {
+      const userLanguage = user?.settings?.language;
 
-        if (userLanguage && document.documentElement.lang !== userLanguage) {
-          window.location.href = returnUrl
-            ? `../${userLanguage}${returnUrl}`
-            : `../${userLanguage}`;
-        } else if (returnUrl) {
-          if (this.router.url !== returnUrl) {
-            void this.router.navigateByUrl(returnUrl, { replaceUrl: true });
-          }
-        } else {
-          void this.router.navigate(['/']);
+      if (userLanguage && document.documentElement.lang !== userLanguage) {
+        window.location.href = returnUrl
+          ? `../${userLanguage}${returnUrl}`
+          : `../${userLanguage}`;
+      } else if (returnUrl) {
+        if (this.router.url !== returnUrl) {
+          void this.router.navigateByUrl(returnUrl, { replaceUrl: true });
         }
-      });
+      } else {
+        void this.router.navigate(['/']);
+      }
+    });
   }
 }

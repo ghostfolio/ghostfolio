@@ -8,7 +8,10 @@ import { of, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { LoginService } from './login.service';
-import { OAuthReturnUrlService } from './oauth-return-url.service';
+import {
+  OAUTH_RETURN_URL_TTL_MS,
+  OAuthReturnUrlService
+} from './oauth-return-url.service';
 import { SettingsStorageService } from './settings-storage.service';
 import { TokenStorageService } from './token-storage.service';
 import { UserService } from './user/user.service';
@@ -82,7 +85,57 @@ describe('LoginService', () => {
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     TestBed.resetTestingModule();
+  });
+
+  it('saves the OAuth return URL when the login dialog opens on /oauth/authorize', () => {
+    const afterClosed$ = new Subject<{ accessToken?: string } | undefined>();
+    dialog.open.mockReturnValue({ afterClosed: () => afterClosed$ });
+
+    const loginService = TestBed.inject(LoginService);
+    jest.spyOn(router, 'url', 'get').mockReturnValue(oauthReturnUrl);
+
+    loginService.openLoginDialog({
+      hasPermissionToUseAuthGoogle: true,
+      hasPermissionToUseAuthOidc: false,
+      hasPermissionToUseAuthToken: true
+    });
+
+    expect(oauthReturnUrlService.consume()).toBe(oauthReturnUrl);
+  });
+
+  it('stays on the OAuth consent page even when the stored return URL is older than 10 minutes', () => {
+    const afterClosed$ = new Subject<{ accessToken?: string } | undefined>();
+    dialog.open.mockReturnValue({ afterClosed: () => afterClosed$ });
+
+    const now = 1_700_000_000_000;
+    const dateNowSpy = jest.spyOn(Date, 'now').mockReturnValue(now);
+
+    const loginService = TestBed.inject(LoginService);
+    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigateByUrlSpy = jest
+      .spyOn(router, 'navigateByUrl')
+      .mockResolvedValue(true);
+
+    jest.spyOn(router, 'url', 'get').mockReturnValue(oauthReturnUrl);
+
+    loginService.openLoginDialog({
+      hasPermissionToUseAuthGoogle: false,
+      hasPermissionToUseAuthOidc: false,
+      hasPermissionToUseAuthToken: true
+    });
+
+    dateNowSpy.mockReturnValue(now + OAUTH_RETURN_URL_TTL_MS + 1);
+    afterClosed$.next({ accessToken: 'security-token' });
+    afterClosed$.complete();
+
+    expect(tokenStorageService.saveToken).toHaveBeenCalledWith(
+      'jwt-123',
+      false
+    );
+    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(navigateByUrlSpy).not.toHaveBeenCalled();
   });
 
   it('stays on the OAuth consent page when stateChanged clears sessionStorage during userService.get()', () => {

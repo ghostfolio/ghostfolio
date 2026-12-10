@@ -3,6 +3,7 @@ import { LoginService } from '@ghostfolio/client/services/login.service';
 import { OAuthReturnUrlService } from '@ghostfolio/client/services/oauth-return-url.service';
 import { TokenStorageService } from '@ghostfolio/client/services/token-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
 import {
   OAuthAuthorizeConsentDto,
   OAuthAuthorizePreviewDto
@@ -128,7 +129,6 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
   });
   protected consentForm: FormGroup;
   protected readonly errorType = signal<OAuthErrorType>('unexpected');
-  protected readonly hasExperimentalFeatures = signal(false);
   protected readonly isSubmitting = signal(false);
   protected readonly minExpiresAt: Date;
   protected readonly previewDetails = signal<
@@ -162,6 +162,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly tokenStorageService = inject(TokenStorageService);
   private readonly userService = inject(UserService);
+  private readonly webAuthnService = inject(WebAuthnService);
 
   public constructor() {
     this.minExpiresAt = addDays(this.today, 1);
@@ -223,9 +224,6 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
       .subscribe((state) => {
         if (state?.user) {
           this.user = state.user;
-          this.hasExperimentalFeatures.set(
-            state.user.settings?.isExperimentalFeatures ?? false
-          );
 
           if (this.viewState() === 'unauthenticated') {
             this.oauthReturnUrlService.clear();
@@ -308,8 +306,6 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
   }
 
   protected onSignIn() {
-    this.oauthReturnUrlService.save(this.router.url);
-
     this.loginService.openLoginDialog({
       hasPermissionToUseAuthGoogle: this.hasPermissionForAuthGoogle,
       hasPermissionToUseAuthOidc: this.hasPermissionForAuthOidc,
@@ -339,9 +335,6 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
       return undefined;
     }
 
-    // Allowlist only known OAuthAuthorizePreviewDto fields because the API
-    // ValidationPipe enforces forbidNonWhitelisted: true (MCP clients may add
-    // extra parameters such as prompt=consent).
     const dto: OAuthAuthorizePreviewDto = {
       client_id: clientId,
       redirect_uri: redirectUri
@@ -368,15 +361,18 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
   }
 
   private enterUnauthenticatedState() {
-    this.oauthReturnUrlService.save(this.router.url);
+    if (this.webAuthnService.isEnabled()) {
+      this.oauthReturnUrlService.save(this.router.url);
+      void this.router.navigate(internalRoutes.webauthn.routerLink);
+
+      return;
+    }
+
     this.viewState.set('unauthenticated');
   }
 
   private handleAuthenticatedUser(user: User) {
     this.user = user;
-    this.hasExperimentalFeatures.set(
-      user.settings?.isExperimentalFeatures ?? false
-    );
 
     if (!this.hasPermissionToEnableMcp) {
       this.errorType.set('disabled');

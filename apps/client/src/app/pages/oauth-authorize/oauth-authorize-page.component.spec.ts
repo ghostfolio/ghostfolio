@@ -3,8 +3,10 @@ import { LoginService } from '@ghostfolio/client/services/login.service';
 import { OAuthReturnUrlService } from '@ghostfolio/client/services/oauth-return-url.service';
 import { TokenStorageService } from '@ghostfolio/client/services/token-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { permissions } from '@ghostfolio/common/permissions';
+import { internalRoutes } from '@ghostfolio/common/routes/routes';
 import { getScopesOfAccessLevel } from '@ghostfolio/common/scopes';
 import { DataService } from '@ghostfolio/ui/services';
 
@@ -47,6 +49,7 @@ describe('GfOAuthAuthorizePageComponent', () => {
   let oauthReturnUrlService: OAuthReturnUrlService;
   let tokenStorageService: { getToken: jest.Mock };
   let userService: { get: jest.Mock; stateChanged: Subject<any> };
+  let webAuthnService: { isEnabled: jest.Mock };
 
   function createComponent({
     isFramed = false,
@@ -77,12 +80,14 @@ describe('GfOAuthAuthorizePageComponent', () => {
         { provide: LoginService, useValue: loginService },
         { provide: OAuthReturnUrlService, useValue: oauthReturnUrlService },
         { provide: TokenStorageService, useValue: tokenStorageService },
-        { provide: UserService, useValue: userService }
+        { provide: UserService, useValue: userService },
+        { provide: WebAuthnService, useValue: webAuthnService }
       ]
     });
 
     const router = TestBed.inject(Router);
     jest.spyOn(router, 'url', 'get').mockReturnValue(routerUrl);
+    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
 
     const fixture = TestBed.createComponent(GfOAuthAuthorizePageComponent);
     const component = fixture.componentInstance;
@@ -94,7 +99,7 @@ describe('GfOAuthAuthorizePageComponent', () => {
 
     fixture.detectChanges();
 
-    return { component, fixture, redirectSpy };
+    return { component, fixture, navigateSpy, redirectSpy };
   }
 
   beforeEach(() => {
@@ -149,6 +154,10 @@ describe('GfOAuthAuthorizePageComponent', () => {
       ),
       stateChanged: new Subject()
     };
+
+    webAuthnService = {
+      isEnabled: jest.fn().mockReturnValue(false)
+    };
   });
 
   afterEach(() => {
@@ -175,15 +184,14 @@ describe('GfOAuthAuthorizePageComponent', () => {
     expect(dataService.postOAuthAuthorizePreview).not.toHaveBeenCalled();
   });
 
-  it('saves return URL and prompts sign-in when unauthenticated', () => {
+  it('prompts sign-in when unauthenticated without saving return URL prematurely', () => {
     tokenStorageService.getToken.mockReturnValue(null);
 
-    const { component, fixture } = createComponent();
+    const { component, fixture, navigateSpy } = createComponent();
 
     expect(fixture.nativeElement.textContent).toContain('Sign in required');
-    expect(oauthReturnUrlService.consume()).toBe(
-      '/oauth/authorize?client_id=https://client.example.com/client.json&redirect_uri=http://127.0.0.1:6274/callback'
-    );
+    expect(oauthReturnUrlService.consume()).toBeNull();
+    expect(navigateSpy).not.toHaveBeenCalled();
 
     (component as any).onSignIn();
 
@@ -192,6 +200,20 @@ describe('GfOAuthAuthorizePageComponent', () => {
       hasPermissionToUseAuthOidc: false,
       hasPermissionToUseAuthToken: true
     });
+  });
+
+  it('saves return URL and navigates to WebAuthn when unauthenticated and WebAuthn is enabled', () => {
+    tokenStorageService.getToken.mockReturnValue(null);
+    webAuthnService.isEnabled.mockReturnValue(true);
+
+    const { navigateSpy } = createComponent();
+
+    expect(oauthReturnUrlService.consume()).toBe(
+      '/oauth/authorize?client_id=https://client.example.com/client.json&redirect_uri=http://127.0.0.1:6274/callback'
+    );
+    expect(navigateSpy).toHaveBeenCalledWith(
+      internalRoutes.webauthn.routerLink
+    );
   });
 
   it('allowlists only known OAuth DTO query parameters when calling preview', () => {
@@ -376,7 +398,7 @@ describe('GfOAuthAuthorizePageComponent', () => {
     );
   });
 
-  it('transitions to unauthenticated and saves return URL on 401', () => {
+  it('transitions to unauthenticated on 401 without saving return URL prematurely', () => {
     dataService.postOAuthAuthorizePreview.mockReturnValue(
       throwError(
         () => new HttpErrorResponse({ status: StatusCodes.UNAUTHORIZED })
@@ -386,8 +408,6 @@ describe('GfOAuthAuthorizePageComponent', () => {
     const { fixture } = createComponent();
 
     expect(fixture.nativeElement.textContent).toContain('Sign in required');
-    expect(oauthReturnUrlService.consume()).toBe(
-      '/oauth/authorize?client_id=https://client.example.com/client.json&redirect_uri=http://127.0.0.1:6274/callback'
-    );
+    expect(oauthReturnUrlService.consume()).toBeNull();
   });
 });
