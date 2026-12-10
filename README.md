@@ -394,7 +394,7 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 | `symbolMapping`          | `object` (optional)  | Symbol of the asset profile for each data provider                                                                                                         |
 | `url`                    | `string` (optional)  | Website of the asset profile (`http` or `https`)                                                                                                           |
 
-To change the identifier of the asset profile, send `dataSource` and `symbol` together and no other field. To convert the asset profile to the data source `MANUAL`, send only `dataSource` with the value `MANUAL`. In this case, a new symbol is generated.
+To change the identifier of the asset profile, send `dataSource` and `symbol` together and no other field. To convert the asset profile to the data source `MANUAL`, send only `dataSource` with the value `MANUAL`. In this case, a new symbol is generated if the asset profile uses a different data source.
 
 #### Response
 
