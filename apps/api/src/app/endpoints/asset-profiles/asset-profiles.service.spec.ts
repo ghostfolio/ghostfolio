@@ -14,25 +14,36 @@ import { EnhancedAssetProfile } from '@ghostfolio/common/interfaces';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AssetProfileSplit, DataSource } from '@prisma/client';
+import { StatusCodes } from 'http-status-codes';
 
 import { AssetProfilesService } from './asset-profiles.service';
 
 describe('AssetProfilesService', () => {
   let assetProfilesService: AssetProfilesService;
   let deleteById: jest.Mock;
+  let deleteMany: jest.Mock;
+  let deleteSymbolProfile: jest.Mock;
   let emit: jest.Mock;
   let findMany: jest.Mock;
   let finished: jest.Mock;
   let gatherSymbol: jest.Mock;
+  let getBenchmarkAssetProfiles: jest.Mock;
+  let getByKey: jest.Mock;
+  let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
   let upsert: jest.Mock;
 
   beforeEach(() => {
     deleteById = jest.fn();
+    deleteMany = jest.fn();
+    deleteSymbolProfile = jest.fn();
     emit = jest.fn();
     findMany = jest.fn();
     finished = jest.fn().mockResolvedValue(undefined);
     gatherSymbol = jest.fn().mockResolvedValue([{ finished }]);
+    getBenchmarkAssetProfiles = jest.fn().mockResolvedValue([]);
+    getByKey = jest.fn().mockResolvedValue([]);
+    getSymbolProfiles = jest.fn().mockResolvedValue([]);
     getUserIdsBySymbolProfileId = jest.fn().mockResolvedValue([]);
     upsert = jest.fn();
 
@@ -42,7 +53,7 @@ describe('AssetProfilesService', () => {
         deleteById,
         upsert
       } as unknown as AssetProfileSplitService,
-      {} as BenchmarkService,
+      { getBenchmarkAssetProfiles } as unknown as BenchmarkService,
       { gatherSymbol } as unknown as DataGatheringService,
       {
         getDataProvider: jest.fn().mockReturnValue({
@@ -52,6 +63,7 @@ describe('AssetProfilesService', () => {
       { emit } as unknown as EventEmitter2,
       {} as ExchangeRateDataService,
       {
+        deleteMany,
         getLatest: jest.fn().mockResolvedValue(undefined)
       } as unknown as MarketDataService,
       {
@@ -63,8 +75,11 @@ describe('AssetProfilesService', () => {
           count: jest.fn().mockResolvedValue(0)
         }
       } as unknown as PrismaService,
-      {} as PropertyService,
-      {} as SymbolProfileService
+      { getByKey } as unknown as PropertyService,
+      {
+        getSymbolProfiles,
+        delete: deleteSymbolProfile
+      } as unknown as SymbolProfileService
     );
   });
 
@@ -190,6 +205,69 @@ describe('AssetProfilesService', () => {
 
       expect(findMany).toHaveBeenCalledTimes(1);
       expect(assetProfiles[0].isUsedByUsersWithSubscription).toBe(false);
+    });
+  });
+
+  describe('deleteProfileData', () => {
+    const assetProfileIdentifier = {
+      dataSource: DataSource.YAHOO,
+      symbol: 'AAPL'
+    };
+
+    it.each([
+      {
+        activitiesCount: 0,
+        description: 'is a benchmark',
+        isBenchmark: true,
+        watchedByCount: 0
+      },
+      {
+        activitiesCount: 1,
+        description: 'has activities',
+        isBenchmark: false,
+        watchedByCount: 0
+      },
+      {
+        activitiesCount: 0,
+        description: 'is on a watchlist',
+        isBenchmark: false,
+        watchedByCount: 1
+      }
+    ])(
+      'refuses an asset profile that $description',
+      async ({ activitiesCount, isBenchmark, watchedByCount }) => {
+        getSymbolProfiles.mockResolvedValue([
+          { activitiesCount, watchedByCount, id: 'profile-id', symbol: 'AAPL' }
+        ]);
+        getBenchmarkAssetProfiles.mockResolvedValue(
+          isBenchmark ? [{ id: 'profile-id' }] : []
+        );
+
+        await expect(
+          assetProfilesService.deleteProfileData(assetProfileIdentifier)
+        ).rejects.toMatchObject({ status: StatusCodes.FORBIDDEN });
+
+        expect(deleteMany).not.toHaveBeenCalled();
+        expect(deleteSymbolProfile).not.toHaveBeenCalled();
+      }
+    );
+
+    it('deletes an asset profile that can be deleted', async () => {
+      getSymbolProfiles.mockResolvedValue([
+        {
+          activitiesCount: 0,
+          id: 'profile-id',
+          symbol: 'AAPL',
+          watchedByCount: 0
+        }
+      ]);
+
+      await expect(
+        assetProfilesService.deleteProfileData(assetProfileIdentifier)
+      ).resolves.toBeUndefined();
+
+      expect(deleteMany).toHaveBeenCalledWith(assetProfileIdentifier);
+      expect(deleteSymbolProfile).toHaveBeenCalledWith(assetProfileIdentifier);
     });
   });
 
