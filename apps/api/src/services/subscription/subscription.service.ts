@@ -218,9 +218,9 @@ export class SubscriptionService {
       });
 
       return {
+        offer,
         subscribedAt,
         expiresAt: isBefore(new Date(), expiresAt) ? expiresAt : undefined,
-        offer: offer as SubscriptionOffer,
         type: isBefore(new Date(), expiresAt)
           ? SubscriptionType.Premium
           : SubscriptionType.Basic
@@ -231,7 +231,7 @@ export class SubscriptionService {
       });
 
       return {
-        offer: offer as SubscriptionOffer,
+        offer,
         type: SubscriptionType.Basic
       };
     }

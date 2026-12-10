@@ -57,7 +57,7 @@ describe('ACTIVITY_ROWS_OUTPUT', () => {
   });
 
   it('Trims a printed text', () => {
-    const { data } = ACTIVITY_ROWS_OUTPUT.safeParse({
+    const data = ACTIVITY_ROWS_OUTPUT.parse({
       broker: ' Swissquote ',
       rows: [createActivityRow({ name: '  Apple Inc. ' })]
     });

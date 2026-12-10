@@ -1,6 +1,6 @@
 import { PortfolioCalculator } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
-import { parseDate } from '@ghostfolio/common/helper';
 import {
   Activity,
   ExportResponse,
@@ -8,39 +8,37 @@ import {
 } from '@ghostfolio/common/interfaces';
 import { DateRange } from '@ghostfolio/common/types';
 
+import { AssetClass, AssetSubClass } from '@prisma/client';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const activityDummyData = {
-  accountId: undefined,
-  accountUserId: undefined,
-  comment: undefined,
+  accountId: null,
+  accountUserId: null,
+  comment: null,
   createdAt: new Date(),
-  currency: undefined,
-  fee: undefined,
-  feeInAssetProfileCurrency: undefined,
-  feeInBaseCurrency: undefined,
-  id: undefined,
-  symbolProfileId: undefined,
-  unitPrice: undefined,
-  unitPriceInAssetProfileCurrency: undefined,
+  currency: null,
+  fee: undefined as unknown as number,
+  id: '',
+  symbolProfileId: '',
+  unitPrice: undefined as unknown as number,
   updatedAt: new Date(),
-  userId: undefined,
-  value: undefined,
-  valueInBaseCurrency: undefined
+  userId: '',
+  value: undefined as unknown as number,
+  valueInBaseCurrency: undefined as unknown as number
 };
 
 export const assetProfileDummyData = {
-  activitiesCount: undefined,
-  assetClass: undefined,
-  assetSubClass: undefined,
+  activitiesCount: 0,
+  assetClass: undefined as unknown as AssetClass,
+  assetSubClass: undefined as unknown as AssetSubClass,
   countries: [],
-  createdAt: undefined,
+  createdAt: new Date(),
   holdings: [],
-  id: undefined,
+  id: '',
   isActive: true,
   sectors: [],
-  updatedAt: undefined
+  updatedAt: new Date()
 };
 
 export const userDummyData = {
@@ -68,7 +66,11 @@ export async function getPerformanceByDateRange({
       start: startDate
     });
 
-    performanceByDateRange[dateRange] = chart.at(-1);
+    const lastChartItem = chart.at(-1);
+
+    if (lastChartItem) {
+      performanceByDateRange[dateRange] = lastChartItem;
+    }
   }
 
   return performanceByDateRange;
@@ -95,12 +97,12 @@ export function loadActivitiesFromExportFile(fileName: string): {
       ...activity,
       assetProfile: {
         ...assetProfileDummyData,
-        currency: activity.currency,
+        currency: activity.currency ?? undefined,
         dataSource: activity.dataSource,
         name: activity.symbol,
         symbol: activity.symbol
       },
-      date: parseDate(activity.date),
+      date: parseRequiredDate(activity.date),
       feeInAssetProfileCurrency: activity.fee,
       feeInBaseCurrency: activity.fee,
       tags: [],
@@ -108,7 +110,10 @@ export function loadActivitiesFromExportFile(fileName: string): {
     };
   });
 
-  return { activities, userCurrency: exportResponse.user.settings.currency };
+  return {
+    activities,
+    userCurrency: exportResponse.user.settings.currency ?? ''
+  };
 }
 
 export function loadExportFile(filePath: string): ExportResponse {

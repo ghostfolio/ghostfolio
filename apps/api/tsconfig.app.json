@@ -4,6 +4,7 @@
     "outDir": "../../dist/out-tsc",
     "types": ["node"],
     "emitDecoratorMetadata": true,
+    "strictNullChecks": true,
     "target": "es2021",
     "module": "preserve"
   },

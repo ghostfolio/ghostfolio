@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 3.104.0 - 2026-12-10
 
 ### Added
 
@@ -14,12 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Extended the benchmark detail dialog to include the minimum and the maximum price (experimental)
+- Extended the content of the pricing page
 - Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
 - Hardened the validation of the request bodies in the authentication endpoints
 - Hardened the validation of the request bodies in the subscription endpoints
 - Improved the language localization for Korean (`ko`)
+- Upgraded the `Node.js` engine from version `>=22.23.5` to `>=22.24.0` (`package.json`)
+- Upgraded `ionicons` from version `8.1.0` to `8.1.1`
 
 ### Fixed
 
