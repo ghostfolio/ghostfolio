@@ -1117,6 +1117,10 @@ export class AssetProfilesService {
       return;
     }
 
+    if (dataSource === null || symbol === null || symbol === '') {
+      throw new BadRequestException('dataSource and symbol must not be empty');
+    }
+
     const hasOtherFields = Object.values(otherFields).some((value) => {
       return value !== undefined;
     });

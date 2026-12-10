@@ -305,6 +305,31 @@ describe('AssetProfilesService', () => {
       expect(patchAssetProfileData).not.toHaveBeenCalled();
     });
 
+    it('refuses an empty dataSource or symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: null,
+          symbol: 'apple'
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.COINGECKO,
+          symbol: ''
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.COINGECKO,
+          symbol: null
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(patchAssetProfileData).not.toHaveBeenCalled();
+    });
+
     it('refuses dataSource and symbol together with other fields', async () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
