@@ -6,6 +6,7 @@ export interface BenchmarkDetailDialogParams {
   dataSource: DataSource;
   deviceType: string;
   hasPermissionToAccessAdminControl: boolean;
+  isExperimentalFeatures: boolean;
   locale: string;
   symbol: string;
 }

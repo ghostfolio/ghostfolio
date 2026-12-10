@@ -37,6 +37,47 @@
         [showXAxis]="true"
         [showYAxis]="true"
       />
+
+      @if (data.isExperimentalFeatures) {
+        <div class="row">
+          <div class="col-6 mb-3">
+            <gf-value
+              i18n
+              size="medium"
+              [class.text-danger]="
+                round(marketPriceMin, marketPriceMinPrecision) ===
+                  round(value, precision) &&
+                round(marketPriceMax, marketPriceMaxPrecision) !==
+                  round(marketPriceMin, marketPriceMinPrecision)
+              "
+              [isLoading]="isLoading"
+              [locale]="data.locale"
+              [precision]="marketPriceMinPrecision"
+              [unit]="assetProfile?.currency"
+              [value]="marketPriceMin"
+              >Minimum Price</gf-value
+            >
+          </div>
+          <div class="col-6 mb-3">
+            <gf-value
+              i18n
+              size="medium"
+              [class.text-success]="
+                round(marketPriceMax, marketPriceMaxPrecision) ===
+                  round(value, precision) &&
+                round(marketPriceMax, marketPriceMaxPrecision) !==
+                  round(marketPriceMin, marketPriceMinPrecision)
+              "
+              [isLoading]="isLoading"
+              [locale]="data.locale"
+              [precision]="marketPriceMaxPrecision"
+              [unit]="assetProfile?.currency"
+              [value]="marketPriceMax"
+              >Maximum Price</gf-value
+            >
+          </div>
+        </div>
+      }
     }
 
     @if (data.hasPermissionToAccessAdminControl) {
