@@ -9891,6 +9891,302 @@
           <context context-type="linenumber">170</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="broker2_summary" datatype="html">
+        <source>Import summary</source>
+        <target>Підсумок імпорту</target>
+      </trans-unit>
+      <trans-unit id="broker2_instruments" datatype="html">
+        <source>Instruments</source>
+        <target>Інструменти</target>
+      </trans-unit>
+      <trans-unit id="broker2_costs" datatype="html">
+        <source>Tax and commission matching</source>
+        <target>Зіставлення податків і комісій</target>
+      </trans-unit>
+      <trans-unit id="broker2_details" datatype="html">
+        <source>Source rows and diagnostics</source>
+        <target>Вихідні рядки та повідомлення</target>
+      </trans-unit>
+      <trans-unit id="broker2_rows" datatype="html">
+        <source>Source rows</source>
+        <target>Вихідні рядки</target>
+      </trans-unit>
+      <trans-unit id="broker2_recognized" datatype="html">
+        <source>Recognized</source>
+        <target>Розпізнано</target>
+      </trans-unit>
+      <trans-unit id="broker2_ready" datatype="html">
+        <source>Ready to import</source>
+        <target>Готові до імпорту</target>
+      </trans-unit>
+      <trans-unit id="broker2_existing" datatype="html">
+        <source>Already present</source>
+        <target>Already present</target>
+      </trans-unit>
+      <trans-unit id="broker2_blocked" datatype="html">
+        <source>Blocked</source>
+        <target>Заблоковано</target>
+      </trans-unit>
+      <trans-unit id="broker2_excluded" datatype="html">
+        <source>Excluded</source>
+        <target>Виключено</target>
+      </trans-unit>
+      <trans-unit id="broker2_name" datatype="html">
+        <source>Instrument</source>
+        <target>Інструмент</target>
+      </trans-unit>
+      <trans-unit id="broker2_listing" datatype="html">
+        <source>Listing</source>
+        <target>Котирування</target>
+      </trans-unit>
+      <trans-unit id="broker2_market" datatype="html">
+        <source>Market</source>
+        <target>Ринок</target>
+      </trans-unit>
+      <trans-unit id="broker2_currency" datatype="html">
+        <source>Currency</source>
+        <target>Валюта</target>
+      </trans-unit>
+      <trans-unit id="broker2_verification" datatype="html">
+        <source>Verification</source>
+        <target>Перевірка</target>
+      </trans-unit>
+      <trans-unit id="broker2_affected" datatype="html">
+        <source>Affected operations</source>
+        <target>Пов’язані операції</target>
+      </trans-unit>
+      <trans-unit id="broker2_action" datatype="html">
+        <source>Action</source>
+        <target>Дія</target>
+      </trans-unit>
+      <trans-unit id="broker2_automatic" datatype="html">
+        <source>Automatic</source>
+        <target>Автоматично</target>
+      </trans-unit>
+      <trans-unit id="broker2_confirmed" datatype="html">
+        <source>Resolved with confirmation</source>
+        <target>Вирішено з підтвердженням</target>
+      </trans-unit>
+      <trans-unit id="broker2_choose" datatype="html">
+        <source>Needs confirmation</source>
+        <target>Потребує підтвердження</target>
+      </trans-unit>
+      <trans-unit id="broker2_unresolved" datatype="html">
+        <source>Unresolvable</source>
+        <target>Неможливо вирішити</target>
+      </trans-unit>
+      <trans-unit id="broker2_source" datatype="html">
+        <source>Source</source>
+        <target>Джерело</target>
+      </trans-unit>
+      <trans-unit id="broker2_planned" datatype="html">
+        <source>To import</source>
+        <target>До імпорту</target>
+      </trans-unit>
+      <trans-unit id="broker2_difference" datatype="html">
+        <source>Unreconciled</source>
+        <target>Не звірено</target>
+      </trans-unit>
+      <trans-unit id="broker2_date" datatype="html">
+        <source>Date</source>
+        <target>Дата</target>
+      </trans-unit>
+      <trans-unit id="broker2_type" datatype="html">
+        <source>Type</source>
+        <target>Тип</target>
+      </trans-unit>
+      <trans-unit id="broker2_gross" datatype="html">
+        <source>Gross</source>
+        <target>Брутто</target>
+      </trans-unit>
+      <trans-unit id="broker2_fee" datatype="html">
+        <source>Fee</source>
+        <target>Комісія</target>
+      </trans-unit>
+      <trans-unit id="broker2_tax" datatype="html">
+        <source>Tax</source>
+        <target>Tax</target>
+      </trans-unit>
+      <trans-unit id="broker2_net" datatype="html">
+        <source>Net cash</source>
+        <target>Чистий рух коштів</target>
+      </trans-unit>
+      <trans-unit id="broker2_include" datatype="html">
+        <source>Include</source>
+        <target>Включити</target>
+      </trans-unit>
+      <trans-unit id="broker2_all" datatype="html">
+        <source>All</source>
+        <target>Усі</target>
+      </trans-unit>
+      <trans-unit id="broker2_status" datatype="html">
+        <source>Status</source>
+        <target>Статус</target>
+      </trans-unit>
+      <trans-unit id="broker2_preview" datatype="html">
+        <source>Refresh preview</source>
+        <target>Оновити перегляд</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_checking" datatype="html">
+        <source>Verifying listings and checking the import…</source>
+        <target>Перевірка котирувань та імпорту…</target>
+      </trans-unit>
+      <trans-unit id="broker2_cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Скасувати</target>
+      </trans-unit>
+      <trans-unit id="broker2_import" datatype="html">
+        <source>Import Data</source>
+        <target>Імпортувати дані</target>
+      </trans-unit>
+      <trans-unit id="broker2_file" datatype="html">
+        <source>Select a Directa CSV</source>
+        <target>Виберіть CSV Directa</target>
+      </trans-unit>
+      <trans-unit id="broker2_destination" datatype="html">
+        <source>Destination account</source>
+        <target>Destination account</target>
+      </trans-unit>
+      <trans-unit id="broker2_buy" datatype="html">
+        <source>Buy</source>
+        <target>Купити</target>
+      </trans-unit>
+      <trans-unit id="broker2_sell" datatype="html">
+        <source>Sell</source>
+        <target>Продати</target>
+      </trans-unit>
+      <trans-unit id="broker2_dividend" datatype="html">
+        <source>Dividend</source>
+        <target>Дивіденди</target>
+      </trans-unit>
+      <trans-unit id="broker2_expense" datatype="html">
+        <source>Expense</source>
+        <target>Витрата</target>
+      </trans-unit>
+      <trans-unit id="broker2_loadError" datatype="html">
+        <source>Unable to load the preview. Check the file and try again.</source>
+        <target>Не вдалося завантажити перегляд. Перевірте файл і повторіть спробу.</target>
+      </trans-unit>
+      <trans-unit id="broker2_previewAgain" datatype="html">
+        <source>The choices or destination changed. Refresh the preview.</source>
+        <target>Варіанти або цільовий рахунок змінилися. Оновіть перегляд.</target>
+      </trans-unit>
+      <trans-unit id="broker2_permission" datatype="html">
+        <source>Import from your own unrestricted profile with account and activity permissions.</source>
+        <target>Імпортуйте зі свого необмеженого профілю з дозволами на рахунки й операції.</target>
+      </trans-unit>
+      <trans-unit id="broker2_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 Directa CSV under 2 MB.</source>
+        <target>Виберіть дійсний CSV Directa у UTF-8 розміром до 2 МБ.</target>
+      </trans-unit>
+      <trans-unit id="broker2_COST_ASSOCIATION" datatype="html">
+        <source>Choose a compatible activity for this cost. A date alone is not sufficient.</source>
+        <target>Виберіть сумісну операцію для цієї витрати. Самої дати недостатньо.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INVALID_SOURCE" datatype="html">
+        <source>Check the source value, sign, date or identity in these rows.</source>
+        <target>Перевірте суму, знак, дату або ідентифікатор цих рядків.</target>
+      </trans-unit>
+      <trans-unit id="broker2_CHANGED_IMPORT" datatype="html">
+        <source>Previously imported data changed. Reconcile the existing records.</source>
+        <target>Раніше імпортовані дані змінилися. Звірте наявні записи.</target>
+      </trans-unit>
+      <trans-unit id="broker2_EXISTING_RECORD" datatype="html">
+        <source>A similar or previously imported record needs manual review.</source>
+        <target>Схожий або раніше імпортований запис потребує ручної перевірки.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_UNRESOLVED" datatype="html">
+        <source>No reliable listing match was found for this ISIN. It remains blocked.</source>
+        <target>Для цього ISIN не знайдено надійного котирування. Імпорт залишається заблокованим.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_CHOICE" datatype="html">
+        <source>Choose one of the verified listings below.</source>
+        <target>Виберіть нижче одне з перевірених котирувань.</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>A data source is unavailable. Retry, or choose a listing already verified.</source>
+        <target>Джерело даних недоступне. Повторіть спробу або виберіть уже перевірене котирування.</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROFILE_CONFLICT" datatype="html">
+        <source>The saved instrument conflicts with verified listing data.</source>
+        <target>Збережений інструмент суперечить перевіреним даним котирування.</target>
+      </trans-unit>
+      <trans-unit id="broker2_DIVIDEND_QUANTITY" datatype="html">
+        <source>Dividends use one income unit because the source has no share quantity.</source>
+        <target>Для дивідендів використовується одна одиниця доходу, оскільки джерело не містить кількості акцій.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_instructions" datatype="html">
+        <source>Choose a Directa CSV and a destination account. Account balances are not changed.</source>
+        <target>Виберіть CSV Directa та цільовий рахунок. Залишки рахунку не змінюються.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_datePolicy" datatype="html">
+        <source>Use the operation date for activities and retain settlement dates in source details.</source>
+        <target>Використовуйте дату операції для активностей і зберігайте дати валютування у вихідних даних.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_coverage" datatype="html">
+        <source>Source amount coverage</source>
+        <target>Охоплення вихідних сум</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_confirm" datatype="html">
+        <source>I reviewed the selected activities, omissions and instrument choices.</source>
+        <target>Я перевірив вибрані активності, пропуски та вибір інструментів.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_partial" datatype="html">
+        <source>I explicitly accept importing only the selected groups; excluded movements will not be imported.</source>
+        <target>Я явно погоджуюся імпортувати лише вибрані групи; виключені рухи не імпортуватимуться.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_unsupported" datatype="html">
+        <source>Unsupported</source>
+        <target>Не підтримується</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_limitations" datatype="html">
+        <source>Taxes and cash transfers cannot be represented by this importer. Exclude a taxed activity together with all its costs.</source>
+        <target>Цей імпортер не може відтворювати податки й перекази коштів. Виключіть оподатковану активність разом з усіма її витратами.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_TAX_UNSUPPORTED" datatype="html">
+        <source>Taxes cannot be represented faithfully. Exclude this complete activity group.</source>
+        <target>Податки неможливо достовірно відтворити. Виключіть цю групу операцій повністю.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_UNSUPPORTED" datatype="html">
+        <source>This movement is unsupported. Review it and explicitly exclude its complete group.</source>
+        <target>Цей рух не підтримується. Перевірте його та явно виключіть усю групу.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_PARTIAL_REQUIRED" datatype="html">
+        <source>Confirm the partial import and review all excluded groups.</source>
+        <target>Підтвердьте частковий імпорт і перевірте всі виключені групи.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_DATE_POLICY" datatype="html">
+        <source>Accept the operation-date policy before importing.</source>
+        <target>Перед імпортом погодьтеся використовувати дату операції.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_LIMIT" datatype="html">
+        <source>The selected activities exceed your import limit.</source>
+        <target>Вибрані активності перевищують ліміт імпорту.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_sourceMenu" datatype="html">
+        <source>Choose import source</source>
+        <target>Виберіть джерело імпорту</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_fromGhostfolio" datatype="html">
+        <source>Import from Ghostfolio</source>
+        <target>Імпортувати з Ghostfolio</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_fromDirecta" datatype="html">
+        <source>Import from Directa</source>
+        <target>Імпортувати з Directa</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_formatError" datatype="html">
+        <source>Check the Directa Movimenti export: keep all 12 original columns, valid dates and Italian decimal numbers.</source>
+        <target>Перевірте експорт Movimenti Directa: збережіть усі 12 вихідних стовпців, правильні дати та числа в італійському форматі.</target>
+      </trans-unit>
+      <trans-unit id="broker2_VALUATION_CURRENCY" datatype="html">
+        <source>The chosen listing has another currency. Activity amounts retain the source currency.</source>
+        <target>Вибране котирування має іншу валюту. Суми операцій зберігають вихідну валюту.</target>
+      </trans-unit>
+      <trans-unit id="brokerUpstream_excludeUnsupported" datatype="html">
+        <source>Exclude unsupported groups</source>
+        <target>Виключити непідтримувані групи</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

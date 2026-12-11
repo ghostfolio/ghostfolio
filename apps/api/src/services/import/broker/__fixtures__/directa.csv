@@ -1,0 +1,14 @@
+﻿Movimenti;;;;;;;;;;;
+Conto : SYNTHETIC Test Account;;;;;;;;;;;
+
+Data operazione;Data valuta;Tipo operazione;Ticker;Isin;Protocollo;Descrizione;Quantità;Importo euro;Importo Divisa;Divisa;Riferimento ordine
+01-01-2026;01-01-2026;Conferimento con bonifico;;;D001;Synthetic deposit;0;1000;0;EUR;
+02-01-2026;05-01-2026;Acquisto;SYN;XX0000000002;B001;Synthetic purchase;10;-100;0;EUR;O001
+02-01-2026;05-01-2026;Commissioni;SYN;XX0000000002;F001;Synthetic commission;0;-2;0;EUR;O001
+03-01-2026;03-01-2026;Incasso dividendi esteri;SYN;XX0000000002;I001;Synthetic dividend;0;10;0;EUR;0
+03-01-2026;03-01-2026;Ritenuta dividendi esteri;SYN;XX0000000002;T001;Synthetic withholding;0;-2,60;0;EUR;0
+04-01-2026;04-01-2026;Tobin tax italia;;;T002;Synthetic tax;0;-0,20;0;EUR;0
+05-01-2026;05-01-2026;Bollo portafoglio titoli*;;;E001;Synthetic stamp duty;0;-1;0;EUR;0
+06-01-2026;08-01-2026;Vendita;SYN;XX0000000002;S001;Synthetic sale;2;30;0;EUR;O002
+06-01-2026;08-01-2026;Commissioni;SYN;XX0000000002;F002;Synthetic commission;0;-1;0;EUR;O002
+06-01-2026;08-01-2026;Rit. etf;SYN;XX0000000002;T003;Synthetic ETF tax;0;-2;0;EUR;O002
