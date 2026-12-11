@@ -79,13 +79,6 @@ export class SymbolsController {
     @Query('includeHistoricalData', new ParseIntPipe({ optional: true }))
     includeHistoricalData = 0
   ): Promise<SymbolResponse> {
-    if (!DataSource[dataSource]) {
-      throw new HttpException(
-        getReasonPhrase(StatusCodes.NOT_FOUND),
-        StatusCodes.NOT_FOUND
-      );
-    }
-
     const result = await this.symbolService.get({
       includeHistoricalData,
       dataGatheringItem: { dataSource, symbol }
