@@ -209,6 +209,9 @@
           },
           {
             "command": "shx cp LICENSE dist/apps/client/assets"
+          },
+          {
+            "command": "shx cp node_modules/country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2 dist/apps/client/assets/fonts"
           }
         ],
         "parallel": false
