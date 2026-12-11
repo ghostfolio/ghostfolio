@@ -25,6 +25,7 @@ import {
   Get,
   HttpException,
   Param,
+  ParseEnumPipe,
   Post,
   Query,
   UseGuards,
@@ -80,7 +81,8 @@ export class BenchmarksController {
   @HasPermission(permissions.accessAdminControl)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async deleteBenchmark(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ) {
     let benchmark: Partial<SymbolProfile> | null;
@@ -121,7 +123,8 @@ export class BenchmarksController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async getBenchmarkMarketDataForUser(
     @Impersonation() { userId, userSettings }: ImpersonationContext,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('startDateString') startDateString: string,
     @Param('symbol') symbol: string,
     @Query()
