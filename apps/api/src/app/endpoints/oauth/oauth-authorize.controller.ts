@@ -3,6 +3,10 @@ import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.gu
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { isMcpOAuthEnabled } from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import {
+  OAuthAuthorizeConsentDto,
+  OAuthAuthorizePreviewDto
+} from '@ghostfolio/common/dtos';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import {
   OAuthAuthorizeConsentResponse,
@@ -26,8 +30,6 @@ import { REQUEST } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
-import { OAuthAuthorizeConsentDto } from './dto/oauth-authorize-consent.dto';
-import { OAuthAuthorizePreviewDto } from './dto/oauth-authorize-preview.dto';
 import { OAuthAuthorizeService } from './oauth-authorize.service';
 
 /**

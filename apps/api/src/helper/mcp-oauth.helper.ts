@@ -8,7 +8,6 @@ import {
 import { createHash } from 'node:crypto';
 
 export const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', '[::1]', 'localhost']);
-export const MAX_CLIENT_ID_LENGTH = 2048;
 export const MAX_CLIENT_NAME_LENGTH = 100;
 
 /**

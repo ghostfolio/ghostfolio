@@ -7,6 +7,10 @@ import {
 } from '@ghostfolio/api/helper/mcp-oauth.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import {
+  OAuthAuthorizeConsentDto,
+  OAuthAuthorizePreviewDto
+} from '@ghostfolio/common/dtos';
+import {
   OAuthAuthorizeConsentResponse,
   OAuthAuthorizePreviewResponse
 } from '@ghostfolio/common/interfaces';
@@ -16,8 +20,6 @@ import { OAuthError } from '@modelcontextprotocol/server';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 
-import { OAuthAuthorizeConsentDto } from './dto/oauth-authorize-consent.dto';
-import { OAuthAuthorizePreviewDto } from './dto/oauth-authorize-preview.dto';
 import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interface';
 import { OAuthClientService } from './oauth-client.service';
 import { OAuthStorageService } from './oauth-storage.service';

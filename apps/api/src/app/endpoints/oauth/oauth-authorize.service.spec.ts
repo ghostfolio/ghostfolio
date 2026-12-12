@@ -1,13 +1,15 @@
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
+import {
+  OAuthAuthorizeConsentDto,
+  OAuthAuthorizePreviewDto
+} from '@ghostfolio/common/dtos';
 import { scopes } from '@ghostfolio/common/scopes';
 
 import { OAuthError, OAuthErrorCode } from '@modelcontextprotocol/server';
 import { BadRequestException, Logger } from '@nestjs/common';
 
-import { OAuthAuthorizeConsentDto } from './dto/oauth-authorize-consent.dto';
-import { OAuthAuthorizePreviewDto } from './dto/oauth-authorize-preview.dto';
 import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interface';
 import { OAuthAuthorizeService } from './oauth-authorize.service';
 import { OAuthClientService } from './oauth-client.service';
