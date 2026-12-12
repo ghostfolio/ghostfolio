@@ -113,6 +113,7 @@
     "cookie-parser": "1.4.7",
     "countries-and-timezones": "3.11.0",
     "countries-list": "3.4.1",
+    "country-flag-emoji-polyfill": "0.1.10",
     "countup.js": "2.10.1",
     "date-fns": "4.4.0",
     "dotenv": "18.0.10",

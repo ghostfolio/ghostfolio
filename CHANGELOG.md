@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`
 - Upgraded `chartjs-chart-treemap` from version `4.2.2` to `5.0.2`
 
+### Fixed
+
+- Fixed the rendering of the country flags in _Chromium_-based browsers on _Windows_
+
 ## 3.104.0 - 2026-12-10
 
 ### Added
