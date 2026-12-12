@@ -8,6 +8,7 @@ import { scopes } from '@ghostfolio/common/scopes';
 import type { ImpersonationContext } from '@ghostfolio/common/types';
 
 import { HttpException, HttpStatus } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { createHash } from 'node:crypto';
@@ -31,7 +32,7 @@ interface StoredAccessRecord {
   userId: string;
 }
 
-describe('MCP OAuth 2.1 end-to-end flow', () => {
+describe('MCP OAuth 2.1 flow', () => {
   const clientId = 'https://client.example.com/client.json';
   const codeVerifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
   const codeChallenge = createHash('sha256')
@@ -191,17 +192,20 @@ describe('MCP OAuth 2.1 end-to-end flow', () => {
           return null;
         }
       ),
-      createAccess: jest.fn(async (data: any) => {
+      createAccess: jest.fn(async (data: Prisma.AccessCreateInput) => {
         const id = `access-uuid-${nextAccessSeq++}`;
         const record: StoredAccessRecord = {
           id,
-          alias: data.alias,
-          expiresAt: data.expiresAt,
+          alias: data.alias ?? undefined,
+          expiresAt:
+            data.expiresAt instanceof Date
+              ? data.expiresAt
+              : new Date(data.expiresAt ?? Date.now()),
           oauthRefreshTokenHash: data.oauthRefreshTokenHash ?? null,
-          scopes: data.scopes ?? [],
-          settings: data.settings ?? {},
-          type: data.type,
-          userId: data.user.connect.id
+          scopes: Array.isArray(data.scopes) ? (data.scopes as string[]) : [],
+          settings: (data.settings as Record<string, unknown>) ?? {},
+          type: data.type ?? 'MCP',
+          userId: data.user.connect?.id ?? userId
         };
 
         accessStore.set(id, record);
@@ -320,7 +324,6 @@ describe('MCP OAuth 2.1 end-to-end flow', () => {
   });
 
   it('completes discovery, consent, token exchange, authenticated MCP call, and static UUID compatibility', async () => {
-    // 1. Unauthenticated MCP request returns 401 with RFC 9728 resource_metadata
     const unauthReq = createMockRequest();
     const unauthRes = createMockResponse();
     const unauthNext = jest.fn() as NextFunction;
@@ -333,7 +336,6 @@ describe('MCP OAuth 2.1 end-to-end flow', () => {
       `resource_metadata="${rootUrl}/.well-known/oauth-protected-resource/mcp"`
     );
 
-    // 2. Discovery metadata (RFC 9728 + RFC 8414)
     const protectedResource = metadataController.getProtectedResourceMetadata();
     const authServer = metadataController.getAuthorizationServerMetadata();
 
@@ -348,7 +350,6 @@ describe('MCP OAuth 2.1 end-to-end flow', () => {
       true
     );
 
-    // 3. Preview -> Consent -> Token exchange
     const tokenResponse = await completeAuthorizationGrant();
 
     expect(tokenResponse.token_type).toBe('Bearer');
@@ -356,7 +357,6 @@ describe('MCP OAuth 2.1 end-to-end flow', () => {
     expect(tokenResponse.refresh_token).toBeTruthy();
     expect(accessStore.size).toBe(1);
 
-    // 4. Authenticated MCP request with OAuth opaque bearer token
     const oauthReq = createMockRequest(`Bearer ${tokenResponse.access_token}`);
     const oauthRes = createMockResponse();
     const oauthNext = jest.fn() as NextFunction;
@@ -371,7 +371,6 @@ describe('MCP OAuth 2.1 end-to-end flow', () => {
       })
     );
 
-    // 5. Backward compatibility: static UUID MCP access still works
     const staticId = '11111111-2222-3333-4444-555555555555';
     accessStore.set(staticId, {
       expiresAt: new Date(Date.now() + 86_400_000),
@@ -392,6 +391,20 @@ describe('MCP OAuth 2.1 end-to-end flow', () => {
     expect(staticReq.impersonationOfBearerToken).toEqual(
       expect.objectContaining({ isActive: true })
     );
+  });
+
+  it('rejects the id of an OAuth access as a static bearer token', async () => {
+    await completeAuthorizationGrant();
+
+    const [accessId] = Array.from(accessStore.keys());
+    const request = createMockRequest(`Bearer ${accessId}`);
+    const { response, status } = createMockResponse();
+    const next = jest.fn() as NextFunction;
+
+    await mcpAuthMiddleware(request, response, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(status).toHaveBeenCalledWith(StatusCodes.UNAUTHORIZED);
   });
 
   it('rotates refresh tokens and revokes access on refresh token replay', async () => {

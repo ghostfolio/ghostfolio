@@ -410,7 +410,7 @@ The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio,
 - Set `ROOT_URL` to the public URL of your instance. The clients must use the host name of this URL: the endpoint accepts only requests to this host name, and a request from a browser page only with this host name as origin. If a reverse proxy is in front of your instance, it must send the original `Host` header.
 - Enable _Experimental Features_ in _My Ghostfolio_ under _Settings_
 - Choose an authorization method:
-  - **OAuth 2.1 (recommended):** Set `ENABLE_FEATURE_MCP_OAUTH` to `true`. `ROOT_URL` must use `https://` (except for local development on `http://localhost` or `http://127.0.0.1`).
+  - **OAuth 2.1:** Set `ENABLE_FEATURE_MCP_OAUTH` to `true`. `ROOT_URL` must use `https://` (except for local development on `http://localhost` or `http://127.0.0.1`).
   - **Static token:** Grant an access of the type _MCP_ in _My Ghostfolio_ under _Access_ and copy its token.
 
 An _MCP_ access with the _Restricted view_ permission reads the portfolio without the monetary values. Grant the _View_ permission to let the client also read the monetary values. Grant the _Restricted view and manage_ or the _View and manage_ permission to let the client also import activities and update the cash balances of your accounts.
