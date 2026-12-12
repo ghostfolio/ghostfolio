@@ -1,20 +1,17 @@
 import {
+  createPortfolioCalculatorFactory,
   getPerformanceByDateRange,
   loadActivitiesFromExportFile,
   userDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
-import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { ExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
-import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
-import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
-import { parseDate } from '@ghostfolio/common/helper';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
 import { Big } from 'big.js';
@@ -59,11 +56,7 @@ jest.mock(
 
 describe('PortfolioCalculator (ROI)', () => {
   let configurationService: ConfigurationService;
-  let currentRateService: CurrentRateService;
-  let exchangeRateDataService: ExchangeRateDataService;
   let portfolioCalculatorFactory: PortfolioCalculatorFactory;
-  let portfolioSnapshotService: PortfolioSnapshotService;
-  let redisCacheService: RedisCacheService;
 
   beforeEach(() => {
     PortfolioSnapshotServiceMock.reset();
@@ -71,31 +64,16 @@ describe('PortfolioCalculator (ROI)', () => {
 
     configurationService = new ConfigurationService();
 
-    currentRateService = new CurrentRateService(null, null, null);
-
-    exchangeRateDataService = new ExchangeRateDataService(
-      null,
-      null,
-      null,
-      null
-    );
-
-    portfolioSnapshotService = new PortfolioSnapshotService(null, null);
-
-    redisCacheService = new RedisCacheService(null, null);
-
-    portfolioCalculatorFactory = new PortfolioCalculatorFactory(
-      configurationService,
-      currentRateService,
-      exchangeRateDataService,
-      portfolioSnapshotService,
-      redisCacheService
-    );
+    portfolioCalculatorFactory = createPortfolioCalculatorFactory({
+      configurationService
+    });
   });
 
   describe('get current positions', () => {
     it.only('with BTCUSD buy and sell partially', async () => {
-      jest.useFakeTimers().setSystemTime(parseDate('2018-01-01').getTime());
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2018-01-01').getTime());
 
       const { activities, userCurrency } = loadActivitiesFromExportFile(
         'btcusd-buy-and-sell-partially.json'
@@ -303,7 +281,9 @@ describe('PortfolioCalculator (ROI)', () => {
     });
 
     it.only('with BTCUSD buy and sell partially and fewer chart items', async () => {
-      jest.useFakeTimers().setSystemTime(parseDate('2018-01-01').getTime());
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2018-01-01').getTime());
 
       const environmentConfigurationService = new ConfigurationService();
 
