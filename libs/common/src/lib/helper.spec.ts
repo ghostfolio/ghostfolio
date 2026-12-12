@@ -10,6 +10,7 @@ import {
   getEmojiFlag,
   getHoldingName,
   getNumberFormatGroup,
+  getQuantityPrecision,
   getStringOrNull,
   getStringOrUndefined,
   isAccountBalanceInFuture,
@@ -305,6 +306,55 @@ describe('Helper', () => {
     it('Get zh-CN number format group when it is default', () => {
       languageGetter.mockReturnValue('zh-CN');
       expect(getNumberFormatGroup()).toEqual(',');
+    });
+  });
+
+  describe('Get quantity precision', () => {
+    it('Get precision of whole quantity', () => {
+      expect(
+        getQuantityPrecision({ assetSubClass: 'STOCK', quantity: 10 })
+      ).toEqual(0);
+      expect(
+        getQuantityPrecision({ assetSubClass: 'CRYPTOCURRENCY', quantity: 2 })
+      ).toEqual(0);
+    });
+
+    it('Get precision of fractional quantity', () => {
+      expect(
+        getQuantityPrecision({ assetSubClass: 'ETF', quantity: 1.5 })
+      ).toEqual(2);
+      expect(getQuantityPrecision({ quantity: 1.5 })).toEqual(2);
+    });
+
+    it('Get precision of fractional cryptocurrency quantity', () => {
+      expect(
+        getQuantityPrecision({
+          assetSubClass: 'CRYPTOCURRENCY',
+          quantity: 0.00412
+        })
+      ).toEqual(8);
+      expect(
+        getQuantityPrecision({
+          assetSubClass: 'CRYPTOCURRENCY',
+          quantity: 123.456789
+        })
+      ).toEqual(6);
+      expect(
+        getQuantityPrecision({
+          assetSubClass: 'CRYPTOCURRENCY',
+          quantity: 5000.5
+        })
+      ).toEqual(2);
+      expect(
+        getQuantityPrecision({
+          assetSubClass: 'CRYPTOCURRENCY',
+          quantity: 12345678.9
+        })
+      ).toEqual(0);
+    });
+
+    it('Get precision of undefined quantity', () => {
+      expect(getQuantityPrecision({ assetSubClass: 'STOCK' })).toEqual(0);
     });
   });
 

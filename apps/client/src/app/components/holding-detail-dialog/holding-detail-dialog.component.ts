@@ -11,7 +11,8 @@ import { CreateOrderDto } from '@ghostfolio/common/dtos';
 import {
   DATE_FORMAT,
   downloadAsFile,
-  getCountryName
+  getCountryName,
+  getQuantityPrecision
 } from '@ghostfolio/common/helper';
 import {
   Activity,
@@ -468,17 +469,10 @@ export class GfHoldingDetailDialogComponent implements OnInit {
 
           this.quantity = quantity;
 
-          if (Number.isInteger(this.quantity)) {
-            this.quantityPrecision = 0;
-          } else if (assetProfile?.assetSubClass === 'CRYPTOCURRENCY') {
-            if (this.quantity < 10) {
-              this.quantityPrecision = 8;
-            } else if (this.quantity < 1000) {
-              this.quantityPrecision = 6;
-            } else if (this.quantity >= 10000000) {
-              this.quantityPrecision = 0;
-            }
-          }
+          this.quantityPrecision = getQuantityPrecision({
+            assetSubClass: assetProfile?.assetSubClass,
+            quantity: this.quantity
+          });
 
           this.sectors = {};
 
