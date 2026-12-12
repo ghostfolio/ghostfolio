@@ -424,7 +424,14 @@ To change the identifier of the asset profile, send `dataSource` and `symbol` to
 }
 ```
 
-`409 Conflict`: An asset profile with the new `dataSource` and `symbol` exists already.
+`409 Conflict`
+
+```
+{
+  "error": "Conflict",
+  "message": "An asset profile for MSFT (YAHOO) exists already"
+}
+```
 
 ## Model Context Protocol (experimental)
 

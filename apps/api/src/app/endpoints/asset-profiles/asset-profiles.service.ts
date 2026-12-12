@@ -833,9 +833,8 @@ export class AssetProfilesService {
       ]);
 
       if (assetProfile) {
-        throw new HttpException(
-          getReasonPhrase(StatusCodes.CONFLICT),
-          StatusCodes.CONFLICT
+        throw new ConflictException(
+          `An asset profile for ${newAssetProfileIdentifier.symbol} (${newAssetProfileIdentifier.dataSource}) exists already`
         );
       }
 

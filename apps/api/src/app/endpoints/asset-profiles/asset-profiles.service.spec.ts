@@ -318,6 +318,29 @@ describe('AssetProfilesService', () => {
     });
   });
 
+  describe('patchAssetProfileData', () => {
+    it('throws ConflictException when an asset profile with the new identifier exists already', async () => {
+      getSymbolProfiles.mockResolvedValue([
+        { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+      ]);
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+        )
+      ).rejects.toMatchObject({
+        message:
+          'An asset profile for AAPL (FINANCIAL_MODELING_PREP) exists already',
+        status: StatusCodes.CONFLICT
+      });
+
+      expect(getSymbolProfiles).toHaveBeenCalledWith([
+        { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+      ]);
+    });
+  });
+
   describe('updateAssetProfile', () => {
     const assetProfileIdentifier = {
       dataSource: DataSource.YAHOO,
@@ -345,8 +368,8 @@ describe('AssetProfilesService', () => {
     it('accepts dataSource together with symbol', async () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
-          dataSource: DataSource.COINGECKO,
-          symbol: 'apple'
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
+          symbol: 'AAPL'
         })
       ).resolves.toEqual(assetProfileIdentifier);
 
@@ -376,7 +399,7 @@ describe('AssetProfilesService', () => {
     it('refuses a data source other than MANUAL without symbol', async () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
-          dataSource: DataSource.COINGECKO
+          dataSource: DataSource.FINANCIAL_MODELING_PREP
         })
       ).rejects.toBeInstanceOf(BadRequestException);
 
@@ -387,20 +410,20 @@ describe('AssetProfilesService', () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
           dataSource: null,
-          symbol: 'apple'
+          symbol: 'AAPL'
         })
       ).rejects.toBeInstanceOf(BadRequestException);
 
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
-          dataSource: DataSource.COINGECKO,
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
           symbol: ''
         })
       ).rejects.toBeInstanceOf(BadRequestException);
 
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
-          dataSource: DataSource.COINGECKO,
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
           symbol: null
         })
       ).rejects.toBeInstanceOf(BadRequestException);
@@ -419,8 +442,8 @@ describe('AssetProfilesService', () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
           currency: 'EUR',
-          dataSource: DataSource.COINGECKO,
-          symbol: 'apple'
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
+          symbol: 'AAPL'
         })
       ).rejects.toBeInstanceOf(BadRequestException);
 
