@@ -3,11 +3,9 @@ import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-durin
 import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { TransformDataSourceInRequestInterceptor } from '@ghostfolio/api/interceptors/transform-data-source-in-request/transform-data-source-in-request.interceptor';
-import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { ManualService } from '@ghostfolio/api/services/data-provider/manual/manual.service';
 import { DemoService } from '@ghostfolio/api/services/demo/demo.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
-import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import {
   DATA_GATHERING_QUEUE_PRIORITY_HIGH,
@@ -21,10 +19,7 @@ import {
   UpdateAssetProfileDto,
   UpdatePropertyDto
 } from '@ghostfolio/common/dtos';
-import {
-  canDeleteAssetProfile,
-  getAssetProfileIdentifier
-} from '@ghostfolio/common/helper';
+import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 import {
   AdminData,
   AdminUserResponse,
@@ -74,12 +69,10 @@ export class AdminController {
   public constructor(
     private readonly adminService: AdminService,
     private readonly assetProfilesService: AssetProfilesService,
-    private readonly benchmarkService: BenchmarkService,
     private readonly dataGatheringService: DataGatheringService,
     private readonly demoService: DemoService,
     private readonly manualService: ManualService,
-    @Inject(REQUEST) private readonly request: RequestWithUser,
-    private readonly symbolProfileService: SymbolProfileService
+    @Inject(REQUEST) private readonly request: RequestWithUser
   ) {}
 
   @Get()
@@ -266,6 +259,7 @@ export class AdminController {
     }
   }
 
+  /** @deprecated */
   @HasPermission(permissions.accessAdminControl)
   @Post('profile-data/:dataSource/:symbol')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
@@ -282,6 +276,7 @@ export class AdminController {
     });
   }
 
+  /** @deprecated */
   @Delete('profile-data/:dataSource/:symbol')
   @HasPermission(permissions.accessAdminControl)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
@@ -289,36 +284,10 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<void> {
-    const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
-      { dataSource, symbol }
-    ]);
-
-    if (assetProfile) {
-      const benchmarkAssetProfiles =
-        await this.benchmarkService.getBenchmarkAssetProfiles();
-
-      const isBenchmark = benchmarkAssetProfiles.some(({ id }) => {
-        return id === assetProfile.id;
-      });
-
-      if (
-        !canDeleteAssetProfile({
-          isBenchmark,
-          activitiesCount: assetProfile.activitiesCount,
-          symbol: assetProfile.symbol,
-          watchedByCount: assetProfile.watchedByCount ?? 0
-        })
-      ) {
-        throw new HttpException(
-          getReasonPhrase(StatusCodes.FORBIDDEN),
-          StatusCodes.FORBIDDEN
-        );
-      }
-    }
-
     return this.assetProfilesService.deleteProfileData({ dataSource, symbol });
   }
 
+  /** @deprecated */
   @HasPermission(permissions.accessAdminControl)
   @Post('profile-data/:dataSource/:symbol/merge')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
@@ -334,6 +303,7 @@ export class AdminController {
     );
   }
 
+  /** @deprecated */
   @HasPermission(permissions.accessAdminControl)
   @Patch('profile-data/:dataSource/:symbol')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)

@@ -376,11 +376,25 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 }
 ```
 
-| Field       | Type               | Description                                                                |
-| ----------- | ------------------ | -------------------------------------------------------------------------- |
-| `countries` | `array` (optional) | Countries with `code` (`ISO 3166-1 alpha-2`) and `weight` (`0` to `1`)     |
-| `holdings`  | `array` (optional) | Holdings with `name` and `weight` or `allocationInPercentage` (`0` to `1`) |
-| `sectors`   | `array` (optional) | Sectors with `name` and `weight` (`0` to `1`)                              |
+| Field                    | Type                 | Description                                                                                                                                                |
+| ------------------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assetClass`             | `string` (optional)  | `ALTERNATIVE_INVESTMENT` \| `COMMODITY` \| `EQUITY` \| `FIXED_INCOME` \| `LIQUIDITY` \| `REAL_ESTATE`                                                      |
+| `assetSubClass`          | `string` (optional)  | `BOND` \| `CASH` \| `COLLECTIBLE` \| `COMMODITY` \| `CRYPTOCURRENCY` \| `ETF` \| `LOAN` \| `MUTUALFUND` \| `PRECIOUS_METAL` \| `PRIVATE_EQUITY` \| `STOCK` |
+| `comment`                | `string` (optional)  | Comment of the asset profile (up to `2000` characters)                                                                                                     |
+| `countries`              | `array` (optional)   | Countries with `code` (`ISO 3166-1 alpha-2`) and `weight` (`0` to `1`)                                                                                     |
+| `currency`               | `string` (optional)  | `CHF` \| `EUR` \| `USD` etc.                                                                                                                               |
+| `dataGatheringFrequency` | `string` (optional)  | `DAILY` \| `HOURLY`                                                                                                                                        |
+| `dataSource`             | `string` (optional)  | New data source of the asset profile (see below)                                                                                                           |
+| `holdings`               | `array` (optional)   | Holdings with `name` and `weight` or `allocationInPercentage` (`0` to `1`)                                                                                 |
+| `isActive`               | `boolean` (optional) | Data gathering of the asset profile                                                                                                                        |
+| `name`                   | `string` (optional)  | Name of the asset profile                                                                                                                                  |
+| `scraperConfiguration`   | `object` (optional)  | Scraper configuration with `selector` and `url` (data source `MANUAL`)                                                                                     |
+| `sectors`                | `array` (optional)   | Sectors with `name` and `weight` (`0` to `1`)                                                                                                              |
+| `symbol`                 | `string` (optional)  | New symbol of the asset profile (see below)                                                                                                                |
+| `symbolMapping`          | `object` (optional)  | Symbol of the asset profile for each data provider                                                                                                         |
+| `url`                    | `string` (optional)  | Website of the asset profile (`http` or `https`)                                                                                                           |
+
+To change the identifier of the asset profile, send `dataSource` and `symbol` together and no other field. To convert the asset profile to the data source `MANUAL`, send only `dataSource` with the value `MANUAL`. In this case, a new symbol is generated if the asset profile uses a different data source.
 
 #### Response
 
@@ -390,12 +404,32 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 
 ##### Error
 
+`400 Bad Request`
+
+```
+{
+  "error": "Bad Request",
+  "message": [
+    "countries.0.weight must not be greater than 1"
+  ]
+}
+```
+
 `404 Not Found`
 
 ```
 {
   "error": "Not Found",
   "message": "Could not find the asset profile for MSFT (YAHOO)"
+}
+```
+
+`409 Conflict`
+
+```
+{
+  "error": "Conflict",
+  "message": "An asset profile for MSFT (YAHOO) exists already"
 }
 ```
 
