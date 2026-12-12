@@ -411,7 +411,7 @@
       </trans-unit>
       <trans-unit id="3407183216410174222" datatype="html">
         <source>Your account does not have permission to authorize external applications.</source>
-        <target state="new">Your account does not have permission to authorize external applications.</target>
+        <target state="translated">Dein Konto hat keine Berechtigung, externe Anwendungen zu autorisieren.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">130</context>
@@ -635,7 +635,7 @@
       </trans-unit>
       <trans-unit id="2717723417333062424" datatype="html">
         <source>The authorization request is invalid or the application could not be verified.</source>
-        <target state="new">The authorization request is invalid or the application could not be verified.</target>
+        <target state="translated">Die Autorisierungsanfrage ist ungültig oder die Anwendung konnte nicht verifiziert werden.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">136</context>
@@ -1499,7 +1499,7 @@
       </trans-unit>
       <trans-unit id="5783386541509481147" datatype="html">
         <source>Return to <x id="INTERPOLATION" equiv-text="{{ redirectError.redirectHost }}"/></source>
-        <target state="new">Return to <x id="INTERPOLATION" equiv-text="{{ redirectError.redirectHost }}"/></target>
+        <target state="translated">Zurück zu <x id="INTERPOLATION" equiv-text="{{ redirectError.redirectHost }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">84</context>
@@ -2223,7 +2223,7 @@
       </trans-unit>
       <trans-unit id="5861900149144506753" datatype="html">
         <source>OAuth authorization is not allowed while impersonating another account.</source>
-        <target state="new">OAuth authorization is not allowed while impersonating another account.</target>
+        <target state="translated">Die OAuth-Autorisierung ist nicht erlaubt, während du ein anderes Konto verwendest.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">118</context>
@@ -2791,7 +2791,7 @@
       </trans-unit>
       <trans-unit id="4191472320609974471" datatype="html">
         <source>OAuth authorization for the Model Context Protocol (MCP) is not enabled on this Ghostfolio instance.</source>
-        <target state="new">OAuth authorization for the Model Context Protocol (MCP) is not enabled on this Ghostfolio instance.</target>
+        <target state="translated">Die OAuth-Autorisierung für das Model Context Protocol (MCP) ist auf dieser Ghostfolio Instanz nicht aktiviert.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">105</context>
@@ -2863,7 +2863,7 @@
       </trans-unit>
       <trans-unit id="5295529184718259634" datatype="html">
         <source>Sign in required</source>
-        <target state="new">Sign in required</target>
+        <target state="translated">Einloggen erforderlich</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">35</context>
@@ -3099,7 +3099,7 @@
       </trans-unit>
       <trans-unit id="1971335465174954498" datatype="html">
         <source>Sign in to your Ghostfolio account to review and authorize this application.</source>
-        <target state="new">Sign in to your Ghostfolio account to review and authorize this application.</target>
+        <target state="translated">Logge dich in dein Ghostfolio Konto ein, um diese Anwendung zu prüfen und zu autorisieren.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">37</context>
@@ -3231,7 +3231,7 @@
       </trans-unit>
       <trans-unit id="3891487574981300402" datatype="html">
         <source>For your security, this authorization page cannot be displayed inside an embedded frame. Please open it directly in your browser.</source>
-        <target state="new">For your security, this authorization page cannot be displayed inside an embedded frame. Please open it directly in your browser.</target>
+        <target state="translated">Zu deiner Sicherheit kann diese Autorisierungsseite nicht in einem eingebetteten Frame angezeigt werden. Bitte öffne sie direkt in deinem Browser.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">20</context>
@@ -3299,7 +3299,7 @@
       </trans-unit>
       <trans-unit id="4086762059002203418" datatype="html">
         <source>Something went wrong while loading the authorization request. Please try again.</source>
-        <target state="new">Something went wrong while loading the authorization request. Please try again.</target>
+        <target state="translated">Beim Laden der Autorisierungsanfrage ist etwas schief gelaufen. Bitte versuche es noch einmal.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">142</context>
@@ -3851,7 +3851,7 @@
       </trans-unit>
       <trans-unit id="8031699509083070025" datatype="html">
         <source>A Ghostfolio Premium subscription is required to authorize external applications.</source>
-        <target state="new">A Ghostfolio Premium subscription is required to authorize external applications.</target>
+        <target state="translated">Für die Autorisierung externer Anwendungen ist eine Ghostfolio Premium Mitgliedschaft erforderlich.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">124</context>
@@ -3883,7 +3883,7 @@
       </trans-unit>
       <trans-unit id="7265828722928636144" datatype="html">
         <source>Application: <x id="INTERPOLATION" equiv-text="{{ preview.clientName }}"/></source>
-        <target state="new">Application: <x id="INTERPOLATION" equiv-text="{{ preview.clientName }}"/></target>
+        <target state="translated">Anwendung: <x id="INTERPOLATION" equiv-text="{{ preview.clientName }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">188</context>
@@ -3927,7 +3927,7 @@
       </trans-unit>
       <trans-unit id="2964544924937980284" datatype="html">
         <source>The application sent an invalid authorization request.</source>
-        <target state="new">The application sent an invalid authorization request.</target>
+        <target state="translated">Die Anwendung hat eine ungültige Autorisierungsanfrage gesendet.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">71</context>
@@ -4627,7 +4627,7 @@
       </trans-unit>
       <trans-unit id="7839020640453851645" datatype="html">
         <source>Authorization blocked</source>
-        <target state="new">Authorization blocked</target>
+        <target state="translated">Autorisierung blockiert</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">18</context>
@@ -5067,7 +5067,7 @@
       </trans-unit>
       <trans-unit id="5273501066845923426" datatype="html">
         <source>Client ID</source>
-        <target state="new">Client ID</target>
+        <target state="translated">Client ID</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">200</context>
@@ -5435,7 +5435,7 @@
       </trans-unit>
       <trans-unit id="2431921166972534360" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{ clientHost() }}"/> wants to access your Ghostfolio account</source>
-        <target state="new"><x id="INTERPOLATION" equiv-text="{{ clientHost() }}"/> wants to access your Ghostfolio account</target>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ clientHost() }}"/> möchte auf dein Ghostfolio Konto zugreifen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">185</context>
@@ -6209,7 +6209,7 @@
       </trans-unit>
       <trans-unit id="6225875898439047571" datatype="html">
         <source>Deny</source>
-        <target state="new">Deny</target>
+        <target state="translated">Ablehnen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">296</context>
@@ -6225,7 +6225,7 @@
       </trans-unit>
       <trans-unit id="6228258066916107304" datatype="html">
         <source>This application redirects to a local address (<x id="INTERPOLATION" equiv-text="{{ preview.redirectHost }}"/>) on your device. Only approve if you started this connection yourself.</source>
-        <target state="new">This application redirects to a local address (<x id="INTERPOLATION" equiv-text="{{ preview.redirectHost }}"/>) on your device. Only approve if you started this connection yourself.</target>
+        <target state="translated">Diese Anwendung leitet zu einer lokalen Adresse (<x id="INTERPOLATION" equiv-text="{{ preview.redirectHost }}"/>) auf deinem Gerät weiter. Stimme nur zu, wenn du diese Verbindung selbst gestartet hast.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">215</context>
@@ -6313,7 +6313,7 @@
       </trans-unit>
       <trans-unit id="6071583939618457243" datatype="html">
         <source>Available with a Ghostfolio Premium subscription via an API key</source>
-        <target state="new">Available with a Ghostfolio Premium subscription via an API key</target>
+        <target state="translated">Verfügbar mit einer Ghostfolio Premium Mitgliedschaft über einen API-Schlüssel</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/i18n.ts</context>
           <context context-type="linenumber">34</context>
@@ -6409,7 +6409,7 @@
       </trans-unit>
       <trans-unit id="6017837271275634719" datatype="html">
         <source>Unable to authorize application</source>
-        <target state="new">Unable to authorize application</target>
+        <target state="translated">Anwendung kann nicht autorisiert werden</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">100</context>
@@ -6513,7 +6513,7 @@
       </trans-unit>
       <trans-unit id="5279418658525760797" datatype="html">
         <source>Redirect host</source>
-        <target state="new">Redirect host</target>
+        <target state="translated">Weiterleitungs-Host</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">194</context>
@@ -6561,7 +6561,7 @@
       </trans-unit>
       <trans-unit id="5960863827738802417" datatype="html">
         <source>Upgrade to Premium</source>
-        <target state="new">Upgrade to Premium</target>
+        <target state="translated">Wechsle zu Premium</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">163</context>
@@ -6897,7 +6897,7 @@
       </trans-unit>
       <trans-unit id="4909473661990923425" datatype="html">
         <source>Authorization request error</source>
-        <target state="new">Authorization request error</target>
+        <target state="translated">Fehler bei der Autorisierungsanfrage</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">61</context>
@@ -7866,7 +7866,7 @@
       </trans-unit>
       <trans-unit id="349747599997622550" datatype="html">
         <source>Authorize</source>
-        <target state="new">Authorize</target>
+        <target state="translated">Autorisieren</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">304</context>
@@ -9089,7 +9089,7 @@
       </trans-unit>
       <trans-unit id="4557093389515038213" datatype="html">
         <source>Experimental features must be enabled in your account settings to authorize Model Context Protocol (MCP) applications.</source>
-        <target state="new">Experimental features must be enabled in your account settings to authorize Model Context Protocol (MCP) applications.</target>
+        <target state="translated">Um Anwendungen mit dem Model Context Protocol (MCP) zu autorisieren, müssen die experimentellen Funktionen in deinen Kontoeinstellungen aktiviert sein.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">111</context>
