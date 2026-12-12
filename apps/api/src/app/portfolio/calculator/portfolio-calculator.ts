@@ -56,6 +56,7 @@ import {
 import { DateRange, GroupBy } from '@ghostfolio/common/types';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
+import { utc } from '@date-fns/utc';
 import { Logger } from '@nestjs/common';
 import { AssetSubClass, DataSource } from '@prisma/client';
 import { Big } from 'big.js';
@@ -149,7 +150,8 @@ export abstract class PortfolioCalculator {
     let dateOfFirstActivity = new Date();
 
     if (this.accountBalanceItems[0]) {
-      dateOfFirstActivity = parseDate(this.accountBalanceItems[0].date);
+      dateOfFirstActivity =
+        parseDate(this.accountBalanceItems[0].date) ?? dateOfFirstActivity;
     }
 
     this.activities = activities
@@ -249,13 +251,17 @@ export abstract class PortfolioCalculator {
   public async computeSnapshot(): Promise<PortfolioSnapshot> {
     const latestHoldingBalances = this.holdingBalancesByDate.at(-1);
 
-    const holdingBalancesByDate = this.holdingBalancesByDate?.filter(
+    const holdingBalancesByDate = this.holdingBalancesByDate.filter(
       ({ date }) => {
-        return isBefore(parseDate(date), this.endDate);
+        const parsedDate = parseDate(date);
+
+        return parsedDate ? isBefore(parsedDate, this.endDate) : false;
       }
     );
 
-    if (!holdingBalancesByDate.length) {
+    const latestHoldingBalancesInPeriod = holdingBalancesByDate.at(-1);
+
+    if (!latestHoldingBalances || !latestHoldingBalancesInPeriod) {
       return {
         activitiesCount: 0,
         createdAt: new Date(),
@@ -289,7 +295,7 @@ export abstract class PortfolioCalculator {
       dataSource,
       quantity,
       symbol
-    } of holdingBalancesByDate.at(-1).holdings) {
+    } of latestHoldingBalancesInPeriod.holdings) {
       // Gather data for all assets except CASH
       if (assetSubClass !== 'CASH') {
         dataGatheringItems.push({
@@ -337,7 +343,7 @@ export abstract class PortfolioCalculator {
     } = {};
 
     for (const marketSymbol of marketSymbols) {
-      const date = format(marketSymbol.date, DATE_FORMAT);
+      const date = format(marketSymbol.date, DATE_FORMAT, { in: utc });
 
       if (!marketSymbolMap[date]) {
         marketSymbolMap[date] = {};
@@ -382,7 +388,11 @@ export abstract class PortfolioCalculator {
     const daysUntilNextChartDate = parsedChartDates
       .slice(1)
       .map((nextChartDate, index) => {
-        return differenceInDays(nextChartDate, parsedChartDates[index]);
+        const previousChartDate = parsedChartDates[index];
+
+        return nextChartDate && previousChartDate
+          ? differenceInDays(nextChartDate, previousChartDate)
+          : 0;
       });
 
     const errors: ResponseError['errors'] = [];
@@ -572,7 +582,7 @@ export abstract class PortfolioCalculator {
 
       if (
         (hasErrors ||
-          currentRateErrors.find(({ dataSource, symbol }) => {
+          currentRateErrors?.find(({ dataSource, symbol }) => {
             return dataSource === item.dataSource && symbol === item.symbol;
           })) &&
         item.investment.gt(0) &&
@@ -1079,7 +1089,7 @@ export abstract class PortfolioCalculator {
     let grossPerformanceAtStartDateWithCurrencyEffect = new Big(0);
     let grossPerformanceFromSells = new Big(0);
     let grossPerformanceFromSellsWithCurrencyEffect = new Big(0);
-    let initialValue: Big;
+    let initialValue: Big | undefined;
     const investmentValuesAccumulated: { [date: string]: Big } = {};
 
     const investmentValuesAccumulatedWithCurrencyEffect: {
@@ -1126,10 +1136,14 @@ export abstract class PortfolioCalculator {
       if (activity.itemType === 'start') {
         // Take the unit price of the activity as the market price if there are no
         // activities of this symbol before the start date
-        activity.unitPrice =
+        const startUnitPrice =
           indexOfStartActivity === 0
             ? activities[i + 1]?.unitPrice
             : unitPriceAtStartDate;
+
+        if (startUnitPrice) {
+          activity.unitPrice = startUnitPrice;
+        }
       }
 
       if (activity.fee) {
@@ -1173,11 +1187,11 @@ export abstract class PortfolioCalculator {
 
       if (activity.type === 'BUY') {
         transactionInvestment = activity.quantity
-          .mul(activity.unitPriceInBaseCurrency)
+          .mul(activity.unitPriceInBaseCurrency ?? 0)
           .mul(getFactor(activity.type));
 
         transactionInvestmentWithCurrencyEffect = activity.quantity
-          .mul(activity.unitPriceInBaseCurrencyWithCurrencyEffect)
+          .mul(activity.unitPriceInBaseCurrencyWithCurrencyEffect ?? 0)
           .mul(getFactor(activity.type));
 
         totalQuantityFromBuyTransactions =
@@ -1258,14 +1272,14 @@ export abstract class PortfolioCalculator {
 
       const grossPerformanceFromSell =
         activity.type === 'SELL'
-          ? activity.unitPriceInBaseCurrency
+          ? (activity.unitPriceInBaseCurrency ?? new Big(0))
               .minus(lastAveragePrice)
               .mul(activity.quantity)
           : new Big(0);
 
       const grossPerformanceFromSellWithCurrencyEffect =
         activity.type === 'SELL'
-          ? activity.unitPriceInBaseCurrencyWithCurrencyEffect
+          ? (activity.unitPriceInBaseCurrencyWithCurrencyEffect ?? new Big(0))
               .minus(lastAveragePriceWithCurrencyEffect)
               .mul(activity.quantity)
           : new Big(0);
@@ -1478,7 +1492,7 @@ export abstract class PortfolioCalculator {
       const dateGroup =
         groupBy === 'month' ? date.substring(0, 7) : date.substring(0, 4);
       groupedData[dateGroup] = (groupedData[dateGroup] ?? new Big(0)).plus(
-        investmentValueWithCurrencyEffect
+        investmentValueWithCurrencyEffect ?? 0
       );
     }
 
@@ -1559,7 +1573,9 @@ export abstract class PortfolioCalculator {
 
     if (
       !unitPriceAtEndDate ||
-      (!unitPriceAtStartDate && isBefore(dateOfFirstActivity, start))
+      (!unitPriceAtStartDate &&
+        dateOfFirstActivity &&
+        isBefore(dateOfFirstActivity, start))
     ) {
       // A missing market price can only affect the quantity which is held. The
       // dividends, the interest and the liabilities do not hold any quantity
@@ -1736,7 +1752,9 @@ export abstract class PortfolioCalculator {
         indexOfEndActivity,
         indexOfStartActivity,
         unitPriceAtEndDate,
-        daysInMarket: differenceInDays(new Date(), dateOfFirstActivity)
+        daysInMarket: dateOfFirstActivity
+          ? differenceInDays(new Date(), dateOfFirstActivity)
+          : 0
       }
     };
   }
@@ -1849,38 +1867,47 @@ export abstract class PortfolioCalculator {
 
     const historicalDataItemsOfDateRange: HistoricalDataItem[] = [];
 
-    let dividendInBaseCurrencyAtStartDate: number;
-    let netPerformanceAtStartDate: number;
-    let netPerformanceWithCurrencyEffectAtStartDate: number;
+    let dividendInBaseCurrencyAtStartDate = 0;
+    let netPerformanceAtStartDate = 0;
+    let netPerformanceWithCurrencyEffectAtStartDate = 0;
 
     const endDate = resetHours(end);
     const startDate = resetHours(start);
 
     for (const historicalDataItem of historicalData) {
-      const date = resetHours(parseDate(historicalDataItem.date));
+      const parsedDate = parseDate(historicalDataItem.date);
+
+      if (!parsedDate) {
+        continue;
+      }
+
+      const date = resetHours(parsedDate);
 
       if (!isBefore(date, startDate) && !isAfter(date, endDate)) {
+        const dividendInBaseCurrency =
+          historicalDataItem.dividendInBaseCurrency ?? 0;
+        const netPerformance = historicalDataItem.netPerformance ?? 0;
+        const netPerformanceWithCurrencyEffect =
+          historicalDataItem.netPerformanceWithCurrencyEffect ?? 0;
+
         // Take the values at the start date from the first day of the date
         // range
         if (historicalDataItemsOfDateRange.length === 0) {
-          dividendInBaseCurrencyAtStartDate =
-            historicalDataItem.dividendInBaseCurrency;
+          dividendInBaseCurrencyAtStartDate = dividendInBaseCurrency;
 
-          netPerformanceAtStartDate = historicalDataItem.netPerformance;
+          netPerformanceAtStartDate = netPerformance;
 
           netPerformanceWithCurrencyEffectAtStartDate =
-            historicalDataItem.netPerformanceWithCurrencyEffect;
+            netPerformanceWithCurrencyEffect;
         }
 
         historicalDataItemsOfDateRange.push({
           ...historicalDataItem,
           dividendInBaseCurrency:
-            historicalDataItem.dividendInBaseCurrency -
-            dividendInBaseCurrencyAtStartDate,
-          netPerformance:
-            historicalDataItem.netPerformance - netPerformanceAtStartDate,
+            dividendInBaseCurrency - dividendInBaseCurrencyAtStartDate,
+          netPerformance: netPerformance - netPerformanceAtStartDate,
           netPerformanceWithCurrencyEffect:
-            historicalDataItem.netPerformanceWithCurrencyEffect -
+            netPerformanceWithCurrencyEffect -
             netPerformanceWithCurrencyEffectAtStartDate
         });
       }
@@ -1943,9 +1970,9 @@ export abstract class PortfolioCalculator {
    */
   protected getPerformancePercentagesOfHistoricalDataItem({
     historicalDataItem: {
-      dividendInBaseCurrency,
-      netPerformance,
-      netPerformanceWithCurrencyEffect
+      dividendInBaseCurrency = 0,
+      netPerformance = 0,
+      netPerformanceWithCurrencyEffect = 0
     },
     investedCapital,
     investedCapitalWithCurrencyEffect
@@ -1975,8 +2002,8 @@ export abstract class PortfolioCalculator {
   }
 
   public getStartDate() {
-    let firstAccountBalanceDate: Date;
-    let firstActivityDate: Date;
+    let firstAccountBalanceDate: Date | undefined;
+    let firstActivityDate: Date | undefined;
 
     if (this.accountBalanceItems?.length > 0) {
       try {
@@ -2001,7 +2028,7 @@ export abstract class PortfolioCalculator {
     }
 
     const dates = [firstAccountBalanceDate, firstActivityDate].filter(
-      (date) => {
+      (date): date is Date => {
         return !!date;
       }
     );
@@ -2073,8 +2100,9 @@ export abstract class PortfolioCalculator {
 
     if (
       dataSource === 'MANUAL' &&
-      ['BUY', 'SELL'].includes(latestActivity?.type) &&
-      latestActivity?.unitPrice &&
+      latestActivity?.type &&
+      ['BUY', 'SELL'].includes(latestActivity.type) &&
+      latestActivity.unitPrice &&
       !marketPriceAtEndDate
     ) {
       // For BUY / SELL activities with a MANUAL data source where no historical market price is available,
@@ -2094,8 +2122,8 @@ export abstract class PortfolioCalculator {
       [assetProfileIdentifier: string]: HoldingBalance;
     } = {};
 
-    let lastDate: string = null;
-    let latestHoldingBalances: HoldingBalancesAtDate = null;
+    let lastDate: string | null = null;
+    let latestHoldingBalances: HoldingBalancesAtDate | null = null;
 
     for (const {
       assetProfile,
@@ -2110,7 +2138,7 @@ export abstract class PortfolioCalculator {
       let holdingBalance: HoldingBalance;
 
       const assetSubClass = assetProfile.assetSubClass;
-      const currency = assetProfile.currency;
+      const currency = assetProfile.currency ?? this.currency;
       const dataSource = assetProfile.dataSource;
       const factor = getFactor(type);
       const skipErrors = !!assetProfile.userId; // Skip errors for custom asset profiles
@@ -2173,7 +2201,7 @@ export abstract class PortfolioCalculator {
             previousHoldingBalance.feeInBaseCurrency.plus(feeInBaseCurrency),
           includeInHoldings: previousHoldingBalance.includeInHoldings,
           quantity: newQuantity,
-          tags: previousHoldingBalance.tags.concat(tags)
+          tags: (previousHoldingBalance.tags ?? []).concat(tags ?? [])
         };
       } else {
         holdingBalance = {
@@ -2355,16 +2383,18 @@ export abstract class PortfolioCalculator {
       const cachedPortfolioSnapshotValue =
         await this.redisCacheService.get(portfolioSnapshotKey);
 
-      const { expiration, portfolioSnapshot }: PortfolioSnapshotValue =
-        JSON.parse(cachedPortfolioSnapshotValue);
+      if (cachedPortfolioSnapshotValue) {
+        const { expiration, portfolioSnapshot }: PortfolioSnapshotValue =
+          JSON.parse(cachedPortfolioSnapshotValue);
 
-      cachedPortfolioSnapshot = plainToClass(
-        PortfolioSnapshot,
-        portfolioSnapshot
-      );
+        cachedPortfolioSnapshot = plainToClass(
+          PortfolioSnapshot,
+          portfolioSnapshot
+        );
 
-      if (isPast(new Date(expiration))) {
-        isCachedPortfolioSnapshotExpired = true;
+        if (isPast(new Date(expiration))) {
+          isCachedPortfolioSnapshotExpired = true;
+        }
       }
     } catch {}
 

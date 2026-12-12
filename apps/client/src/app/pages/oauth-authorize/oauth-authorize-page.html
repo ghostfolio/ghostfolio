@@ -1,0 +1,315 @@
+<div class="container py-4">
+  <div class="justify-content-center row">
+    <div class="col-12 col-lg-6 col-md-8">
+      @switch (viewState()) {
+        @case ('loading') {
+          <div class="d-flex justify-content-center py-5">
+            <mat-spinner [diameter]="32" />
+          </div>
+        }
+
+        @case ('blocked') {
+          <mat-card appearance="outlined">
+            <mat-card-content class="p-4 text-center">
+              <ion-icon
+                class="mb-3 oauth-icon text-danger"
+                name="alert-circle-outline"
+              />
+              <h1 class="h5 mb-2" i18n>Authorization blocked</h1>
+              <p class="mb-0 text-body-secondary" i18n role="alert">
+                For your security, this authorization page cannot be displayed
+                inside an embedded frame. Please open it directly in your
+                browser.
+              </p>
+            </mat-card-content>
+          </mat-card>
+        }
+
+        @case ('unauthenticated') {
+          <mat-card appearance="outlined">
+            <mat-card-content class="p-4 text-center">
+              <ion-icon
+                class="mb-3 oauth-icon text-primary"
+                name="shield-checkmark-outline"
+              />
+              <h1 class="h5 mb-2" i18n>Sign in required</h1>
+              <p class="mb-4 text-body-secondary" i18n>
+                Sign in to your Ghostfolio account to review and authorize this
+                application.
+              </p>
+              <button
+                color="primary"
+                mat-flat-button
+                type="button"
+                (click)="onSignIn()"
+              >
+                <ng-container i18n>Sign in</ng-container>
+              </button>
+            </mat-card-content>
+          </mat-card>
+        }
+
+        @case ('preview-redirect-error') {
+          @if (previewRedirectError(); as redirectError) {
+            <mat-card appearance="outlined">
+              <mat-card-content class="p-4">
+                <div class="align-items-center d-flex flex-column text-center">
+                  <ion-icon
+                    class="mb-3 oauth-icon text-warning"
+                    name="warning-outline"
+                  />
+                  <h1 class="h5 mb-2" i18n>Authorization request error</h1>
+                </div>
+                <p class="mb-3 text-body-secondary text-center" role="alert">
+                  @if (redirectError.errorDescription) {
+                    {{ redirectError.errorDescription }}
+                  } @else if (redirectError.errorCode) {
+                    <ng-container i18n>Error</ng-container>:
+                    <code>{{ redirectError.errorCode }}</code>
+                  } @else {
+                    <ng-container i18n
+                      >The application sent an invalid authorization
+                      request.</ng-container
+                    >
+                  }
+                </p>
+                <div class="d-flex justify-content-center mt-4">
+                  <button
+                    color="primary"
+                    mat-stroked-button
+                    type="button"
+                    (click)="onReturnToClient()"
+                  >
+                    <ng-container i18n
+                      >Return to {{ redirectError.redirectHost }}</ng-container
+                    >
+                  </button>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          }
+        }
+
+        @case ('error') {
+          <mat-card appearance="outlined">
+            <mat-card-content class="p-4 text-center">
+              <ion-icon
+                class="mb-3 oauth-icon text-danger"
+                name="alert-circle-outline"
+              />
+              <h1 class="h5 mb-2" i18n>Unable to authorize application</h1>
+              <p class="mb-4 text-body-secondary" role="alert">
+                @switch (errorType()) {
+                  @case ('disabled') {
+                    <ng-container i18n
+                      >OAuth authorization for the Model Context Protocol (MCP)
+                      is not enabled on this Ghostfolio instance.</ng-container
+                    >
+                  }
+                  @case ('experimental-features') {
+                    <ng-container i18n
+                      >Experimental features must be enabled in your account
+                      settings to authorize Model Context Protocol (MCP)
+                      applications.</ng-container
+                    >
+                  }
+                  @case ('impersonation') {
+                    <ng-container i18n
+                      >OAuth authorization is not allowed while impersonating
+                      another account.</ng-container
+                    >
+                  }
+                  @case ('subscription') {
+                    <ng-container i18n
+                      >A Ghostfolio Premium subscription is required to
+                      authorize external applications.</ng-container
+                    >
+                  }
+                  @case ('forbidden') {
+                    <ng-container i18n
+                      >Your account does not have permission to authorize
+                      external applications.</ng-container
+                    >
+                  }
+                  @case ('invalid-request') {
+                    <ng-container i18n
+                      >The authorization request is invalid or the application
+                      could not be verified.</ng-container
+                    >
+                  }
+                  @default {
+                    <ng-container i18n
+                      >Something went wrong while loading the authorization
+                      request. Please try again.</ng-container
+                    >
+                  }
+                }
+              </p>
+
+              @if (errorType() === 'experimental-features') {
+                <a
+                  color="primary"
+                  mat-flat-button
+                  [routerLink]="routerLinkAccount"
+                >
+                  <ng-container i18n>Settings</ng-container>
+                </a>
+              } @else if (errorType() === 'subscription') {
+                <a
+                  color="primary"
+                  mat-flat-button
+                  [routerLink]="routerLinkPricing"
+                >
+                  <ng-container i18n>Upgrade to Premium</ng-container>
+                </a>
+              } @else if (errorType() === 'unexpected') {
+                <button
+                  color="primary"
+                  mat-flat-button
+                  type="button"
+                  (click)="onRetry()"
+                >
+                  <ng-container i18n>Try again</ng-container>
+                </button>
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+
+        @case ('consent') {
+          @if (previewDetails(); as preview) {
+            <mat-card appearance="outlined">
+              <mat-card-content class="p-4">
+                <div class="mb-4">
+                  <h1 class="h5 mb-1 text-break" i18n>
+                    {{ clientHost() }} wants to access your Ghostfolio account
+                  </h1>
+                  <p class="mb-0 small text-body-secondary text-break" i18n>
+                    Application: {{ preview.clientName }}
+                  </p>
+                </div>
+
+                <div class="border mb-4 p-3 rounded small">
+                  <div class="mb-2">
+                    <div class="text-body-secondary" i18n>Redirect host</div>
+                    <div class="fw-semibold text-break">
+                      {{ preview.redirectHost }}
+                    </div>
+                  </div>
+                  <div>
+                    <div class="text-body-secondary" i18n>Client ID</div>
+                    <code class="text-break">{{ preview.clientId }}</code>
+                  </div>
+                </div>
+
+                @if (preview.isLocalhostRedirect) {
+                  <div
+                    class="d-flex mb-4 oauth-warning p-3 rounded"
+                    role="alert"
+                  >
+                    <ion-icon
+                      class="flex-shrink-0 me-2 mt-1"
+                      name="warning-outline"
+                    />
+                    <div class="small" i18n>
+                      This application redirects to a local address ({{
+                        preview.redirectHost
+                      }}) on your device. Only approve if you started this
+                      connection yourself.
+                    </div>
+                  </div>
+                }
+
+                <form [formGroup]="consentForm" (ngSubmit)="onApprove()">
+                  <div class="mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label i18n>Permission</mat-label>
+                      <mat-select formControlName="accessLevel">
+                        <mat-select-trigger>
+                          <gf-access-level-icon [accessLevel]="accessLevel" />
+                        </mat-select-trigger>
+                        <mat-option value="READ_RESTRICTED">
+                          <gf-access-level-icon accessLevel="READ_RESTRICTED" />
+                        </mat-option>
+                        @if (canGrantRestrictedWriteAccess) {
+                          <mat-option
+                            value="CREATE_READ_RESTRICTED_UPDATE_DELETE"
+                          >
+                            <gf-access-level-icon
+                              accessLevel="CREATE_READ_RESTRICTED_UPDATE_DELETE"
+                            />
+                          </mat-option>
+                        }
+                        @if (canGrantUnrestrictedReadAccess) {
+                          <mat-option value="READ">
+                            <gf-access-level-icon accessLevel="READ" />
+                          </mat-option>
+                          <mat-option value="CREATE_READ_UPDATE_DELETE">
+                            <gf-access-level-icon
+                              accessLevel="CREATE_READ_UPDATE_DELETE"
+                            />
+                          </mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="mb-4">
+                    <mat-form-field
+                      appearance="outline"
+                      class="w-100"
+                      [class.without-hint]="!showExpiresAtErrorMessage"
+                    >
+                      <mat-label i18n>Expiration Date</mat-label>
+                      <input
+                        formControlName="expiresAt"
+                        matInput
+                        [matDatepicker]="expiresAt"
+                        [min]="minExpiresAt"
+                      />
+                      <mat-datepicker-toggle
+                        class="me-2"
+                        matSuffix
+                        [for]="expiresAt"
+                      >
+                        <ion-icon
+                          class="text-body-secondary"
+                          matDatepickerToggleIcon
+                          name="calendar-clear-outline"
+                        />
+                      </mat-datepicker-toggle>
+                      <mat-datepicker #expiresAt />
+                      @if (showExpiresAtErrorMessage) {
+                        <mat-error i18n>Date must be in the future.</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+
+                  <div class="d-flex justify-content-end">
+                    <button
+                      class="me-2"
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="isSubmitting()"
+                      (click)="onDeny()"
+                    >
+                      <ng-container i18n>Deny</ng-container>
+                    </button>
+                    <button
+                      color="primary"
+                      mat-flat-button
+                      type="submit"
+                      [disabled]="!consentForm.valid || isSubmitting()"
+                    >
+                      <ng-container i18n>Authorize</ng-container>
+                    </button>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          }
+        }
+      }
+    </div>
+  </div>
+</div>

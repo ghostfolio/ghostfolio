@@ -178,7 +178,7 @@
                     <ng-container i18n>Duration</ng-container>
                   </th>
                   <td *matCellDef="let element" class="px-1 text-end" mat-cell>
-                    {{ formatStringValue(element.duration) }}
+                    {{ formatStringValue({ value: element.duration }) }}
                   </td>
                 </ng-container>
 
@@ -263,23 +263,34 @@
                   (selectionChange)="onChangeCouponDuration($event.value)"
                 >
                   <mat-option value="7 days">{{
-                    formatStringValue('7 days')
+                    formatStringValue({ value: '7 days' })
                   }}</mat-option>
                   <mat-option value="14 days">{{
-                    formatStringValue('14 days')
+                    formatStringValue({ value: '14 days' })
                   }}</mat-option>
                   <mat-option value="30 days">{{
-                    formatStringValue('30 days')
+                    formatStringValue({ value: '30 days' })
                   }}</mat-option>
                   <mat-option value="90 days">{{
-                    formatStringValue('90 days')
+                    formatStringValue({ value: '90 days' })
                   }}</mat-option>
                   <mat-option value="180 days">{{
-                    formatStringValue('180 days')
+                    formatStringValue({ value: '180 days' })
                   }}</mat-option>
                   <mat-option value="1 year">{{
-                    formatStringValue('1 year')
+                    formatStringValue({ value: '1 year' })
                   }}</mat-option>
+                  @if (durationExtension) {
+                    <mat-option [value]="couponDurationWithExtension"
+                      >{{ formatStringValue({ value: '1 year' }) }} +
+                      {{
+                        formatStringValue({
+                          unit: 'day',
+                          value: durationExtension
+                        })
+                      }}</mat-option
+                    >
+                  }
                 </mat-select>
               </mat-form-field>
               <button

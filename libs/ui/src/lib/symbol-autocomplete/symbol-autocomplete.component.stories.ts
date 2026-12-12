@@ -9,7 +9,7 @@ import {
   NgControl,
   ReactiveFormsModule
 } from '@angular/forms';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 
 import { HttpClientMock } from '../mocks/httpClient.mock';
 import { GfSymbolAutocompleteComponent } from './symbol-autocomplete.component';

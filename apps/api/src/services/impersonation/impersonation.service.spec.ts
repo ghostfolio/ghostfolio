@@ -78,7 +78,10 @@ describe('Impersonation service', () => {
             return null;
           }
 
-          if (where?.type?.in && !where.type.in.includes(access.type)) {
+          if (
+            where?.type?.in &&
+            (!access.type || !where.type.in.includes(access.type))
+          ) {
             return null;
           }
 
@@ -392,6 +395,47 @@ describe('Impersonation service', () => {
 
       expect(isActive).toEqual(false);
       expect(userId).toBeUndefined();
+    });
+
+    it('Refuses an OAuth-managed access UUID when allowOAuthAccess is not enabled', async () => {
+      const { isActive, userId } = await createService({
+        access: {
+          ...accessOfMcp,
+          settings: {
+            oauth: {
+              clientId: 'https://client.example.com/client.json'
+            }
+          }
+        } as unknown as Access,
+        impersonatedUser
+      }).service.resolve({
+        impersonationId: accessId,
+        types: ['MCP']
+      });
+
+      expect(isActive).toEqual(false);
+      expect(userId).toBeUndefined();
+    });
+
+    it('Resolves an OAuth-managed access UUID when allowOAuthAccess is true', async () => {
+      const { isActive, userId } = await createService({
+        access: {
+          ...accessOfMcp,
+          settings: {
+            oauth: {
+              clientId: 'https://client.example.com/client.json'
+            }
+          }
+        } as unknown as Access,
+        impersonatedUser
+      }).service.resolve({
+        allowOAuthAccess: true,
+        impersonationId: accessId,
+        types: ['MCP']
+      });
+
+      expect(isActive).toEqual(true);
+      expect(userId).toEqual(impersonatedUserId);
     });
   });
 

@@ -83,33 +83,39 @@ export class RoaiPortfolioCalculator extends PortfolioCalculator {
     });
 
     const daysUntilNextItem = parsedDates.slice(1).map((nextDate, index) => {
-      return differenceInDays(nextDate, parsedDates[index]);
+      const previousDate = parsedDates[index];
+
+      return nextDate && previousDate
+        ? differenceInDays(nextDate, previousDate)
+        : 0;
     });
 
     // Take the values at the start date from the first day of the date range
     const [firstHistoricalDataItem] = historicalDataItems;
 
     const weightedInvestments = this.getWeightedInvestments({
-      grossPerformanceAtStartDate: new Big(firstHistoricalDataItem.value).minus(
-        firstHistoricalDataItem.totalInvestment
-      ),
+      grossPerformanceAtStartDate: new Big(
+        firstHistoricalDataItem.value ?? 0
+      ).minus(firstHistoricalDataItem.totalInvestment ?? 0),
       items: historicalDataItems.map(({ totalInvestment }, index) => {
         return {
           daysUntilNextItem: daysUntilNextItem[index],
-          investment: new Big(totalInvestment)
+          investment: new Big(totalInvestment ?? 0)
         };
       })
     });
 
     const weightedInvestmentsWithCurrencyEffect = this.getWeightedInvestments({
       grossPerformanceAtStartDate: new Big(
-        firstHistoricalDataItem.valueWithCurrencyEffect
-      ).minus(firstHistoricalDataItem.totalInvestmentValueWithCurrencyEffect),
+        firstHistoricalDataItem.valueWithCurrencyEffect ?? 0
+      ).minus(
+        firstHistoricalDataItem.totalInvestmentValueWithCurrencyEffect ?? 0
+      ),
       items: historicalDataItems.map(
         ({ totalInvestmentValueWithCurrencyEffect }, index) => {
           return {
             daysUntilNextItem: daysUntilNextItem[index],
-            investment: new Big(totalInvestmentValueWithCurrencyEffect)
+            investment: new Big(totalInvestmentValueWithCurrencyEffect ?? 0)
           };
         }
       )
@@ -181,10 +187,10 @@ export class RoaiPortfolioCalculator extends PortfolioCalculator {
       [date: string]: Big;
     } = {};
 
-    let investmentAtStartDate: Big;
-    let investmentAtStartDateWithCurrencyEffect: Big;
-    let valueAtStartDate: Big;
-    let valueAtStartDateWithCurrencyEffect: Big;
+    let investmentAtStartDate: Big | undefined;
+    let investmentAtStartDateWithCurrencyEffect: Big | undefined;
+    let valueAtStartDate: Big | undefined;
+    let valueAtStartDateWithCurrencyEffect: Big | undefined;
 
     let sumOfWeightedInvestments = new Big(0);
     let sumOfWeightedInvestmentsWithCurrencyEffect = new Big(0);
@@ -210,7 +216,11 @@ export class RoaiPortfolioCalculator extends PortfolioCalculator {
         // the average investment
         if (
           item.valueBeforeTransaction.gt(0) &&
-          ['BUY', 'SELL'].includes(item.type)
+          ['BUY', 'SELL'].includes(item.type) &&
+          investmentAtStartDate &&
+          investmentAtStartDateWithCurrencyEffect &&
+          valueAtStartDate &&
+          valueAtStartDateWithCurrencyEffect
         ) {
           // Calculate the number of days since the previous activity
           const activityDate = new Date(item.date);

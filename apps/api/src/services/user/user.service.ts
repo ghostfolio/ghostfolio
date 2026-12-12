@@ -105,7 +105,7 @@ export class UserService {
     scopes,
     user
   }: {
-    impersonationUserId: string;
+    impersonationUserId?: string;
     locale?: string;
     scopes: string[];
     user: UserWithSettings;
@@ -495,11 +495,14 @@ export class UserService {
           permissions.deleteOwnUser
         );
 
-        // Reset offer
-        user.subscription.offer.coupon = undefined;
-        user.subscription.offer.couponId = undefined;
-        user.subscription.offer.durationExtension = undefined;
-        user.subscription.offer.label = undefined;
+        // Reset offer (createStripeCheckoutSession() in SubscriptionService
+        // validates the checkout against this offer)
+        if (user.subscription.offer) {
+          user.subscription.offer.coupon = undefined;
+          user.subscription.offer.couponId = undefined;
+          user.subscription.offer.durationExtension = undefined;
+          user.subscription.offer.label = undefined;
+        }
       }
 
       if (

@@ -18,16 +18,19 @@ import {
   MAT_DATE_FORMATS,
   MatNativeDateModule
 } from '@angular/material/core';
+import { MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouterModule, TitleStrategy } from '@angular/router';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { provideIonicAngular } from '@ionic/angular/standalone';
+import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill';
 import { provideMarkdown } from 'ngx-markdown';
 import { provideNgxSkeletonLoader } from 'ngx-skeleton-loader';
 
 import { CustomDateAdapter } from './app/adapter/custom-date-adapter';
+import { CustomPaginatorIntl } from './app/adapter/custom-paginator-intl';
 import { DateFormats } from './app/adapter/date-formats';
 import { GfAppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
@@ -52,6 +55,16 @@ import { environment } from './environments/environment';
 
   if (environment.production) {
     enableProdMode();
+  }
+
+  // Polyfill for country flag emojis in Chromium-based browsers on Windows
+  try {
+    polyfillCountryFlagEmojis(
+      'Twemoji Country Flags',
+      '../assets/fonts/TwemojiCountryFlags.woff2'
+    );
+  } catch (error) {
+    console.error(error);
   }
 
   registerChartConfiguration();
@@ -92,6 +105,10 @@ import { environment } from './environments/environment';
       {
         provide: MAT_DATE_FORMATS,
         useValue: DateFormats
+      },
+      {
+        provide: MatPaginatorIntl,
+        useExisting: CustomPaginatorIntl
       },
       {
         provide: TitleStrategy,

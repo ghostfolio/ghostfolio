@@ -8,6 +8,7 @@ import { TransformDataSourceInResponseInterceptor } from '@ghostfolio/api/interc
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
+import { DEFAULT_DATE_RANGE } from '@ghostfolio/common/config';
 import type {
   AssetProfileIdentifier,
   BenchmarkMarketDataDetailsResponse,
@@ -128,7 +129,7 @@ export class BenchmarksController {
       accounts,
       assetClasses,
       dataSource: filterByDataSource,
-      range,
+      range = DEFAULT_DATE_RANGE,
       symbol: filterBySymbol,
       tags,
       withExcludedAccounts

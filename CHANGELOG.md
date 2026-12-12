@@ -7,9 +7,117 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+
 ### Changed
 
 - Improved the language localization for Ukrainian (`uk`)
+- Moved the tags in the overview tab of the account detail dialog from experimental to general availability
+- Migrated _Storybook_ from `@storybook/angular` to `@storybook/angular-vite` and removed `@angular-devkit/build-angular`
+- Hardened the validation of the request body in the endpoint to test the scraper configuration
+- Improved the language localization for French (`fr`)
+- Improved the language localization for German (`de`)
+- Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`
+- Upgraded `chartjs-chart-treemap` from version `4.2.2` to `5.0.2`
+
+### Fixed
+
+- Fixed the rendering of the country flags in _Chromium_-based browsers on _Windows_
+
+## 3.104.0 - 2026-12-10
+
+### Added
+
+- Added the authorization preview and consent endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Extended the benchmark detail dialog to include the minimum and the maximum price (experimental)
+- Extended the content of the pricing page
+- Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
+- Hardened the authentication with _Google_
+- Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
+- Hardened the validation of the request bodies in the authentication endpoints
+- Hardened the validation of the request bodies in the subscription endpoints
+- Improved the language localization for Korean (`ko`)
+- Upgraded the `Node.js` engine from version `>=22.23.5` to `>=22.24.0` (`package.json`)
+- Upgraded `ionicons` from version `8.1.0` to `8.1.1`
+
+### Fixed
+
+- Fixed the validation of the holdings in the asset profile endpoints
+- Fixed the allocation of the holdings in imported asset profiles
+- Fixed the exposed `X-Powered-By` header in the responses of _Bull Board_
+
+## 3.103.0 - 2026-12-05
+
+### Added
+
+- Added an empty state to the benchmark detail dialog
+- Added `oauthRefreshTokenHash` to the `Access` database schema
+
+### Changed
+
+- Moved the refresh tokens of OAuth 2.1 in the server of the Model Context Protocol (MCP) from _Redis_ to the database (experimental)
+- Improved the language localization for French (`fr`)
+- Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
+- Upgraded `bootstrap` from version `5.3.8` to `5.3.9`
+- Upgraded `bull-board` from version `9.10.4` to `9.14.0`
+- Upgraded `chart.js` from version `4.6.1` to `4.6.2`
+
+### Fixed
+
+- Fixed the missing error state in the benchmark detail dialog
+- Fixed the keyboard selection of the _Manage Benchmarks_ option in the benchmark comparator on the analysis page
+- Fixed the swapped percentages in the static portfolio analysis rule: _Fees_ (Fee Ratio)
+- Fixed the missing historical market data of watchlist items before the date of the first activity
+- Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
+- Fixed an internal server error in the authentication with _OpenID Connect_ (`OIDC`) if it is disabled (experimental)
+
+## 3.102.0 - 2026-12-02
+
+### Added
+
+- Added a _Manage Asset Profile_ button for administrators to the benchmark detail dialog
+- Added a _Manage Currencies_ option for administrators to the base currency selector in the user settings of the user account page
+- Added the token endpoint of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Extended the coupon system to support the duration extension of the current subscription offer
+- Pinned the _Node.js_ version in `.nvmrc` and reused it in the _Build code_ _GitHub Action_
+- Improved the language localization for German (`de`)
+- Improved the language localization for Spanish (`es`)
+- Upgraded `@ionic/angular` from version `8.8.12` to `8.8.19`
+- Upgraded `ionicons` from version `8.0.13` to `8.1.0`
+
+### Fixed
+
+- Fixed the date shift of the market data in the portfolio calculation in time zones behind UTC
+- Fixed the date shift of the historical market data in the asset profile dialog and the holding detail dialog for users in a time zone behind UTC
+- Fixed the dates of manually entered historical market data in time zones other than UTC
+- Fixed the missing labels of the docker image
+
+## 3.101.0 - 2026-11-28
+
+### Changed
+
+- Improved the language localization for Chinese (`zh`)
+- Upgraded `dotenv` from version `18.0.9` to `18.0.10`
+- Upgraded `ng-extract-i18n-merge` from version `3.4.0` to `3.5.0`
+- Upgraded `prettier` from version `3.9.10` to `3.10.1`
+- Upgraded `prisma` from version `7.10.0` to `7.10.1`
+- Upgraded `yahoo-finance2` from version `4.0.5` to `4.0.6`
+
+### Fixed
+
+- Fixed the duplicate data point of today in the chart of the holding detail dialog
+- Fixed the case-insensitive sorting in the platform management of the admin control panel
+- Fixed the case-insensitive sorting in the tag management of the admin control panel
+- Fixed the missing localization of the range label in the paginator
+- Fixed the requests of the twitter bot service with dummy credentials
 
 ## 3.100.0 - 2026-11-15
 

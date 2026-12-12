@@ -233,7 +233,9 @@ export class AccessesController {
             scopes: data.scopes ?? originalAccess.scopes,
             type: originalAccess.type
           }),
-          settings: this.accessService.buildSettings(data.filters)
+          settings: canApplyFiltersToAccess({ type: originalAccess.type })
+            ? this.accessService.buildSettings(data.filters)
+            : undefined
         },
         where: { id }
       });
@@ -251,7 +253,7 @@ export class AccessesController {
     const { alias, expiresAt, granteeUserId, id, lastUsedAt, settings, type } =
       access;
 
-    const { filters } = (settings ?? {}) as AccessSettings;
+    const { filters, oauth } = (settings ?? {}) as AccessSettings;
 
     return {
       alias,
@@ -261,7 +263,10 @@ export class AccessesController {
       type,
       grantee: granteeUserId ?? undefined,
       scopes: getScopesOfAccess(access),
-      settings: canApplyFiltersToAccess({ type }) ? { filters } : {}
+      settings: {
+        ...(canApplyFiltersToAccess({ type }) ? { filters } : {}),
+        ...(oauth ? { oauth } : {})
+      }
     };
   }
 }
