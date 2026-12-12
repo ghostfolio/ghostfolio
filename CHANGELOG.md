@@ -7,12 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+
 ### Changed
 
+- Moved the tags in the overview tab of the account detail dialog from experimental to general availability
+- Migrated _Storybook_ from `@storybook/angular` to `@storybook/angular-vite` and removed `@angular-devkit/build-angular`
 - Deprecated the `api/v1/admin/profile-data` endpoints in favor of the `api/v1/asset-profiles` endpoints
 - Extended the endpoint to update the asset profile data (`PATCH api/v1/asset-profiles/:dataSource/:symbol`) in the _Public API_ to support all the fields of the asset profile (experimental)
 - Hardened the validation of the countries and the sectors in the endpoint to update the asset profile data
+- Hardened the validation of the request body in the endpoint to test the scraper configuration
 - Improved the language localization for French (`fr`)
+- Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`
+- Upgraded `chartjs-chart-treemap` from version `4.2.2` to `5.0.2`
+
+### Fixed
+
+- Fixed the rendering of the country flags in _Chromium_-based browsers on _Windows_
 
 ## 3.104.0 - 2026-12-10
 

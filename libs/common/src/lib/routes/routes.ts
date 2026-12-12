@@ -174,6 +174,12 @@ export const internalRoutes = {
     routerLink: ['/i18n'],
     title: $localize`Internationalization`
   },
+  oauthAuthorize: {
+    excludeFromAssistant: true,
+    path: 'oauth/authorize',
+    routerLink: ['/oauth', 'authorize'],
+    title: $localize`Authorize`
+  },
   portfolio: {
     path: 'portfolio',
     routerLink: ['/portfolio'],

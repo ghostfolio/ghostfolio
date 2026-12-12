@@ -1,0 +1,13 @@
+:host {
+  display: block;
+
+  .oauth-icon {
+    font-size: 2.5rem;
+  }
+
+  .oauth-warning {
+    background-color: var(--bs-warning-bg-subtle);
+    border: 1px solid var(--bs-warning-border-subtle);
+    color: var(--bs-warning-text-emphasis);
+  }
+}

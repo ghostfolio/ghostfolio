@@ -24,8 +24,7 @@ import {
   AdminData,
   AdminUserResponse,
   AdminUsersResponse,
-  EnhancedAssetProfile,
-  ScraperConfiguration
+  EnhancedAssetProfile
 } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import type {
@@ -60,6 +59,7 @@ import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
 import { AdminService } from './admin.service';
 import { PropertyKeyPipe } from './pipes/property-key.pipe';
+import { TestMarketDataDto } from './test-market-data.dto';
 
 @AllowDuringImpersonation()
 @Controller('admin')
@@ -235,7 +235,7 @@ export class AdminController {
   @Post('market-data/:dataSource/:symbol/test')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async testMarketData(
-    @Body() data: { scraperConfiguration: ScraperConfiguration },
+    @Body() data: TestMarketDataDto,
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<{ price: number }> {

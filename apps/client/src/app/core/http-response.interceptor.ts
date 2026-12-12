@@ -1,4 +1,5 @@
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
+import { OAuthReturnUrlService } from '@ghostfolio/client/services/oauth-return-url.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
 import { HTTP_RESPONSE_MESSAGE_IMPERSONATION_UNRESOLVED } from '@ghostfolio/common/config';
@@ -35,6 +36,7 @@ export class HttpResponseInterceptor implements HttpInterceptor {
   private readonly impersonationStorageService = inject(
     ImpersonationStorageService
   );
+  private readonly oauthReturnUrlService = inject(OAuthReturnUrlService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
   private readonly userService = inject(UserService);
@@ -136,6 +138,7 @@ export class HttpResponseInterceptor implements HttpInterceptor {
         } else if (error.status === StatusCodes.UNAUTHORIZED) {
           if (!error.url?.includes('/data-providers/ghostfolio/status')) {
             if (this.webAuthnService.isEnabled()) {
+              this.oauthReturnUrlService.save(this.router.url);
               this.router.navigate(internalRoutes.webauthn.routerLink);
             } else {
               this.userService.signOut();

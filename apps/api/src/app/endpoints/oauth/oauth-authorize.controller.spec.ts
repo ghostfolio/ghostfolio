@@ -2,6 +2,10 @@ import { HAS_PERMISSION_KEY } from '@ghostfolio/api/decorators/has-permission.de
 import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import {
+  OAuthAuthorizeConsentDto,
+  OAuthAuthorizePreviewDto
+} from '@ghostfolio/common/dtos';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
@@ -10,8 +14,6 @@ import { HttpException, NotFoundException } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { StatusCodes } from 'http-status-codes';
 
-import { OAuthAuthorizeConsentDto } from './dto/oauth-authorize-consent.dto';
-import { OAuthAuthorizePreviewDto } from './dto/oauth-authorize-preview.dto';
 import { OAuthAuthorizeController } from './oauth-authorize.controller';
 import { OAuthAuthorizeService } from './oauth-authorize.service';
 
