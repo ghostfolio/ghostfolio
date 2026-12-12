@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the style of the loading indicators in the tables
 - Moved the tags in the overview tab of the account detail dialog from experimental to general availability
 - Migrated _Storybook_ from `@storybook/angular` to `@storybook/angular-vite` and removed `@angular-devkit/build-angular`
+- Deprecated the `api/v1/admin/profile-data` endpoints in favor of the `api/v1/asset-profiles` endpoints
+- Extended the endpoint to update the asset profile data (`PATCH api/v1/asset-profiles/:dataSource/:symbol`) in the _Public API_ to support all the fields of the asset profile (experimental)
+- Hardened the validation of the countries and the sectors in the endpoint to update the asset profile data
 - Hardened the validation of the request body in the endpoint to test the scraper configuration
 - Improved the language localization for French (`fr`)
 - Improved the language localization for German (`de`)

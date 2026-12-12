@@ -5,9 +5,11 @@ import { TransformDataSourceInRequestInterceptor } from '@ghostfolio/api/interce
 import { TransformDataSourceInResponseInterceptor } from '@ghostfolio/api/interceptors/transform-data-source-in-response/transform-data-source-in-response.interceptor';
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
+import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import {
   CreateAssetProfileSplitDto,
-  UpdateAssetProfileDataDto
+  MergeAssetProfileDto,
+  UpdateAssetProfileDto
 } from '@ghostfolio/common/dtos';
 import { getCurrencyFromSymbol, isCurrency } from '@ghostfolio/common/helper';
 import { AssetProfileResponse } from '@ghostfolio/common/interfaces';
@@ -130,6 +132,33 @@ export class AssetProfilesController {
     });
   }
 
+  @HasPermission(permissions.accessAdminControl)
+  @Post(':dataSource/:symbol')
+  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
+  @UseInterceptors(TransformDataSourceInRequestInterceptor)
+  public async createAssetProfile(
+    @Param('dataSource') dataSource: DataSource,
+    @Param('symbol') symbol: string
+  ): Promise<EnhancedAssetProfile> {
+    const createdAssetProfile = await this.assetProfilesService.addAssetProfile(
+      {
+        dataSource,
+        symbol,
+        currency:
+          this.request.user.settings.settings.baseCurrency ?? DEFAULT_CURRENCY
+      }
+    );
+
+    const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
+      {
+        dataSource: createdAssetProfile.dataSource,
+        symbol: createdAssetProfile.symbol
+      }
+    ]);
+
+    return assetProfile;
+  }
+
   @Post(':dataSource/:symbol/splits')
   @UseGuards(AuthGuard('jwt'))
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
@@ -154,6 +183,16 @@ export class AssetProfilesController {
       denominator: data.denominator,
       numerator: data.numerator
     });
+  }
+
+  @Delete(':dataSource/:symbol')
+  @HasPermission(permissions.accessAdminControl)
+  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
+  public async deleteAssetProfile(
+    @Param('dataSource') dataSource: DataSource,
+    @Param('symbol') symbol: string
+  ): Promise<void> {
+    return this.assetProfilesService.deleteProfileData({ dataSource, symbol });
   }
 
   @Delete(':dataSource/:symbol/splits/:id')
@@ -181,21 +220,29 @@ export class AssetProfilesController {
   }
 
   @HasPermission(permissions.accessAdminControl)
-  @Patch(':dataSource/:symbol')
+  @Post(':dataSource/:symbol/merge')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async updateAssetProfileData(
-    @Body() assetProfileData: UpdateAssetProfileDataDto,
+  @UseInterceptors(TransformDataSourceInRequestInterceptor)
+  public async mergeAssetProfile(
+    @Body() targetAssetProfile: MergeAssetProfileDto,
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
-    if (!this.request.user.settings.settings.isExperimentalFeatures) {
-      throw new HttpException(
-        getReasonPhrase(StatusCodes.NOT_FOUND),
-        StatusCodes.NOT_FOUND
-      );
-    }
+    return this.assetProfilesService.mergeAssetProfile(
+      { dataSource, symbol },
+      targetAssetProfile
+    );
+  }
 
-    return this.assetProfilesService.updateAssetProfileData(
+  @HasPermission(permissions.accessAdminControl)
+  @Patch(':dataSource/:symbol')
+  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
+  public async updateAssetProfile(
+    @Body() assetProfileData: UpdateAssetProfileDto,
+    @Param('dataSource') dataSource: DataSource,
+    @Param('symbol') symbol: string
+  ): Promise<EnhancedAssetProfile> {
+    return this.assetProfilesService.updateAssetProfile(
       { dataSource, symbol },
       assetProfileData
     );

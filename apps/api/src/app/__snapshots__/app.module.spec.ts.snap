@@ -148,6 +148,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "accessAdminControl",
   },
+  "DELETE /asset-profiles/:dataSource/:symbol": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "accessAdminControl",
+  },
   "DELETE /asset-profiles/:dataSource/:symbol/splits/:id": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -1201,6 +1210,28 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
     "permission": "createApiKey",
+  },
+  "POST /asset-profiles/:dataSource/:symbol": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInRequestInterceptor",
+    ],
+    "permission": "accessAdminControl",
+  },
+  "POST /asset-profiles/:dataSource/:symbol/merge": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInRequestInterceptor",
+    ],
+    "permission": "accessAdminControl",
   },
   "POST /asset-profiles/:dataSource/:symbol/splits": {
     "allowDuringImpersonation": true,

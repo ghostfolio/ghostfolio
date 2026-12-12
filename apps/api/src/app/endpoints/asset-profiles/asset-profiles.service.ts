@@ -13,9 +13,10 @@ import {
   ghostfolioPrefix,
   PROPERTY_CURRENCIES
 } from '@ghostfolio/common/config';
-import { UpdateAssetProfileDataDto } from '@ghostfolio/common/dtos';
+import { UpdateAssetProfileDto } from '@ghostfolio/common/dtos';
 import {
   applyAssetProfileOverrides,
+  canDeleteAssetProfile,
   canMergeAssetProfile,
   getAssetProfileIdentifier,
   getCurrencyFromSymbol,
@@ -157,6 +158,33 @@ export class AssetProfilesService {
     dataSource,
     symbol
   }: AssetProfileIdentifier) {
+    const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
+      { dataSource, symbol }
+    ]);
+
+    if (assetProfile) {
+      const benchmarkAssetProfiles =
+        await this.benchmarkService.getBenchmarkAssetProfiles();
+
+      const isBenchmark = benchmarkAssetProfiles.some(({ id }) => {
+        return id === assetProfile.id;
+      });
+
+      if (
+        !canDeleteAssetProfile({
+          isBenchmark,
+          activitiesCount: assetProfile.activitiesCount,
+          symbol: assetProfile.symbol,
+          watchedByCount: assetProfile.watchedByCount ?? 0
+        })
+      ) {
+        throw new HttpException(
+          getReasonPhrase(StatusCodes.FORBIDDEN),
+          StatusCodes.FORBIDDEN
+        );
+      }
+    }
+
     await this.marketDataService.deleteMany({ dataSource, symbol });
 
     const currency = getCurrencyFromSymbol(symbol);
@@ -805,9 +833,8 @@ export class AssetProfilesService {
       ]);
 
       if (assetProfile) {
-        throw new HttpException(
-          getReasonPhrase(StatusCodes.CONFLICT),
-          StatusCodes.CONFLICT
+        throw new ConflictException(
+          `An asset profile for ${newAssetProfileIdentifier.symbol} (${newAssetProfileIdentifier.dataSource}) exists already`
         );
       }
 
@@ -930,26 +957,30 @@ export class AssetProfilesService {
     }
   }
 
-  public async updateAssetProfileData(
+  public async updateAssetProfile(
     { dataSource, symbol }: AssetProfileIdentifier,
-    assetProfileData: UpdateAssetProfileDataDto
+    assetProfileData: UpdateAssetProfileDto
   ): Promise<EnhancedAssetProfile> {
     const notFoundMessage = `Could not find the asset profile for ${symbol} (${dataSource})`;
 
-    const data = this.getAssetProfileDataUpdate(assetProfileData);
+    this.validateAssetProfileIdentifierUpdate(assetProfileData);
 
-    if (Object.keys(data).length > 0) {
+    const hasChanges = Object.values(assetProfileData).some((value) => {
+      return value !== undefined;
+    });
+
+    if (hasChanges) {
       try {
-        await this.symbolProfileService.updateSymbolProfile(
-          {
-            dataSource,
-            symbol
-          },
-          this.symbolProfileService.getAssetProfileUpdateInput(
-            { dataSource, symbol },
-            data
-          )
+        const updatedAssetProfile = await this.patchAssetProfileData(
+          { dataSource, symbol },
+          assetProfileData
         );
+
+        if (!updatedAssetProfile) {
+          throw new NotFoundException(notFoundMessage);
+        }
+
+        return updatedAssetProfile;
       } catch (error) {
         if (
           error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -986,34 +1017,6 @@ export class AssetProfilesService {
         new PortfolioChangedEvent({ userId })
       );
     }
-  }
-
-  private getAssetProfileDataUpdate({
-    countries,
-    holdings,
-    sectors
-  }: UpdateAssetProfileDataDto): Pick<
-    Prisma.SymbolProfileUpdateInput,
-    'countries' | 'holdings' | 'sectors'
-  > {
-    const data: Pick<
-      Prisma.SymbolProfileUpdateInput,
-      'countries' | 'holdings' | 'sectors'
-    > = {};
-
-    if (countries !== undefined) {
-      data.countries = countries as Prisma.JsonArray;
-    }
-
-    if (holdings !== undefined) {
-      data.holdings = holdings as Prisma.JsonArray;
-    }
-
-    if (sectors !== undefined) {
-      data.sectors = sectors as Prisma.JsonArray;
-    }
-
-    return data;
   }
 
   private async getAssetProfilesForCurrencies(): Promise<AssetProfilesResponse> {
@@ -1102,5 +1105,39 @@ export class AssetProfilesService {
         return id;
       })
     );
+  }
+
+  private validateAssetProfileIdentifierUpdate({
+    dataSource,
+    symbol,
+    ...otherFields
+  }: UpdateAssetProfileDto) {
+    if (dataSource === undefined && symbol === undefined) {
+      return;
+    }
+
+    if (dataSource === null || symbol === null || symbol === '') {
+      throw new BadRequestException('dataSource and symbol must not be empty');
+    }
+
+    const hasOtherFields = Object.values(otherFields).some((value) => {
+      return value !== undefined;
+    });
+
+    if (hasOtherFields) {
+      throw new BadRequestException(
+        'dataSource and symbol must not be combined with other fields'
+      );
+    }
+
+    if (dataSource === undefined) {
+      throw new BadRequestException('symbol must be combined with dataSource');
+    }
+
+    if (symbol === undefined && dataSource !== DataSource.MANUAL) {
+      throw new BadRequestException(
+        `dataSource must be combined with symbol, except for ${DataSource.MANUAL}`
+      );
+    }
   }
 }
