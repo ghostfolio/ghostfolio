@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
 
+### Added
+
+- Set up the language localization for Arabic (`ar`)
+- Added support for right-to-left languages
+
 ### Changed
 
 - Improved the style of the loading indicators in the tables
