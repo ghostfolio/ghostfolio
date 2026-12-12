@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Improved the style of the loading indicators in the tables
 - Moved the tags in the overview tab of the account detail dialog from experimental to general availability
 - Migrated _Storybook_ from `@storybook/angular` to `@storybook/angular-vite` and removed `@angular-devkit/build-angular`
 - Hardened the validation of the request body in the endpoint to test the scraper configuration
