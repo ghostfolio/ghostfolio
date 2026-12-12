@@ -185,7 +185,7 @@
     "@storybook/addon-docs": "10.5.7",
     "@storybook/addon-themes": "10.5.7",
     "@storybook/angular": "10.5.7",
-    "@trivago/prettier-plugin-sort-imports": "6.0.2",
+    "@trivago/prettier-plugin-sort-imports": "6.0.3",
     "@types/big.js": "7.0.0",
     "@types/cookie-parser": "1.4.10",
     "@types/fast-redact": "3.0.4",
