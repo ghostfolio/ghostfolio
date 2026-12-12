@@ -97,6 +97,7 @@ Find answers to commonly asked questions about self-hosting Ghostfolio in our [F
 | `DIRECT_URL`                      | `string` (optional)   |                       | The direct database connection URL used by the _Prisma CLI_ (e.g. for schema migrations) and seeding, bypassing any connection poolers (falls back to `DATABASE_URL`)                                                                                                               |
 | `ENABLE_FEATURE_AUTH_TOKEN`       | `boolean` (optional)  | `true`                | Enables authentication via security token                                                                                                                                                                                                                                           |
 | `ENABLE_FEATURE_MCP`              | `boolean` (optional)  | `false`               | Enables the server of the _Model Context Protocol_ (MCP) at `/mcp` (experimental)                                                                                                                                                                                                   |
+| `ENABLE_FEATURE_MCP_OAUTH`        | `boolean` (optional)  | `false`               | Enables _OAuth 2.1_ authorization for the server of the _Model Context Protocol_ (MCP) (experimental). Requires `ENABLE_FEATURE_MCP=true` and an HTTPS `ROOT_URL` (except `localhost` or `127.0.0.1`)                                                                               |
 | `ENABLE_FEATURE_SECURITY_HEADERS` | `boolean` (optional)  | `false`               | Enables HTTP security headers, e.g. `Content-Security-Policy` and `X-Frame-Options` (experimental). Other origins cannot embed pages (e.g. via `iframe`) or resources of Ghostfolio. `Strict-Transport-Security` is not set, because it requires HTTPS: set it in the reverse proxy |
 | `HOST`                            | `string` (optional)   | `0.0.0.0`             | The host where the Ghostfolio application will run on                                                                                                                                                                                                                               |
 | `JWT_SECRET_KEY`                  | `string`              |                       | A random string used for _JSON Web Tokens_ (JWT)                                                                                                                                                                                                                                    |
@@ -407,11 +408,20 @@ The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio,
 
 - Set `ENABLE_FEATURE_MCP` to `true`
 - Set `ROOT_URL` to the public URL of your instance. The clients must use the host name of this URL: the endpoint accepts only requests to this host name, and a request from a browser page only with this host name as origin. If a reverse proxy is in front of your instance, it must send the original `Host` header.
-- Grant an access of the type _MCP_ in _My Ghostfolio_ under _Access_ and copy its token
+- Enable _Experimental Features_ in _My Ghostfolio_ under _Settings_
+- Choose an authorization method:
+  - **OAuth 2.1 (recommended):** Set `ENABLE_FEATURE_MCP_OAUTH` to `true`. `ROOT_URL` must use `https://` (except for local development on `http://localhost` or `http://127.0.0.1`).
+  - **Static token:** Grant an access of the type _MCP_ in _My Ghostfolio_ under _Access_ and copy its token.
 
 An _MCP_ access with the _Restricted view_ permission reads the portfolio without the monetary values. Grant the _View_ permission to let the client also read the monetary values. Grant the _Restricted view and manage_ or the _View and manage_ permission to let the client also import activities and update the cash balances of your accounts.
 
 ### Connect a client
+
+#### With OAuth 2.1
+
+Point an OAuth-capable MCP client (such as _Claude_, _Cursor_, _VS Code_, or _MCP Inspector_) to `<INSERT_ROOT_URL>/mcp`. The client discovers the authorization server automatically, opens Ghostfolio's consent screen in your browser to choose the permission level and expiration date, and creates an entry in _My Ghostfolio_ under _Access_ where you can edit or revoke it at any time.
+
+#### With a static token
 
 Point the client to the endpoint below and set the MCP access token as the _Bearer Token_.
 
