@@ -122,8 +122,12 @@ describe('PortfolioCalculator', () => {
           return symbol === 'MSFT';
         });
 
-      expect(msftHoldingBalance?.investment.toNumber()).toBe(0);
-      expect(msftHoldingBalance?.quantity.toNumber()).toBe(0);
+      if (!msftHoldingBalance) {
+        throw new Error('Expected a holding balance for MSFT');
+      }
+
+      expect(msftHoldingBalance.investment.toNumber()).toBe(0);
+      expect(msftHoldingBalance.quantity.toNumber()).toBe(0);
     });
   });
 });
