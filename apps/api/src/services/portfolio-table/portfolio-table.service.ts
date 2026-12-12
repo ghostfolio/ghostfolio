@@ -69,7 +69,9 @@ function getAmount(value: number) {
 }
 
 function getPercentage(value: number) {
-  return `${(value * 100).toFixed(3)}%`;
+  const percentage = (value * 100).toFixed(3);
+
+  return `${Number.parseFloat(percentage) === 0 ? (0).toFixed(3) : percentage}%`;
 }
 
 /**
@@ -642,6 +644,10 @@ export class PortfolioTableService {
       filters,
       userId
     });
+
+    if (holdings.length === 0) {
+      return ['## Holdings', '', 'No holdings found.'].join('\n');
+    }
 
     const assetClassTranslations = this.getEnumTranslations({
       languageCode,

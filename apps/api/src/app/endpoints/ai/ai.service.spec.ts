@@ -13,6 +13,7 @@ import {
   PROPERTY_OPENROUTER_MODEL_VISION
 } from '@ghostfolio/common/config';
 import { isValidCustomAssetProfileSymbol } from '@ghostfolio/common/helper';
+import { Filter } from '@ghostfolio/common/interfaces';
 import type { UserWithSettings } from '@ghostfolio/common/types';
 
 import { Logger } from '@nestjs/common';
@@ -1750,6 +1751,122 @@ describe('AiService', () => {
       });
 
       expect(chat).toHaveBeenCalledWith('general-model', expect.any(Object));
+    });
+  });
+  describe('getPrompt', () => {
+    const filters: Filter[] = [{ id: 'account-a-id', type: 'ACCOUNT' }];
+
+    // The holdings table of each user, so that a test can tell whose holdings
+    // the prompt gives
+    const holdingsTableByUserId: Record<string, string> = {
+      'user-a-id': [
+        '## Holdings',
+        '',
+        '| Name | Symbol | Allocation in Percentage |',
+        '| --- | --- | --- |',
+        '| Apple Inc. | AAPL | 75.000% |',
+        '| Nestlé S.A. | NESN.SW | 25.000% |'
+      ].join('\n'),
+      'user-b-id': [
+        '## Holdings',
+        '',
+        '| Name | Symbol | Allocation in Percentage |',
+        '| --- | --- | --- |',
+        '| Microsoft Corporation | MSFT | 100.000% |'
+      ].join('\n')
+    };
+
+    let getHoldingsTable: jest.Mock;
+    let aiServiceWithHoldings: AiService;
+
+    beforeEach(() => {
+      getHoldingsTable = jest.fn(({ userId }: { userId: string }) => {
+        return Promise.resolve(holdingsTableByUserId[userId]);
+      });
+
+      aiServiceWithHoldings = new AiService(
+        { get: jest.fn() } as unknown as ConfigurationService,
+        dataProviderService,
+        mcpService,
+        { getHoldingsTable } as unknown as PortfolioTableService,
+        {} as PropertyService
+      );
+    });
+
+    function getPrompt({
+      mode,
+      userCurrency = 'CHF',
+      userId = 'user-a-id'
+    }: {
+      mode: 'analysis' | 'portfolio';
+      userCurrency?: string;
+      userId?: string;
+    }) {
+      return aiServiceWithHoldings.getPrompt({
+        filters,
+        mode,
+        userCurrency,
+        userId,
+        languageCode: 'de'
+      });
+    }
+
+    // The prompt is given to a model outside of Ghostfolio, hence it gives
+    // neither a quantity nor a value
+    it('Gets the holdings of the user with the filters and the language, without the values and without the data source', async () => {
+      await getPrompt({ mode: 'analysis' });
+
+      expect(getHoldingsTable).toHaveBeenCalledTimes(1);
+      expect(getHoldingsTable).toHaveBeenCalledWith({
+        filters,
+        languageCode: 'de',
+        userId: 'user-a-id'
+      });
+    });
+
+    it('Gives the holdings table only in the mode portfolio', async () => {
+      const prompt = await getPrompt({ mode: 'portfolio' });
+
+      expect(prompt).toBe(holdingsTableByUserId['user-a-id']);
+    });
+
+    it('Gives the holdings table unchanged, the base currency and the language in the mode analysis', async () => {
+      const prompt = await getPrompt({ mode: 'analysis' });
+
+      expect(prompt.split(holdingsTableByUserId['user-a-id'])).toHaveLength(2);
+      expect(prompt).toContain('(base currency being CHF)');
+      expect(prompt).toContain(
+        'Provide your answer in the following language: de.'
+      );
+    });
+
+    it('Gives the base currency of the user only', async () => {
+      const prompt = await getPrompt({ mode: 'analysis', userCurrency: 'EUR' });
+
+      expect(prompt.match(/base currency being (\w+)/g)).toEqual([
+        'base currency being EUR'
+      ]);
+    });
+
+    it('Gives the holdings of the user and no holding of another user', async () => {
+      const promptOfUserA = await getPrompt({ mode: 'analysis' });
+      const promptOfUserB = await getPrompt({
+        mode: 'analysis',
+        userId: 'user-b-id'
+      });
+
+      expect(promptOfUserA).toContain('| AAPL |');
+      expect(promptOfUserA).not.toContain('| MSFT |');
+      expect(promptOfUserB).toContain('| MSFT |');
+      expect(promptOfUserB).not.toContain('| AAPL |');
+    });
+
+    it('Gives the holdings table before the structure of the answer', async () => {
+      const prompt = await getPrompt({ mode: 'analysis' });
+
+      expect(prompt.indexOf('## Holdings')).toBeLessThan(
+        prompt.indexOf('Structure your answer with these sections:')
+      );
     });
   });
 });

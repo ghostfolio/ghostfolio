@@ -6,11 +6,16 @@ import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import {
   AI_ACTIVITIES_TIMEOUT,
   AI_MAX_ACTIVITIES,
+  DEFAULT_CURRENCY,
   THROTTLE_AI_ACTIVITIES_LIMIT,
   THROTTLE_AI_ACTIVITIES_TTL
 } from '@ghostfolio/common/config';
+import { Filter } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
-import type { RequestWithUser } from '@ghostfolio/common/types';
+import type {
+  ImpersonationContext,
+  RequestWithUser
+} from '@ghostfolio/common/types';
 
 import { HttpException, Logger } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
@@ -274,6 +279,76 @@ describe('AiController', () => {
       await expect(
         aiController.getActivitiesFromFile(createResponse(), pdfFile)
       ).rejects.toBe(error);
+    });
+  });
+  describe('getPrompt', () => {
+    const filters: Filter[] = [{ id: 'account-a-id', type: 'ACCOUNT' }];
+
+    let buildFiltersFromQueryParams: jest.Mock;
+    let getPrompt: jest.Mock;
+
+    function createAiController() {
+      buildFiltersFromQueryParams = jest.fn().mockReturnValue(filters);
+      getPrompt = jest.fn().mockResolvedValue('prompt');
+
+      return new AiController(
+        { getPrompt } as unknown as AiService,
+        { buildFiltersFromQueryParams } as unknown as ApiService,
+        {
+          user: {
+            id: 'authenticated-user-id',
+            settings: { settings: { baseCurrency: 'USD', language: 'de' } }
+          }
+        } as unknown as RequestWithUser
+      );
+    }
+
+    function createImpersonationContext(
+      overrides: Partial<ImpersonationContext> = {}
+    ): ImpersonationContext {
+      return {
+        isActive: true,
+        scopes: [],
+        userId: 'impersonated-user-id',
+        userSettings: { baseCurrency: 'CHF' },
+        ...overrides
+      };
+    }
+
+    // While an impersonation is active, the prompt gives the portfolio of the
+    // impersonated user in the language of the authenticated user
+    it('Gives the prompt of the user and the base currency of the impersonation context with the filters', async () => {
+      const result = await createAiController().getPrompt(
+        createImpersonationContext(),
+        'analysis',
+        { accounts: ['account-a-id'] }
+      );
+
+      expect(result).toEqual({ prompt: 'prompt' });
+
+      expect(buildFiltersFromQueryParams).toHaveBeenCalledWith(
+        expect.objectContaining({ filterByAccounts: ['account-a-id'] })
+      );
+
+      expect(getPrompt).toHaveBeenCalledWith({
+        filters,
+        languageCode: 'de',
+        mode: 'analysis',
+        userCurrency: 'CHF',
+        userId: 'impersonated-user-id'
+      });
+    });
+
+    it('Gives the default currency if the user has no base currency', async () => {
+      await createAiController().getPrompt(
+        createImpersonationContext({ userSettings: {} }),
+        'portfolio',
+        {}
+      );
+
+      expect(getPrompt).toHaveBeenCalledWith(
+        expect.objectContaining({ userCurrency: DEFAULT_CURRENCY })
+      );
     });
   });
 });

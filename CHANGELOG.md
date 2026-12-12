@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- Fixed the empty holdings section in the prompt of _Ghostfolio AI_ for a portfolio without holdings
+- Fixed the line breaks in the values of the tables in the prompt of _Ghostfolio AI_ and in the server of the Model Context Protocol (MCP)
+- Fixed the negative sign of a percentage which is rounded to zero in the tables of the server of the Model Context Protocol (MCP)
+
 ## 3.104.0 - 2026-12-10
 
 ### Added

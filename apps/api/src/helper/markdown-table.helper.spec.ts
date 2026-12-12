@@ -74,4 +74,18 @@ describe('getTableInput', () => {
   it('Gives no row if there is no row', () => {
     expect(getInput([]).rows).toEqual([]);
   });
+
+  // A line break in a value would end the row of the table, hence the rest of
+  // the value would be given outside of the table
+  it('Gives a value with line breaks on one line', () => {
+    const [firstRow, secondRow, thirdRow] = getInput([
+      { name: 'Apple\nInc.', quantity: 2 },
+      { name: 'Microsoft\r\nCorporation', quantity: 30 },
+      { name: 'Nestlé \r S.A.', quantity: 10 }
+    ]).rows;
+
+    expect(firstRow.Name).toBe('Apple Inc.');
+    expect(secondRow.Name).toBe('Microsoft Corporation');
+    expect(thirdRow.Name).toBe('Nestlé S.A.');
+  });
 });
