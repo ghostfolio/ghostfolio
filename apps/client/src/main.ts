@@ -58,10 +58,14 @@ import { environment } from './environments/environment';
   }
 
   // Polyfill for country flag emojis in Chromium-based browsers on Windows
-  polyfillCountryFlagEmojis(
-    'Twemoji Country Flags',
-    '../assets/fonts/TwemojiCountryFlags.woff2'
-  );
+  try {
+    polyfillCountryFlagEmojis(
+      'Twemoji Country Flags',
+      '../assets/fonts/TwemojiCountryFlags.woff2'
+    );
+  } catch (error) {
+    console.error(error);
+  }
 
   registerChartConfiguration();
 
