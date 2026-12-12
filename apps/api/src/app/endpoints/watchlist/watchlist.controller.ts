@@ -16,6 +16,7 @@ import {
   Get,
   HttpException,
   Param,
+  ParseEnumPipe,
   Post,
   UseInterceptors
 } from '@nestjs/common';
@@ -49,7 +50,8 @@ export class WatchlistController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async deleteWatchlistItem(
     @Impersonation() { userId }: ImpersonationContext,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ) {
     const hasWatchlistItem = await this.watchlistService.hasWatchlistItem({
