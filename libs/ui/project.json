@@ -43,6 +43,7 @@
       }
     },
     "build-storybook": {
+      "dependsOn": ["typecheck-storybook"],
       "executor": "@storybook/angular-vite:build-storybook",
       "outputs": ["{options.outputDir}"],
       "options": {
@@ -70,6 +71,12 @@
         "ci": {
           "buildTarget": "ui:build-storybook:ci"
         }
+      }
+    },
+    "typecheck-storybook": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit --project libs/ui/.storybook/tsconfig.json"
       }
     }
   }
