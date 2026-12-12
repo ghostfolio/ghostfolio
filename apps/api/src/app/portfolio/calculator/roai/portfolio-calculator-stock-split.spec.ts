@@ -1,19 +1,15 @@
 import {
   activityDummyData,
   assetProfileDummyData,
+  createPortfolioCalculatorFactory,
   userDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
-import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { adjustActivityBySplits } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.helper';
-import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
-import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
-import { parseDate } from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
@@ -48,35 +44,13 @@ jest.mock('@ghostfolio/api/services/redis-cache/redis-cache.service', () => {
 });
 
 describe('RoaiPortfolioCalculator stock splits', () => {
-  let configurationService: ConfigurationService;
-  let currentRateService: CurrentRateService;
-  let exchangeRateDataService: ExchangeRateDataService;
   let portfolioCalculatorFactory: PortfolioCalculatorFactory;
-  let portfolioSnapshotService: PortfolioSnapshotService;
-  let redisCacheService: RedisCacheService;
 
   beforeEach(() => {
     PortfolioSnapshotServiceMock.reset();
     RedisCacheServiceMock.reset();
 
-    configurationService = new ConfigurationService();
-    currentRateService = new CurrentRateService(null, null, null);
-
-    exchangeRateDataService = new ExchangeRateDataService(
-      null,
-      null,
-      null,
-      null
-    );
-    portfolioSnapshotService = new PortfolioSnapshotService(null, null);
-    redisCacheService = new RedisCacheService(null, null);
-    portfolioCalculatorFactory = new PortfolioCalculatorFactory(
-      configurationService,
-      currentRateService,
-      exchangeRateDataService,
-      portfolioSnapshotService,
-      redisCacheService
-    );
+    portfolioCalculatorFactory = createPortfolioCalculatorFactory();
   });
 
   it('doubles the position and halves the average price for a 2:1 split', () => {
@@ -191,7 +165,9 @@ describe('RoaiPortfolioCalculator stock splits', () => {
   });
 
   it('uses provider market data without adjusting it a second time', async () => {
-    jest.useFakeTimers().setSystemTime(parseDate('2023-07-10').getTime());
+    jest
+      .useFakeTimers()
+      .setSystemTime(parseRequiredDate('2023-07-10').getTime());
 
     const activity = adjustActivityBySplits(
       createActivity({ date: '2023-07-09', unitPrice: 674.44 }),
@@ -233,7 +209,13 @@ function getLatestHoldingBalance(
     userId: userDummyData.id
   });
 
-  return calculator.getHoldingBalancesByDate().at(-1).holdings[0];
+  const latestHoldingBalances = calculator.getHoldingBalancesByDate().at(-1);
+
+  if (!latestHoldingBalances) {
+    throw new Error('Expected at least one holding balance');
+  }
+
+  return latestHoldingBalances.holdings[0];
 }
 
 function createActivity({
@@ -256,7 +238,7 @@ function createActivity({
       name: 'Microsoft Inc.',
       symbol: 'MSFT'
     },
-    date: parseDate(date),
+    date: parseRequiredDate(date),
     feeInAssetProfileCurrency: 0,
     feeInBaseCurrency: 0,
     quantity,
@@ -277,7 +259,7 @@ function createSplit({
   denominator: number;
   numerator: number;
 }): AssetProfileSplit {
-  const splitDate = parseDate(date);
+  const splitDate = parseRequiredDate(date);
 
   return {
     denominator,
