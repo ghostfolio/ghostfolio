@@ -409,7 +409,7 @@ describe('AssetProfilesService', () => {
     it('refuses an empty dataSource or symbol', async () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
-          dataSource: null,
+          dataSource: null as unknown as DataSource,
           symbol: 'AAPL'
         })
       ).rejects.toBeInstanceOf(BadRequestException);
@@ -424,7 +424,7 @@ describe('AssetProfilesService', () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
           dataSource: DataSource.FINANCIAL_MODELING_PREP,
-          symbol: null
+          symbol: null as unknown as string
         })
       ).rejects.toBeInstanceOf(BadRequestException);
 
