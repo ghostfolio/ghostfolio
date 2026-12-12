@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the rendering of the country flags in _Chromium_-based browsers on _Windows_
+- Fixed the validation of the start date in the endpoint to get the market data of a benchmark
 
 ## 3.104.0 - 2026-12-10
 
