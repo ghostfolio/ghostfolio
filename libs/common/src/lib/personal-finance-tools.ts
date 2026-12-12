@@ -293,6 +293,20 @@ export const personalFinanceTools: Product[] = (
       url: 'https://www.archwaygroup.com'
     },
     {
+      categories: ['NET_WORTH_TRACKING'],
+      hasFreePlan: true,
+      hasSelfHostingAbility: false,
+      key: 'ascentportfolio',
+      languages: ['English', '繁體中文'],
+      name: 'AscentPortfolio',
+      origin: 'TW',
+      platforms: ['WEB'],
+      pricingPerYear: 'TWD 360',
+      slogan: 'Portfolio Asset Allocation & Net Worth Management',
+      updatedAt: '2026-12-10',
+      url: 'https://www.ascentportfolio.com'
+    },
+    {
       categories: ['INVESTMENT_RESEARCH', 'STOCK_TRACKING'],
       hasFreePlan: true,
       hasSelfHostingAbility: false,
@@ -1608,6 +1622,33 @@ export const personalFinanceTools: Product[] = (
         'Stock screener for investors and traders, financial visualizations',
       updatedAt: '2026-08-28',
       url: 'https://finviz.com'
+    },
+    {
+      categories: ['NET_WORTH_TRACKING'],
+      hasFreePlan: true,
+      hasSelfHostingAbility: false,
+      key: 'finvygo',
+      languages: [
+        'Čeština',
+        'Dansk',
+        'Deutsch',
+        'English',
+        'Español',
+        'Français',
+        'Italiano',
+        'Nederlands',
+        'Polski',
+        'Português',
+        'Română',
+        'Svenska'
+      ],
+      name: 'Finvygo',
+      origin: 'FR',
+      platforms: ['ANDROID', 'IOS', 'WEB'],
+      pricingPerYear: '€29.99',
+      slogan: 'All your wealth. One screen',
+      updatedAt: '2026-12-10',
+      url: 'https://finvygo.com'
     },
     {
       categories: ['BUDGETING', 'FINANCIAL_PLANNING', 'NET_WORTH_TRACKING'],
@@ -3233,6 +3274,26 @@ export const personalFinanceTools: Product[] = (
       url: 'https://www.portseido.com'
     },
     {
+      categories: [
+        'BUDGETING',
+        'CRYPTOCURRENCY',
+        'ETF_TRACKING',
+        'FINANCIAL_PLANNING',
+        'STOCK_TRACKING'
+      ],
+      hasFreePlan: true,
+      hasSelfHostingAbility: false,
+      key: 'porttrack',
+      languages: ['Deutsch', 'English', 'Français', 'Italiano'],
+      name: 'PortTrack',
+      origin: 'CH',
+      platforms: ['WEB'],
+      pricingPerYear: 'CHF 29',
+      slogan: 'Your finances. One clear overview.',
+      updatedAt: '2026-12-10',
+      url: 'https://porttrack.ch'
+    },
+    {
       categories: ['FAMILY_OFFICE', 'FINANCIAL_ADVISOR', 'WEALTH_MANAGEMENT'],
       key: 'private-wealth-systems',
       name: 'Private Wealth Systems',
@@ -3879,6 +3940,33 @@ export const personalFinanceTools: Product[] = (
       url: 'https://getsumit.com'
     },
     {
+      categories: ['ETF_TRACKING', 'STOCK_TRACKING'],
+      hasSelfHostingAbility: false,
+      key: 'summit',
+      languages: ['English'],
+      name: 'Summit',
+      origin: 'AU',
+      platforms: ['IOS'],
+      pricingPerYear: '$99.99',
+      slogan: 'Private portfolio tracking, done right',
+      updatedAt: '2026-12-10',
+      url: 'https://summitportfolio.app'
+    },
+    {
+      categories: ['CRYPTOCURRENCY', 'ETF_TRACKING', 'STOCK_TRACKING'],
+      hasFreePlan: true,
+      hasSelfHostingAbility: false,
+      key: 'sway',
+      languages: ['English'],
+      name: 'Sway',
+      origin: 'FR',
+      platforms: ['WEB'],
+      slogan:
+        'The only tracker that combines ETF, Stocks & Bitcoin with real PnL.',
+      updatedAt: '2026-12-10',
+      url: 'https://www.sway-app.space'
+    },
+    {
       categories: ['FAMILY_OFFICE', 'WEALTH_MANAGEMENT'],
       hasSelfHostingAbility: true,
       key: 'swimbird',
@@ -3897,6 +3985,18 @@ export const personalFinanceTools: Product[] = (
       slogan: 'Helping traders think for themselves for over 30 years',
       updatedAt: '2026-08-28',
       url: 'https://www.tc2000.com'
+    },
+    {
+      categories: ['CRYPTOCURRENCY', 'DIVIDEND_TRACKING', 'STOCK_TRACKING'],
+      hasSelfHostingAbility: false,
+      key: 'the-rich',
+      languages: ['English', '한국어'],
+      name: 'The Rich',
+      origin: 'KR',
+      platforms: ['ANDROID', 'IOS'],
+      slogan: 'Not everyone can be rich. But you can.',
+      updatedAt: '2026-12-10',
+      url: 'https://www.therich.io'
     },
     {
       categories: ['INVESTMENT_RESEARCH'],
