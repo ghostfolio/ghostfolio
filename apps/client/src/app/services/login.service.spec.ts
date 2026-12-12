@@ -173,6 +173,51 @@ describe('LoginService', () => {
     expect(oauthReturnUrlService.consume()).toBeNull();
   });
 
+  it('navigates to home after a sign-in on another page when the login dialog on /oauth/authorize was cancelled', () => {
+    const consentAfterClosed$ = new Subject<
+      { accessToken?: string } | undefined
+    >();
+    const homeAfterClosed$ = new Subject<
+      { accessToken?: string } | undefined
+    >();
+
+    dialog.open
+      .mockReturnValueOnce({ afterClosed: () => consentAfterClosed$ })
+      .mockReturnValueOnce({ afterClosed: () => homeAfterClosed$ });
+
+    const loginService = TestBed.inject(LoginService);
+    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigateByUrlSpy = jest
+      .spyOn(router, 'navigateByUrl')
+      .mockResolvedValue(true);
+    const urlSpy = jest.spyOn(router, 'url', 'get');
+
+    urlSpy.mockReturnValue(oauthReturnUrl);
+
+    loginService.openLoginDialog({
+      hasPermissionToUseAuthGoogle: false,
+      hasPermissionToUseAuthOidc: false,
+      hasPermissionToUseAuthToken: true
+    });
+
+    consentAfterClosed$.next(undefined);
+    consentAfterClosed$.complete();
+
+    urlSpy.mockReturnValue('/');
+
+    loginService.openLoginDialog({
+      hasPermissionToUseAuthGoogle: false,
+      hasPermissionToUseAuthOidc: false,
+      hasPermissionToUseAuthToken: true
+    });
+
+    homeAfterClosed$.next({ accessToken: 'security-token' });
+    homeAfterClosed$.complete();
+
+    expect(navigateByUrlSpy).not.toHaveBeenCalled();
+    expect(navigateSpy).toHaveBeenCalledWith(['/']);
+  });
+
   it('navigates to home when no OAuth return URL is stored', () => {
     const loginService = TestBed.inject(LoginService);
     const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);

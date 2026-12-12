@@ -66,6 +66,8 @@ export class OAuthReturnUrlService {
         KEY_OAUTH_RETURN_URL,
         JSON.stringify(value)
       );
+    } else {
+      this.clear();
     }
   }
 }

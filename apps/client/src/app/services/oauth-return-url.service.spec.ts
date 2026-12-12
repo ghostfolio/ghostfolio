@@ -58,6 +58,16 @@ describe('OAuthReturnUrlService', () => {
     expect(window.sessionStorage.getItem(KEY_OAUTH_RETURN_URL)).toBeNull();
   });
 
+  it('clears a stored return URL when saving an invalid URL', () => {
+    service.save(
+      '/oauth/authorize?client_id=https://client.example.com/client.json'
+    );
+    service.save('/');
+
+    expect(window.sessionStorage.getItem(KEY_OAUTH_RETURN_URL)).toBeNull();
+    expect(service.consume()).toBeNull();
+  });
+
   it('returns null and clears expired return URLs on consume', () => {
     const now = 1_700_000_000_000;
     const dateNowSpy = jest.spyOn(Date, 'now').mockReturnValue(now);
