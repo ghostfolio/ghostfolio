@@ -10,13 +10,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Moved the tags in the overview tab of the account detail dialog from experimental to general availability
+- Hardened the validation of the request body in the endpoint to test the scraper configuration
+- Improved the language localization for French (`fr`)
+- Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`
+
+## 3.104.0 - 2026-12-10
+
+### Added
+
+- Added the authorization preview and consent endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Extended the benchmark detail dialog to include the minimum and the maximum price (experimental)
+- Extended the content of the pricing page
+- Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
 - Hardened the authentication with _Google_
 - Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
+- Hardened the validation of the request bodies in the authentication endpoints
+- Hardened the validation of the request bodies in the subscription endpoints
+- Improved the language localization for Korean (`ko`)
+- Upgraded the `Node.js` engine from version `>=22.23.5` to `>=22.24.0` (`package.json`)
+- Upgraded `ionicons` from version `8.1.0` to `8.1.1`
 
 ### Fixed
 
 - Fixed the validation of the holdings in the asset profile endpoints
 - Fixed the allocation of the holdings in imported asset profiles
+- Fixed the exposed `X-Powered-By` header in the responses of _Bull Board_
 
 ## 3.103.0 - 2026-12-05
 

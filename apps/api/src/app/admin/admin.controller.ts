@@ -1,3 +1,4 @@
+import { AssetProfilesService } from '@ghostfolio/api/app/endpoints/asset-profiles/asset-profiles.service';
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
 import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
@@ -28,8 +29,7 @@ import {
   AdminData,
   AdminUserResponse,
   AdminUsersResponse,
-  EnhancedAssetProfile,
-  ScraperConfiguration
+  EnhancedAssetProfile
 } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import type {
@@ -64,6 +64,7 @@ import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
 import { AdminService } from './admin.service';
 import { PropertyKeyPipe } from './pipes/property-key.pipe';
+import { TestMarketDataDto } from './test-market-data.dto';
 
 @AllowDuringImpersonation()
 @Controller('admin')
@@ -72,6 +73,7 @@ export class AdminController {
 
   public constructor(
     private readonly adminService: AdminService,
+    private readonly assetProfilesService: AssetProfilesService,
     private readonly benchmarkService: BenchmarkService,
     private readonly dataGatheringService: DataGatheringService,
     private readonly demoService: DemoService,
@@ -240,7 +242,7 @@ export class AdminController {
   @Post('market-data/:dataSource/:symbol/test')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async testMarketData(
-    @Body() data: { scraperConfiguration: ScraperConfiguration },
+    @Body() data: TestMarketDataDto,
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<{ price: number }> {
@@ -272,7 +274,7 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<SymbolProfile | never> {
-    return this.adminService.addAssetProfile({
+    return this.assetProfilesService.addAssetProfile({
       dataSource,
       symbol,
       currency:
@@ -314,7 +316,7 @@ export class AdminController {
       }
     }
 
-    return this.adminService.deleteProfileData({ dataSource, symbol });
+    return this.assetProfilesService.deleteProfileData({ dataSource, symbol });
   }
 
   @HasPermission(permissions.accessAdminControl)
@@ -326,7 +328,7 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
-    return this.adminService.mergeAssetProfile(
+    return this.assetProfilesService.mergeAssetProfile(
       { dataSource, symbol },
       targetAssetProfile
     );
@@ -340,7 +342,7 @@ export class AdminController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
-    return this.adminService.patchAssetProfileData(
+    return this.assetProfilesService.patchAssetProfileData(
       { dataSource, symbol },
       assetProfile
     );
