@@ -690,6 +690,39 @@ describe('PortfolioTableService', () => {
 
       expect(row).toMatch(/\| 75\.000% \| 5 \| 2000\.00 \|$/);
     });
+
+    it('gives each holding on one row if its name has a line break', async () => {
+      const result = await getHoldingsTable([
+        createHolding({ name: 'Name of AAPL\nwith a second line' })
+      ]);
+
+      const rows = result.split('\n').filter((line) => {
+        return line.startsWith('|');
+      });
+
+      expect(rows).toHaveLength(3);
+      expect(rows[2]).toContain('| Name of AAPL with a second line |');
+      expect(result).not.toContain('\nwith a second line');
+    });
+
+    it('gives an allocation of zero without a sign', async () => {
+      const result = await getHoldingsTable([
+        createHolding({ allocationInPercentage: -0.0000001 })
+      ]);
+
+      const [row] = result.split('\n').filter((line) => {
+        return line.startsWith('| Name of AAPL');
+      });
+
+      expect(row).toMatch(/\| 0\.000% \|$/);
+    });
+
+    it('tells that no holdings are found if the result is empty', async () => {
+      const result = await getHoldingsTable([]);
+
+      expect(result).toContain('No holdings found.');
+      expect(result).not.toContain('Allocation in Percentage');
+    });
   });
 
   describe('getPerformanceTable', () => {

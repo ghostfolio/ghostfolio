@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the language localization for Japanese (`ja`)
 - Improved the language localization for Portuguese (`pt`)
 
+### Fixed
+
+- Fixed the empty holdings section in the prompt of _Ghostfolio AI_ for a portfolio without holdings
+- Fixed the line breaks in the values of the tables in the prompt of _Ghostfolio AI_ and in the server of the Model Context Protocol (MCP)
+- Fixed the negative sign of a percentage which is rounded to zero in the tables of the server of the Model Context Protocol (MCP)
+
 ## 3.105.0 - 2026-12-12
 
 ### Added
