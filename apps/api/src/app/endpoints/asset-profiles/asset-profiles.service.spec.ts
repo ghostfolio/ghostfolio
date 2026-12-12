@@ -257,6 +257,8 @@ describe('AssetProfilesService', () => {
     );
 
     it('deletes an asset profile that can be deleted', async () => {
+      deleteManyMarketData.mockReturnValue('marketDataOperation');
+      deleteManySymbolProfiles.mockReturnValue('symbolProfileOperation');
       getSymbolProfiles.mockResolvedValue([
         {
           activitiesCount: 0,
@@ -276,7 +278,35 @@ describe('AssetProfilesService', () => {
       expect(deleteManySymbolProfiles).toHaveBeenCalledWith({
         where: assetProfileIdentifier
       });
-      expect(transaction).toHaveBeenCalledTimes(1);
+      expect(transaction).toHaveBeenCalledWith([
+        'marketDataOperation',
+        'symbolProfileOperation'
+      ]);
+    });
+
+    it('deletes the market data of a currency pair without asset profile', async () => {
+      const currencyPairIdentifier = {
+        dataSource: DataSource.YAHOO,
+        symbol: 'USDCHF'
+      };
+
+      deleteManyMarketData.mockReturnValue('marketDataOperation');
+      deleteManySymbolProfiles.mockReturnValue('symbolProfileOperation');
+
+      await expect(
+        assetProfilesService.deleteProfileData(currencyPairIdentifier)
+      ).resolves.toBeUndefined();
+
+      expect(deleteManyMarketData).toHaveBeenCalledWith({
+        where: currencyPairIdentifier
+      });
+      expect(deleteManySymbolProfiles).toHaveBeenCalledWith({
+        where: currencyPairIdentifier
+      });
+      expect(transaction).toHaveBeenCalledWith([
+        'marketDataOperation',
+        'symbolProfileOperation'
+      ]);
     });
   });
 
