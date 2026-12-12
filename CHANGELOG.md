@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Migrated _Storybook_ from `@storybook/angular` to `@storybook/angular-vite` and removed `@angular-devkit/build-angular`
 - Hardened the validation of the request body in the endpoint to test the scraper configuration
 - Improved the language localization for French (`fr`)
+- Improved the language localization for German (`de`)
 - Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`
 - Upgraded `chartjs-chart-treemap` from version `4.2.2` to `5.0.2`
 
