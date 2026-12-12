@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the language localization for Japanese (`ja`)
 - Improved the language localization for Portuguese (`pt`)
 
+### Fixed
+
+- Fixed the allocations of the holdings on the public page which did not add up to 100%
+
 ## 3.105.0 - 2026-12-12
 
 ### Added

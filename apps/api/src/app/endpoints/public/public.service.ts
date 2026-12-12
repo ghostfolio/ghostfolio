@@ -2,7 +2,6 @@ import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.servic
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { SubscriptionType } from '@ghostfolio/common/enums';
@@ -23,7 +22,6 @@ export class PublicService {
     private readonly accessService: AccessService,
     private readonly activitiesService: ActivitiesService,
     private readonly configurationService: ConfigurationService,
-    private readonly exchangeRateDataService: ExchangeRateDataService,
     private readonly portfolioService: PortfolioService,
     private readonly userService: UserService
   ) {}
@@ -161,20 +159,18 @@ export class PublicService {
       }
     };
 
+    // The value of a holding without a market price is based on its average
+    // price, hence the total value is the sum of the values of the holdings
     const totalValue = getSum(
-      holdings.map(({ assetProfile, marketPrice, quantity }) => {
-        return new Big(
-          this.exchangeRateDataService.toCurrency(
-            quantity * marketPrice,
-            assetProfile.currency ?? userCurrency,
-            userCurrency
-          )
-        );
+      holdings.map(({ valueInBaseCurrency }) => {
+        return new Big(valueInBaseCurrency ?? 0);
       })
     ).toNumber();
 
     for (const holding of holdings) {
-      const valueInPercentage = (holding.valueInBaseCurrency ?? 0) / totalValue;
+      const valueInPercentage = totalValue
+        ? (holding.valueInBaseCurrency ?? 0) / totalValue
+        : 0;
 
       publicPortfolioResponse.holdings.push({
         valueInPercentage,
