@@ -129,6 +129,39 @@ Find answers to commonly asked questions about self-hosting Ghostfolio in our [F
 | `OIDC_TOKEN_URL`           | `string` (optional)   |                                      | Manual override for the OIDC token endpoint (falls back to the discovery from the issuer)            |
 | `OIDC_USER_INFO_URL`       | `string` (optional)   |                                      | Manual override for the OIDC user info endpoint (falls back to the discovery from the issuer)        |
 
+#### Docker Secrets
+
+Instead of setting a secret directly, you can set `<VAR>_FILE` to the path of a file which contains it (e.g. `DATABASE_URL_FILE=/run/secrets/database_url`). The Ghostfolio container reads the file on startup. This is supported for `ACCESS_TOKEN_SALT`, `API_KEY_*`, `DATABASE_URL`, `DIRECT_URL`, `GOOGLE_SECRET`, `JWT_SECRET_KEY`, `OIDC_CLIENT_SECRET` and `REDIS_PASSWORD`. `<VAR>` and `<VAR>_FILE` are exclusive, so remove `<VAR>` from your `.env` file when you set `<VAR>_FILE`. The file of `DATABASE_URL_FILE` must contain the full connection URL, not only the password.
+
+The official _PostgreSQL_ image supports `POSTGRES_PASSWORD_FILE` out of the box. If you set `DATABASE_URL_FILE`, also set `POSTGRES_PASSWORD_FILE` for the `postgres` service and remove `POSTGRES_PASSWORD` from your `.env` file, because all services in `docker/docker-compose.yml` read this file. The official _Redis_ image does not support `_FILE`, so read the password from the secret in the `command` and the `healthcheck` of the `redis` service:
+
+```yaml
+services:
+  ghostfolio:
+    environment:
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+    secrets:
+      - redis_password
+
+  redis:
+    command:
+      - /bin/sh
+      - -c
+      - p="$$(cat /run/secrets/redis_password)" && exec redis-server --requirepass "$${p:?redis_password secret is empty or unreadable}"
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'redis-cli --pass "$$(cat /run/secrets/redis_password)" ping | grep PONG'
+        ]
+    secrets:
+      - redis_password
+
+secrets:
+  redis_password:
+    file: ./redis_password.txt
+```
+
 ### Run with Docker Compose
 
 #### Prerequisites
