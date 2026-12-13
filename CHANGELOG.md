@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-### Fixed
+### Changed
 
-- Fixed the precision of the quantity of cryptocurrencies in the holdings table
+- Improved the language localization for Portuguese (`pt`)
 
 ## 3.105.0 - 2026-12-12
 
