@@ -75,13 +75,12 @@ export class ExportService {
       };
     }
 
-    const isFilteredExport = Boolean(
-      activityIds?.length ||
-      activityTypes?.length ||
-      filters?.length ||
-      endDate ||
-      startDate
-    );
+    const isFilteredExport =
+      (activityIds?.length ?? 0) > 0 ||
+      (activityTypes?.length ?? 0) > 0 ||
+      (filters?.length ?? 0) > 0 ||
+      Boolean(endDate) ||
+      Boolean(startDate);
 
     const accounts = (
       await this.accountService.accounts({

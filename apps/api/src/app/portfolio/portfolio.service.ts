@@ -2516,8 +2516,8 @@ export class PortfolioService {
     // Iterate over the accounts plus a null entry to group activities without
     // an account into the unknown bucket
     for (const account of [...currentAccounts, null]) {
-      const currentAccountId = account?.id || UNKNOWN_KEY;
-      const currentPlatformId = account?.platformId || UNKNOWN_KEY;
+      const currentAccountId = account?.id ?? UNKNOWN_KEY;
+      const currentPlatformId = account?.platformId ?? UNKNOWN_KEY;
 
       const ordersByAccount = activities.filter(({ accountId }) => {
         return account ? accountId === account.id : !accountId;

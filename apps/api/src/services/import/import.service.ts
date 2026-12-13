@@ -1137,7 +1137,8 @@ export class ImportService {
 
         const isDuplicate = existingActivities.some((activity) => {
           return (
-            (activity.comment || null) === (comment || null) &&
+            (activity.comment?.length ? activity.comment : null) ===
+              (comment?.length ? comment : null) &&
             (activity.currency === currency ||
               activity.assetProfile.currency === currency) &&
             activity.assetProfile.dataSource === dataSource &&

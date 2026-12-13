@@ -266,7 +266,7 @@ export class AdminService {
           accountCount: _count.accounts || 0,
           activityCount: _count.activities || 0,
           country: analytics?.country,
-          dailyApiRequests: analytics?.dataProviderGhostfolioDailyRequests || 0,
+          dailyApiRequests: analytics?.dataProviderGhostfolioDailyRequests ?? 0,
           lastActivity: analytics?.lastRequestAt,
           lastRequestClient: analytics?.lastRequestClient
         };

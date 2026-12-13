@@ -61,13 +61,9 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
           });
         }
 
-        if (!user.settings.settings.baseCurrency) {
-          user.settings.settings.baseCurrency = DEFAULT_CURRENCY;
-        }
+        user.settings.settings.baseCurrency ??= DEFAULT_CURRENCY;
 
-        if (!user.settings.settings.language) {
-          user.settings.settings.language = DEFAULT_LANGUAGE_CODE;
-        }
+        user.settings.settings.language ??= DEFAULT_LANGUAGE_CODE;
 
         return user;
       } else {
