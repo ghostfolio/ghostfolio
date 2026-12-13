@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
+- Improved the language localization for Japanese (ja)
 
 ## 3.102.0 - 2026-12-02
 
