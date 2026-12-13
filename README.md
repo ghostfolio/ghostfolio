@@ -419,7 +419,7 @@ An _MCP_ access with the _Restricted view_ permission reads the portfolio withou
 
 #### With OAuth 2.1
 
-Point an OAuth-capable MCP client (such as _Claude_, _Cursor_, _VS Code_, or _MCP Inspector_) to `<INSERT_ROOT_URL>/mcp`. The client discovers the authorization server automatically, opens Ghostfolio's consent screen in your browser to choose the permission level and expiration date, and creates an entry in _My Ghostfolio_ under _Access_ where you can edit or revoke it at any time.
+Point an OAuth-capable MCP client (such as _Claude_, _Cursor_, _MCP Inspector_, or _VS Code_) to `<INSERT_ROOT_URL>/mcp`. The client discovers the authorization server automatically, opens Ghostfolio’s consent screen in your browser to choose the permission level and expiration date, and creates an entry in _My Ghostfolio_ under _Access_ where you can edit or revoke it at any time.
 
 #### With a static token
 
