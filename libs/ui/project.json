@@ -19,12 +19,6 @@
         "tsConfig": "libs/ui/tsconfig.spec.json"
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["libs/ui/src/**/*.ts", "libs/ui/src/**/*.html"]
-      }
-    },
     "storybook": {
       "executor": "@storybook/angular-vite:start-storybook",
       "options": {
