@@ -4,13 +4,14 @@
   "sourceRoot": "apps/api/src",
   "projectType": "application",
   "prefix": "api",
+  "tags": [],
   "generators": {},
   "targets": {
     "build": {
+      "outputs": ["{workspaceRoot}/dist/apps/api"],
       "configurations": {
         "production": {}
-      },
-      "outputs": ["{workspaceRoot}/dist/apps/api"]
+      }
     },
     "copy-assets": {
       "executor": "nx:run-commands",
@@ -38,19 +39,12 @@
         "buildTarget": "api:build"
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["apps/api/**/*.ts"]
-      }
-    },
     "test": {
       "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/apps/api"],
       "options": {
         "jestConfig": "apps/api/jest.config.ts"
-      },
-      "outputs": ["{workspaceRoot}/coverage/apps/api"]
+      }
     }
-  },
-  "tags": []
+  }
 }

@@ -70,6 +70,8 @@
   "targets": {
     "build": {
       "executor": "@nx/angular:application",
+      "outputs": ["{options.outputPath.base}"],
+      "defaultConfiguration": "",
       "options": {
         "index": "apps/client/src/index.html",
         "browser": "apps/client/src/main.ts",
@@ -175,9 +177,7 @@
           "outputHashing": "all",
           "sourceMap": false
         }
-      },
-      "outputs": ["{options.outputPath.base}"],
-      "defaultConfiguration": ""
+      }
     },
     "copy-assets": {
       "executor": "nx:run-commands",
@@ -219,6 +219,7 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
+      "continuous": true,
       "options": {
         "buildTarget": "client:build",
         "proxyConfig": "apps/client/proxy.conf.json",
@@ -272,8 +273,7 @@
         "production": {
           "buildTarget": "client:build:production"
         }
-      },
-      "continuous": true
+      }
     },
     "extract-i18n": {
       "executor": "ng-extract-i18n-merge:ng-extract-i18n-merge",
@@ -299,19 +299,13 @@
         "trim": true
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["apps/client/**/*.ts"]
-      }
-    },
     "test": {
       "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/apps/client"],
       "options": {
         "jestConfig": "apps/client/jest.config.ts",
         "tsConfig": "apps/client/tsconfig.spec.json"
-      },
-      "outputs": ["{workspaceRoot}/coverage/apps/client"]
+      }
     }
   }
 }
