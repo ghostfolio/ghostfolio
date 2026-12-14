@@ -18,9 +18,7 @@ module.exports = [
   {
     files: ['**/*.ts', '**/*.tsx'],
     // Override or add rules here
-    rules: {
-      '@typescript-eslint/prefer-nullish-coalescing': 'error'
-    }
+    rules: {}
   },
   {
     files: ['**/*.js', '**/*.jsx'],

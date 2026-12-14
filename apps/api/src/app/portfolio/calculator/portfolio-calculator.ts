@@ -2236,10 +2236,11 @@ export abstract class PortfolioCalculator {
       holdings.push(holdingBalance);
 
       holdings.sort((a, b) => {
-        return (
-          a.symbol?.localeCompare(b.symbol) ||
-          a.dataSource?.localeCompare(b.dataSource)
-        );
+        const symbolComparison = a.symbol.localeCompare(b.symbol);
+
+        return symbolComparison !== 0
+          ? symbolComparison
+          : a.dataSource.localeCompare(b.dataSource);
       });
 
       if (lastDate !== date || latestHoldingBalances === null) {

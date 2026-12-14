@@ -132,19 +132,19 @@ export class UserService {
           name: 'asc'
         },
         where: {
-          userId: impersonationUserId || user.id
+          userId: impersonationUserId ?? user.id
         }
       }),
       this.prismaService.order.groupBy({
         _min: { date: true },
         by: ['type'],
         orderBy: { _min: { date: 'asc' } },
-        where: { userId: impersonationUserId || user.id }
+        where: { userId: impersonationUserId ?? user.id }
       }),
       impersonationUserId
         ? this.user({ id: impersonationUserId })
         : Promise.resolve<UserWithSettings | null>(null),
-      this.tagService.getTagsForUser(impersonationUserId || user.id)
+      this.tagService.getTagsForUser(impersonationUserId ?? user.id)
     ]);
 
     const activitiesCount = impersonationUserId
@@ -595,9 +595,7 @@ export class UserService {
       languageCode?: string;
     } = { data: {} }
   ): Promise<User> {
-    if (!data.provider) {
-      data.provider = 'ANONYMOUS';
-    }
+    data.provider ??= 'ANONYMOUS';
 
     if (!data.role) {
       const hasAdmin = await this.hasAdmin();

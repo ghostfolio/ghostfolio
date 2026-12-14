@@ -88,9 +88,7 @@ export class DataGatheringService {
       }
     );
 
-    if (!assetProfileIdentifiers) {
-      assetProfileIdentifiers = await this.getActiveAssetProfileIdentifiers();
-    }
+    assetProfileIdentifiers ??= await this.getActiveAssetProfileIdentifiers();
 
     if (assetProfileIdentifiers.length <= 0) {
       return;

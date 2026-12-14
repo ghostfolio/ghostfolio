@@ -258,7 +258,7 @@ export class EodHistoricalDataService
           );
         }
 
-        if (!currency) {
+        if (!currency?.length) {
           currency = symbolProfiles.find(({ symbol }) => {
             return symbol === code;
           })?.currency;
