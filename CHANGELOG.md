@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Skipped the data providers without an API key in the get quotes functionality of the data provider service
 - Improved the language localization for Portuguese (`pt`)
 
 ## 3.105.0 - 2026-12-12
