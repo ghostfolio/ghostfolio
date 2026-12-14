@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Improved the language localization for Japanese (`ja`)
 - Improved the language localization for Portuguese (`pt`)
 
 ## 3.105.0 - 2026-12-12
