@@ -3,7 +3,6 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/common/src",
   "projectType": "library",
-  "tags": [],
   "targets": {
     "test": {
       "inputs": [
@@ -24,5 +23,6 @@
         "command": "tsc --noEmit -p libs/common/tsconfig.spec.json"
       }
     }
-  }
+  },
+  "tags": []
 }

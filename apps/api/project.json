@@ -4,14 +4,13 @@
   "sourceRoot": "apps/api/src",
   "projectType": "application",
   "prefix": "api",
-  "tags": [],
   "generators": {},
   "targets": {
     "build": {
-      "outputs": ["{workspaceRoot}/dist/apps/api"],
       "configurations": {
         "production": {}
-      }
+      },
+      "outputs": ["{workspaceRoot}/dist/apps/api"]
     },
     "copy-assets": {
       "executor": "nx:run-commands",
@@ -52,5 +51,6 @@
         }
       ]
     }
-  }
+  },
+  "tags": []
 }
