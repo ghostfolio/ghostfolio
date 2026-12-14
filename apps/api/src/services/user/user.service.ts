@@ -72,6 +72,22 @@ export class UserService {
     return this.prismaService.user.count(args);
   }
 
+  public async countUsersWithAnalytics() {
+    let where: Prisma.UserWhereInput | undefined;
+
+    if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
+      where = {
+        NOT: {
+          analytics: null
+        }
+      };
+    }
+
+    return this.prismaService.user.count({
+      where
+    });
+  }
+
   public createAccessToken({
     password,
     salt
