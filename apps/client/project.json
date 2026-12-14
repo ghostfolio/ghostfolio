@@ -273,6 +273,9 @@
         "production": {
           "buildTarget": "client:build:production"
         }
+      },
+      "readyWhen": {
+        "signal": true
       }
     },
     "extract-i18n": {
