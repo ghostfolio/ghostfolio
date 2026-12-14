@@ -33,8 +33,8 @@ export class AdminService {
   private readonly http = inject(HttpClient);
 
   public addAssetProfile({ dataSource, symbol }: AssetProfileIdentifier) {
-    return this.http.post<void>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`,
+    return this.http.post<EnhancedAssetProfile>(
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`,
       null
     );
   }
@@ -67,7 +67,7 @@ export class AdminService {
 
   public deleteProfileData({ dataSource, symbol }: AssetProfileIdentifier) {
     return this.http.delete<void>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`
     );
   }
 
@@ -182,7 +182,7 @@ export class AdminService {
     targetAssetProfile: MergeAssetProfileDto
   ) {
     return this.http.post<EnhancedAssetProfile>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}/merge`,
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}/merge`,
       targetAssetProfile
     );
   }
@@ -207,7 +207,7 @@ export class AdminService {
     }: UpdateAssetProfileDto
   ) {
     return this.http.patch<EnhancedAssetProfile>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`,
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`,
       {
         assetClass,
         assetSubClass,

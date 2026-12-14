@@ -16,7 +16,10 @@ import type {
 } from '@ghostfolio/common/types';
 
 import { Injectable } from '@nestjs/common';
-import { Access, AccessType } from '@prisma/client';
+import { Access } from '@prisma/client';
+
+import type { ResolveParams } from './interfaces/resolve-params.interface';
+import type { ResolveResult } from './types/resolve-result.type';
 
 @Injectable()
 export class ImpersonationService {
@@ -36,17 +39,16 @@ export class ImpersonationService {
    * An access tagged as OAuth-managed is rejected unless `allowOAuthAccess` is
    * set, so its database UUID can never be used directly as a static token.
    */
+  public resolve(
+    params: ResolveParams & { user: UserWithSettings }
+  ): Promise<ImpersonationContext>;
+  public resolve(params: ResolveParams): Promise<ResolveResult>;
   public async resolve({
     allowOAuthAccess,
     impersonationId,
     types,
     user
-  }: {
-    allowOAuthAccess?: boolean;
-    impersonationId?: string;
-    types?: AccessType[];
-    user?: UserWithSettings;
-  }): Promise<ImpersonationContext> {
+  }: ResolveParams): Promise<ResolveResult> {
     const { access, userId: impersonatedUserId } =
       await this.validateImpersonation({
         allowOAuthAccess,
@@ -60,7 +62,7 @@ export class ImpersonationService {
         authenticatedUserSubscription: user?.subscription,
         isActive: false,
         scopes: getScopesOfOwnAccess(),
-        userId: user?.id as string,
+        userId: user?.id,
         userSettings: user?.settings?.settings ?? {},
         userSubscription: user?.subscription
       };
@@ -106,12 +108,7 @@ export class ImpersonationService {
     impersonationId,
     types,
     user
-  }: {
-    allowOAuthAccess?: boolean;
-    impersonationId?: string;
-    types?: AccessType[];
-    user?: UserWithSettings;
-  }): Promise<{ access?: Access; userId: string | null }> {
+  }: ResolveParams): Promise<{ access?: Access; userId: string | null }> {
     if (!impersonationId) {
       return { userId: null };
     }

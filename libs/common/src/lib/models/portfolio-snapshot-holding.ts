@@ -54,19 +54,19 @@ export class PortfolioSnapshotHolding {
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  grossPerformance: Big;
+  grossPerformance: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  grossPerformancePercentage: Big;
+  grossPerformancePercentage: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  grossPerformancePercentageWithCurrencyEffect: Big;
+  grossPerformancePercentageWithCurrencyEffect: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  grossPerformanceWithCurrencyEffect: Big;
+  grossPerformanceWithCurrencyEffect: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
@@ -81,17 +81,19 @@ export class PortfolioSnapshotHolding {
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  netPerformance: Big;
+  netPerformance: Big | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
-  netPerformancePercentage: Big;
+  netPerformancePercentage: Big | null;
 
   @Transform(transformToMapOfBig, { toClassOnly: true })
-  netPerformancePercentageWithCurrencyEffectMap: { [key: DateRange]: Big };
+  netPerformancePercentageWithCurrencyEffectMap: {
+    [key: DateRange]: Big;
+  } | null;
 
   @Transform(transformToMapOfBig, { toClassOnly: true })
-  netPerformanceWithCurrencyEffectMap: { [key: DateRange]: Big };
+  netPerformanceWithCurrencyEffectMap: { [key: DateRange]: Big } | null;
 
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)

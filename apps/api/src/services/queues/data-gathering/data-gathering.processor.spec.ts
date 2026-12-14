@@ -1,4 +1,6 @@
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import {
   getAssetProfileIdentifier,
   parseDate
@@ -8,6 +10,7 @@ import { DataSource } from '@prisma/client';
 import { Job } from 'bull';
 
 import { DataGatheringProcessor } from './data-gathering.processor';
+import { DataGatheringService } from './data-gathering.service';
 
 describe('DataGatheringProcessor', () => {
   let dataGatheringProcessor: DataGatheringProcessor;
@@ -27,7 +30,7 @@ describe('DataGatheringProcessor', () => {
       data: {
         dataSource,
         symbol,
-        date: parseDate(date).toISOString()
+        date: parseRequiredDate(date).toISOString()
       }
     } as unknown as Job<DataGatheringItem>;
   };
@@ -58,7 +61,9 @@ describe('DataGatheringProcessor', () => {
   };
 
   beforeAll(() => {
-    jest.useFakeTimers().setSystemTime(parseDate('2026-08-24').getTime());
+    jest
+      .useFakeTimers()
+      .setSystemTime(parseRequiredDate('2026-08-24').getTime());
   });
 
   beforeEach(() => {
@@ -69,10 +74,10 @@ describe('DataGatheringProcessor', () => {
     };
 
     dataGatheringProcessor = new DataGatheringProcessor(
-      null,
+      {} as DataGatheringService,
       dataProviderService as any,
       marketDataService as any,
-      null
+      {} as SymbolProfileService
     );
   });
 

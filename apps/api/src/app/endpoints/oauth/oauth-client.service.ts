@@ -1,3 +1,4 @@
+import { LOOPBACK_HOSTNAMES } from '@ghostfolio/api/helper/mcp-oauth.helper';
 import {
   assertSafeExternalUrl,
   fetchJsonWithSsrfGuard
@@ -10,7 +11,6 @@ import ms from 'ms';
 
 import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interface';
 
-const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', '[::1]', 'localhost']);
 const LOOPBACK_PORT_PATTERN =
   /^(http:\/\/(?:127\.0\.0\.1|\[::1\]|localhost)):\d+(?=[/?]|$)/;
 

@@ -170,20 +170,19 @@ export class GfTreemapChartComponent
   }
 
   private getHolding(
-    chart: Chart<'treemap'>,
     activeElement: ActiveElement
   ): PortfolioPosition | undefined {
     if (!activeElement) {
       return undefined;
     }
 
-    const dataset = orderBy(
-      chart.data.datasets[activeElement.datasetIndex].tree,
+    const holdings = orderBy(
+      this.holdings(),
       ['allocationInPercentage'],
       ['desc']
-    ) as PortfolioPosition[];
+    );
 
-    return dataset[activeElement.index];
+    return holdings[activeElement.index];
   }
 
   private initialize() {
@@ -272,6 +271,8 @@ export class GfTreemapChartComponent
             return backgroundColor;
           },
           borderRadius: 4,
+          // @ts-expect-error: should be PortfolioPosition[]
+          data: this.holdings(),
           key: 'allocationInPercentage',
           labels: {
             align: 'left',
@@ -330,11 +331,10 @@ export class GfTreemapChartComponent
               ];
             },
             hoverColor: undefined,
+            overflow: 'ellipsis',
             position: 'top'
           },
-          spacing: 1,
-          // @ts-expect-error: should be PortfolioPosition[]
-          tree: this.holdings()
+          spacing: 1
         }
       ]
     };
@@ -352,9 +352,9 @@ export class GfTreemapChartComponent
           data,
           options: {
             animation: false,
-            onClick: (_, activeElements, chart: Chart<'treemap'>) => {
+            onClick: (_, activeElements) => {
               try {
-                const holding = this.getHolding(chart, activeElements[0]);
+                const holding = this.getHolding(activeElements[0]);
 
                 if (holding && canOpenHoldingDetail(holding)) {
                   this.treemapChartClicked.emit({
@@ -364,9 +364,9 @@ export class GfTreemapChartComponent
                 }
               } catch {}
             },
-            onHover: (event, chartElements, chart: Chart<'treemap'>) => {
+            onHover: (event, chartElements) => {
               if (this.cursor()) {
-                const holding = this.getHolding(chart, chartElements[0]);
+                const holding = this.getHolding(chartElements[0]);
 
                 (event.native?.target as HTMLElement).style.cursor =
                   holding && canOpenHoldingDetail(holding)
@@ -396,7 +396,7 @@ export class GfTreemapChartComponent
       // @ts-expect-error: no need to set all attributes in callbacks
       callbacks: {
         label: (context: TooltipItem<'treemap'>) => {
-          const raw = context.raw as GfTreemapDataPoint;
+          const raw = context.parsed as GfTreemapDataPoint;
 
           const allocationInPercentage = `${(
             raw._data.allocationInPercentage * 100

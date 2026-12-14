@@ -1,6 +1,6 @@
+import { Logger } from '@nestjs/common';
 import type { Request } from 'express';
 import ms from 'ms';
-import { randomBytes } from 'node:crypto';
 import type {
   SessionStore,
   SessionStoreCallback,
@@ -8,11 +8,21 @@ import type {
   SessionVerifyCallback
 } from 'passport-openidconnect';
 
+import { OAuthStateStoreMeta } from './interfaces/interfaces';
+import {
+  createOAuthState,
+  getOAuthState,
+  isValidOAuthState
+} from './oauth-state.helper';
+
 /**
  * Custom state store for OIDC authentication that doesn't rely on express-session.
  * This store manages OAuth2 state parameters in memory with automatic cleanup.
+ * A cookie binds the state to the browser which starts the sign-in.
  */
 export class OidcStateStore implements SessionStore {
+  private readonly logger = new Logger(OidcStateStore.name);
+
   private readonly STATE_EXPIRY_MS = ms('10 minutes');
 
   private stateMap = new Map<
@@ -29,15 +39,18 @@ export class OidcStateStore implements SessionStore {
    * Store request state.
    */
   public store(
-    _req: Request,
+    request: Request,
     ctx: SessionStoreContext,
     appState: unknown,
-    meta: unknown,
+    meta: OAuthStateStoreMeta,
     callback: SessionStoreCallback
   ) {
     try {
-      // Generate a unique handle for this state
-      const handle = this.generateHandle();
+      // Generate a unique handle for this state and bind it to the browser
+      const handle = createOAuthState({
+        callbackUrl: meta.callbackURL,
+        response: request.res
+      });
 
       this.stateMap.set(handle, {
         appState,
@@ -59,11 +72,28 @@ export class OidcStateStore implements SessionStore {
    * Verify request state.
    */
   public verify(
-    _req: Request,
+    request: Request,
     handle: string,
     callback: SessionVerifyCallback
   ) {
     try {
+      if (
+        !isValidOAuthState({
+          actualState: handle,
+          expectedState: getOAuthState(request)
+        })
+      ) {
+        this.logger.warn(
+          'The OIDC state cookie is missing or does not match. Start the sign-in on the host name of the callback URL.'
+        );
+
+        // A missing or wrong state cookie is no server error: reject the
+        // sign-in (403), the same as for Google
+        return callback(null, false, {
+          message: 'Invalid OIDC state parameter'
+        });
+      }
+
       const data = this.stateMap.get(handle);
 
       if (!data) {
@@ -108,12 +138,5 @@ export class OidcStateStore implements SessionStore {
     for (const key of expiredKeys) {
       this.stateMap.delete(key);
     }
-  }
-
-  /**
-   * Generate a cryptographically secure random handle
-   */
-  private generateHandle() {
-    return randomBytes(32).toString('hex');
   }
 }

@@ -69,6 +69,10 @@ export class GfPricingPageComponent implements OnInit {
   protected price: number | undefined;
   protected priceMax: number | undefined;
 
+  protected readonly professionalDataProviderTooltipOSS = translate(
+    'PROFESSIONAL_DATA_PROVIDER_TOOLTIP_OSS'
+  );
+
   protected readonly professionalDataProviderTooltipPremium = translate(
     'PROFESSIONAL_DATA_PROVIDER_TOOLTIP_PREMIUM'
   );

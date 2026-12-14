@@ -22,6 +22,7 @@ import {
   HttpException,
   Inject,
   Param,
+  ParseEnumPipe,
   ParseIntPipe,
   Post,
   Query,
@@ -59,7 +60,8 @@ export class MarketDataController {
   @UseGuards(AuthGuard('jwt'))
   public async updateMarketData(
     @Body() data: UpdateBulkMarketDataDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ) {
     const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([

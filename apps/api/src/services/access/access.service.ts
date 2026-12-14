@@ -61,8 +61,38 @@ export class AccessService {
     });
   }
 
+  public async deleteAccessIfExists(id: string): Promise<number> {
+    const { count } = await this.prismaService.access.deleteMany({
+      where: { id }
+    });
+
+    return count;
+  }
+
   public isExpired({ expiresAt }: Pick<Access, 'expiresAt'>) {
     return isBefore(expiresAt, new Date()) || !isValid(expiresAt);
+  }
+
+  public async rotateOAuthRefreshToken({
+    id,
+    newRefreshTokenHash,
+    oldRefreshTokenHash
+  }: {
+    id: string;
+    newRefreshTokenHash: string;
+    oldRefreshTokenHash: string;
+  }): Promise<number> {
+    const { count } = await this.prismaService.access.updateMany({
+      data: {
+        oauthRefreshTokenHash: newRefreshTokenHash
+      },
+      where: {
+        id,
+        oauthRefreshTokenHash: oldRefreshTokenHash
+      }
+    });
+
+    return count;
   }
 
   public async updateAccess({

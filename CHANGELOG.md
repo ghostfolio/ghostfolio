@@ -9,8 +9,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Improved the language localization for Portuguese (`pt`)
+- Improved the language localization for Japanese (`ja`)
+
+## 3.105.0 - 2026-12-12
+
+### Added
+
+- Added the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Improved the style of the loading indicators in the tables
+- Moved the tags in the overview tab of the account detail dialog from experimental to general availability
+- Migrated _Storybook_ from `@storybook/angular` to `@storybook/angular-vite` and removed `@angular-devkit/build-angular`
+- Deprecated the `api/v1/admin/profile-data` endpoints in favor of the `api/v1/asset-profiles` endpoints
+- Extended the endpoint to update the asset profile data (`PATCH api/v1/asset-profiles/:dataSource/:symbol`) in the _Public API_ to support all the fields of the asset profile (experimental)
+- Hardened the validation of the countries and the sectors in the endpoint to update the asset profile data
+- Hardened the validation of the request body in the endpoint to test the scraper configuration
+- Improved the language localization for French (`fr`)
+- Improved the language localization for German (`de`)
+- Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`
+- Upgraded `chartjs-chart-treemap` from version `4.2.2` to `5.0.2`
+
+### Fixed
+
+- Fixed the rendering of the country flags in _Chromium_-based browsers on _Windows_
+- Fixed an internal server error in the endpoints with an invalid data source parameter
+
+## 3.104.0 - 2026-12-10
+
+### Added
+
+- Added the authorization preview and consent endpoints of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Extended the benchmark detail dialog to include the minimum and the maximum price (experimental)
+- Extended the content of the pricing page
+- Changed the serve executor of the client from `@nx/angular:dev-server` to `@angular/build:dev-server`
+- Hardened the authentication with _Google_
+- Hardened the authentication with _OpenID Connect_ (`OIDC`) (experimental)
+- Hardened the validation of the request bodies in the authentication endpoints
+- Hardened the validation of the request bodies in the subscription endpoints
+- Improved the language localization for Korean (`ko`)
+- Upgraded the `Node.js` engine from version `>=22.23.5` to `>=22.24.0` (`package.json`)
+- Upgraded `ionicons` from version `8.1.0` to `8.1.1`
+
+### Fixed
+
+- Fixed the validation of the holdings in the asset profile endpoints
+- Fixed the allocation of the holdings in imported asset profiles
+- Fixed the exposed `X-Powered-By` header in the responses of _Bull Board_
+
+## 3.103.0 - 2026-12-05
+
+### Added
+
+- Added an empty state to the benchmark detail dialog
+- Added `oauthRefreshTokenHash` to the `Access` database schema
+
+### Changed
+
+- Moved the refresh tokens of OAuth 2.1 in the server of the Model Context Protocol (MCP) from _Redis_ to the database (experimental)
+- Improved the language localization for French (`fr`)
 - Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_
-- Improved the language localization for Japanese (ja)
+- Upgraded `bootstrap` from version `5.3.8` to `5.3.9`
+- Upgraded `bull-board` from version `9.10.4` to `9.14.0`
+- Upgraded `chart.js` from version `4.6.1` to `4.6.2`
+
+### Fixed
+
+- Fixed the missing error state in the benchmark detail dialog
+- Fixed the keyboard selection of the _Manage Benchmarks_ option in the benchmark comparator on the analysis page
+- Fixed the swapped percentages in the static portfolio analysis rule: _Fees_ (Fee Ratio)
+- Fixed the missing historical market data of watchlist items before the date of the first activity
+- Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service
+- Fixed an internal server error in the authentication with _OpenID Connect_ (`OIDC`) if it is disabled (experimental)
 
 ## 3.102.0 - 2026-12-02
 

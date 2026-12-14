@@ -1,14 +1,6 @@
-import {
-  LoginWithAccessTokenDialogParams,
-  LoginWithAccessTokenDialogResult
-} from '@ghostfolio/client/components/login-with-access-token-dialog/interfaces/interfaces';
-import { GfLoginWithAccessTokenDialogComponent } from '@ghostfolio/client/components/login-with-access-token-dialog/login-with-access-token-dialog.component';
 import { LayoutService } from '@ghostfolio/client/core/layout.service';
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
-import {
-  KEY_STAY_SIGNED_IN,
-  SettingsStorageService
-} from '@ghostfolio/client/services/settings-storage.service';
+import { LoginService } from '@ghostfolio/client/services/login.service';
 import { TokenStorageService } from '@ghostfolio/client/services/token-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { UpdateUserSettingDto } from '@ghostfolio/common/dtos';
@@ -18,11 +10,9 @@ import { internalRoutes, publicRoutes } from '@ghostfolio/common/routes/routes';
 import { DateRange } from '@ghostfolio/common/types';
 import { GfAssistantComponent } from '@ghostfolio/ui/assistant/assistant.component';
 import { GfLogoComponent } from '@ghostfolio/ui/logo';
-import { NotificationService } from '@ghostfolio/ui/notifications';
 import { GfPremiumIndicatorComponent } from '@ghostfolio/ui/premium-indicator';
 import { DataService } from '@ghostfolio/ui/services';
 
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -38,12 +28,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
-import { StatusCodes } from 'http-status-codes';
 import { addIcons } from 'ionicons';
 import {
   closeOutline,
@@ -54,8 +42,6 @@ import {
   radioButtonOffOutline,
   radioButtonOnOutline
 } from 'ionicons/icons';
-import { EMPTY } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -126,14 +112,11 @@ export class GfHeaderComponent implements OnChanges {
 
   private readonly dataService = inject(DataService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dialog = inject(MatDialog);
   private readonly impersonationStorageService = inject(
     ImpersonationStorageService
   );
   private readonly layoutService = inject(LayoutService);
-  private readonly notificationService = inject(NotificationService);
-  private readonly router = inject(Router);
-  private readonly settingsStorageService = inject(SettingsStorageService);
+  private readonly loginService = inject(LoginService);
   private readonly tokenStorageService = inject(TokenStorageService);
   private readonly userService = inject(UserService);
 
@@ -297,68 +280,10 @@ export class GfHeaderComponent implements OnChanges {
   }
 
   protected openLoginDialog() {
-    const dialogRef = this.dialog.open<
-      GfLoginWithAccessTokenDialogComponent,
-      LoginWithAccessTokenDialogParams,
-      LoginWithAccessTokenDialogResult
-    >(GfLoginWithAccessTokenDialogComponent, {
-      autoFocus: false,
-      data: {
-        accessToken: '',
-        hasPermissionToUseAuthGoogle: this.hasPermissionForAuthGoogle,
-        hasPermissionToUseAuthOidc: this.hasPermissionForAuthOidc,
-        hasPermissionToUseAuthToken: this.hasPermissionForAuthToken,
-        title: $localize`Sign in`
-      },
-      width: '30rem'
+    this.loginService.openLoginDialog({
+      hasPermissionToUseAuthGoogle: this.hasPermissionForAuthGoogle,
+      hasPermissionToUseAuthOidc: this.hasPermissionForAuthOidc,
+      hasPermissionToUseAuthToken: this.hasPermissionForAuthToken
     });
-
-    dialogRef
-      .afterClosed()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((data) => {
-        if (data?.accessToken) {
-          this.dataService
-            .loginAnonymous(data?.accessToken)
-            .pipe(
-              catchError((error: HttpErrorResponse) => {
-                if (error.status !== StatusCodes.TOO_MANY_REQUESTS) {
-                  // The notification for too many requests is handled in the
-                  // HttpResponseInterceptor
-
-                  this.notificationService.alert({
-                    title: $localize`Oops! Incorrect Security Token.`
-                  });
-                }
-
-                return EMPTY;
-              }),
-              takeUntilDestroyed(this.destroyRef)
-            )
-            .subscribe(({ authToken }) => {
-              this.setToken(authToken);
-            });
-        }
-      });
-  }
-
-  private setToken(aToken: string) {
-    this.tokenStorageService.saveToken(
-      aToken,
-      this.settingsStorageService.getSetting(KEY_STAY_SIGNED_IN) === 'true'
-    );
-
-    this.userService
-      .get()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((user) => {
-        const userLanguage = user?.settings?.language;
-
-        if (userLanguage && document.documentElement.lang !== userLanguage) {
-          window.location.href = `../${userLanguage}`;
-        } else {
-          this.router.navigate(['/']);
-        }
-      });
   }
 }

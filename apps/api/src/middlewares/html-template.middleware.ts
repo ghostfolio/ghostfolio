@@ -365,7 +365,6 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
     if (filename === '/assets/LICENSE') {
       return true;
     } else if (
-      filename.includes('auth/ey') ||
       personalFinanceTools.some(({ alias, key }) => {
         return filename.endsWith(`-${alias ?? key}`);
       })

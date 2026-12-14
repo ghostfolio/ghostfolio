@@ -158,7 +158,7 @@ describe('McpService', () => {
       await mcpService.getAccounts({
         userId,
         holding: {
-          dataSource: encodeDataSource(DataSource.YAHOO),
+          dataSource: getEncodedDataSource(DataSource.YAHOO),
           symbol: 'AAPL'
         }
       });
@@ -245,7 +245,7 @@ describe('McpService', () => {
 
       await getActivities({
         holding: {
-          dataSource: encodeDataSource(DataSource.YAHOO),
+          dataSource: getEncodedDataSource(DataSource.YAHOO),
           symbol: 'AAPL'
         }
       });
@@ -409,7 +409,7 @@ describe('McpService', () => {
       await mcpService.getPerformance({
         userId,
         holding: {
-          dataSource: encodeDataSource(DataSource.YAHOO),
+          dataSource: getEncodedDataSource(DataSource.YAHOO),
           symbol: 'AAPL'
         },
         range: 'max'
@@ -786,3 +786,13 @@ describe('McpService', () => {
     });
   });
 });
+
+function getEncodedDataSource(dataSource: DataSource): string {
+  const encodedDataSource = encodeDataSource(dataSource);
+
+  if (!encodedDataSource) {
+    throw new Error(`Expected encoded data source for ${dataSource}`);
+  }
+
+  return encodedDataSource;
+}

@@ -25,6 +25,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { RouterModule, TitleStrategy } from '@angular/router';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { provideIonicAngular } from '@ionic/angular/standalone';
+import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill';
 import { provideMarkdown } from 'ngx-markdown';
 import { provideNgxSkeletonLoader } from 'ngx-skeleton-loader';
 
@@ -54,6 +55,16 @@ import { environment } from './environments/environment';
 
   if (environment.production) {
     enableProdMode();
+  }
+
+  // Polyfill for country flag emojis in Chromium-based browsers on Windows
+  try {
+    polyfillCountryFlagEmojis(
+      'Twemoji Country Flags',
+      '../assets/fonts/TwemojiCountryFlags.woff2'
+    );
+  } catch (error) {
+    console.error(error);
   }
 
   registerChartConfiguration();

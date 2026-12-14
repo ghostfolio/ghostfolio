@@ -79,6 +79,7 @@ const PUBLIC_ROUTES = [
   'GET /sitemap.xml',
   'GET /subscription/stripe/callback',
   'POST /auth/anonymous',
+  'POST /auth/oauth/exchange-code',
   'POST /auth/webauthn/generate-authentication-options',
   'POST /auth/webauthn/verify-authentication',
   'POST /oauth/token',

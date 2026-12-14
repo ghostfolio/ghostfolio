@@ -1,18 +1,14 @@
 import {
   activityDummyData,
   assetProfileDummyData,
+  createPortfolioCalculatorFactory,
   userDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
-import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';
-import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
-import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
-import { parseDate } from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
@@ -44,40 +40,20 @@ jest.mock('@ghostfolio/api/services/redis-cache/redis-cache.service', () => {
 });
 
 describe('PortfolioCalculator', () => {
-  let configurationService: ConfigurationService;
-  let currentRateService: CurrentRateService;
-  let exchangeRateDataService: ExchangeRateDataService;
   let portfolioCalculatorFactory: PortfolioCalculatorFactory;
-  let portfolioSnapshotService: PortfolioSnapshotService;
-  let redisCacheService: RedisCacheService;
 
   beforeEach(() => {
     PortfolioSnapshotServiceMock.reset();
     RedisCacheServiceMock.reset();
 
-    configurationService = new ConfigurationService();
-    currentRateService = new CurrentRateService(null, null, null);
-
-    exchangeRateDataService = new ExchangeRateDataService(
-      null,
-      null,
-      null,
-      null
-    );
-    portfolioSnapshotService = new PortfolioSnapshotService(null, null);
-    redisCacheService = new RedisCacheService(null, null);
-    portfolioCalculatorFactory = new PortfolioCalculatorFactory(
-      configurationService,
-      currentRateService,
-      exchangeRateDataService,
-      portfolioSnapshotService,
-      redisCacheService
-    );
+    portfolioCalculatorFactory = createPortfolioCalculatorFactory();
   });
 
   describe('get holding balances by date', () => {
     it('with MSFT buy and sell with fractional quantities (multiples of 1/3)', () => {
-      jest.useFakeTimers().setSystemTime(parseDate('2024-04-01').getTime());
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2024-04-01').getTime());
 
       const activities: Activity[] = [
         {
@@ -140,16 +116,18 @@ describe('PortfolioCalculator', () => {
       const holdingBalancesByDate =
         portfolioCalculator.getHoldingBalancesByDate();
 
-      const latestHoldingBalances = holdingBalancesByDate.at(-1);
-
-      const { investment, quantity } = latestHoldingBalances.holdings.find(
-        ({ symbol }) => {
+      const msftHoldingBalance = holdingBalancesByDate
+        .at(-1)
+        ?.holdings.find(({ symbol }) => {
           return symbol === 'MSFT';
-        }
-      );
+        });
 
-      expect(investment.toNumber()).toBe(0);
-      expect(quantity.toNumber()).toBe(0);
+      if (!msftHoldingBalance) {
+        throw new Error('Expected a holding balance for MSFT');
+      }
+
+      expect(msftHoldingBalance.investment.toNumber()).toBe(0);
+      expect(msftHoldingBalance.quantity.toNumber()).toBe(0);
     });
   });
 });

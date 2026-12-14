@@ -220,7 +220,7 @@ export class ExportService {
             assetSubClass,
             comment: comment ?? null,
             countries: countries as unknown as Prisma.JsonArray,
-            currency: currency as string,
+            currency: currency ?? '',
             cusip: cusip ?? null,
             dataSource,
             figi: figi ?? null,

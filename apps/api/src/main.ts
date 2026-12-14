@@ -1,6 +1,9 @@
 import { OAuthTokenService } from '@ghostfolio/api/app/endpoints/oauth/oauth-token.service';
 import { isValidMcpOAuthIssuerUrl } from '@ghostfolio/api/helper/mcp-oauth.helper';
-import { getHelmetOptions } from '@ghostfolio/api/helper/security-headers.helper';
+import {
+  getHelmetOptions,
+  oauthAuthorizeSecurityHeadersMiddleware
+} from '@ghostfolio/api/helper/security-headers.helper';
 import { languageRedirectMiddleware } from '@ghostfolio/api/middlewares/language-redirect.middleware';
 import { createMcpAuthorizationMiddleware } from '@ghostfolio/api/middlewares/mcp-authorization.middleware';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
@@ -129,6 +132,7 @@ async function bootstrap() {
     });
   }
 
+  app.use(oauthAuthorizeSecurityHeadersMiddleware);
   app.use(languageRedirectMiddleware);
 
   const trustProxy = configurationService.get('TRUST_PROXY');

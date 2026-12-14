@@ -33,6 +33,9 @@ import { AuthGuard } from '@nestjs/passport';
 import { Request, Response } from 'express';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
+import { CreateStripeCheckoutSessionDto } from './create-stripe-checkout-session.dto';
+import { RedeemCouponDto } from './redeem-coupon.dto';
+
 @AllowDuringImpersonation()
 @Controller('subscription')
 export class SubscriptionController {
@@ -49,7 +52,7 @@ export class SubscriptionController {
   @HttpCode(StatusCodes.OK)
   @UseGuards(AuthGuard('jwt'), CustomThrottlerGuard, HasPermissionGuard)
   public async redeemCoupon(
-    @Body() { couponCode }: { couponCode: string }
+    @Body() { couponCode }: RedeemCouponDto
   ): Promise<RedeemCouponResponse> {
     if (!this.request.user) {
       throw new HttpException(
@@ -104,13 +107,22 @@ export class SubscriptionController {
     @Req() request: Request,
     @Res() response: Response
   ) {
-    const userId = await this.subscriptionService.createSubscriptionViaStripe(
-      request.query.checkoutSessionId as string
-    );
+    const { checkoutSessionId } = request.query;
 
-    if (userId) {
-      this.logger.log(
-        `Subscription for user '${userId}' has been created via Stripe`
+    if (checkoutSessionId && typeof checkoutSessionId === 'string') {
+      const userId =
+        await this.subscriptionService.createSubscriptionViaStripe(
+          checkoutSessionId
+        );
+
+      if (userId) {
+        this.logger.log(
+          `Subscription for user '${userId}' has been created via Stripe`
+        );
+      }
+    } else {
+      this.logger.warn(
+        'Stripe callback has been called without a valid checkout session id'
       );
     }
 
@@ -124,7 +136,7 @@ export class SubscriptionController {
   @Post('stripe/checkout-session')
   @UseGuards(AuthGuard('jwt'), CustomThrottlerGuard, HasPermissionGuard)
   public async createStripeCheckoutSession(
-    @Body() { couponId, priceId }: { couponId?: string; priceId: string }
+    @Body() { couponId, priceId }: CreateStripeCheckoutSessionDto
   ): Promise<CreateStripeCheckoutSessionResponse> {
     try {
       return await this.subscriptionService.createStripeCheckoutSession({

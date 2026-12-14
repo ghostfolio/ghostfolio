@@ -16,6 +16,7 @@ import {
   HttpException,
   Inject,
   Param,
+  ParseEnumPipe,
   ParseIntPipe,
   Query,
   UseGuards,
@@ -72,18 +73,12 @@ export class SymbolsController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
   public async getSymbolData(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string,
     @Query('includeHistoricalData', new ParseIntPipe({ optional: true }))
     includeHistoricalData = 0
   ): Promise<SymbolResponse> {
-    if (!DataSource[dataSource]) {
-      throw new HttpException(
-        getReasonPhrase(StatusCodes.NOT_FOUND),
-        StatusCodes.NOT_FOUND
-      );
-    }
-
     const result = await this.symbolService.get({
       includeHistoricalData,
       dataGatheringItem: { dataSource, symbol }
@@ -102,7 +97,8 @@ export class SymbolsController {
   @Get(':dataSource/:symbol/:dateString')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async gatherSymbolForDate(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('dateString') dateString: string,
     @Param('symbol') symbol: string
   ): Promise<DataProviderHistoricalResponse> {

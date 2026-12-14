@@ -143,13 +143,15 @@ export class CurrentRateService {
       } of assetProfileIdentifiersWithoutQuotes) {
         try {
           // If missing quote, fallback to the latest available historical market price
-          let value: GetValueObject = response.values.find((currentValue) => {
-            return (
-              currentValue.dataSource === dataSource &&
-              currentValue.symbol === symbol &&
-              isSameDay(currentValue.date, today, { in: utc })
-            );
-          });
+          let value: GetValueObject | undefined = response.values.find(
+            (currentValue) => {
+              return (
+                currentValue.dataSource === dataSource &&
+                currentValue.symbol === symbol &&
+                isSameDay(currentValue.date, today, { in: utc })
+              );
+            }
+          );
 
           if (!value) {
             const latestMarketData = await this.marketDataService.getLatest({
