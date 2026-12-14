@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Improved the language localization for Japanese (`ja`)
 - Improved the language localization for Portuguese (`pt`)
+- Upgraded `Nx` from version `23.3.1` to `24.1.1`
 
 ## 3.105.0 - 2026-12-12
 
