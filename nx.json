@@ -106,7 +106,9 @@
         "default",
         "^production",
         "{workspaceRoot}/jest.preset.js",
-        { "env": "TEST_TZ" }
+        {
+          "env": "TEST_TZ"
+        }
       ],
       "cache": true,
       "options": {
@@ -144,5 +146,8 @@
   "parallel": 1,
   "defaultBase": "origin/main",
   "analytics": false,
-  "neverConnectToCloud": true
+  "neverConnectToCloud": true,
+  "affected": {
+    "legacy": true
+  }
 }
