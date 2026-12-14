@@ -300,12 +300,22 @@
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/client"],
-      "options": {
-        "jestConfig": "apps/client/jest.config.ts",
-        "tsConfig": "apps/client/tsconfig.spec.json"
-      }
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        {
+          "env": "TEST_TZ"
+        },
+        {
+          "externalDependencies": [
+            "jest",
+            "@nx/jest",
+            "ts-jest",
+            "jest-preset-angular"
+          ]
+        }
+      ]
     },
     "typecheck": {
       "executor": "nx:run-commands",
