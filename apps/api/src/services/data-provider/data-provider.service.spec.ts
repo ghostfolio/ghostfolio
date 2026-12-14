@@ -131,6 +131,30 @@ describe('DataProviderService', () => {
       type: 'BUY' as const
     };
 
+    const assetProfileOfUserOfCoinGecko = {
+      assetClass: AssetClass.LIQUIDITY,
+      assetSubClass: AssetSubClass.CRYPTOCURRENCY,
+      currency: 'USD',
+      dataSource: DataSource.COINGECKO,
+      name: 'Pepe',
+      symbol: 'pepe'
+    };
+
+    const activityOfCoinGeckoAssetProfile = {
+      currency: 'USD',
+      dataSource: DataSource.COINGECKO,
+      symbol: 'pepe',
+      type: 'BUY' as const
+    };
+
+    const assetProfileWithoutNameOfCoinGecko = {
+      assetClass: AssetClass.LIQUIDITY,
+      assetSubClass: AssetSubClass.CRYPTOCURRENCY,
+      currency: 'USD',
+      dataSource: DataSource.COINGECKO,
+      symbol: 'pepe'
+    };
+
     const basicSubscription = {
       type: SubscriptionType.Basic
     } as UserWithSettings['subscription'];
@@ -138,12 +162,17 @@ describe('DataProviderService', () => {
     const userId = 'user-id';
 
     let dataProviderService: DataProviderService;
+    let coingeckoGetAssetProfile: jest.Mock;
     let eodHistoricalDataService: DataProviderInterface;
     let findFirstSymbolProfile: jest.Mock;
 
     beforeEach(() => {
       const configuration = {
-        DATA_SOURCES: [DataSource.EOD_HISTORICAL_DATA, DataSource.YAHOO],
+        DATA_SOURCES: [
+          DataSource.EOD_HISTORICAL_DATA,
+          DataSource.COINGECKO,
+          DataSource.YAHOO
+        ],
         DATA_SOURCES_GHOSTFOLIO_DATA_PROVIDER: [],
         ENABLE_FEATURE_SUBSCRIPTION: true
       };
@@ -154,6 +183,16 @@ describe('DataProviderService', () => {
         getName: jest.fn().mockReturnValue(DataSource.EOD_HISTORICAL_DATA)
       } as unknown as DataProviderInterface;
 
+      coingeckoGetAssetProfile = jest
+        .fn()
+        .mockResolvedValue(assetProfileWithoutNameOfCoinGecko);
+
+      const coingeckoService = {
+        getAssetProfile: coingeckoGetAssetProfile,
+        getDataProviderInfo: jest.fn().mockReturnValue({ isPremium: false }),
+        getName: jest.fn().mockReturnValue(DataSource.COINGECKO)
+      } as unknown as DataProviderInterface;
+
       findFirstSymbolProfile = jest.fn().mockResolvedValue(assetProfileOfUser);
 
       dataProviderService = new DataProviderService(
@@ -162,7 +201,7 @@ describe('DataProviderService', () => {
             return configuration[key];
           }
         } as unknown as ConfigurationService,
-        [eodHistoricalDataService],
+        [eodHistoricalDataService, coingeckoService],
         {} as MarketDataService,
         {
           symbolProfile: { findFirst: findFirstSymbolProfile }
@@ -245,6 +284,47 @@ describe('DataProviderService', () => {
       expect(eodHistoricalDataService.getAssetProfile).toHaveBeenCalledWith({
         symbol: 'VWRA.LSE'
       });
+    });
+
+    it('takes the stored asset profile of the user if the data provider does not resolve the symbol', async () => {
+      findFirstSymbolProfile.mockResolvedValue(assetProfileOfUserOfCoinGecko);
+
+      await expect(
+        dataProviderService.validateActivities({
+          userId,
+          activitiesDto: [activityOfCoinGeckoAssetProfile],
+          maxActivitiesToImport: 1,
+          subscription: basicSubscription
+        })
+      ).resolves.toEqual({
+        [getAssetProfileIdentifier(assetProfileOfUserOfCoinGecko)]:
+          assetProfileOfUserOfCoinGecko
+      });
+
+      expect(findFirstSymbolProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            activities: { some: { userId } },
+            dataSource: DataSource.COINGECKO,
+            symbol: 'pepe'
+          }
+        })
+      );
+    });
+
+    it('throws an error if the data provider does not resolve the symbol and the user has no stored asset profile', async () => {
+      findFirstSymbolProfile.mockResolvedValue(null);
+
+      await expect(
+        dataProviderService.validateActivities({
+          userId,
+          activitiesDto: [activityOfCoinGeckoAssetProfile],
+          maxActivitiesToImport: 1,
+          subscription: basicSubscription
+        })
+      ).rejects.toThrow(
+        'activity.symbol ("pepe") cannot be resolved by the data source ("COINGECKO")'
+      );
     });
   });
 });

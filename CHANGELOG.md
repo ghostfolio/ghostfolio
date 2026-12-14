@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the language localization for Japanese (`ja`)
 - Improved the language localization for Portuguese (`pt`)
 
+### Fixed
+
+- Fixed an issue in the import of activities where a symbol of an existing asset profile was reported as not resolvable when the data provider did not respond
+
 ## 3.105.0 - 2026-12-12
 
 ### Added
