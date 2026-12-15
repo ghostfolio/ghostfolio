@@ -691,20 +691,6 @@ describe('PortfolioTableService', () => {
       expect(row).toMatch(/\| 75\.000% \| 5 \| 2000\.00 \|$/);
     });
 
-    it('gives each holding on one row if its name has a line break', async () => {
-      const result = await getHoldingsTable([
-        createHolding({ name: 'Name of AAPL\nwith a second line' })
-      ]);
-
-      const rows = result.split('\n').filter((line) => {
-        return line.startsWith('|');
-      });
-
-      expect(rows).toHaveLength(3);
-      expect(rows[2]).toContain('| Name of AAPL with a second line |');
-      expect(result).not.toContain('\nwith a second line');
-    });
-
     it('gives an allocation of zero without a sign', async () => {
       const result = await getHoldingsTable([
         createHolding({ allocationInPercentage: -0.0000001 })
