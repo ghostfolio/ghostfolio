@@ -690,6 +690,24 @@ describe('PortfolioTableService', () => {
 
       expect(row).toMatch(/\| 75\.000% \| 5 \| 2000\.00 \|$/);
     });
+
+    it('gives an allocation of zero without a sign', async () => {
+      const result = await getHoldingsTable([
+        createHolding({ allocationInPercentage: -0.0000001 })
+      ]);
+
+      const [row] = result.split('\n').filter((line) => {
+        return line.startsWith('| Name of AAPL');
+      });
+
+      expect(row).toMatch(/\| 0\.000% \|$/);
+    });
+
+    it('tells that no holdings are found if the result is empty', async () => {
+      const result = await getHoldingsTable([]);
+
+      expect(result).toBe(['## Holdings', '', 'No holdings'].join('\n'));
+    });
   });
 
   describe('getPerformanceTable', () => {
