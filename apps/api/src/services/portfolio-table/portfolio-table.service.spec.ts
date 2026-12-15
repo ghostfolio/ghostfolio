@@ -720,8 +720,7 @@ describe('PortfolioTableService', () => {
     it('tells that no holdings are found if the result is empty', async () => {
       const result = await getHoldingsTable([]);
 
-      expect(result).toContain('No holdings found.');
-      expect(result).not.toContain('Allocation in Percentage');
+      expect(result).toBe(['## Holdings', '', 'No holdings'].join('\n'));
     });
   });
 

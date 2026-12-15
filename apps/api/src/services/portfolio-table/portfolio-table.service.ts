@@ -333,14 +333,10 @@ export class PortfolioTableService {
           netPerformancePercentage,
           netPerformancePercentageWithCurrencyEffect
         }) => {
-          const currencyPerformancePercentage = getPercentage(
+          return getPercentage(
             netPerformancePercentageWithCurrencyEffect -
               netPerformancePercentage
           );
-
-          return Number.parseFloat(currencyPerformancePercentage) === 0
-            ? getPercentage(0)
-            : currencyPerformancePercentage;
         },
         name: 'Currency Performance in Percentage'
       },
@@ -645,10 +641,6 @@ export class PortfolioTableService {
       userId
     });
 
-    if (holdings.length === 0) {
-      return ['## Holdings', '', 'No holdings found.'].join('\n');
-    }
-
     const assetClassTranslations = this.getEnumTranslations({
       languageCode,
       id: 'assetClass',
@@ -665,27 +657,33 @@ export class PortfolioTableService {
       return b.allocationInPercentage - a.allocationInPercentage;
     });
 
-    return [
-      '## Holdings',
-      '',
-      await getMarkdownTable({
-        columnDefinitions: this.getColumnDefinitions({
-          withValues,
-          columnDefinitions:
-            PortfolioTableService.HOLDINGS_TABLE_COLUMN_DEFINITIONS,
-          valueColumnDefinitions:
-            PortfolioTableService.HOLDINGS_TABLE_VALUE_COLUMN_DEFINITIONS
-        }).filter(({ name }) => {
-          return withDataSource || name !== DATA_SOURCE_COLUMN_NAME;
-        }),
-        context: {
-          assetClassTranslations,
-          assetSubClassTranslations,
-          configurationService: this.configurationService
-        },
-        rows: sortedHoldings
-      })
-    ].join('\n');
+    const holdingsSection = ['## Holdings', ''];
+
+    if (holdings.length > 0) {
+      holdingsSection.push(
+        await getMarkdownTable({
+          columnDefinitions: this.getColumnDefinitions({
+            withValues,
+            columnDefinitions:
+              PortfolioTableService.HOLDINGS_TABLE_COLUMN_DEFINITIONS,
+            valueColumnDefinitions:
+              PortfolioTableService.HOLDINGS_TABLE_VALUE_COLUMN_DEFINITIONS
+          }).filter(({ name }) => {
+            return withDataSource || name !== DATA_SOURCE_COLUMN_NAME;
+          }),
+          context: {
+            assetClassTranslations,
+            assetSubClassTranslations,
+            configurationService: this.configurationService
+          },
+          rows: sortedHoldings
+        })
+      );
+    } else {
+      holdingsSection.push('No holdings');
+    }
+
+    return holdingsSection.join('\n');
   }
 
   public async getPerformanceTable({
