@@ -227,7 +227,10 @@ export class GfBenchmarkComparatorComponent implements OnChanges, OnDestroy {
               y: getValueAxisOptions({
                 colorScheme: this.colorScheme(),
                 tickCallback: (tickValue) => {
-                  return `${Number(tickValue).toFixed(2)} %`;
+                  return `${new Intl.NumberFormat(this.locale(), {
+                    maximumFractionDigits: 2,
+                    minimumFractionDigits: 2
+                  }).format(Number(tickValue))} %`;
                 }
               })
             }
