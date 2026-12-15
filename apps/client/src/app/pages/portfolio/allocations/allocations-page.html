@@ -24,7 +24,10 @@
             mode="determinate"
             [title]="`${(
               (portfolioDetails?.summary?.filteredValueInPercentage ?? 0) * 100
-            ).toFixed(2)}%`"
+            ).toLocaleString(user?.settings?.locale, {
+              maximumFractionDigits: 2,
+              minimumFractionDigits: 2
+            })}%`"
             [value]="
               (portfolioDetails?.summary?.filteredValueInPercentage ?? 0) * 100
             "
