@@ -149,8 +149,5 @@
   "parallel": 1,
   "defaultBase": "origin/main",
   "analytics": false,
-  "neverConnectToCloud": true,
-  "affected": {
-    "legacy": true
-  }
+  "neverConnectToCloud": true
 }
