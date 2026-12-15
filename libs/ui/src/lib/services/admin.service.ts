@@ -9,14 +9,16 @@ import {
   UpdateAssetProfileDto
 } from '@ghostfolio/common/dtos';
 import {
-  AdminData,
-  AdminJobs,
+  AdminJobsResponse,
+  AdminResponse,
   AdminUserResponse,
   AdminUsersResponse,
   AssetProfileIdentifier,
   DataProviderGhostfolioStatusResponse,
   DataProviderHistoricalResponse,
-  EnhancedAssetProfile
+  EnhancedAssetProfile,
+  SyncDemoUserAccountResponse,
+  TestMarketDataResponse
 } from '@ghostfolio/common/interfaces';
 import { DateRange } from '@ghostfolio/common/types';
 import type { AssetProfileSplit, MarketData } from '@ghostfolio/prisma/browser';
@@ -76,7 +78,7 @@ export class AdminService {
   }
 
   public fetchAdminData() {
-    return this.http.get<AdminData>('/api/v1/admin');
+    return this.http.get<AdminResponse>('/api/v1/admin');
   }
 
   public fetchGhostfolioDataProviderStatus(aApiKey: string) {
@@ -98,7 +100,7 @@ export class AdminService {
       params = params.append('status', status.join(','));
     }
 
-    return this.http.get<AdminJobs>('/api/v1/admin/queue/job', {
+    return this.http.get<AdminJobsResponse>('/api/v1/admin/queue/job', {
       params
     });
   }
@@ -239,7 +241,9 @@ export class AdminService {
   }
 
   public syncDemoUserAccount() {
-    return this.http.get<void>(`/api/v1/admin/demo-user/sync`);
+    return this.http.get<SyncDemoUserAccountResponse>(
+      `/api/v1/admin/demo-user/sync`
+    );
   }
 
   public testMarketData({
@@ -247,7 +251,7 @@ export class AdminService {
     scraperConfiguration,
     symbol
   }: AssetProfileIdentifier & UpdateAssetProfileDto['scraperConfiguration']) {
-    return this.http.post<{ price: number }>(
+    return this.http.post<TestMarketDataResponse>(
       `/api/v1/admin/market-data/${dataSource}/${encodeURIComponent(symbol)}/test`,
       {
         scraperConfiguration

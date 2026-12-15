@@ -69,6 +69,7 @@ import {
   PublicPortfolioResponse,
   RedeemCouponResponse,
   SymbolResponse,
+  UpdatePropertyResponse,
   User,
   UserItem,
   WatchlistResponse
@@ -990,7 +991,10 @@ export class DataService {
   }
 
   public putAdminSetting(key: string, aData: UpdatePropertyDto) {
-    return this.http.put<void>(`/api/v1/admin/settings/${key}`, aData);
+    return this.http.put<UpdatePropertyResponse>(
+      `/api/v1/admin/settings/${key}`,
+      aData
+    );
   }
 
   public putHoldingTags({

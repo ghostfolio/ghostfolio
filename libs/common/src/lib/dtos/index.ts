@@ -21,6 +21,7 @@ import { OAuthAuthorizeConsentDto } from './oauth-authorize-consent.dto';
 import { OAuthAuthorizePreviewDto } from './oauth-authorize-preview.dto';
 import { ScraperConfigurationDto } from './scraper-configuration.dto';
 import { SectorDto } from './sector.dto';
+import { TestMarketDataDto } from './test-market-data.dto';
 import { TransferBalanceDto } from './transfer-balance.dto';
 import { UpdateAccessDto } from './update-access.dto';
 import { UpdateAccountDto } from './update-account.dto';
@@ -57,6 +58,7 @@ export {
   OAuthAuthorizePreviewDto,
   ScraperConfigurationDto,
   SectorDto,
+  TestMarketDataDto,
   TransferBalanceDto,
   UpdateAccessDto,
   UpdateAccountDto,
