@@ -265,7 +265,10 @@ export class GfInvestmentChartComponent implements OnChanges, OnDestroy {
                   colorScheme: this.colorScheme,
                   display: !this.isInPercentage,
                   tickCallback: (tickValue) => {
-                    return transformTickToAbbreviation(Number(tickValue));
+                    return transformTickToAbbreviation({
+                      locale: this.locale,
+                      value: Number(tickValue)
+                    });
                   }
                 })
               }
