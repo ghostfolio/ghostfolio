@@ -9,8 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Localized the number formatting of the y-axis labels in the investment chart component
+- Localized the number formatting of the y-axis labels in the _FIRE_ calculator
 - Removed the deprecated `api/v1/admin/user`, `api/v1/user/:id` and `api/v1/user/:id/access-token` endpoints in favor of the `api/v1/users` endpoints
-- Localized the number formatting of the y-axis labels in the investment chart and the _FIRE_ calculator
 - Improved the language localization for Japanese (`ja`)
 - Improved the language localization for Portuguese (`pt`)
 
