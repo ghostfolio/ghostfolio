@@ -483,12 +483,18 @@ export class GfPortfolioProportionChartComponent
             sum += item;
           }
 
-          const percentage = (context.parsed * 100) / sum;
+          const percentage = ((context.parsed * 100) / sum).toLocaleString(
+            this.locale,
+            {
+              maximumFractionDigits: 2,
+              minimumFractionDigits: 2
+            }
+          );
 
           if ((context.raw as number) === Number.MAX_SAFE_INTEGER) {
             return $localize`No data available`;
           } else if (this.isInPercentage) {
-            return [`${name ?? symbol}`, `${percentage.toFixed(2)}%`];
+            return [`${name ?? symbol}`, `${percentage}%`];
           } else {
             const value = context.raw as number;
 
@@ -498,7 +504,7 @@ export class GfPortfolioProportionChartComponent
                 maximumFractionDigits: 2,
                 minimumFractionDigits: 2,
                 useGrouping: true
-              })} ${this.baseCurrency ?? ''} (${percentage.toFixed(2)}%)`
+              })} ${this.baseCurrency ?? ''} (${percentage}%)`
             ];
           }
         },
