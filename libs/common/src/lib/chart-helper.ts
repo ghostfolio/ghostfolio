@@ -284,7 +284,7 @@ export function transformTickToAbbreviation({
   }
 
   const numberFormat = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: 3,
+    maximumFractionDigits: 9,
     useGrouping: false
   });
 
