@@ -203,6 +203,16 @@
                       <ng-container i18n>Upgrade Plan</ng-container>
                     }
                   </button>
+                  @if (offerExpiresAt) {
+                    <p class="m-0 mt-1">
+                      <small i18n
+                        >Renewal discount valid until
+                        {{
+                          offerExpiresAt | date: defaultDateFormat : '-1200'
+                        }}</small
+                      >
+                    </p>
+                  }
                   <p class="m-0 text-body-secondary">
                     <small i18n>One-time payment, no auto-renewal.</small>
                   </p>

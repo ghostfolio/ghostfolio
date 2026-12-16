@@ -37,6 +37,16 @@
                   &nbsp;<span i18n>per year</span>
                 </div>
               }
+              @if (offerExpiresAt) {
+                <div class="mt-1 text-center">
+                  <small i18n
+                    >Renewal discount valid until
+                    {{
+                      offerExpiresAt | date: defaultDateFormat : '-1200'
+                    }}</small
+                  >
+                </div>
+              }
               @if (durationExtension) {
                 <div class="mt-1 text-center">
                   <div
