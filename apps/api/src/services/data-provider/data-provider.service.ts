@@ -444,9 +444,7 @@ export class DataProviderService implements OnModuleInit {
           symbol
         });
 
-        if (!r[assetProfileIdentifier]) {
-          r[assetProfileIdentifier] = {};
-        }
+        r[assetProfileIdentifier] ??= {};
 
         r[assetProfileIdentifier][
           format(new Date(date), DATE_FORMAT, { in: utc })

@@ -150,8 +150,13 @@ async function bootstrap() {
     );
   }
 
-  const HOST = configService.get<string>('HOST') || DEFAULT_HOST;
-  const PORT = configService.get<number>('PORT') || DEFAULT_PORT;
+  const configuredHost = configService.get<string>('HOST');
+  const configuredPort = configService.get<number>('PORT');
+  const HOST = configuredHost?.length ? configuredHost : DEFAULT_HOST;
+  const PORT =
+    configuredPort !== undefined && Number(configuredPort) > 0
+      ? configuredPort
+      : DEFAULT_PORT;
 
   if (configurationService.get('ENABLE_FEATURE_MCP')) {
     if (!process.env.ROOT_URL) {

@@ -24,9 +24,7 @@ export class QueueService {
   public async deleteJob(aId: string) {
     let job = await this.dataGatheringQueue.getJob(aId);
 
-    if (!job) {
-      job = await this.portfolioSnapshotQueue.getJob(aId);
-    }
+    job ??= await this.portfolioSnapshotQueue.getJob(aId);
 
     return job?.remove();
   }
@@ -48,9 +46,7 @@ export class QueueService {
   public async executeJob(aId: string) {
     let job = await this.dataGatheringQueue.getJob(aId);
 
-    if (!job) {
-      job = await this.portfolioSnapshotQueue.getJob(aId);
-    }
+    job ??= await this.portfolioSnapshotQueue.getJob(aId);
 
     return job?.promote();
   }

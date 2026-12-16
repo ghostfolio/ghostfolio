@@ -955,7 +955,7 @@ export class ActivitiesService {
       })
     });
 
-    if (!data.comment) {
+    if (data.comment === '' || data.comment === undefined) {
       data.comment = null;
     }
 

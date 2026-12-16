@@ -148,17 +148,15 @@ export class WebAuthService {
         return isoBase64URL.fromBuffer(device.credentialId) === credentialId;
       });
 
-      if (!existingDevice) {
-        /**
-         * Add the returned device to the user's list of devices
-         */
-        existingDevice = await this.deviceService.createAuthDevice({
-          counter,
-          credentialId: Buffer.from(credentialId),
-          credentialPublicKey: Buffer.from(credentialPublicKey),
-          user: { connect: { id: user.id } }
-        });
-      }
+      /**
+       * Add the returned device to the user's list of devices if not present
+       */
+      existingDevice ??= await this.deviceService.createAuthDevice({
+        counter,
+        credentialId: Buffer.from(credentialId),
+        credentialPublicKey: Buffer.from(credentialPublicKey),
+        user: { connect: { id: user.id } }
+      });
 
       return {
         createdAt: existingDevice.createdAt.toISOString(),
