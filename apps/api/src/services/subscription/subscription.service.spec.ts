@@ -196,8 +196,8 @@ describe('SubscriptionService', () => {
       }
     );
 
-    it('gives the early bird offer without expiry date to a user registered before 2025-12-01', async () => {
-      jest.setSystemTime(new Date('2026-12-25T00:00:00.000Z'));
+    it('gives the early bird offer without expiry date to a user registered before 2025-12-01 also after the end of the renewal period', async () => {
+      jest.setSystemTime(new Date('2026-12-26T00:00:00.000Z'));
 
       const subscription = await service.getSubscription({
         createdAt: new Date('2025-11-30T00:00:00.000Z'),
