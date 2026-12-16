@@ -86,7 +86,7 @@ export class FinancialModelingPrepService
   }
 
   public canHandle() {
-    return true;
+    return !!this.apiKey;
   }
 
   public async getAssetProfile({

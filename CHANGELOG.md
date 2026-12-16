@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- Skipped the _EOD Historical Data_ and _Financial Modeling Prep_ services without an API key in the data provider service
+
 ## 3.106.0 - 2026-12-16
 
 ### Changed
