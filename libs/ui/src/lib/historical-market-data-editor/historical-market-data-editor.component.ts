@@ -74,6 +74,8 @@ export class GfHistoricalMarketDataEditorComponent
 
   @Output() marketDataChanged = new EventEmitter<boolean>();
 
+  private readonly formBuilder = inject(FormBuilder);
+
   public historicalDataForm = this.formBuilder.group({
     historicalData: this.formBuilder.group({
       csvString: ''
@@ -115,7 +117,6 @@ export class GfHistoricalMarketDataEditorComponent
   public constructor(
     private dataService: DataService,
     private dialog: MatDialog,
-    private formBuilder: FormBuilder,
     private snackBar: MatSnackBar
   ) {}
 
