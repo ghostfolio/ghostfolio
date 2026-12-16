@@ -400,7 +400,10 @@ export class GfFireCalculatorComponent implements OnChanges, OnDestroy {
                 stacked: true,
                 ticks: {
                   callback: (value: number) => {
-                    return transformTickToAbbreviation(value);
+                    return transformTickToAbbreviation({
+                      value,
+                      locale: this.locale
+                    });
                   }
                 }
               }

@@ -48,6 +48,7 @@
     "test:single": "nx run api:test --testPathPatterns=object.helper.spec.ts",
     "test:ui": "npx dotenv-cli -e .env.example -- nx test ui",
     "ts-node": "ts-node",
+    "typecheck": "nx run-many --target=typecheck --all",
     "update": "nx migrate latest",
     "watch:server": "nx run api:copy-assets && nx run api:build --watch",
     "watch:test": "nx test --watch",

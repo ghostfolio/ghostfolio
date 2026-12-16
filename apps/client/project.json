@@ -319,6 +319,12 @@
           ]
         }
       ]
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p apps/client/tsconfig.spec.json"
+      }
     }
   }
 }

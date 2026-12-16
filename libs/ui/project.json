@@ -77,6 +77,12 @@
         }
       }
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p libs/ui/tsconfig.spec.json"
+      }
+    },
     "typecheck-storybook": {
       "executor": "nx:run-commands",
       "options": {
