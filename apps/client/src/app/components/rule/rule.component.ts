@@ -1,5 +1,5 @@
 import { UpdateUserSettingDto } from '@ghostfolio/common/dtos';
-import {
+import type {
   PortfolioReportRule,
   RuleSettings,
   XRayRulesSettings
