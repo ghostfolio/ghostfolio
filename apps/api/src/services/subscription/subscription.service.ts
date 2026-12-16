@@ -40,7 +40,7 @@ export class SubscriptionService {
       this.stripe = new Stripe(
         this.configurationService.get('STRIPE_SECRET_KEY'),
         {
-          apiVersion: '2026-10-28.endive'
+          apiVersion: '2026-11-18.endive'
         }
       );
     }
