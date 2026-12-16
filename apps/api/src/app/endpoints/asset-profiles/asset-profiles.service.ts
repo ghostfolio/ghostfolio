@@ -116,7 +116,7 @@ export class AssetProfilesService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new BadRequestException(
+        throw new ConflictException(
           `Asset profile of ${symbol} (${dataSource}) already exists`
         );
       }
