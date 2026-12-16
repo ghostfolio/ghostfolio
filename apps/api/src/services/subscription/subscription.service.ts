@@ -53,6 +53,10 @@ export class SubscriptionService {
     priceId: string;
     user: UserWithSettings;
   }): Promise<CreateStripeCheckoutSessionResponse> {
+    if (user.subscription?.type === SubscriptionType.Premium) {
+      throw new BadRequestException('User has an active subscription');
+    }
+
     const subscriptionOffer = user.subscription?.offer;
 
     if (!priceId || subscriptionOffer?.priceId !== priceId) {
