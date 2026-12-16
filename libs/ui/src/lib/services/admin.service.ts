@@ -6,6 +6,7 @@ import {
 import {
   CreateAssetProfileSplitDto,
   MergeAssetProfileDto,
+  TestMarketDataDto,
   UpdateAssetProfileDto
 } from '@ghostfolio/common/dtos';
 import {
@@ -21,7 +22,7 @@ import {
   TestMarketDataResponse
 } from '@ghostfolio/common/interfaces';
 import { DateRange } from '@ghostfolio/common/types';
-import type { AssetProfileSplit, MarketData } from '@ghostfolio/prisma/browser';
+import type { AssetProfileSplit } from '@ghostfolio/prisma/browser';
 import { GF_ENVIRONMENT } from '@ghostfolio/ui/environment';
 
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
@@ -166,7 +167,7 @@ export class AdminService {
 
     const url = `/api/v1/admin/gather/${dataSource}/${encodeURIComponent(symbol)}`;
 
-    return this.http.post<MarketData | void>(url, undefined, { params });
+    return this.http.post<void>(url, undefined, { params });
   }
 
   public fetchSymbolForDate({
@@ -250,7 +251,7 @@ export class AdminService {
     dataSource,
     scraperConfiguration,
     symbol
-  }: AssetProfileIdentifier & UpdateAssetProfileDto['scraperConfiguration']) {
+  }: AssetProfileIdentifier & TestMarketDataDto) {
     return this.http.post<TestMarketDataResponse>(
       `/api/v1/admin/market-data/${dataSource}/${encodeURIComponent(symbol)}/test`,
       {
