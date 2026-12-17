@@ -20,12 +20,7 @@ import {
   UpdatePropertyDto
 } from '@ghostfolio/common/dtos';
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
-import {
-  AdminData,
-  AdminUserResponse,
-  AdminUsersResponse,
-  EnhancedAssetProfile
-} from '@ghostfolio/common/interfaces';
+import { AdminData, EnhancedAssetProfile } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import type {
   DateRange,
@@ -43,7 +38,7 @@ import {
   Inject,
   Logger,
   Param,
-  ParseIntPipe,
+  ParseEnumPipe,
   Patch,
   Post,
   Put,
@@ -152,7 +147,8 @@ export class AdminController {
   @Post('gather/profile-data/:dataSource/:symbol')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async gatherProfileDataForSymbol(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<void> {
     await this.dataGatheringService.removeAssetProfileJobFromQueue({
@@ -178,7 +174,8 @@ export class AdminController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   @HasPermission(permissions.accessAdminControl)
   public async gatherSymbol(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string,
     @Query('range') dateRange: DateRange
   ): Promise<void> {
@@ -202,7 +199,8 @@ export class AdminController {
   @Post('gather/:dataSource/:symbol/:dateString')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async gatherSymbolForDate(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('dateString') dateString: string,
     @Param('symbol') symbol: string
   ): Promise<MarketData> {
@@ -236,7 +234,8 @@ export class AdminController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async testMarketData(
     @Body() data: TestMarketDataDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<{ price: number }> {
     try {
@@ -265,7 +264,8 @@ export class AdminController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async addProfileData(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<SymbolProfile | never> {
     return this.assetProfilesService.addAssetProfile({
@@ -281,7 +281,8 @@ export class AdminController {
   @HasPermission(permissions.accessAdminControl)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async deleteProfileData(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<void> {
     return this.assetProfilesService.deleteProfileData({ dataSource, symbol });
@@ -294,7 +295,8 @@ export class AdminController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async mergeAssetProfile(
     @Body() targetAssetProfile: MergeAssetProfileDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
     return this.assetProfilesService.mergeAssetProfile(
@@ -309,7 +311,8 @@ export class AdminController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async patchAssetProfileData(
     @Body() assetProfile: UpdateAssetProfileDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
     return this.assetProfilesService.patchAssetProfileData(
@@ -326,27 +329,5 @@ export class AdminController {
     @Body() data: UpdatePropertyDto
   ) {
     return this.adminService.putSetting(key, data.value);
-  }
-
-  /** @deprecated */
-  @Get('user')
-  @HasPermission(permissions.accessAdminControl)
-  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async getUsers(
-    @Query('skip', new ParseIntPipe({ optional: true })) skip?: number,
-    @Query('take', new ParseIntPipe({ optional: true })) take?: number
-  ): Promise<AdminUsersResponse> {
-    return this.adminService.getUsers({
-      skip,
-      take
-    });
-  }
-
-  /** @deprecated */
-  @Get('user/:id')
-  @HasPermission(permissions.accessAdminControl)
-  @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async getUser(@Param('id') id: string): Promise<AdminUserResponse> {
-    return this.adminService.getUser(id);
   }
 }

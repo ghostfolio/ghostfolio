@@ -6,6 +6,7 @@
     "isolatedModules": true,
     "types": ["jest", "node"]
   },
+  "files": ["src/test-setup.ts"],
   "include": [
     "**/*.spec.ts",
     "**/*.test.ts",

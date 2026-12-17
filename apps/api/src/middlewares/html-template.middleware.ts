@@ -212,7 +212,9 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
     }
 
     const currentDate = format(new Date(), DATE_FORMAT);
-    const rootUrl = process.env.ROOT_URL || environment.rootUrl;
+    const rootUrl = process.env.ROOT_URL?.length
+      ? process.env.ROOT_URL
+      : environment.rootUrl;
 
     if (
       path.startsWith('/.well-known/') ||

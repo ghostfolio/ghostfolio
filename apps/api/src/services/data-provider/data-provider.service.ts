@@ -444,9 +444,7 @@ export class DataProviderService implements OnModuleInit {
           symbol
         });
 
-        if (!r[assetProfileIdentifier]) {
-          r[assetProfileIdentifier] = {};
-        }
+        r[assetProfileIdentifier] ??= {};
 
         r[assetProfileIdentifier][
           format(new Date(date), DATE_FORMAT, { in: utc })
@@ -695,7 +693,10 @@ export class DataProviderService implements OnModuleInit {
 
       const symbols = assetProfileIdentifiers
         .filter(({ symbol }) => {
-          if (isCurrency(getCurrencyFromSymbol(symbol))) {
+          if (!dataProvider.canHandle(symbol)) {
+            // Skip symbols which the data provider cannot handle
+            return false;
+          } else if (isCurrency(getCurrencyFromSymbol(symbol))) {
             // Keep non-derived currencies
             return !isDerivedCurrency(getCurrencyFromSymbol(symbol));
           } else if (

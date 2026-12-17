@@ -9,16 +9,18 @@ import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
+import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 import { EnhancedAssetProfile } from '@ghostfolio/common/interfaces';
 
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AssetProfileSplit, DataSource } from '@prisma/client';
+import { AssetProfileSplit, DataSource, Prisma } from '@prisma/client';
 import { StatusCodes } from 'http-status-codes';
 
 import { AssetProfilesService } from './asset-profiles.service';
 
 describe('AssetProfilesService', () => {
+  let addSymbolProfile: jest.Mock;
   let assetProfilesService: AssetProfilesService;
   let deleteById: jest.Mock;
   let deleteMany: jest.Mock;
@@ -27,6 +29,7 @@ describe('AssetProfilesService', () => {
   let findMany: jest.Mock;
   let finished: jest.Mock;
   let gatherSymbol: jest.Mock;
+  let getAssetProfiles: jest.Mock;
   let getBenchmarkAssetProfiles: jest.Mock;
   let getByKey: jest.Mock;
   let getSymbolProfiles: jest.Mock;
@@ -34,6 +37,7 @@ describe('AssetProfilesService', () => {
   let upsert: jest.Mock;
 
   beforeEach(() => {
+    addSymbolProfile = jest.fn();
     deleteById = jest.fn();
     deleteMany = jest.fn();
     deleteSymbolProfile = jest.fn();
@@ -41,6 +45,7 @@ describe('AssetProfilesService', () => {
     findMany = jest.fn();
     finished = jest.fn().mockResolvedValue(undefined);
     gatherSymbol = jest.fn().mockResolvedValue([{ finished }]);
+    getAssetProfiles = jest.fn().mockResolvedValue({});
     getBenchmarkAssetProfiles = jest.fn().mockResolvedValue([]);
     getByKey = jest.fn().mockResolvedValue([]);
     getSymbolProfiles = jest.fn().mockResolvedValue([]);
@@ -56,6 +61,7 @@ describe('AssetProfilesService', () => {
       { getBenchmarkAssetProfiles } as unknown as BenchmarkService,
       { gatherSymbol } as unknown as DataGatheringService,
       {
+        getAssetProfiles,
         getDataProvider: jest.fn().mockReturnValue({
           getDataProviderInfo: jest.fn()
         })
@@ -78,8 +84,42 @@ describe('AssetProfilesService', () => {
       { getByKey } as unknown as PropertyService,
       {
         getSymbolProfiles,
+        add: addSymbolProfile,
         delete: deleteSymbolProfile
       } as unknown as SymbolProfileService
+    );
+  });
+
+  describe('addAssetProfile', () => {
+    it.each([
+      { currency: 'USD', dataSource: DataSource.MANUAL, symbol: 'GF_TEST' },
+      { currency: 'USD', dataSource: DataSource.YAHOO, symbol: 'AAPL' }
+    ])(
+      'throws ConflictException when the asset profile of $symbol ($dataSource) exists already',
+      async ({ currency, dataSource, symbol }) => {
+        getAssetProfiles.mockResolvedValue({
+          [getAssetProfileIdentifier({ dataSource, symbol })]: {
+            currency,
+            dataSource,
+            symbol
+          }
+        });
+        addSymbolProfile.mockRejectedValue(
+          new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+            clientVersion: '',
+            code: 'P2002'
+          })
+        );
+
+        await expect(
+          assetProfilesService.addAssetProfile({ currency, dataSource, symbol })
+        ).rejects.toMatchObject({
+          message: `Asset profile of ${symbol} (${dataSource}) already exists`,
+          status: StatusCodes.CONFLICT
+        });
+
+        expect(addSymbolProfile).toHaveBeenCalledTimes(1);
+      }
     );
   });
 
@@ -409,7 +449,7 @@ describe('AssetProfilesService', () => {
     it('refuses an empty dataSource or symbol', async () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
-          dataSource: null,
+          dataSource: null as unknown as DataSource,
           symbol: 'AAPL'
         })
       ).rejects.toBeInstanceOf(BadRequestException);
@@ -424,7 +464,7 @@ describe('AssetProfilesService', () => {
       await expect(
         assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
           dataSource: DataSource.FINANCIAL_MODELING_PREP,
-          symbol: null
+          symbol: null as unknown as string
         })
       ).rejects.toBeInstanceOf(BadRequestException);
 

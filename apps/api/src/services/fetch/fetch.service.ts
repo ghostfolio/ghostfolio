@@ -240,7 +240,7 @@ export class FetchService implements OnModuleInit {
       this.logger.debug(
         `Web fetch tool response for ${this.redactUrl(url)} (${
           sources?.length ?? 0
-        } sources): ${this.getBodyPreview(rejectedBody || text)}`
+        } sources): ${this.getBodyPreview(rejectedBody?.length ? rejectedBody : text)}`
       );
 
       return undefined;

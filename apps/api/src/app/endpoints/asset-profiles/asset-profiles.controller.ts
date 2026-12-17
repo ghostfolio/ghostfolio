@@ -29,6 +29,7 @@ import {
   HttpException,
   Inject,
   Param,
+  ParseEnumPipe,
   Patch,
   Post,
   Query,
@@ -91,7 +92,8 @@ export class AssetProfilesController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
   public async getAssetProfile(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<AssetProfileResponse> {
     const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
@@ -137,7 +139,8 @@ export class AssetProfilesController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async createAssetProfile(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
     const createdAssetProfile = await this.assetProfilesService.addAssetProfile(
@@ -164,7 +167,8 @@ export class AssetProfilesController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async createSplit(
     @Body() data: CreateAssetProfileSplitDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<AssetProfileSplit> {
     const { id: symbolProfileId } = await this.validateAccessToSplits({
@@ -189,7 +193,8 @@ export class AssetProfilesController {
   @HasPermission(permissions.accessAdminControl)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async deleteAssetProfile(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<void> {
     return this.assetProfilesService.deleteProfileData({ dataSource, symbol });
@@ -199,7 +204,8 @@ export class AssetProfilesController {
   @UseGuards(AuthGuard('jwt'))
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async deleteSplit(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('id') id: string,
     @Param('symbol') symbol: string
   ): Promise<void> {
@@ -225,7 +231,8 @@ export class AssetProfilesController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async mergeAssetProfile(
     @Body() targetAssetProfile: MergeAssetProfileDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
     return this.assetProfilesService.mergeAssetProfile(
@@ -239,7 +246,8 @@ export class AssetProfilesController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async updateAssetProfile(
     @Body() assetProfileData: UpdateAssetProfileDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
     return this.assetProfilesService.updateAssetProfile(

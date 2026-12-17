@@ -18,6 +18,7 @@ import {
   Inject,
   Logger,
   Param,
+  ParseEnumPipe,
   Post,
   Query,
   UseGuards,
@@ -88,7 +89,8 @@ export class ImportController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
   public async gatherDividends(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<ImportResponse> {
     const maxActivitiesToImport = this.importService.getMaxActivitiesToImport({
