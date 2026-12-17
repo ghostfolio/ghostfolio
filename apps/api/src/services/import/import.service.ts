@@ -152,10 +152,13 @@ export class ImportService {
             return [];
           }
 
+          // Units bought on the ex-dividend date are not entitled to the dividend
           const quantity =
-            historicalData.find((historicalDataItem) => {
-              return historicalDataItem.date === dateString;
-            })?.quantity ?? 0;
+            historicalData
+              .filter((historicalDataItem) => {
+                return historicalDataItem.date < dateString;
+              })
+              .at(-1)?.quantity ?? 0;
 
           const value = new Big(quantity).mul(marketPrice).toNumber();
 
