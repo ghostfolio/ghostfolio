@@ -517,6 +517,7 @@ export class UserService {
           user.subscription.offer.coupon = undefined;
           user.subscription.offer.couponId = undefined;
           user.subscription.offer.durationExtension = undefined;
+          user.subscription.offer.expiresAt = undefined;
           user.subscription.offer.label = undefined;
         }
       }
