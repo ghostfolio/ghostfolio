@@ -401,6 +401,8 @@ export const SECTORS = [
 
 export const STORYBOOK_PATH = '/development/storybook';
 
+export const SUBSCRIPTION_RENEWAL_OFFER_PERIOD = ms('7 days');
+
 export const SUPPORTED_LANGUAGE_CODES = [
   'ca',
   'de',
