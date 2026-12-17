@@ -820,7 +820,7 @@
       </trans-unit>
       <trans-unit id="2885373924356772303" datatype="html">
         <source>Get Max</source>
-        <target state="translated">Отримати максимум</target>
+        <target state="translated">Отримати Max</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/pricing/pricing-page.html</context>
           <context context-type="linenumber">270</context>
@@ -1404,7 +1404,7 @@
       </trans-unit>
       <trans-unit id="8308132509772582313" datatype="html">
         <source>Adjust the rules below and set custom thresholds to align with a personal investment strategy.</source>
-        <target state="translated">Налаштуйте наведені нижче правила та встановіть власні порогові значення відповідно до вашої особистої інвестиційної стратегії.</target>
+        <target state="translated">Налаштуйте наведені нижче правила та встановіть власні порогові значення відповідно до особистої інвестиційної стратегії.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.html</context>
           <context context-type="linenumber">12</context>
@@ -2176,7 +2176,7 @@
       </trans-unit>
       <trans-unit id="6608617124920241143" datatype="html">
         <source><x id="START_BLOCK_IF" equiv-text="@if ( assetProfile?.currency &amp;&amp; data.baseCurrency !== assetProfile?.currency ) {"/> Performance with currency effect <x id="CLOSE_BLOCK_IF" equiv-text="}"/><x id="START_BLOCK_ELSE" equiv-text="@else {"/> Performance <x id="CLOSE_BLOCK_ELSE" equiv-text="}"/></source>
-        <target state="translated"><x id="START_BLOCK_IF" equiv-text="seCurrency !== SymbolProfile?.currency ) {"/> Прибутковість з урахуванням валютного ефекту валюти <x id="CLOSE_BLOCK_IF" equiv-text="}"/><x id="START_BLOCK_ELSE" equiv-text="@else {"/> Прибутковість <x id="CLOSE_BLOCK_ELSE" equiv-text="}"/></target>
+        <target state="translated"><x id="START_BLOCK_IF" equiv-text="seCurrency !== SymbolProfile?.currency ) {"/> Прибутковість з урахуванням валютного ефекту <x id="CLOSE_BLOCK_IF" equiv-text="}"/><x id="START_BLOCK_ELSE" equiv-text="@else {"/> Прибутковість <x id="CLOSE_BLOCK_ELSE" equiv-text="}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">87</context>
@@ -5673,7 +5673,7 @@
       </trans-unit>
       <trans-unit id="6718883297275862532" datatype="html">
         <source>Shares After</source>
-        <target state="translated">Часток після</target>
+        <target state="translated">Кількість після</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.html</context>
           <context context-type="linenumber">589</context>
@@ -6157,7 +6157,7 @@
       </trans-unit>
       <trans-unit id="6923918313254424829" datatype="html">
         <source>rules align with the portfolio.</source>
-        <target state="translated">правила узгоджуються з вашим портфелем.</target>
+        <target state="translated">правила узгоджуються з портфелем.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.html</context>
           <context context-type="linenumber">68</context>
@@ -7180,7 +7180,7 @@
       </trans-unit>
       <trans-unit id="4604813705660070247" datatype="html">
         <source>Shares Before</source>
-        <target state="translated">Часток до</target>
+        <target state="translated">Кількість до</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.html</context>
           <context context-type="linenumber">602</context>
@@ -7696,7 +7696,7 @@
       </trans-unit>
       <trans-unit id="1541521390115871091" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {Profile} other {Profiles}}</source>
-        <target state="translated">{VAR_PLURAL, plural, =1 {Профіль} other {Профілі}}</target>
+        <target state="translated">{VAR_PLURAL, plural, one {профіль} few {профілі} many {профілів} other {профілю}}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/admin-market-data.html</context>
           <context context-type="linenumber">290</context>
@@ -8900,7 +8900,7 @@
       </trans-unit>
       <trans-unit id="8856226707842477077" datatype="html">
         <source>Performance Timeline</source>
-        <target state="translated">Хронологія ефективності</target>
+        <target state="translated">Хронологія прибутковості</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">447</context>
@@ -9121,7 +9121,7 @@
       </trans-unit>
       <trans-unit id="6278975207599702712" datatype="html">
         <source>{VAR_PLURAL, plural, =1 {Activity} other {Activities}}</source>
-        <target state="translated">{VAR_PLURAL, plural, =1 {Активність} other {Активності}}</target>
+        <target state="translated">{VAR_PLURAL, plural, one {активність} few {активності} many {активностей} other {активності}}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/activities-table/activities-table.component.html</context>
           <context context-type="linenumber">73</context>
@@ -9266,7 +9266,7 @@
       </trans-unit>
       <trans-unit id="rule.feeRatioTotalInvestmentVolume.false" datatype="html">
         <source>The fees do exceed ${thresholdMax}% of the total investment volume (${feeRatio}%)</source>
-        <target state="translated">Комісії перевищують ${thresholdMax}% від загального обсягу ваших інвестицій (${feeRatio}%)</target>
+        <target state="translated">Комісії перевищують ${thresholdMax}% від загального обсягу інвестицій (${feeRatio}%)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">271</context>
@@ -9274,7 +9274,7 @@
       </trans-unit>
       <trans-unit id="rule.feeRatioTotalInvestmentVolume.true" datatype="html">
         <source>The fees do not exceed ${thresholdMax}% of the total investment volume (${feeRatio}%)</source>
-        <target state="translated">Комісії не перевищують ${thresholdMax}% від загального обсягу ваших інвестицій (${feeRatio}%)</target>
+        <target state="translated">Комісії не перевищують ${thresholdMax}% від загального обсягу інвестицій (${feeRatio}%)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">275</context>
@@ -9322,7 +9322,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskSingleAccount.false" datatype="html">
         <source>The net worth is managed by a single account</source>
-        <target state="translated">Ваш чистий капітал керується єдиним рахунком</target>
+        <target state="translated">Чистий капітал керується єдиним рахунком</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">131</context>
@@ -9330,7 +9330,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskSingleAccount.true" datatype="html">
         <source>The net worth is managed by ${accountsLength} accounts</source>
-        <target state="translated">Ваш чистий капітал керується ${accountsLength} рахунками</target>
+        <target state="translated">Чистий капітал керується ${accountsLength} рахунками</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">137</context>
@@ -9472,7 +9472,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskCurrentInvestment.false" datatype="html">
         <source>Over ${thresholdMax}% of the current investment is at ${maxAccountName} (${maxInvestmentRatio}%)</source>
-        <target state="translated">Понад ${thresholdMax}% ваших поточних інвестицій зосереджено на ${maxAccountName} (${maxInvestmentRatio}%)</target>
+        <target state="translated">Понад ${thresholdMax}% поточних інвестицій зосереджено на ${maxAccountName} (${maxInvestmentRatio}%)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">118</context>
@@ -9480,7 +9480,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskCurrentInvestment.true" datatype="html">
         <source>The major part of the current investment is at ${maxAccountName} (${maxInvestmentRatio}%) and does not exceed ${thresholdMax}%</source>
-        <target state="translated">Основна частина ваших поточних інвестицій знаходиться на ${maxAccountName} (${maxInvestmentRatio}%) і не перевищує ${thresholdMax}%</target>
+        <target state="translated">Основна частина поточних інвестицій знаходиться на ${maxAccountName} (${maxInvestmentRatio}%) і не перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">125</context>
@@ -9496,7 +9496,7 @@
       </trans-unit>
       <trans-unit id="rule.assetClassClusterRiskEquity.false.max" datatype="html">
         <source>The equity contribution of the current investment (${equityValueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка акцій у ваших поточних інвестиціях (${equityValueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка акцій у поточних інвестиціях (${equityValueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">144</context>
@@ -9504,7 +9504,7 @@
       </trans-unit>
       <trans-unit id="rule.assetClassClusterRiskEquity.false.min" datatype="html">
         <source>The equity contribution of the current investment (${equityValueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка акцій у ваших поточних інвестиціях (${equityValueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка акцій у поточних інвестиціях (${equityValueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">148</context>
@@ -9512,7 +9512,7 @@
       </trans-unit>
       <trans-unit id="rule.assetClassClusterRiskEquity.true" datatype="html">
         <source>The equity contribution of the current investment (${equityValueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка акцій у ваших поточних інвестиціях (${equityValueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка акцій у поточних інвестиціях (${equityValueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">152</context>
@@ -9528,7 +9528,7 @@
       </trans-unit>
       <trans-unit id="rule.assetClassClusterRiskFixedIncome.false.max" datatype="html">
         <source>The fixed income contribution of the current investment (${fixedIncomeValueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка інструментів з фіксованим доходом у ваших поточних інвестиціях (${fixedIncomeValueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка інструментів з фіксованим доходом у поточних інвестиціях (${fixedIncomeValueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">158</context>
@@ -9536,7 +9536,7 @@
       </trans-unit>
       <trans-unit id="rule.assetClassClusterRiskFixedIncome.false.min" datatype="html">
         <source>The fixed income contribution of the current investment (${fixedIncomeValueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка інструментів з фіксованим доходом у ваших поточних інвестиціях (${fixedIncomeValueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка інструментів з фіксованим доходом у поточних інвестиціях (${fixedIncomeValueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">162</context>
@@ -9544,7 +9544,7 @@
       </trans-unit>
       <trans-unit id="rule.assetClassClusterRiskFixedIncome.true" datatype="html">
         <source>The fixed income contribution of the current investment (${fixedIncomeValueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка інструментів з фіксованим доходом у ваших поточних інвестиціях (${fixedIncomeValueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка інструментів з фіксованим доходом у поточних інвестиціях (${fixedIncomeValueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">167</context>
@@ -9560,7 +9560,7 @@
       </trans-unit>
       <trans-unit id="rule.currencyClusterRiskBaseCurrencyCurrentInvestment.false" datatype="html">
         <source>The major part of the current investment is not in the base currency (${baseCurrencyValueRatio}% in ${baseCurrency})</source>
-        <target state="translated">Основна частина ваших поточних інвестицій не в базовій валюті (${baseCurrencyValueRatio}% у ${baseCurrency})</target>
+        <target state="translated">Основна частина поточних інвестицій не в базовій валюті (${baseCurrencyValueRatio}% у ${baseCurrency})</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">189</context>
@@ -9568,7 +9568,7 @@
       </trans-unit>
       <trans-unit id="rule.currencyClusterRiskBaseCurrencyCurrentInvestment.true" datatype="html">
         <source>The major part of the current investment is in the base currency (${baseCurrencyValueRatio}% in ${baseCurrency})</source>
-        <target state="translated">Основна частина ваших поточних інвестицій у базовій валюті (${baseCurrencyValueRatio}% у ${baseCurrency})</target>
+        <target state="translated">Основна частина поточних інвестицій у базовій валюті (${baseCurrencyValueRatio}% у ${baseCurrency})</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">193</context>
@@ -9584,7 +9584,7 @@
       </trans-unit>
       <trans-unit id="rule.currencyClusterRiskCurrentInvestment.false" datatype="html">
         <source>Over ${thresholdMax}% of the current investment is in ${currency} (${maxValueRatio}%)</source>
-        <target state="translated">Понад ${thresholdMax}% ваших поточних інвестицій у ${currency} (${maxValueRatio}%)</target>
+        <target state="translated">Понад ${thresholdMax}% поточних інвестицій у ${currency} (${maxValueRatio}%)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">198</context>
@@ -9592,7 +9592,7 @@
       </trans-unit>
       <trans-unit id="rule.currencyClusterRiskCurrentInvestment.true" datatype="html">
         <source>The major part of the current investment is in ${currency} (${maxValueRatio}%) and does not exceed ${thresholdMax}%</source>
-        <target state="translated">Основна частина ваших поточних інвестицій у ${currency} (${maxValueRatio}%) і не перевищує ${thresholdMax}%</target>
+        <target state="translated">Основна частина поточних інвестицій у ${currency} (${maxValueRatio}%) і не перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">202</context>
@@ -9749,7 +9749,7 @@
       </trans-unit>
       <trans-unit id="rule.liquidityBuyingPower.false.min" datatype="html">
         <source>The buying power is below ${thresholdMin} ${baseCurrency}</source>
-        <target state="translated">Ваша купівельна спроможність нижча за ${thresholdMin} ${baseCurrency}</target>
+        <target state="translated">Купівельна спроможність нижча за ${thresholdMin} ${baseCurrency}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">174</context>
@@ -9757,7 +9757,7 @@
       </trans-unit>
       <trans-unit id="rule.liquidityBuyingPower.false.zero" datatype="html">
         <source>The buying power is 0 ${baseCurrency}</source>
-        <target state="translated">Ваша купівельна спроможність становить 0 ${baseCurrency}</target>
+        <target state="translated">Купівельна спроможність становить 0 ${baseCurrency}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">178</context>
@@ -9765,7 +9765,7 @@
       </trans-unit>
       <trans-unit id="rule.liquidityBuyingPower.true" datatype="html">
         <source>The buying power exceeds ${thresholdMin} ${baseCurrency}</source>
-        <target state="translated">Ваша купівельна спроможність перевищує ${thresholdMin} ${baseCurrency}</target>
+        <target state="translated">Купівельна спроможність перевищує ${thresholdMin} ${baseCurrency}</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">181</context>
@@ -9809,7 +9809,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRiskDevelopedMarkets.false.max" datatype="html">
         <source>The developed markets contribution of the current investment (${developedMarketsValueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка розвинених ринків у ваших поточних інвестиціях (${developedMarketsValueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка розвинених ринків у поточних інвестиціях (${developedMarketsValueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">213</context>
@@ -9817,7 +9817,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRiskDevelopedMarkets.false.min" datatype="html">
         <source>The developed markets contribution of the current investment (${developedMarketsValueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка розвинених ринків у ваших поточних інвестиціях (${developedMarketsValueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка розвинених ринків у поточних інвестиціях (${developedMarketsValueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">218</context>
@@ -9825,7 +9825,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRiskDevelopedMarkets.true" datatype="html">
         <source>The developed markets contribution of the current investment (${developedMarketsValueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка розвинених ринків у ваших поточних інвестиціях (${developedMarketsValueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка розвинених ринків у поточних інвестиціях (${developedMarketsValueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">223</context>
@@ -9841,7 +9841,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRiskEmergingMarkets.false.max" datatype="html">
         <source>The emerging markets contribution of the current investment (${emergingMarketsValueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка ринків, що розвиваються, у ваших поточних інвестиціях (${emergingMarketsValueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка ринків, що розвиваються, у поточних інвестиціях (${emergingMarketsValueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">231</context>
@@ -9849,7 +9849,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRiskEmergingMarkets.false.min" datatype="html">
         <source>The emerging markets contribution of the current investment (${emergingMarketsValueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка ринків, що розвиваються, у ваших поточних інвестиціях (${emergingMarketsValueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка ринків, що розвиваються, у поточних інвестиціях (${emergingMarketsValueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">236</context>
@@ -9857,7 +9857,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRiskEmergingMarkets.true" datatype="html">
         <source>The emerging markets contribution of the current investment (${emergingMarketsValueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка ринків, що розвиваються, у ваших поточних інвестиціях (${emergingMarketsValueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка ринків, що розвиваються, у поточних інвестиціях (${emergingMarketsValueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">241</context>
@@ -9873,7 +9873,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskSingleAccount.false.invalid" datatype="html">
         <source>The net worth is managed by 0 accounts</source>
-        <target state="translated">Ваш чистий капітал керується 0 рахунками</target>
+        <target state="translated">Чистий капітал керується 0 рахунками</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">134</context>
@@ -9889,7 +9889,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskAsiaPacific.false.max" datatype="html">
         <source>The Asia-Pacific market contribution of the current investment (${valueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка азійсько-тихоокеанського ринку у ваших поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка азійсько-тихоокеанського ринку у поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">284</context>
@@ -9897,7 +9897,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskAsiaPacific.false.min" datatype="html">
         <source>The Asia-Pacific market contribution of the current investment (${valueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка азійсько-тихоокеанського ринку у ваших поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка азійсько-тихоокеанського ринку у поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">288</context>
@@ -9905,7 +9905,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskAsiaPacific.true" datatype="html">
         <source>The Asia-Pacific market contribution of the current investment (${valueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка азійсько-тихоокеанського ринку у ваших поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка азійсько-тихоокеанського ринку у поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">292</context>
@@ -9921,7 +9921,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskEmergingMarkets.false.max" datatype="html">
         <source>The Emerging Markets contribution of the current investment (${valueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка ринків, що розвиваються, у ваших поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка ринків, що розвиваються, у поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">300</context>
@@ -9929,7 +9929,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskEmergingMarkets.false.min" datatype="html">
         <source>The Emerging Markets contribution of the current investment (${valueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка ринків, що розвиваються, у ваших поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка ринків, що розвиваються, у поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">304</context>
@@ -9937,7 +9937,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskEmergingMarkets.true" datatype="html">
         <source>The Emerging Markets contribution of the current investment (${valueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка ринків, що розвиваються, у ваших поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка ринків, що розвиваються, у поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">308</context>
@@ -9953,7 +9953,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskEurope.false.max" datatype="html">
         <source>The Europe market contribution of the current investment (${valueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка європейського ринку у ваших поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка європейського ринку у поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">314</context>
@@ -9961,7 +9961,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskEurope.false.min" datatype="html">
         <source>The Europe market contribution of the current investment (${valueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка європейського ринку у ваших поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка європейського ринку у поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">318</context>
@@ -9969,7 +9969,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskEurope.true" datatype="html">
         <source>The Europe market contribution of the current investment (${valueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка європейського ринку у ваших поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка європейського ринку у поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">322</context>
@@ -9985,7 +9985,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskJapan.false.max" datatype="html">
         <source>The Japan market contribution of the current investment (${valueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка японського ринку у ваших поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка японського ринку у поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">328</context>
@@ -9993,7 +9993,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskJapan.false.min" datatype="html">
         <source>The Japan market contribution of the current investment (${valueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка японського ринку у ваших поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка японського ринку у поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">332</context>
@@ -10001,7 +10001,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskJapan.true" datatype="html">
         <source>The Japan market contribution of the current investment (${valueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка японського ринку у ваших поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка японського ринку у поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">336</context>
@@ -10017,7 +10017,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskNorthAmerica.false.max" datatype="html">
         <source>The North America market contribution of the current investment (${valueRatio}%) exceeds ${thresholdMax}%</source>
-        <target state="translated">Частка північноамериканського ринку у ваших поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
+        <target state="translated">Частка північноамериканського ринку у поточних інвестиціях (${valueRatio}%) перевищує ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">342</context>
@@ -10025,7 +10025,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskNorthAmerica.false.min" datatype="html">
         <source>The North America market contribution of the current investment (${valueRatio}%) is below ${thresholdMin}%</source>
-        <target state="translated">Частка північноамериканського ринку у ваших поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
+        <target state="translated">Частка північноамериканського ринку у поточних інвестиціях (${valueRatio}%) нижча за ${thresholdMin}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">346</context>
@@ -10033,7 +10033,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskNorthAmerica.true" datatype="html">
         <source>The North America market contribution of the current investment (${valueRatio}%) is within the range of ${thresholdMin}% and ${thresholdMax}%</source>
-        <target state="translated">Частка північноамериканського ринку у ваших поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
+        <target state="translated">Частка північноамериканського ринку у поточних інвестиціях (${valueRatio}%) перебуває в межах від ${thresholdMin}% до ${thresholdMax}%</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">350</context>
