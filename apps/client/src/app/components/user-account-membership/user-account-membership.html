@@ -37,17 +37,23 @@
                   &nbsp;<span i18n>per year</span>
                 </div>
               }
-              @if (durationExtension) {
-                <div class="mt-1 text-center">
-                  <div
-                    class="badge bg-warning fw-normal px-2 py-1 rounded-pill text-dark"
-                  >
-                    <strong i18n>Limited Offer!</strong>
-                    <ng-container>&nbsp;</ng-container>
+              @if (durationExtension || offerExpiresAt) {
+                <div class="mt-1 small text-center">
+                  @if (offerExpiresAt) {
+                    <div i18n>
+                      Renewal discount valid until
+                      {{ offerExpiresAt | date: defaultDateFormat : '-1200' }}
+                    </div>
+                  }
+                  @if (durationExtension) {
+                    @if (!offerExpiresAt) {
+                      <strong i18n>Limited Offer!</strong>
+                      <ng-container>&nbsp;</ng-container>
+                    }
                     <ng-container i18n
                       >Get {{ durationExtension }} extra</ng-container
                     >
-                  </div>
+                  }
                 </div>
               }
             }

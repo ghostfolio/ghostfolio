@@ -9,17 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+
+## 3.106.0 - 2026-12-16
+
+### Changed
+
 - Localized the number formatting of the y-axis labels in the investment chart component
 - Localized the number formatting of the y-axis labels in the _FIRE_ calculator
-- Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Skipped the data providers that cannot handle a symbol in the get quotes functionality of the data provider service
 - Removed the deprecated `api/v1/admin/user`, `api/v1/user/:id` and `api/v1/user/:id/access-token` endpoints in favor of the `api/v1/users` endpoints
 - Improved the language localization for Japanese (`ja`)
 - Improved the language localization for Portuguese (`pt`)
+- Upgraded `stripe` from version `23.1.0` to `23.3.0`
+- Upgraded `undici` from version `8.12.4` to `8.14.1`
 
 ### Fixed
 
 - Fixed an issue with the empty holdings section of a portfolio without holdings in the _Copy AI prompt to clipboard_ actions on the analysis page and in the tool to get the portfolio of the server of the Model Context Protocol (MCP) (experimental)
 - Fixed an issue with the algebraic sign of a percentage rounded to zero in the _Copy AI prompt to clipboard_ actions on the analysis page and in the tools of the server of the Model Context Protocol (MCP) (experimental)
+- Fixed the status code of the endpoint to add an asset profile if the asset profile already exists
 
 ## 3.105.0 - 2026-12-12
 
