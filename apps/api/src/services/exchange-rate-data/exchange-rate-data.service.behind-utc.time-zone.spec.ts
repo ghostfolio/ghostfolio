@@ -143,4 +143,36 @@ describe('ExchangeRateDataService in a time zone behind UTC', () => {
       }
     });
   });
+
+  it('keeps the exclusive upper UTC-midnight bound exact across a DST fall-back day', async () => {
+    const rows = [
+      { date: new Date('2026-10-31T00:00:00.000Z'), marketPrice: 1.38 },
+      { date: new Date('2026-11-01T00:00:00.000Z'), marketPrice: 1.39 },
+      { date: new Date('2026-11-02T00:00:00.000Z'), marketPrice: 1.41 }
+    ];
+
+    getRange.mockImplementation(({ dateQuery }) =>
+      Promise.resolve(
+        rows.filter(
+          ({ date }) =>
+            (!dateQuery.gte || date >= dateQuery.gte) &&
+            (!dateQuery.lt || date < dateQuery.lt)
+        )
+      )
+    );
+
+    const result = await exchangeRateDataService.getExchangeRatesByCurrency({
+      currencies: ['USD'],
+      endDate: parseRequiredDate('2026-11-01'),
+      startDate: parseRequiredDate('2026-10-31'),
+      targetCurrency: 'CAD'
+    });
+
+    expect(result).toEqual({
+      USDCAD: {
+        '2026-10-31': 1.38,
+        '2026-11-01': 1.39
+      }
+    });
+  });
 });

@@ -423,7 +423,7 @@ export class ExchangeRateDataService {
     const symbol = `${currencyFrom}${currencyTo}`;
     const dateQuery = {
       gte: resetHours(startDate),
-      lt: addDays(resetHours(endDate), 1)
+      lt: resetHours(addDays(startOfDay(endDate), 1))
     };
 
     const marketData = await this.marketDataService.getRange({
