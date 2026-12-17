@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Improved the language localization for Portuguese (`pt`)
+- Improved the language localization for Ukrainian (`uk`)
 
 ## 3.106.0 - 2026-12-16
 
