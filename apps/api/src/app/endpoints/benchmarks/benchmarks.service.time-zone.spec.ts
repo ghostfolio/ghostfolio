@@ -21,8 +21,11 @@ import { BenchmarksService } from './benchmarks.service';
 
 describe('BenchmarksService in a time zone behind UTC', () => {
   let benchmarksService: BenchmarksService;
+  let getExchangeRatesByCurrency: jest.Mock;
 
   beforeEach(() => {
+    getExchangeRatesByCurrency = jest.fn().mockResolvedValue({});
+
     benchmarksService = new BenchmarksService(
       new BenchmarkService(
         {} as DataProviderService,
@@ -33,7 +36,7 @@ describe('BenchmarksService in a time zone behind UTC', () => {
         {} as SymbolProfileService
       ),
       {
-        getExchangeRatesByCurrency: jest.fn().mockResolvedValue({})
+        getExchangeRatesByCurrency
       } as unknown as ExchangeRateDataService,
       {
         getRange: jest.fn().mockResolvedValue([]),
@@ -88,6 +91,38 @@ describe('BenchmarksService in a time zone behind UTC', () => {
           { date: '2010-07-20', value: 300 }
         ]
       });
+    });
+
+    it('reads UTC exchange rate keys without shifting in a time zone behind UTC', async () => {
+      getExchangeRatesByCurrency.mockResolvedValue({
+        USDCHF: {
+          '2010-07-18': 1,
+          '2010-07-19': 1.5
+        }
+      });
+
+      const endDate = parseDate('2010-07-19');
+
+      await expect(
+        benchmarksService.getMarketDataForUser({
+          endDate,
+          dataSource: DataSource.COINGECKO,
+          dateRange: 'max',
+          startDate: parseRequiredDate('2010-07-18'),
+          symbol: 'bitcoin',
+          userId: 'user-id',
+          userSettings: { baseCurrency: 'CHF' }
+        })
+      ).resolves.toEqual({
+        marketData: [
+          { date: '2010-07-18', value: 0 },
+          { date: '2010-07-19', value: 200 }
+        ]
+      });
+
+      expect(getExchangeRatesByCurrency).toHaveBeenCalledWith(
+        expect.objectContaining({ endDate })
+      );
     });
   });
 });
