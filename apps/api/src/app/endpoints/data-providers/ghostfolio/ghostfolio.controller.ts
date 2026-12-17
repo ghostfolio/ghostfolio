@@ -86,12 +86,22 @@ export class GhostfolioController {
   ): Promise<DividendsResponse> {
     await this.validateDailyRequestLimit();
 
+    const fromDate = parseDate(from);
+    const toDate = parseDate(to);
+
+    if (!fromDate || !toDate) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
     try {
       const dividends = await this.ghostfolioService.getDividends({
         granularity,
         symbol,
-        from: parseDate(from),
-        to: parseDate(to)
+        from: fromDate,
+        to: toDate
       });
 
       await this.ghostfolioService.incrementDailyRequests({
@@ -117,12 +127,22 @@ export class GhostfolioController {
   ): Promise<HistoricalResponse> {
     await this.validateDailyRequestLimit();
 
+    const fromDate = parseDate(from);
+    const toDate = parseDate(to);
+
+    if (!fromDate || !toDate) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
     try {
       const historicalData = await this.ghostfolioService.getHistorical({
         granularity,
         symbol,
-        from: parseDate(from),
-        to: parseDate(to)
+        from: fromDate,
+        to: toDate
       });
 
       await this.ghostfolioService.incrementDailyRequests({
@@ -143,7 +163,7 @@ export class GhostfolioController {
   @UseGuards(AuthGuard('api-key'), HasPermissionGuard)
   @Version('2')
   public async lookupSymbol(
-    @Query() { includeIndices, query }: GetLookupDto
+    @Query() { includeIndices, query = '' }: GetLookupDto
   ): Promise<LookupResponse> {
     await this.validateDailyRequestLimit();
 

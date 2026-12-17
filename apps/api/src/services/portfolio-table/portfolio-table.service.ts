@@ -1,9 +1,9 @@
-import { ActivitiesService } from '@ghostfolio/api/app/activities/activities.service';
 import { WatchlistService } from '@ghostfolio/api/app/endpoints/watchlist/watchlist.service';
 import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { transformDataSourceInResponse } from '@ghostfolio/api/helper/data-source.helper';
 import { TableColumnDefinition } from '@ghostfolio/api/helper/interfaces/table-column-definition.interface';
 import { getMarkdownTable } from '@ghostfolio/api/helper/markdown-table.helper';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import {
@@ -52,7 +52,10 @@ function getDataSourceColumnDefinition<T>(
       const dataSource = getDataSource(row);
 
       return dataSource
-        ? transformDataSourceInResponse({ configurationService, dataSource })
+        ? (transformDataSourceInResponse({
+            configurationService,
+            dataSource
+          }) ?? '')
         : '';
     },
     name: DATA_SOURCE_COLUMN_NAME
@@ -66,7 +69,9 @@ function getAmount(value: number) {
 }
 
 function getPercentage(value: number) {
-  return `${(value * 100).toFixed(3)}%`;
+  const percentage = (value * 100).toFixed(3);
+
+  return `${Number.parseFloat(percentage) === 0 ? (0).toFixed(3) : percentage}%`;
 }
 
 /**
@@ -176,7 +181,7 @@ export class PortfolioTableService {
     }),
     {
       getValue: ({ assetProfile, currency }) => {
-        return currency ?? assetProfile.currency;
+        return currency ?? assetProfile.currency ?? '';
       },
       name: 'Currency'
     },
@@ -226,7 +231,7 @@ export class PortfolioTableService {
     [
       {
         getValue: ({ assetProfile }) => {
-          return assetProfile.name;
+          return assetProfile.name ?? '';
         },
         name: 'Name'
       },
@@ -249,19 +254,23 @@ export class PortfolioTableService {
       }),
       {
         getValue: ({ assetProfile }) => {
-          return assetProfile.currency;
+          return assetProfile.currency ?? '';
         },
         name: 'Currency'
       },
       {
         getValue: ({ assetProfile }, { assetClassTranslations }) => {
-          return assetClassTranslations[assetProfile.assetClass] ?? '';
+          return assetProfile.assetClass
+            ? (assetClassTranslations[assetProfile.assetClass] ?? '')
+            : '';
         },
         name: 'Asset Class'
       },
       {
         getValue: ({ assetProfile }, { assetSubClassTranslations }) => {
-          return assetSubClassTranslations[assetProfile.assetSubClass] ?? '';
+          return assetProfile.assetSubClass
+            ? (assetSubClassTranslations[assetProfile.assetSubClass] ?? '')
+            : '';
         },
         name: 'Asset Sub Class'
       },
@@ -324,14 +333,10 @@ export class PortfolioTableService {
           netPerformancePercentage,
           netPerformancePercentageWithCurrencyEffect
         }) => {
-          const currencyPerformancePercentage = getPercentage(
+          return getPercentage(
             netPerformancePercentageWithCurrencyEffect -
               netPerformancePercentage
           );
-
-          return Number.parseFloat(currencyPerformancePercentage) === 0
-            ? getPercentage(0)
-            : currencyPerformancePercentage;
         },
         name: 'Currency Performance in Percentage'
       },
@@ -652,27 +657,33 @@ export class PortfolioTableService {
       return b.allocationInPercentage - a.allocationInPercentage;
     });
 
-    return [
-      '## Holdings',
-      '',
-      await getMarkdownTable({
-        columnDefinitions: this.getColumnDefinitions({
-          withValues,
-          columnDefinitions:
-            PortfolioTableService.HOLDINGS_TABLE_COLUMN_DEFINITIONS,
-          valueColumnDefinitions:
-            PortfolioTableService.HOLDINGS_TABLE_VALUE_COLUMN_DEFINITIONS
-        }).filter(({ name }) => {
-          return withDataSource || name !== DATA_SOURCE_COLUMN_NAME;
-        }),
-        context: {
-          assetClassTranslations,
-          assetSubClassTranslations,
-          configurationService: this.configurationService
-        },
-        rows: sortedHoldings
-      })
-    ].join('\n');
+    const holdingsSection = ['## Holdings', ''];
+
+    if (holdings.length > 0) {
+      holdingsSection.push(
+        await getMarkdownTable({
+          columnDefinitions: this.getColumnDefinitions({
+            withValues,
+            columnDefinitions:
+              PortfolioTableService.HOLDINGS_TABLE_COLUMN_DEFINITIONS,
+            valueColumnDefinitions:
+              PortfolioTableService.HOLDINGS_TABLE_VALUE_COLUMN_DEFINITIONS
+          }).filter(({ name }) => {
+            return withDataSource || name !== DATA_SOURCE_COLUMN_NAME;
+          }),
+          context: {
+            assetClassTranslations,
+            assetSubClassTranslations,
+            configurationService: this.configurationService
+          },
+          rows: sortedHoldings
+        })
+      );
+    } else {
+      holdingsSection.push('No holdings');
+    }
+
+    return holdingsSection.join('\n');
   }
 
   public async getPerformanceTable({
@@ -696,7 +707,7 @@ export class PortfolioTableService {
 
     const performanceSection = ['## Performance', ''];
 
-    if (chart?.length > 0) {
+    if (chart && chart.length > 0) {
       performanceSection.push(
         await getMarkdownTable({
           columnDefinitions: this.getColumnDefinitions({

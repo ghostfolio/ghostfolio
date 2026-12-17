@@ -35,6 +35,7 @@ import { format } from 'date-fns';
 import { addIcons } from 'ionicons';
 import {
   calendarClearOutline,
+  documentTextOutline,
   ellipsisHorizontal,
   trashOutline
 } from 'ionicons/icons';
@@ -69,9 +70,14 @@ export class GfAccountBalancesComponent implements OnChanges {
     input.required<AccountBalancesResponse['balances']>();
 
   public readonly accountCurrency = input.required<string | null>();
-  public readonly accountId = input.required<string>();
   public readonly currentBalance = input<number | null>();
-  public readonly displayedColumns: string[] = ['date', 'value', 'actions'];
+  public readonly displayedColumns: string[] = [
+    'date',
+    'value',
+    'comment',
+    'actions'
+  ];
+  public readonly isSubmitting = input(false);
 
   public readonly locale = input(getLocale(), {
     transform: (value?: string) => {
@@ -95,7 +101,12 @@ export class GfAccountBalancesComponent implements OnChanges {
   private notificationService = inject(NotificationService);
 
   public constructor() {
-    addIcons({ calendarClearOutline, ellipsisHorizontal, trashOutline });
+    addIcons({
+      calendarClearOutline,
+      documentTextOutline,
+      ellipsisHorizontal,
+      trashOutline
+    });
 
     effect(() => {
       const currentBalance = this.currentBalance();
@@ -113,8 +124,8 @@ export class GfAccountBalancesComponent implements OnChanges {
     if (this.accountBalances()) {
       this.dataSource = new MatTableDataSource(this.accountBalances());
 
-      this.dataSource.sort = this.sort();
       this.dataSource.sortingDataAccessor = get;
+      this.dataSource.sort = this.sort();
     }
   }
 
@@ -128,6 +139,12 @@ export class GfAccountBalancesComponent implements OnChanges {
     });
   }
 
+  public onOpenComment(aComment: string) {
+    this.notificationService.alert({
+      title: aComment
+    });
+  }
+
   public async onSubmitAccountBalance() {
     const { balance, date } = this.accountBalanceForm.value;
 
@@ -137,7 +154,6 @@ export class GfAccountBalancesComponent implements OnChanges {
 
     const accountBalance: CreateAccountBalanceDto = {
       balance,
-      accountId: this.accountId(),
       date: format(date, DATE_FORMAT)
     };
 

@@ -7,8 +7,8 @@ import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { provideRouter, RouterModule } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
-import { applicationConfig, moduleMetadata } from '@storybook/angular';
-import type { Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 
 import { GfEntityLogoComponent } from '../entity-logo';
@@ -47,7 +47,7 @@ const accounts: AccountWithValue[] = [
     allocationInPercentage: 0.11114023065971035,
     balance: 12000,
     balanceInBaseCurrency: 12000,
-    comment: null,
+    comment: 'Emergency fund for 6 months of living expenses',
     createdAt: new Date('2025-06-01T06:48:53.055Z'),
     currency: 'USD',
     dividendInBaseCurrency: 0,

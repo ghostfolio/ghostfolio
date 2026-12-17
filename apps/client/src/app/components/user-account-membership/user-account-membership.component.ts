@@ -1,5 +1,5 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
-import { E_MAIL_LINE_BREAK } from '@ghostfolio/common/config';
+import { TRY_SUBSCRIPTION_MAIL_HREF } from '@ghostfolio/common/config';
 import { ConfirmationDialogType } from '@ghostfolio/common/enums';
 import { getDateFormatString } from '@ghostfolio/common/helper';
 import { User } from '@ghostfolio/common/interfaces';
@@ -48,14 +48,9 @@ export class GfUserAccountMembershipComponent {
   protected readonly hasPermissionForSubscription: boolean;
   protected hasPermissionToCreateApiKey: boolean;
   protected hasPermissionToUpdateUserSettings: boolean;
+  protected offerExpiresAt: Date | undefined;
   protected price: number;
-  protected readonly trySubscriptionMailHref = `mailto:hi@ghostfol.io?subject=Ghostfolio Premium Trial&body=${[
-    'Hello',
-    '',
-    'I am interested in Ghostfolio Premium. Can you please send me a coupon code to try it for some time?',
-    '',
-    'Kind regards'
-  ].join(E_MAIL_LINE_BREAK)}`;
+  protected readonly trySubscriptionMailHref = TRY_SUBSCRIPTION_MAIL_HREF;
   protected user: User;
 
   private couponId: string | undefined;
@@ -102,6 +97,7 @@ export class GfUserAccountMembershipComponent {
           this.couponId = this.user?.subscription?.offer?.couponId;
           this.durationExtension =
             this.user?.subscription?.offer?.durationExtension;
+          this.offerExpiresAt = this.user?.subscription?.offer?.expiresAt;
           this.price = this.user?.subscription?.offer?.price;
           this.priceId = this.user?.subscription?.offer?.priceId;
 
@@ -121,6 +117,9 @@ export class GfUserAccountMembershipComponent {
           this.notificationService.alert({
             title: error.message
           });
+
+          // Reload the user to get the current offer
+          this.userService.get(true).subscribe();
 
           return EMPTY;
         }),

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 import { GfFileDropAreaComponent } from './file-drop-area.component';
 import { FileFormat } from './interfaces/interfaces';

@@ -22,6 +22,9 @@
                 <gf-currency-selector
                   formControlName="baseCurrency"
                   [currencies]="currencies"
+                  [hasPermissionToAccessAdminControl]="
+                    hasPermissionToAccessAdminControl
+                  "
                 />
                 @if (hasImpersonationId) {
                   <mat-hint class="mt-1 text-body-secondary text-truncate" i18n

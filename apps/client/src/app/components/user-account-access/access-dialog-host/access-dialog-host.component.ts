@@ -135,7 +135,7 @@ export class GfAccessDialogHostComponent implements OnDestroy, OnInit {
 
   private fetchAccess(aAccessId: string) {
     return this.dataService.fetchAccesses().pipe(
-      map((accesses) => {
+      map(({ accesses }) => {
         return accesses.find(({ id }) => {
           return id === aAccessId;
         });
@@ -157,7 +157,9 @@ export class GfAccessDialogHostComponent implements OnDestroy, OnInit {
       CreateOrUpdateAccessDialogParams
     >(GfCreateOrUpdateAccessDialogComponent, {
       data,
-      height: this.deviceType() === 'mobile' ? '98vh' : undefined,
+      height: this.deviceType() === 'mobile' ? '98dvh' : undefined,
+      panelClass:
+        this.deviceType() === 'mobile' ? 'gf-mobile-dialog' : undefined,
       width: this.deviceType() === 'mobile' ? '100vw' : '50rem'
     });
 

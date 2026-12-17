@@ -2,7 +2,10 @@ import { Impersonation } from '@ghostfolio/api/decorators/impersonation.decorato
 import { RequiresScopeOfAccess } from '@ghostfolio/api/decorators/requires-scope-of-access.decorator';
 import { McpToolExceptionFilter } from '@ghostfolio/api/filters/mcp-tool-exception.filter';
 import { PortfolioTableService } from '@ghostfolio/api/services/portfolio-table/portfolio-table.service';
-import { MCP_MAX_ACTIVITIES } from '@ghostfolio/common/config';
+import {
+  DEFAULT_CURRENCY,
+  MCP_MAX_ACTIVITIES
+} from '@ghostfolio/common/config';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { hasScope, scopes } from '@ghostfolio/common/scopes';
 import type { ImpersonationContext } from '@ghostfolio/common/types';
@@ -78,7 +81,7 @@ export class GhostfolioMcpController {
     return this.mcpService.getActivities({
       ...parameters,
       userId,
-      userCurrency: userSettings.baseCurrency,
+      userCurrency: userSettings.baseCurrency ?? DEFAULT_CURRENCY,
       withValues: this.hasScopeToReadValues(impersonationScopes)
     });
   }

@@ -1,8 +1,8 @@
-import type { ActivitiesService } from '@ghostfolio/api/app/activities/activities.service';
 import type { WatchlistService } from '@ghostfolio/api/app/endpoints/watchlist/watchlist.service';
 import type { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { encodeDataSource } from '@ghostfolio/api/helper/data-source.helper';
 import type { TableParameters } from '@ghostfolio/api/helper/interfaces/table-parameters.interface';
+import type { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import type { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import type { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import {
@@ -121,6 +121,7 @@ function createHolding({
   assetSubClass = AssetSubClass.STOCK,
   dataSource = DataSource.YAHOO,
   isin,
+  name,
   symbol = 'AAPL'
 }: {
   allocationInPercentage?: number;
@@ -128,6 +129,7 @@ function createHolding({
   assetSubClass?: AssetSubClass;
   dataSource?: DataSource;
   isin?: string | null;
+  name?: string | null;
   symbol?: string;
 } = {}) {
   return {
@@ -140,7 +142,7 @@ function createHolding({
       isin,
       symbol,
       currency: 'CHF',
-      name: `Name of ${symbol}`
+      name: name === undefined ? `Name of ${symbol}` : name
     },
     dateOfFirstActivity: new Date('2024-01-01'),
     grossPerformance: 100,
@@ -631,6 +633,16 @@ describe('PortfolioTableService', () => {
       expect(row).toContain('| Name of AAPL |  | AAPL |');
     });
 
+    it('gives an empty name if the asset profile has none', async () => {
+      const result = await getHoldingsTable([createHolding({ name: null })]);
+
+      const [row] = result.split('\n').filter((line) => {
+        return line.includes('| AAPL |');
+      });
+
+      expect(row).toContain('|  |  | AAPL |');
+    });
+
     it('gives the translation of the asset class and of the asset sub class', async () => {
       const result = await getHoldingsTable([createHolding()]);
 
@@ -677,6 +689,24 @@ describe('PortfolioTableService', () => {
       });
 
       expect(row).toMatch(/\| 75\.000% \| 5 \| 2000\.00 \|$/);
+    });
+
+    it('gives an allocation of zero without a sign', async () => {
+      const result = await getHoldingsTable([
+        createHolding({ allocationInPercentage: -0.0000001 })
+      ]);
+
+      const [row] = result.split('\n').filter((line) => {
+        return line.startsWith('| Name of AAPL');
+      });
+
+      expect(row).toMatch(/\| 0\.000% \|$/);
+    });
+
+    it('tells that no holdings are found if the result is empty', async () => {
+      const result = await getHoldingsTable([]);
+
+      expect(result).toBe(['## Holdings', '', 'No holdings'].join('\n'));
     });
   });
 

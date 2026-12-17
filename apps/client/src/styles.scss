@@ -9,7 +9,8 @@
 
 :root {
   --dark-background: rgb(25, 25, 25);
-  --font-family-sans-serif: 'Inter', Roboto, 'Helvetica Neue', sans-serif;
+  --font-family-sans-serif:
+    'Twemoji Country Flags', 'Inter', Roboto, 'Helvetica Neue', sans-serif;
   --light-background: rgb(255, 255, 255);
 
   --dark-primary-text:
@@ -200,6 +201,8 @@
 }
 
 body {
+  --ngx-skeleton-loader-base-color: #eff1f6;
+
   font-family: var(--font-family-sans-serif);
   margin: 0;
   min-height: 100%;
@@ -227,6 +230,8 @@ body {
   }
 
   &.theme-dark {
+    --ngx-skeleton-loader-base-color: #323232;
+
     background: var(--dark-background);
     color: rgba(var(--light-primary-text));
 
@@ -236,12 +241,6 @@ body {
 
     hr {
       border-top-color: rgba(var(--light-dividers));
-    }
-
-    ngx-skeleton-loader {
-      .skeleton-loader {
-        background-color: #323232;
-      }
     }
 
     .gf-table {
@@ -305,7 +304,6 @@ ion-icon {
 }
 
 ngx-skeleton-loader {
-  display: block;
   line-height: 0;
   outline: 0;
 
@@ -347,6 +345,16 @@ ngx-skeleton-loader {
 
 .cursor-pointer {
   cursor: pointer;
+}
+
+.gf-mobile-dialog {
+  .mat-mdc-dialog-surface {
+    padding-bottom: max(0px, env(safe-area-inset-bottom) - 1dvh);
+  }
+}
+
+.gf-promotion-badge {
+  background-color: var(--oc-orange-5);
 }
 
 .gf-spacer {
@@ -458,6 +466,10 @@ ngx-skeleton-loader {
 
 .mdc-dialog__title {
   padding: 9px 24px !important;
+
+  button[mat-icon-button] {
+    margin-right: -0.8125rem;
+  }
 }
 
 .no-min-width {

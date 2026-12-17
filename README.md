@@ -51,6 +51,7 @@ Ghostfolio is for you if you are...
 - ✅ Various charts
 - ✅ Static analysis to identify potential risks in your portfolio
 - ✅ Import and export transactions
+- ✅ Model Context Protocol (MCP) server for AI clients (experimental)
 - ✅ Dark Mode
 - ✅ Zen Mode
 - ✅ Progressive Web App (PWA) with a mobile-first design
@@ -96,6 +97,7 @@ Find answers to commonly asked questions about self-hosting Ghostfolio in our [F
 | `DIRECT_URL`                      | `string` (optional)   |                       | The direct database connection URL used by the _Prisma CLI_ (e.g. for schema migrations) and seeding, bypassing any connection poolers (falls back to `DATABASE_URL`)                                                                                                               |
 | `ENABLE_FEATURE_AUTH_TOKEN`       | `boolean` (optional)  | `true`                | Enables authentication via security token                                                                                                                                                                                                                                           |
 | `ENABLE_FEATURE_MCP`              | `boolean` (optional)  | `false`               | Enables the server of the _Model Context Protocol_ (MCP) at `/mcp` (experimental)                                                                                                                                                                                                   |
+| `ENABLE_FEATURE_MCP_OAUTH`        | `boolean` (optional)  | `false`               | Enables _OAuth 2.1_ authorization for the server of the _Model Context Protocol_ (MCP) (experimental). Requires `ENABLE_FEATURE_MCP=true` and an HTTPS `ROOT_URL` (except `localhost` or `127.0.0.1`)                                                                               |
 | `ENABLE_FEATURE_SECURITY_HEADERS` | `boolean` (optional)  | `false`               | Enables HTTP security headers, e.g. `Content-Security-Policy` and `X-Frame-Options` (experimental). Other origins cannot embed pages (e.g. via `iframe`) or resources of Ghostfolio. `Strict-Transport-Security` is not set, because it requires HTTPS: set it in the reverse proxy |
 | `HOST`                            | `string` (optional)   | `0.0.0.0`             | The host where the Ghostfolio application will run on                                                                                                                                                                                                                               |
 | `JWT_SECRET_KEY`                  | `string`              |                       | A random string used for _JSON Web Tokens_ (JWT)                                                                                                                                                                                                                                    |
@@ -110,7 +112,7 @@ Find answers to commonly asked questions about self-hosting Ghostfolio in our [F
 | `REDIS_PORT`                      | `number`              |                       | The port where _Redis_ is running                                                                                                                                                                                                                                                   |
 | `REDIS_TLS`                       | `boolean` (optional)  | `false`               | Enables TLS/SSL connection to _Redis_                                                                                                                                                                                                                                               |
 | `REQUEST_TIMEOUT`                 | `number` (optional)   | `3000`                | The timeout of network requests to data providers in milliseconds                                                                                                                                                                                                                   |
-| `ROOT_URL`                        | `string` (optional)   | `http://0.0.0.0:3333` | The root URL of the Ghostfolio application, used for generating callback URLs and external links.                                                                                                                                                                                   |
+| `ROOT_URL`                        | `string` (optional)   | `http://0.0.0.0:3333` | The root URL of the Ghostfolio application, used for generating callback URLs and external links. The endpoint of the _Model Context Protocol_ (MCP) accepts only requests to the host name of this URL.                                                                            |
 | `TRUST_PROXY`                     | `string` (optional)   |                       | The [trust proxy](https://expressjs.com/en/guide/behind-proxies.html) setting of _Express.js_ to determine the client IP address for rate limiting, e.g. `1` if the Ghostfolio application runs behind a single reverse proxy                                                       |
 
 #### OpenID Connect OIDC (experimental)
@@ -119,7 +121,7 @@ Find answers to commonly asked questions about self-hosting Ghostfolio in our [F
 | -------------------------- | --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `ENABLE_FEATURE_AUTH_OIDC` | `boolean` (optional)  | `false`                              | Enables authentication via _OpenID Connect_                                                          |
 | `OIDC_AUTHORIZATION_URL`   | `string` (optional)   |                                      | Manual override for the OIDC authorization endpoint (falls back to the discovery from the issuer)    |
-| `OIDC_CALLBACK_URL`        | `string` (optional)   | `${ROOT_URL}/api/auth/oidc/callback` | The OIDC callback URL                                                                                |
+| `OIDC_CALLBACK_URL`        | `string` (optional)   | `${ROOT_URL}/api/auth/oidc/callback` | The OIDC callback URL. The sign-in works only if it starts on the host name of this URL              |
 | `OIDC_CLIENT_ID`           | `string`              |                                      | The OIDC client ID                                                                                   |
 | `OIDC_CLIENT_SECRET`       | `string`              |                                      | The OIDC client secret                                                                               |
 | `OIDC_ISSUER`              | `string`              |                                      | The OIDC issuer URL, used to discover the OIDC configuration via `/.well-known/openid-configuration` |
@@ -375,11 +377,25 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 }
 ```
 
-| Field       | Type               | Description                                                            |
-| ----------- | ------------------ | ---------------------------------------------------------------------- |
-| `countries` | `array` (optional) | Countries with `code` (`ISO 3166-1 alpha-2`) and `weight` (`0` to `1`) |
-| `holdings`  | `array` (optional) | Holdings with `name` and `weight` (`0` to `1`)                         |
-| `sectors`   | `array` (optional) | Sectors with `name` and `weight` (`0` to `1`)                          |
+| Field                    | Type                 | Description                                                                                                                                                |
+| ------------------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assetClass`             | `string` (optional)  | `ALTERNATIVE_INVESTMENT` \| `COMMODITY` \| `EQUITY` \| `FIXED_INCOME` \| `LIQUIDITY` \| `REAL_ESTATE`                                                      |
+| `assetSubClass`          | `string` (optional)  | `BOND` \| `CASH` \| `COLLECTIBLE` \| `COMMODITY` \| `CRYPTOCURRENCY` \| `ETF` \| `LOAN` \| `MUTUALFUND` \| `PRECIOUS_METAL` \| `PRIVATE_EQUITY` \| `STOCK` |
+| `comment`                | `string` (optional)  | Comment of the asset profile (up to `2000` characters)                                                                                                     |
+| `countries`              | `array` (optional)   | Countries with `code` (`ISO 3166-1 alpha-2`) and `weight` (`0` to `1`)                                                                                     |
+| `currency`               | `string` (optional)  | `CHF` \| `EUR` \| `USD` etc.                                                                                                                               |
+| `dataGatheringFrequency` | `string` (optional)  | `DAILY` \| `HOURLY`                                                                                                                                        |
+| `dataSource`             | `string` (optional)  | New data source of the asset profile (see below)                                                                                                           |
+| `holdings`               | `array` (optional)   | Holdings with `name` and `weight` or `allocationInPercentage` (`0` to `1`)                                                                                 |
+| `isActive`               | `boolean` (optional) | Data gathering of the asset profile                                                                                                                        |
+| `name`                   | `string` (optional)  | Name of the asset profile                                                                                                                                  |
+| `scraperConfiguration`   | `object` (optional)  | Scraper configuration with `selector` and `url` (data source `MANUAL`)                                                                                     |
+| `sectors`                | `array` (optional)   | Sectors with `name` and `weight` (`0` to `1`)                                                                                                              |
+| `symbol`                 | `string` (optional)  | New symbol of the asset profile (see below)                                                                                                                |
+| `symbolMapping`          | `object` (optional)  | Symbol of the asset profile for each data provider                                                                                                         |
+| `url`                    | `string` (optional)  | Website of the asset profile (`http` or `https`)                                                                                                           |
+
+To change the identifier of the asset profile, send `dataSource` and `symbol` together and no other field. To convert the asset profile to the data source `MANUAL`, send only `dataSource` with the value `MANUAL`. In this case, a new symbol is generated if the asset profile uses a different data source.
 
 #### Response
 
@@ -388,6 +404,17 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 `200 OK`
 
 ##### Error
+
+`400 Bad Request`
+
+```
+{
+  "error": "Bad Request",
+  "message": [
+    "countries.0.weight must not be greater than 1"
+  ]
+}
+```
 
 `404 Not Found`
 
@@ -398,6 +425,15 @@ Grant access of type _Public_ in the _Access_ tab of _My Ghostfolio_.
 }
 ```
 
+`409 Conflict`
+
+```
+{
+  "error": "Conflict",
+  "message": "An asset profile for MSFT (YAHOO) exists already"
+}
+```
+
 ## Model Context Protocol (experimental)
 
 The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio, import activities into it and update the cash balances of your accounts.
@@ -405,17 +441,26 @@ The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio,
 ### Prerequisites
 
 - Set `ENABLE_FEATURE_MCP` to `true`
-- Set `ROOT_URL` to the public URL of your instance if a client calls the endpoint from a browser page. The host name of `ROOT_URL` is the only accepted origin.
-- Grant an access of the type _MCP_ in _My Ghostfolio_ under _Access_ and copy its token
+- Set `ROOT_URL` to the public URL of your instance. The clients must use the host name of this URL: the endpoint accepts only requests to this host name, and a request from a browser page only with this host name as origin. If a reverse proxy is in front of your instance, it must send the original `Host` header.
+- Enable _Experimental Features_ in _My Ghostfolio_ under _Settings_
+- Choose an authorization method:
+  - **OAuth 2.1:** Set `ENABLE_FEATURE_MCP_OAUTH` to `true`. `ROOT_URL` must use `https://` (except for local development on `http://localhost` or `http://127.0.0.1`).
+  - **Static token:** Grant an access of the type _MCP_ in _My Ghostfolio_ under _Access_ and copy its token.
 
 An _MCP_ access with the _Restricted view_ permission reads the portfolio without the monetary values. Grant the _View_ permission to let the client also read the monetary values. Grant the _Restricted view and manage_ or the _View and manage_ permission to let the client also import activities and update the cash balances of your accounts.
 
 ### Connect a client
 
+#### With OAuth 2.1
+
+Point an OAuth-capable MCP client (such as _Claude_, _Cursor_, _MCP Inspector_, or _VS Code_) to `<INSERT_ROOT_URL>/mcp`. The client discovers the authorization server automatically, opens Ghostfolio’s consent screen in your browser to choose the permission level and expiration date, and creates an entry in _My Ghostfolio_ under _Access_ where you can edit or revoke it at any time.
+
+#### With a static token
+
 Point the client to the endpoint below and set the MCP access token as the _Bearer Token_.
 
 ```
-POST http://localhost:3333/mcp
+POST <INSERT_ROOT_URL>/mcp
 "Authorization": "Bearer <INSERT_MCP_ACCESS_TOKEN>"
 ```
 

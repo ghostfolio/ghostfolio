@@ -11,6 +11,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "deleteAccess",
   },
+  "DELETE /accesses/:id": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "deleteAccess",
+  },
   "DELETE /account-balance/:id": {
     "guards": [
       "AuthGuard('jwt')",
@@ -39,6 +48,47 @@ exports[`AppModule should keep the security of each route 1`] = `
     "permission": "deleteAccount",
     "scopes": [
       "account:delete",
+    ],
+  },
+  "DELETE /account/:id/balances/:balanceId": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [],
+    "permission": "deleteAccountBalance",
+    "scopes": [
+      "account:update",
+    ],
+  },
+  "DELETE /accounts/:id": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [
+      "RedactValuesInResponseInterceptor",
+    ],
+    "permission": "deleteAccount",
+    "scopes": [
+      "account:delete",
+    ],
+  },
+  "DELETE /accounts/:id/balances/:balanceId": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [],
+    "permission": "deleteAccountBalance",
+    "scopes": [
+      "account:update",
     ],
   },
   "DELETE /activities": {
@@ -98,6 +148,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "accessAdminControl",
   },
+  "DELETE /asset-profiles/:dataSource/:symbol": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "accessAdminControl",
+  },
   "DELETE /asset-profiles/:dataSource/:symbol/splits/:id": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -108,6 +167,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
   },
   "DELETE /auth-device/:id": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "deleteAuthDevice",
+  },
+  "DELETE /auth-devices/:id": {
     "allowDuringImpersonation": true,
     "guards": [
       "AuthGuard('jwt')",
@@ -162,7 +230,7 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "deleteOwnUser",
   },
-  "DELETE /user/:id": {
+  "DELETE /users/:id": {
     "allowDuringImpersonation": true,
     "guards": [
       "AuthGuard('jwt')",
@@ -186,7 +254,23 @@ exports[`AppModule should keep the security of each route 1`] = `
       "watchlist:delete",
     ],
   },
+  "GET /.well-known/oauth-authorization-server (version neutral)": {
+    "guards": [],
+    "interceptors": [],
+  },
+  "GET /.well-known/oauth-protected-resource/mcp (version neutral)": {
+    "guards": [],
+    "interceptors": [],
+  },
   "GET /access": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+  },
+  "GET /accesses": {
     "allowDuringImpersonation": true,
     "guards": [
       "AuthGuard('jwt')",
@@ -224,6 +308,49 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
   },
   "GET /account/:id/balances": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [
+      "RedactValuesInResponseInterceptor",
+    ],
+    "scopes": [
+      "account:read",
+    ],
+  },
+  "GET /accounts": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInRequestInterceptor",
+      "RedactValuesInResponseInterceptor",
+    ],
+    "scopes": [
+      "account:read",
+    ],
+  },
+  "GET /accounts/:id": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [
+      "RedactValuesInResponseInterceptor",
+    ],
+    "scopes": [
+      "account:read",
+    ],
+  },
+  "GET /accounts/:id/balances": {
     "guards": [
       "AuthGuard('jwt')",
       "HasPermissionGuard",
@@ -304,24 +431,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "accessAdminControl",
   },
-  "GET /admin/user": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
-  },
-  "GET /admin/user/:id": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
-  },
   "GET /ai/prompt/:mode": {
     "guards": [
       "AuthGuard('jwt')",
@@ -357,7 +466,9 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
   },
   "GET /asset/:dataSource/:symbol": {
-    "guards": [],
+    "guards": [
+      "AuthGuard('jwt')",
+    ],
     "interceptors": [
       "TransformDataSourceInResponseInterceptor",
       "TransformDataSourceInRequestInterceptor",
@@ -384,6 +495,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /auth/oidc (version neutral)": {
     "allowDuringImpersonation": true,
     "guards": [
+      "OidcEnabledGuard",
       "AuthGuard('oidc')",
     ],
     "interceptors": [],
@@ -391,6 +503,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /auth/oidc/callback (version neutral)": {
     "allowDuringImpersonation": true,
     "guards": [
+      "OidcEnabledGuard",
       "OAuthCallbackGuardMixin('oidc')",
     ],
     "interceptors": [],
@@ -489,6 +602,13 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
+  "GET /exchange-rates/:symbol/:dateString": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+  },
   "GET /export": {
     "guards": [
       "AuthGuard('jwt')",
@@ -504,8 +624,12 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
   },
   "GET /health/ai": {
-    "guards": [],
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
     "interceptors": [],
+    "permission": "accessAdminControl",
   },
   "GET /health/data-enhancer/:name": {
     "guards": [],
@@ -530,6 +654,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "TransformDataSourceInResponseInterceptor",
       "TransformDataSourceInRequestInterceptor",
     ],
+    "permission": "createActivity",
   },
   "GET /info": {
     "guards": [],
@@ -720,6 +845,32 @@ exports[`AppModule should keep the security of each route 1`] = `
       "TransformDataSourceInResponseInterceptor",
     ],
   },
+  "GET /symbols/:dataSource/:symbol": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInResponseInterceptor",
+      "TransformDataSourceInRequestInterceptor",
+    ],
+  },
+  "GET /symbols/:dataSource/:symbol/:dateString": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+  },
+  "GET /symbols/lookup": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInResponseInterceptor",
+    ],
+  },
   "GET /tags": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -740,6 +891,24 @@ exports[`AppModule should keep the security of each route 1`] = `
       "TransformDataSourceInResponseInterceptor",
       "RedactValuesInResponseInterceptor",
     ],
+  },
+  "GET /users": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "accessAdminControl",
+  },
+  "GET /users/:id": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "accessAdminControl",
   },
   "GET /watchlist": {
     "guards": [
@@ -783,6 +952,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "createAccess",
   },
+  "POST /accesses": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createAccess",
+  },
   "POST /account": {
     "guards": [
       "AuthGuard('jwt')",
@@ -813,7 +991,65 @@ exports[`AppModule should keep the security of each route 1`] = `
       "account:update",
     ],
   },
+  "POST /account/:id/balances": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [
+      "RedactValuesInResponseInterceptor",
+    ],
+    "permission": "createAccountBalance",
+    "scopes": [
+      "account:update",
+    ],
+  },
   "POST /account/transfer-balance": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [],
+    "permission": "updateAccount",
+    "scopes": [
+      "account:update",
+    ],
+  },
+  "POST /accounts": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [
+      "RedactValuesInResponseInterceptor",
+    ],
+    "permission": "createAccount",
+    "scopes": [
+      "account:create",
+    ],
+  },
+  "POST /accounts/:id/balances": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [
+      "RedactValuesInResponseInterceptor",
+    ],
+    "permission": "createAccountBalance",
+    "scopes": [
+      "account:update",
+    ],
+  },
+  "POST /accounts/transfer-balance": {
     "guards": [
       "AuthGuard('jwt')",
       "HasPermissionGuard",
@@ -948,6 +1184,28 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "createApiKey",
   },
+  "POST /asset-profiles/:dataSource/:symbol": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInRequestInterceptor",
+    ],
+    "permission": "accessAdminControl",
+  },
+  "POST /asset-profiles/:dataSource/:symbol/merge": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInRequestInterceptor",
+    ],
+    "permission": "accessAdminControl",
+  },
   "POST /asset-profiles/:dataSource/:symbol/splits": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -958,6 +1216,13 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
   },
   "POST /auth/anonymous": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "CustomThrottlerGuard",
+    ],
+    "interceptors": [],
+  },
+  "POST /auth/oauth/exchange-code": {
     "allowDuringImpersonation": true,
     "guards": [
       "CustomThrottlerGuard",
@@ -1022,6 +1287,30 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
+  "POST /oauth/authorize/consent": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "CustomThrottlerGuard",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createAccess",
+  },
+  "POST /oauth/authorize/preview": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "CustomThrottlerGuard",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createAccess",
+  },
+  "POST /oauth/token": {
+    "guards": [
+      "CustomThrottlerGuard",
+    ],
+    "interceptors": [],
+  },
   "POST /platform": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -1072,15 +1361,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
-  "POST /user/:id/access-token": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
-  },
   "POST /user/access-token": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -1089,6 +1369,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
     "permission": "updateOwnAccessToken",
+  },
+  "POST /users/:id/access-token": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "accessAdminControl",
   },
   "POST /watchlist": {
     "guards": [
@@ -1114,7 +1403,31 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "updateAccess",
   },
+  "PUT /accesses/:id": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "updateAccess",
+  },
   "PUT /account/:id": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [
+      "RedactValuesInResponseInterceptor",
+    ],
+    "permission": "updateAccount",
+    "scopes": [
+      "account:update",
+    ],
+  },
+  "PUT /accounts/:id": {
     "guards": [
       "AuthGuard('jwt')",
       "HasPermissionGuard",

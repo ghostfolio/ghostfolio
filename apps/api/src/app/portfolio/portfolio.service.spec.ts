@@ -1,30 +1,48 @@
-import { AccountBalanceService } from '@ghostfolio/api/app/account-balance/account-balance.service';
-import { AccountService } from '@ghostfolio/api/app/account/account.service';
-import { CashDetails } from '@ghostfolio/api/app/account/interfaces/cash-details.interface';
-import { ActivitiesService } from '@ghostfolio/api/app/activities/activities.service';
 import { PortfolioCalculator } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator';
 import { userDummyData } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
 import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
-import { UserService } from '@ghostfolio/api/app/user/user.service';
+import { RulesService } from '@ghostfolio/api/app/portfolio/rules.service';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
+import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
+import { AccountService } from '@ghostfolio/api/services/account/account.service';
+import { CashDetails } from '@ghostfolio/api/services/account/interfaces/cash-details.interface';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
+import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.service';
+import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
+import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
+import { SubscriptionService } from '@ghostfolio/api/services/subscription/subscription.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
+import { TagService } from '@ghostfolio/api/services/tag/tag.service';
+import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
   TAG_ID_EMERGENCY_FUND,
   TAG_ID_EXCLUDE_FROM_ANALYSIS,
   UNKNOWN_KEY
 } from '@ghostfolio/common/config';
-import { parseDate } from '@ghostfolio/common/helper';
 import {
   Activity,
   AssetProfileIdentifier,
   Filter,
   PortfolioSummary
 } from '@ghostfolio/common/interfaces';
-import { AccountWithBalance, DateRange } from '@ghostfolio/common/types';
+import {
+  AccountWithBalance,
+  DateRange,
+  RequestWithUser
+} from '@ghostfolio/common/types';
 
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import { AssetClass, AssetSubClass, DataSource, Prisma } from '@prisma/client';
 import { Big } from 'big.js';
 import { endOfDay } from 'date-fns';
@@ -50,89 +68,89 @@ describe('PortfolioService', () => {
 
     dataProviderService = new DataProviderService(
       configurationService,
-      null,
-      null,
-      null,
-      null,
-      null
+      [],
+      {} as MarketDataService,
+      {} as PrismaService,
+      {} as PropertyService,
+      {} as RedisCacheService
     );
 
     exchangeRateDataService = new ExchangeRateDataService(
-      null,
-      null,
-      null,
-      null
+      {} as DataProviderService,
+      {} as MarketDataService,
+      {} as PrismaService,
+      {} as PropertyService
     );
 
     accountBalanceService = new AccountBalanceService(
-      null,
+      {} as EventEmitter2,
       exchangeRateDataService,
-      null
+      {} as PrismaService
     );
 
     accountService = new AccountService(
-      null,
-      null,
+      {} as AccountBalanceService,
+      {} as EventEmitter2,
       exchangeRateDataService,
-      null,
-      null
+      {} as PrismaService,
+      {} as TagService
     );
 
     activitiesService = new ActivitiesService(
-      null,
+      {} as AccountBalanceService,
       accountService,
-      null,
-      null,
-      null,
+      {} as AssetProfileSplitService,
+      {} as BenchmarkService,
+      {} as DataGatheringService,
       dataProviderService,
-      null,
+      {} as EventEmitter2,
       exchangeRateDataService,
-      null,
-      null,
-      null,
-      null
+      {} as MarketDataService,
+      {} as PrismaService,
+      {} as SymbolProfileService,
+      {} as TagService
     );
 
     currentRateService = new CurrentRateService(
       activitiesService,
       dataProviderService,
-      null
+      {} as MarketDataService
     );
 
     portfolioCalculatorFactory = new PortfolioCalculatorFactory(
       configurationService,
-      null,
+      {} as CurrentRateService,
       exchangeRateDataService,
-      null,
-      null
+      {} as PortfolioSnapshotService,
+      {} as RedisCacheService
     );
 
-    symbolProfileService = new SymbolProfileService(null);
+    symbolProfileService = new SymbolProfileService({} as PrismaService);
 
     userService = new UserService(
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
+      {} as ActivitiesService,
+      {} as ConfigurationService,
+      {} as EventEmitter2,
+      {} as I18nService,
+      {} as PrismaService,
+      {} as PropertyService,
+      {} as SubscriptionService,
+      {} as TagService,
+      {} as ThrottlerStorage
     );
 
     portfolioService = new PortfolioService(
       accountBalanceService,
       accountService,
       activitiesService,
-      null,
+      {} as BenchmarkService,
       portfolioCalculatorFactory,
       currentRateService,
       dataProviderService,
       exchangeRateDataService,
-      null,
-      null,
-      null,
+      {} as I18nService,
+      {} as RequestWithUser,
+      {} as RulesService,
       symbolProfileService,
       userService
     );
@@ -189,8 +207,8 @@ describe('PortfolioService', () => {
       return {
         where,
         whereOfActivities: (
-          include.activities as { where?: Prisma.OrderWhereInput }
-        ).where
+          include as { activities: { where?: Prisma.OrderWhereInput } }
+        ).activities.where
       };
     };
 
@@ -206,7 +224,7 @@ describe('PortfolioService', () => {
         { id: tagId, type: 'TAG' }
       ]);
 
-      expect(where.AND).toEqual([
+      expect(where?.AND).toEqual([
         {
           OR: [
             { activities: { some: { tags: whereTagsOfActivity } } },
@@ -223,7 +241,7 @@ describe('PortfolioService', () => {
         { id: AssetClass.EQUITY, type: 'ASSET_CLASS' }
       ]);
 
-      expect(where.AND).toEqual([
+      expect(where?.AND).toEqual([
         { activities: { some: whereActivityOfAssetClass } }
       ]);
 
@@ -242,7 +260,7 @@ describe('PortfolioService', () => {
         { id: 'AAPL', type: 'SYMBOL' }
       ]);
 
-      expect(where.AND).toEqual([
+      expect(where?.AND).toEqual([
         { activities: { some: whereActivityOfHolding } }
       ]);
 
@@ -255,7 +273,7 @@ describe('PortfolioService', () => {
         { id: tagId, type: 'TAG' }
       ]);
 
-      expect(where.AND).toEqual([
+      expect(where?.AND).toEqual([
         { activities: { some: whereActivityOfAssetClass } },
         {
           OR: [
@@ -541,12 +559,12 @@ describe('PortfolioService', () => {
           {
             balance: 2000,
             comment: null,
-            createdAt: parseDate('2024-01-01'),
+            createdAt: parseRequiredDate('2024-01-01'),
             currency: 'USD',
             id: randomUUID(),
             name: 'USD',
             platformId: null,
-            updatedAt: parseDate('2024-01-01'),
+            updatedAt: parseRequiredDate('2024-01-01'),
             userId: userDummyData.id
           }
         ],
@@ -580,12 +598,12 @@ describe('PortfolioService', () => {
       const cashAccount: AccountWithBalance = {
         balance: 2000,
         comment: null,
-        createdAt: parseDate('2024-01-01'),
+        createdAt: parseRequiredDate('2024-01-01'),
         currency: 'USD',
         id: randomUUID(),
         name: 'USD',
         platformId: null,
-        updatedAt: parseDate('2024-01-01'),
+        updatedAt: parseRequiredDate('2024-01-01'),
         userId: userDummyData.id
       };
 
@@ -654,7 +672,7 @@ describe('PortfolioService', () => {
         .mockReturnValue({
           getSnapshot: jest.fn().mockResolvedValue({
             activitiesCount: 1,
-            createdAt: parseDate('2024-01-01'),
+            createdAt: parseRequiredDate('2024-01-01'),
             currentValueInBaseCurrency: new Big(1820),
             errors: [],
             hasErrors: false,
@@ -846,7 +864,7 @@ describe('PortfolioService', () => {
     const includedActivity = {
       assetProfile: { dataSource, symbol },
       tags: []
-    } as Activity;
+    } as unknown as Activity;
 
     beforeEach(() => {
       jest.spyOn(userService, 'user').mockResolvedValue({
@@ -987,7 +1005,9 @@ describe('PortfolioService', () => {
     it.each(['2025', 'ytd'] as DateRange[])(
       'should exclude the investment of the start date of the date range %s',
       async (dateRange) => {
-        jest.useFakeTimers().setSystemTime(parseDate('2025-06-15').getTime());
+        jest
+          .useFakeTimers()
+          .setSystemTime(parseRequiredDate('2025-06-15').getTime());
 
         jest
           .spyOn(activitiesService, 'getActivitiesForPortfolioCalculator')
@@ -1027,7 +1047,9 @@ describe('PortfolioService', () => {
     let getPerformanceOfCalculator: jest.Mock;
 
     beforeEach(() => {
-      jest.useFakeTimers().setSystemTime(parseDate('2025-06-15').getTime());
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2025-06-15').getTime());
 
       getPerformanceOfCalculator = jest.fn();
 
@@ -1080,14 +1102,14 @@ describe('PortfolioService', () => {
 
       expect(getPerformanceOfCalculator).toHaveBeenCalledTimes(1);
       expect(getPerformanceOfCalculator).toHaveBeenCalledWith({
-        end: endOfDay(parseDate('2025-06-15')),
+        end: endOfDay(parseRequiredDate('2025-06-15')),
         start: new Date(0)
       });
       expect(chart).toEqual([
         { date: '2023-03-01', netPerformance: 0 },
         { date: '2025-06-15', netPerformance: 600 }
       ]);
-      expect(dateOfFirstActivity).toEqual(parseDate('2023-03-01'));
+      expect(dateOfFirstActivity).toEqual(parseRequiredDate('2023-03-01'));
       expect(performance.netPerformance).toBe(600);
     });
 
@@ -1128,16 +1150,16 @@ describe('PortfolioService', () => {
 
       expect(getPerformanceOfCalculator).toHaveBeenCalledTimes(4);
       expect(getPerformanceOfCalculator).toHaveBeenNthCalledWith(2, {
-        end: endOfDay(parseDate('2023-12-31')),
+        end: endOfDay(parseRequiredDate('2023-12-31')),
         start: new Date(0)
       });
       expect(getPerformanceOfCalculator).toHaveBeenNthCalledWith(3, {
-        end: endOfDay(parseDate('2024-12-31')),
-        start: endOfDay(parseDate('2023-12-31'))
+        end: endOfDay(parseRequiredDate('2024-12-31')),
+        start: endOfDay(parseRequiredDate('2023-12-31'))
       });
       expect(getPerformanceOfCalculator).toHaveBeenNthCalledWith(4, {
-        end: endOfDay(parseDate('2025-06-15')),
-        start: endOfDay(parseDate('2024-12-31'))
+        end: endOfDay(parseRequiredDate('2025-06-15')),
+        start: endOfDay(parseRequiredDate('2024-12-31'))
       });
       expect(chart).toEqual([
         {
@@ -1225,12 +1247,12 @@ describe('PortfolioService', () => {
 
       expect(getPerformanceOfCalculator).toHaveBeenCalledTimes(3);
       expect(getPerformanceOfCalculator).toHaveBeenNthCalledWith(2, {
-        end: endOfDay(parseDate('2024-12-31')),
-        start: parseDate('2024-06-15')
+        end: endOfDay(parseRequiredDate('2024-12-31')),
+        start: parseRequiredDate('2024-06-15')
       });
       expect(getPerformanceOfCalculator).toHaveBeenNthCalledWith(3, {
-        end: endOfDay(parseDate('2025-06-15')),
-        start: endOfDay(parseDate('2024-12-31'))
+        end: endOfDay(parseRequiredDate('2025-06-15')),
+        start: endOfDay(parseRequiredDate('2024-12-31'))
       });
       expect(chart).toEqual([
         {
@@ -1248,7 +1270,7 @@ describe('PortfolioService', () => {
     });
 
     it('should start the first calendar year at the start date of the date range on 1 January when grouped by year', async () => {
-      jest.setSystemTime(parseDate('2026-01-01').getTime());
+      jest.setSystemTime(parseRequiredDate('2026-01-01').getTime());
 
       getPerformanceOfCalculator
         .mockResolvedValueOnce({
@@ -1279,16 +1301,16 @@ describe('PortfolioService', () => {
 
       expect(getPerformanceOfCalculator).toHaveBeenCalledTimes(3);
       expect(getPerformanceOfCalculator).toHaveBeenNthCalledWith(1, {
-        end: endOfDay(parseDate('2026-01-01')),
-        start: parseDate('2025-01-01')
+        end: endOfDay(parseRequiredDate('2026-01-01')),
+        start: parseRequiredDate('2025-01-01')
       });
       expect(getPerformanceOfCalculator).toHaveBeenNthCalledWith(2, {
-        end: endOfDay(parseDate('2025-12-31')),
-        start: parseDate('2025-01-01')
+        end: endOfDay(parseRequiredDate('2025-12-31')),
+        start: parseRequiredDate('2025-01-01')
       });
       expect(getPerformanceOfCalculator).toHaveBeenNthCalledWith(3, {
-        end: endOfDay(parseDate('2026-01-01')),
-        start: endOfDay(parseDate('2025-12-31'))
+        end: endOfDay(parseRequiredDate('2026-01-01')),
+        start: endOfDay(parseRequiredDate('2025-12-31'))
       });
       expect(chart).toEqual([
         {
@@ -1339,6 +1361,81 @@ describe('PortfolioService', () => {
         { date: '2025-01-01', investmentValueWithCurrencyEffect: 200 }
       ]);
     });
+
+    describe('with an empty chart of the date range', () => {
+      const historicalData = [
+        { date: '2023-03-01' },
+        {
+          date: '2025-06-12',
+          dividendInBaseCurrency: 50,
+          netPerformance: 600,
+          netPerformanceInPercentage: 0.6,
+          netPerformanceInPercentageWithCurrencyEffect: 0.5,
+          netPerformanceWithCurrencyEffect: 500,
+          netWorth: 2000,
+          totalInvestment: 1000,
+          totalInvestmentValueWithCurrencyEffect: 1100,
+          valueWithCurrencyEffect: 1600
+        }
+      ];
+
+      beforeEach(() => {
+        getPerformanceOfCalculator.mockResolvedValueOnce({ chart: [] });
+
+        jest
+          .spyOn(portfolioCalculatorFactory, 'createCalculator')
+          .mockReturnValue({
+            getPerformance: getPerformanceOfCalculator,
+            getSnapshot: jest.fn().mockResolvedValue({
+              historicalData,
+              errors: [],
+              hasErrors: false
+            })
+          } as unknown as PortfolioCalculator);
+      });
+
+      it('should return the latest values of the portfolio snapshot without any performance when the portfolio snapshot ends before the date range', async () => {
+        const { chart, performance } = await portfolioService.getPerformance({
+          dateRange: '1d',
+          userId: userDummyData.id
+        });
+
+        expect(chart).toEqual([]);
+        expect(performance).toEqual({
+          currentNetWorth: 2000,
+          currentValueInBaseCurrency: 1600,
+          dividendInBaseCurrency: 0,
+          dividendPercentageWithCurrencyEffect: 0,
+          netPerformance: 0,
+          netPerformancePercentage: 0,
+          netPerformancePercentageWithCurrencyEffect: 0,
+          netPerformanceWithCurrencyEffect: 0,
+          totalInvestment: 1000,
+          totalInvestmentValueWithCurrencyEffect: 1100
+        });
+      });
+
+      it('should return no values when the portfolio snapshot ends after the date range', async () => {
+        const { chart, performance } = await portfolioService.getPerformance({
+          dateRange: '2022',
+          userId: userDummyData.id
+        });
+
+        expect(chart).toEqual([]);
+        expect(performance).toEqual({
+          currentNetWorth: 0,
+          currentValueInBaseCurrency: 0,
+          dividendInBaseCurrency: 0,
+          dividendPercentageWithCurrencyEffect: 0,
+          netPerformance: 0,
+          netPerformancePercentage: 0,
+          netPerformancePercentageWithCurrencyEffect: 0,
+          netPerformanceWithCurrencyEffect: 0,
+          totalInvestment: 0,
+          totalInvestmentValueWithCurrencyEffect: 0
+        });
+      });
+    });
   });
 
   describe('getSummary', () => {
@@ -1384,7 +1481,7 @@ describe('PortfolioService', () => {
           totalInvestment: new Big(2000),
           totalInvestmentWithCurrencyEffect: new Big(2000)
         }),
-        getStartDate: jest.fn().mockReturnValue(parseDate('2024-01-01'))
+        getStartDate: jest.fn().mockReturnValue(parseRequiredDate('2024-01-01'))
       } as unknown as PortfolioCalculator;
     }
 

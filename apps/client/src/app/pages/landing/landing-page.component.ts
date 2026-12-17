@@ -52,7 +52,7 @@ export class GfLandingPageComponent implements OnInit {
   public routerLinkDemo = publicRoutes.demo.routerLink;
   public routerLinkOpenStartup = publicRoutes.openStartup.routerLink;
   public routerLinkRegister = publicRoutes.register.routerLink;
-  public statistics: Statistics;
+  public statistics?: Statistics;
   public testimonials = [
     {
       author: 'Damjan',

@@ -31,4 +31,15 @@
       </span>
     </mat-option>
   }
+  @if (hasPermissionToAccessAdminControl()) {
+    <mat-option #manageCurrenciesOption>
+      <span class="align-items-center d-flex">
+        <ion-icon
+          class="me-2 text-body-secondary"
+          name="arrow-forward-outline"
+        />
+        <span i18n>Manage Currencies</span>
+      </span>
+    </mat-option>
+  }
 </mat-autocomplete>

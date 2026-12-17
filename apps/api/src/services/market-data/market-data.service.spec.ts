@@ -1,5 +1,7 @@
 import { parseDate } from '@ghostfolio/common/helper';
 
+import { Prisma } from '@prisma/client';
+
 import { MarketDataService } from './market-data.service';
 
 describe('MarketDataService', () => {
@@ -75,6 +77,52 @@ describe('MarketDataService', () => {
           update: expect.objectContaining({ isCarriedForward: false })
         })
       );
+    });
+  });
+
+  describe('updateMany with market data to delete', () => {
+    const data: Prisma.MarketDataUpdateInput[] = [
+      {
+        dataSource: 'MANUAL',
+        date: new Date('2026-11-08T00:00:00.000Z'),
+        marketPrice: 100,
+        state: 'CLOSE',
+        symbol: 'GF_TEST'
+      }
+    ];
+
+    beforeEach(() => {
+      prismaService.$transaction.mockImplementation((promises) => {
+        return Promise.all(promises);
+      });
+      prismaService.marketData.deleteMany.mockResolvedValue({ count: 1 });
+      prismaService.marketData.upsert.mockResolvedValue({ marketPrice: 100 });
+    });
+
+    it('deletes and updates in one transaction and returns the updated items', async () => {
+      const whereToDelete: Prisma.MarketDataWhereInput = {
+        dataSource: 'MANUAL',
+        date: { in: [new Date('2026-11-07T23:00:00.000Z')] },
+        symbol: 'GF_TEST'
+      };
+
+      await expect(
+        marketDataService.updateMany({ data, whereToDelete })
+      ).resolves.toEqual([{ marketPrice: 100 }]);
+
+      expect(prismaService.$transaction).toHaveBeenCalledTimes(1);
+      expect(prismaService.$transaction.mock.calls[0][0]).toHaveLength(2);
+      expect(prismaService.marketData.deleteMany).toHaveBeenCalledWith({
+        where: whereToDelete
+      });
+    });
+
+    it('does not delete anything by default', async () => {
+      await expect(marketDataService.updateMany({ data })).resolves.toEqual([
+        { marketPrice: 100 }
+      ]);
+
+      expect(prismaService.marketData.deleteMany).not.toHaveBeenCalled();
     });
   });
 

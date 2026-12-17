@@ -33,8 +33,8 @@ export class AdminService {
   private readonly http = inject(HttpClient);
 
   public addAssetProfile({ dataSource, symbol }: AssetProfileIdentifier) {
-    return this.http.post<void>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`,
+    return this.http.post<EnhancedAssetProfile>(
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`,
       null
     );
   }
@@ -67,7 +67,7 @@ export class AdminService {
 
   public deleteProfileData({ dataSource, symbol }: AssetProfileIdentifier) {
     return this.http.delete<void>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`
     );
   }
 
@@ -104,7 +104,7 @@ export class AdminService {
   }
 
   public fetchUserById(id: string) {
-    return this.http.get<AdminUserResponse>(`/api/v1/admin/user/${id}`);
+    return this.http.get<AdminUserResponse>(`/api/v1/users/${id}`);
   }
 
   public fetchUsers({
@@ -124,7 +124,7 @@ export class AdminService {
       params = params.append('take', take);
     }
 
-    return this.http.get<AdminUsersResponse>('/api/v1/admin/user', { params });
+    return this.http.get<AdminUsersResponse>('/api/v1/users', { params });
   }
 
   public gatherMax() {
@@ -172,7 +172,7 @@ export class AdminService {
     dateString,
     symbol
   }: { dateString: string } & AssetProfileIdentifier) {
-    const url = `/api/v1/symbol/${dataSource}/${encodeURIComponent(symbol)}/${dateString}`;
+    const url = `/api/v1/symbols/${dataSource}/${encodeURIComponent(symbol)}/${dateString}`;
 
     return this.http.get<DataProviderHistoricalResponse>(url);
   }
@@ -182,7 +182,7 @@ export class AdminService {
     targetAssetProfile: MergeAssetProfileDto
   ) {
     return this.http.post<EnhancedAssetProfile>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}/merge`,
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}/merge`,
       targetAssetProfile
     );
   }
@@ -207,7 +207,7 @@ export class AdminService {
     }: UpdateAssetProfileDto
   ) {
     return this.http.patch<EnhancedAssetProfile>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`,
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`,
       {
         assetClass,
         assetSubClass,

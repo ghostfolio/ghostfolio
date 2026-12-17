@@ -11,11 +11,13 @@ import {
   WatchlistResponse
 } from '@ghostfolio/common/interfaces';
 
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class WatchlistService {
+  private readonly logger = new Logger(WatchlistService.name);
+
   public constructor(
     private readonly benchmarkService: BenchmarkService,
     private readonly dataGatheringService: DataGatheringService,
@@ -55,11 +57,6 @@ export class WatchlistService {
       );
     }
 
-    await this.dataGatheringService.gatherSymbol({
-      dataSource,
-      symbol
-    });
-
     await this.prismaService.user.update({
       data: {
         watchlist: {
@@ -70,6 +67,18 @@ export class WatchlistService {
       },
       where: { id: userId }
     });
+
+    try {
+      await this.dataGatheringService.gatherSymbol({
+        dataSource,
+        symbol
+      });
+    } catch (error) {
+      this.logger.error(
+        `Could not gather the historical market data of ${symbol} (${dataSource})`,
+        error
+      );
+    }
   }
 
   public async deleteWatchlistItem({
@@ -102,6 +111,10 @@ export class WatchlistService {
       where: { id: userId }
     });
 
+    if (!user) {
+      return [];
+    }
+
     const [assetProfiles, quotes] = await Promise.all([
       this.symbolProfileService.getSymbolProfiles(user.watchlist),
       this.dataProviderService.getQuotes({
@@ -125,12 +138,16 @@ export class WatchlistService {
           this.benchmarkService.getBenchmarkTrends({ dataSource, symbol })
         ]);
 
+        const marketPrice =
+          quotes[getAssetProfileIdentifier({ dataSource, symbol })]
+            ?.marketPrice;
         const performancePercent =
-          this.benchmarkService.calculateChangeInPercentage(
-            allTimeHigh?.marketPrice,
-            quotes[getAssetProfileIdentifier({ dataSource, symbol })]
-              ?.marketPrice
-          );
+          allTimeHigh?.marketPrice && marketPrice
+            ? this.benchmarkService.calculateChangeInPercentage(
+                allTimeHigh.marketPrice,
+                marketPrice
+              )
+            : 0;
 
         return {
           dataSource,

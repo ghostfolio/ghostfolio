@@ -32,7 +32,8 @@ import {
   Component,
   DestroyRef,
   inject,
-  OnInit
+  OnInit,
+  signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -48,7 +49,11 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterModule } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
-import { addMilliseconds, formatDistanceToNowStrict } from 'date-fns';
+import {
+  addMilliseconds,
+  FormatDistanceStrictUnit,
+  formatDistanceToNowStrict
+} from 'date-fns';
 import { addIcons } from 'ionicons';
 import {
   closeCircleOutline,
@@ -59,7 +64,7 @@ import {
 } from 'ionicons/icons';
 import ms, { StringValue } from 'ms';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
-import { catchError, of, switchMap } from 'rxjs';
+import { catchError, finalize, of, switchMap } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,6 +92,7 @@ import { catchError, of, switchMap } from 'rxjs';
 export class GfAdminOverviewComponent implements OnInit {
   protected activitiesCount: number;
   protected couponDuration: StringValue = '14 days';
+  protected readonly couponDurationWithExtension: StringValue | undefined;
   protected readonly couponsDataSource = new MatTableDataSource<Coupon>();
   protected readonly couponsDisplayedColumns = [
     'code',
@@ -94,6 +100,7 @@ export class GfAdminOverviewComponent implements OnInit {
     'createdAt',
     'actions'
   ];
+  protected readonly durationExtension: StringValue | undefined;
   protected hasPermissionForSubscription: boolean;
   protected hasPermissionForSystemMessage: boolean;
   protected hasPermissionToSyncDemoUserAccount: boolean;
@@ -102,6 +109,7 @@ export class GfAdminOverviewComponent implements OnInit {
   protected isDataGatheringEnabled: boolean;
   protected isLoading = false;
   protected isReadOnlyMode: boolean;
+  protected readonly isSavingCoupons = signal(false);
   protected isUserSignupEnabled: boolean;
   protected readonly permissions = permissions;
   protected systemMessage: SystemMessage;
@@ -121,6 +129,15 @@ export class GfAdminOverviewComponent implements OnInit {
 
   public constructor() {
     this.info = this.dataService.fetchInfo();
+
+    this.durationExtension = this.info.subscriptionOffer?.durationExtension;
+
+    if (this.durationExtension) {
+      this.couponDurationWithExtension = ms(
+        ms('1 year') + ms(this.durationExtension),
+        { long: true }
+      ) as StringValue;
+    }
 
     this.userService.stateChanged
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -183,13 +200,17 @@ export class GfAdminOverviewComponent implements OnInit {
     this.fetchAdminData();
   }
 
-  protected formatStringValue(aStringValue: StringValue) {
-    return formatDistanceToNowStrict(
-      addMilliseconds(new Date(), ms(aStringValue)),
-      {
-        locale: getDateFnsLocale(this.user?.settings?.language)
-      }
-    );
+  protected formatStringValue({
+    unit,
+    value
+  }: {
+    unit?: FormatDistanceStrictUnit;
+    value: StringValue;
+  }) {
+    return formatDistanceToNowStrict(addMilliseconds(new Date(), ms(value)), {
+      unit,
+      locale: getDateFnsLocale(this.user?.settings?.language)
+    });
   }
 
   protected onAddCoupon() {
@@ -391,11 +412,18 @@ export class GfAdminOverviewComponent implements OnInit {
     coupons: Coupon[];
     snackBarMessage?: string;
   }) {
+    this.isSavingCoupons.set(true);
+
     this.dataService
       .putAdminSetting(PROPERTY_COUPONS, {
         value: JSON.stringify(coupons)
       })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => {
+          this.isSavingCoupons.set(false);
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(() => {
         this.couponsDataSource.data = coupons;
 

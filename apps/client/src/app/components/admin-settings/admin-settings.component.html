@@ -165,12 +165,11 @@
                         100
                     "
                   />
-                  <small class="text-body-secondary">
-                    {{ ghostfolioApiStatus.dailyRequests }}
-                    <ng-container i18n>of</ng-container>
-                    {{ ghostfolioApiStatus.dailyRequestsMax }}
-                    <ng-container i18n>daily requests</ng-container>
-                  </small>
+                  <small class="text-body-secondary" i18n
+                    >{{ ghostfolioApiStatus.dailyRequests }} of
+                    {{ ghostfolioApiStatus.dailyRequestsMax }} daily
+                    requests</small
+                  >
                 </div>
               }
             </td>
@@ -222,7 +221,7 @@
       @if (isLoading) {
         <ngx-skeleton-loader
           animation="pulse"
-          class="px-4 py-3"
+          class="px-1 py-3"
           [theme]="{
             height: '1.5rem',
             width: '100%'

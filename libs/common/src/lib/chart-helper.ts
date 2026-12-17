@@ -120,16 +120,18 @@ export function getTooltipOptions<T extends ChartType>({
         const yPoint = (context.parsed as Point).y;
 
         if (yPoint !== null) {
+          const value = yPoint.toLocaleString(locale, {
+            maximumFractionDigits: 2,
+            minimumFractionDigits: 2,
+            useGrouping: true
+          });
+
           if (currency) {
-            label += `${yPoint.toLocaleString(locale, {
-              maximumFractionDigits: 2,
-              minimumFractionDigits: 2,
-              useGrouping: true
-            })} ${currency}`;
+            label += `${value} ${currency}`;
           } else if (unit) {
-            label += `${yPoint.toFixed(2)} ${unit}`;
+            label += `${value} ${unit}`;
           } else {
-            label += yPoint.toFixed(2);
+            label += value;
           }
         }
 
@@ -265,14 +267,30 @@ export function getZeroLineAnnotation(
   };
 }
 
-export function transformTickToAbbreviation(value: number) {
+export function transformTickToAbbreviation({
+  locale = getLocale(),
+  value
+}: {
+  locale?: string;
+  value: number;
+}) {
   if (value === 0) {
     return '0';
   } else if (value >= -999 && value <= 999) {
-    return value.toFixed(2);
-  } else if (value >= -999999 && value <= 999999) {
-    return `${value / 1000}K`;
-  } else {
-    return `${value / 1000000}M`;
+    return new Intl.NumberFormat(locale, {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    }).format(value);
   }
+
+  const numberFormat = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 9,
+    useGrouping: false
+  });
+
+  if (value >= -999999 && value <= 999999) {
+    return `${numberFormat.format(value / 1000)}K`;
+  }
+
+  return `${numberFormat.format(value / 1000000)}M`;
 }

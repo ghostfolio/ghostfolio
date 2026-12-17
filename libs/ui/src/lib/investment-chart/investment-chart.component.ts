@@ -11,7 +11,7 @@ import { primaryColorRgb, secondaryColorRgb } from '@ghostfolio/common/config';
 import { getLocale, parseDate } from '@ghostfolio/common/helper';
 import { LineChartItem } from '@ghostfolio/common/interfaces';
 import { InvestmentItem } from '@ghostfolio/common/interfaces/investment-item.interface';
-import { ColorScheme, GroupBy } from '@ghostfolio/common/types';
+import type { ColorScheme, GroupBy } from '@ghostfolio/common/types';
 
 import {
   ChangeDetectionStrategy,
@@ -265,7 +265,10 @@ export class GfInvestmentChartComponent implements OnChanges, OnDestroy {
                   colorScheme: this.colorScheme,
                   display: !this.isInPercentage,
                   tickCallback: (tickValue) => {
-                    return transformTickToAbbreviation(Number(tickValue));
+                    return transformTickToAbbreviation({
+                      locale: this.locale,
+                      value: Number(tickValue)
+                    });
                   }
                 })
               }
@@ -287,7 +290,7 @@ export class GfInvestmentChartComponent implements OnChanges, OnDestroy {
       colorScheme: this.colorScheme,
       currency: this.isInPercentage ? undefined : this.currency,
       groupBy: this.groupBy,
-      locale: this.isInPercentage ? undefined : this.locale,
+      locale: this.locale,
       unit: this.isInPercentage ? '%' : undefined
     });
   }

@@ -1,4 +1,5 @@
 import { getCountryCodeFromCurrency } from '@ghostfolio/common/helper';
+import { internalRoutes } from '@ghostfolio/common/routes/routes';
 
 import { FocusMonitor } from '@angular/cdk/a11y';
 import {
@@ -35,6 +36,10 @@ import {
   MatFormFieldModule
 } from '@angular/material/form-field';
 import { MatInput, MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
+import { IonIcon } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { arrowForwardOutline } from 'ionicons/icons';
 import { map, startWith } from 'rxjs/operators';
 
 import { GfEntityLogoComponent } from '../entity-logo/entity-logo.component';
@@ -50,6 +55,7 @@ import { AbstractMatFormField } from '../shared/abstract-mat-form-field';
   imports: [
     FormsModule,
     GfEntityLogoComponent,
+    IonIcon,
     MatAutocompleteModule,
     MatFormFieldModule,
     MatInputModule,
@@ -76,11 +82,18 @@ export class GfCurrencySelectorComponent
   public readonly currencies = input.required<string[]>();
   public filteredCurrencies: string[] = [];
   public readonly formControlName = input.required<string>();
+  public readonly hasPermissionToAccessAdminControl = input(false);
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly formField = inject(MAT_FORM_FIELD);
   private readonly input = viewChild.required(MatInput);
   private lastSelectedCurrency: string | null = null;
+
+  private readonly manageCurrenciesOption = viewChild<MatOption>(
+    'manageCurrenciesOption'
+  );
+
+  private readonly router = inject(Router);
 
   public constructor(
     public override readonly _elementRef: ElementRef,
@@ -92,6 +105,8 @@ export class GfCurrencySelectorComponent
     super(_elementRef, _focusMonitor, ngControl);
 
     this.controlType = 'currency-selector';
+
+    addIcons({ arrowForwardOutline });
   }
 
   public get autocompleteOrigin(): MatAutocompleteOrigin {
@@ -186,6 +201,12 @@ export class GfCurrencySelectorComponent
   }
 
   public onUpdateCurrency({ option }: { option: MatOption<string> }) {
+    if (option === this.manageCurrenciesOption()) {
+      this.onManageCurrencies();
+
+      return;
+    }
+
     super.value = option.value;
 
     this.lastSelectedCurrency = option.value;
@@ -197,6 +218,14 @@ export class GfCurrencySelectorComponent
     return this.currencies().filter((currency) => {
       return currency.toLowerCase().startsWith(filterValue);
     });
+  }
+
+  private onManageCurrencies() {
+    this.value = this.lastSelectedCurrency;
+
+    void this.router.navigate(
+      internalRoutes.adminControl.subRoutes.marketData.routerLink
+    );
   }
 
   private validateRequired() {

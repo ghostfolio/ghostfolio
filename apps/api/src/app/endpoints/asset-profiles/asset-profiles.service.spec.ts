@@ -1,28 +1,54 @@
-import { ActivitiesService } from '@ghostfolio/api/app/activities/activities.service';
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.service';
+import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
+import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
+import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
+import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
+import { EnhancedAssetProfile } from '@ghostfolio/common/interfaces';
 
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AssetProfileSplit, DataSource } from '@prisma/client';
+import { AssetProfileSplit, DataSource, Prisma } from '@prisma/client';
+import { StatusCodes } from 'http-status-codes';
 
 import { AssetProfilesService } from './asset-profiles.service';
 
 describe('AssetProfilesService', () => {
+  let addSymbolProfile: jest.Mock;
   let assetProfilesService: AssetProfilesService;
   let deleteById: jest.Mock;
+  let deleteMany: jest.Mock;
+  let deleteSymbolProfile: jest.Mock;
   let emit: jest.Mock;
+  let findMany: jest.Mock;
   let finished: jest.Mock;
   let gatherSymbol: jest.Mock;
+  let getAssetProfiles: jest.Mock;
+  let getBenchmarkAssetProfiles: jest.Mock;
+  let getByKey: jest.Mock;
+  let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
   let upsert: jest.Mock;
 
   beforeEach(() => {
+    addSymbolProfile = jest.fn();
     deleteById = jest.fn();
+    deleteMany = jest.fn();
+    deleteSymbolProfile = jest.fn();
     emit = jest.fn();
+    findMany = jest.fn();
     finished = jest.fn().mockResolvedValue(undefined);
     gatherSymbol = jest.fn().mockResolvedValue([{ finished }]);
+    getAssetProfiles = jest.fn().mockResolvedValue({});
+    getBenchmarkAssetProfiles = jest.fn().mockResolvedValue([]);
+    getByKey = jest.fn().mockResolvedValue([]);
+    getSymbolProfiles = jest.fn().mockResolvedValue([]);
     getUserIdsBySymbolProfileId = jest.fn().mockResolvedValue([]);
     upsert = jest.fn();
 
@@ -32,14 +58,68 @@ describe('AssetProfilesService', () => {
         deleteById,
         upsert
       } as unknown as AssetProfileSplitService,
-      null,
+      { getBenchmarkAssetProfiles } as unknown as BenchmarkService,
       { gatherSymbol } as unknown as DataGatheringService,
-      null,
+      {
+        getAssetProfiles,
+        getDataProvider: jest.fn().mockReturnValue({
+          getDataProviderInfo: jest.fn()
+        })
+      } as unknown as DataProviderService,
       { emit } as unknown as EventEmitter2,
-      null,
-      null,
-      null,
-      null
+      {} as ExchangeRateDataService,
+      {
+        deleteMany,
+        getLatest: jest.fn().mockResolvedValue(undefined)
+      } as unknown as MarketDataService,
+      {
+        marketData: {
+          count: jest.fn().mockResolvedValue(0)
+        },
+        symbolProfile: {
+          findMany,
+          count: jest.fn().mockResolvedValue(0)
+        }
+      } as unknown as PrismaService,
+      { getByKey } as unknown as PropertyService,
+      {
+        getSymbolProfiles,
+        add: addSymbolProfile,
+        delete: deleteSymbolProfile
+      } as unknown as SymbolProfileService
+    );
+  });
+
+  describe('addAssetProfile', () => {
+    it.each([
+      { currency: 'USD', dataSource: DataSource.MANUAL, symbol: 'GF_TEST' },
+      { currency: 'USD', dataSource: DataSource.YAHOO, symbol: 'AAPL' }
+    ])(
+      'throws ConflictException when the asset profile of $symbol ($dataSource) exists already',
+      async ({ currency, dataSource, symbol }) => {
+        getAssetProfiles.mockResolvedValue({
+          [getAssetProfileIdentifier({ dataSource, symbol })]: {
+            currency,
+            dataSource,
+            symbol
+          }
+        });
+        addSymbolProfile.mockRejectedValue(
+          new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+            clientVersion: '',
+            code: 'P2002'
+          })
+        );
+
+        await expect(
+          assetProfilesService.addAssetProfile({ currency, dataSource, symbol })
+        ).rejects.toMatchObject({
+          message: `Asset profile of ${symbol} (${dataSource}) already exists`,
+          status: StatusCodes.CONFLICT
+        });
+
+        expect(addSymbolProfile).toHaveBeenCalledTimes(1);
+      }
     );
   });
 
@@ -95,7 +175,7 @@ describe('AssetProfilesService', () => {
     });
 
     it('emits the events only once the market data has been gathered', async () => {
-      let completeJob: () => void;
+      let completeJob: (() => void) | undefined;
 
       finished.mockReturnValue(
         new Promise<void>((resolve) => {
@@ -117,12 +197,117 @@ describe('AssetProfilesService', () => {
 
       expect(emit).not.toHaveBeenCalled();
 
-      completeJob();
+      completeJob?.();
       await flushPendingPromises();
 
       expect(emit.mock.calls.map(([, event]) => event.getUserId())).toEqual([
         'user-1'
       ]);
+    });
+  });
+
+  describe('getAssetProfiles', () => {
+    it('flags the asset profiles used by users with a subscription', async () => {
+      findMany
+        .mockResolvedValueOnce([
+          createSymbolProfile({ activitiesCount: 2, id: 'profile-id-1' }),
+          createSymbolProfile({ activitiesCount: 1, id: 'profile-id-2' }),
+          createSymbolProfile({ activitiesCount: 0, id: 'profile-id-3' })
+        ])
+        .mockResolvedValueOnce([{ id: 'profile-id-1' }]);
+
+      const { assetProfiles } = await assetProfilesService.getAssetProfiles({});
+
+      expect(findMany).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            id: { in: ['profile-id-1', 'profile-id-2'] }
+          })
+        })
+      );
+      expect(
+        assetProfiles.map(({ id, isUsedByUsersWithSubscription }) => {
+          return { id, isUsedByUsersWithSubscription };
+        })
+      ).toEqual([
+        { id: 'profile-id-1', isUsedByUsersWithSubscription: true },
+        { id: 'profile-id-2', isUsedByUsersWithSubscription: false },
+        { id: 'profile-id-3', isUsedByUsersWithSubscription: false }
+      ]);
+    });
+
+    it('skips the subscription query when no asset profile has activities', async () => {
+      findMany.mockResolvedValueOnce([
+        createSymbolProfile({ activitiesCount: 0, id: 'profile-id-1' })
+      ]);
+
+      const { assetProfiles } = await assetProfilesService.getAssetProfiles({});
+
+      expect(findMany).toHaveBeenCalledTimes(1);
+      expect(assetProfiles[0].isUsedByUsersWithSubscription).toBe(false);
+    });
+  });
+
+  describe('deleteProfileData', () => {
+    const assetProfileIdentifier = {
+      dataSource: DataSource.YAHOO,
+      symbol: 'AAPL'
+    };
+
+    it.each([
+      {
+        activitiesCount: 0,
+        description: 'is a benchmark',
+        isBenchmark: true,
+        watchedByCount: 0
+      },
+      {
+        activitiesCount: 1,
+        description: 'has activities',
+        isBenchmark: false,
+        watchedByCount: 0
+      },
+      {
+        activitiesCount: 0,
+        description: 'is on a watchlist',
+        isBenchmark: false,
+        watchedByCount: 1
+      }
+    ])(
+      'refuses an asset profile that $description',
+      async ({ activitiesCount, isBenchmark, watchedByCount }) => {
+        getSymbolProfiles.mockResolvedValue([
+          { activitiesCount, watchedByCount, id: 'profile-id', symbol: 'AAPL' }
+        ]);
+        getBenchmarkAssetProfiles.mockResolvedValue(
+          isBenchmark ? [{ id: 'profile-id' }] : []
+        );
+
+        await expect(
+          assetProfilesService.deleteProfileData(assetProfileIdentifier)
+        ).rejects.toMatchObject({ status: StatusCodes.FORBIDDEN });
+
+        expect(deleteMany).not.toHaveBeenCalled();
+        expect(deleteSymbolProfile).not.toHaveBeenCalled();
+      }
+    );
+
+    it('deletes an asset profile that can be deleted', async () => {
+      getSymbolProfiles.mockResolvedValue([
+        {
+          activitiesCount: 0,
+          id: 'profile-id',
+          symbol: 'AAPL',
+          watchedByCount: 0
+        }
+      ]);
+
+      await expect(
+        assetProfilesService.deleteProfileData(assetProfileIdentifier)
+      ).resolves.toBeUndefined();
+
+      expect(deleteMany).toHaveBeenCalledWith(assetProfileIdentifier);
+      expect(deleteSymbolProfile).toHaveBeenCalledWith(assetProfileIdentifier);
     });
   });
 
@@ -172,7 +357,167 @@ describe('AssetProfilesService', () => {
       });
     });
   });
+
+  describe('patchAssetProfileData', () => {
+    it('throws ConflictException when an asset profile with the new identifier exists already', async () => {
+      getSymbolProfiles.mockResolvedValue([
+        { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+      ]);
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+        )
+      ).rejects.toMatchObject({
+        message:
+          'An asset profile for AAPL (FINANCIAL_MODELING_PREP) exists already',
+        status: StatusCodes.CONFLICT
+      });
+
+      expect(getSymbolProfiles).toHaveBeenCalledWith([
+        { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+      ]);
+    });
+  });
+
+  describe('updateAssetProfile', () => {
+    const assetProfileIdentifier = {
+      dataSource: DataSource.YAHOO,
+      symbol: 'AAPL'
+    };
+
+    let patchAssetProfileData: jest.SpyInstance;
+
+    beforeEach(() => {
+      patchAssetProfileData = jest
+        .spyOn(assetProfilesService, 'patchAssetProfileData')
+        .mockResolvedValue(assetProfileIdentifier as EnhancedAssetProfile);
+    });
+
+    it('accepts other fields without dataSource and symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          countries: [{ code: 'US', weight: 1 }]
+        })
+      ).resolves.toEqual(assetProfileIdentifier);
+
+      expect(patchAssetProfileData).toHaveBeenCalledTimes(1);
+    });
+
+    it('accepts dataSource together with symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
+          symbol: 'AAPL'
+        })
+      ).resolves.toEqual(assetProfileIdentifier);
+
+      expect(patchAssetProfileData).toHaveBeenCalledTimes(1);
+    });
+
+    it('accepts the data source MANUAL without symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.MANUAL
+        })
+      ).resolves.toEqual(assetProfileIdentifier);
+
+      expect(patchAssetProfileData).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses symbol without dataSource', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          symbol: 'AAPL2'
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(patchAssetProfileData).not.toHaveBeenCalled();
+    });
+
+    it('refuses a data source other than MANUAL without symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.FINANCIAL_MODELING_PREP
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(patchAssetProfileData).not.toHaveBeenCalled();
+    });
+
+    it('refuses an empty dataSource or symbol', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: null as unknown as DataSource,
+          symbol: 'AAPL'
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
+          symbol: ''
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
+          symbol: null as unknown as string
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(patchAssetProfileData).not.toHaveBeenCalled();
+    });
+
+    it('refuses dataSource and symbol together with other fields', async () => {
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          countries: [{ code: 'US', weight: 1 }],
+          dataSource: DataSource.MANUAL
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          currency: 'EUR',
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
+          symbol: 'AAPL'
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(patchAssetProfileData).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the updated asset profile cannot be read', async () => {
+      patchAssetProfileData.mockResolvedValue(undefined);
+
+      await expect(
+        assetProfilesService.updateAssetProfile(assetProfileIdentifier, {
+          countries: [{ code: 'US', weight: 1 }]
+        })
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
 });
+
+function createSymbolProfile({
+  activitiesCount,
+  id
+}: {
+  activitiesCount: number;
+  id: string;
+}) {
+  return {
+    id,
+    _count: { activities: activitiesCount, watchedBy: 0 },
+    activities: [],
+    assetProfileOverrides: null,
+    dataSource: DataSource.YAHOO,
+    symbol: 'AAPL'
+  };
+}
 
 function flushPendingPromises() {
   return new Promise((resolve) => {

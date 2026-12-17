@@ -20,6 +20,7 @@ import {
 import { VersionValue } from '@nestjs/common/interfaces';
 import { MetadataScanner } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
+import { Test } from '@nestjs/testing';
 import { isUndefined, omitBy } from 'lodash-es';
 
 import { AppModule } from './app.module';
@@ -30,6 +31,13 @@ jest.mock('@openrouter/ai-sdk-provider', () => {
 });
 jest.mock('ai', () => {
   return {};
+});
+
+// A queue of Bull connects to Redis on its creation
+jest.mock('bull', () => {
+  return jest.fn().mockImplementation(() => {
+    return { close: jest.fn() };
+  });
 });
 
 type ModuleDefinition =
@@ -52,7 +60,8 @@ const AUTHENTICATION_STRATEGIES = ['api-key', 'google', 'jwt', 'oidc'];
  * are not served by a controller
  */
 const PUBLIC_ROUTES = [
-  'GET /asset/:dataSource/:symbol',
+  'GET /.well-known/oauth-authorization-server',
+  'GET /.well-known/oauth-protected-resource/mcp',
   'GET /assets/:languageCode/site.webmanifest',
   'GET /auth/google',
   'GET /auth/google/callback',
@@ -60,7 +69,6 @@ const PUBLIC_ROUTES = [
   'GET /auth/oidc/callback',
   'GET /benchmarks',
   'GET /health',
-  'GET /health/ai',
   'GET /health/data-enhancer/:name',
   'GET /health/data-provider/:dataSource',
   'GET /health/liveness',
@@ -71,8 +79,10 @@ const PUBLIC_ROUTES = [
   'GET /sitemap.xml',
   'GET /subscription/stripe/callback',
   'POST /auth/anonymous',
+  'POST /auth/oauth/exchange-code',
   'POST /auth/webauthn/generate-authentication-options',
   'POST /auth/webauthn/verify-authentication',
+  'POST /oauth/token',
   'POST /user'
 ];
 
@@ -334,5 +344,17 @@ describe('AppModule', () => {
     // The snapshot is an object, which would hide a route declared twice
     expect(new Set(routes).size).toBe(routes.length);
     expect(Object.fromEntries(routesWithSecurity)).toMatchSnapshot();
+  });
+
+  it('should resolve the dependencies of each provider', async () => {
+    const testingModule = await Test.createTestingModule({
+      imports: [AppModule]
+    }).compile();
+
+    try {
+      expect(testingModule.get(AppModule)).toBeInstanceOf(AppModule);
+    } finally {
+      await testingModule.close();
+    }
   });
 });

@@ -8,7 +8,7 @@ export type AccountWithValue = AccountWithBalance & {
   balanceInBaseCurrency: number;
   dividendInBaseCurrency: number;
   interestInBaseCurrency: number;
-  platform?: Platform;
+  platform?: Platform | null;
   /** Only set if the accounts are filtered by a single holding */
   quantity?: number;
   tags?: Tag[];

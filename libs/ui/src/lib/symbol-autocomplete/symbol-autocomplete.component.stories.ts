@@ -9,7 +9,7 @@ import {
   NgControl,
   ReactiveFormsModule
 } from '@angular/forms';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 
 import { HttpClientMock } from '../mocks/httpClient.mock';
 import { GfSymbolAutocompleteComponent } from './symbol-autocomplete.component';
@@ -91,7 +91,7 @@ export default {
           useValue: new HttpClientMock(
             new Map([
               [
-                '/api/v1/symbol/lookup',
+                '/api/v1/symbols/lookup',
                 {
                   items: FILTERED_OPTIONS
                 }
