@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Skipped the data providers that cannot handle a symbol in the get quotes functionality of the data provider service
 - Removed the deprecated `api/v1/admin/user`, `api/v1/user/:id` and `api/v1/user/:id/access-token` endpoints in favor of the `api/v1/users` endpoints
 - Improved the language localization for Japanese (`ja`)
+- Hardened the validation of the request body in the endpoint to add a benchmark
 - Improved the language localization for Portuguese (`pt`)
 - Upgraded `stripe` from version `23.1.0` to `23.3.0`
 - Upgraded `undici` from version `8.12.4` to `8.14.1`
