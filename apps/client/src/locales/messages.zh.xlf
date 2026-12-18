@@ -233,7 +233,7 @@
       </trans-unit>
       <trans-unit id="1971335465174954498" datatype="html">
         <source>Sign in to your Ghostfolio account to review and authorize this application.</source>
-        <target state="new">Sign in to your Ghostfolio account to review and authorize this application.</target>
+        <target state="translated">登录您的 Ghostfolio 账户以查看并授权此应用程序。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">37</context>
@@ -465,7 +465,7 @@
       </trans-unit>
       <trans-unit id="4324036818087557361" datatype="html">
         <source>Third-Party Licenses</source>
-        <target state="new">Third-Party Licenses</target>
+        <target state="translated">第三方许可证</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/license/license-page.html</context>
           <context context-type="linenumber">12</context>
@@ -749,7 +749,7 @@
       </trans-unit>
       <trans-unit id="3407183216410174222" datatype="html">
         <source>Your account does not have permission to authorize external applications.</source>
-        <target state="new">Your account does not have permission to authorize external applications.</target>
+        <target state="translated">您的账户没有权限授权外部应用程序。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">130</context>
@@ -1109,7 +1109,7 @@
       </trans-unit>
       <trans-unit id="5295529184718259634" datatype="html">
         <source>Sign in required</source>
-        <target state="new">Sign in required</target>
+        <target state="translated">需要登录</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">35</context>
@@ -1217,7 +1217,7 @@
       </trans-unit>
       <trans-unit id="5771734525154062298" datatype="html">
         <source>Renewal discount valid until <x id="INTERPOLATION" equiv-text="{{ offerExpiresAt | date: defaultDateFormat : &apos;-1200&apos; }}"/></source>
-        <target state="new">Renewal discount valid until <x id="INTERPOLATION" equiv-text="{{ offerExpiresAt | date: defaultDateFormat : &apos;-1200&apos; }}"/></target>
+        <target state="translated">续订折扣有效期至 <x id="INTERPOLATION" equiv-text="{{ offerExpiresAt | date: defaultDateFormat : '-1200' }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-membership/user-account-membership.html</context>
           <context context-type="linenumber">44</context>
@@ -1317,7 +1317,7 @@
       </trans-unit>
       <trans-unit id="5960863827738802417" datatype="html">
         <source>Upgrade to Premium</source>
-        <target state="new">Upgrade to Premium</target>
+        <target state="translated">升级至 Premium</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">163</context>
@@ -1393,7 +1393,7 @@
       </trans-unit>
       <trans-unit id="2717723417333062424" datatype="html">
         <source>The authorization request is invalid or the application could not be verified.</source>
-        <target state="new">The authorization request is invalid or the application could not be verified.</target>
+        <target state="translated">授权请求无效，或无法验证该应用程序。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">136</context>
@@ -1637,7 +1637,7 @@
       </trans-unit>
       <trans-unit id="7889254908732381559" datatype="html">
         <source>Manage Currencies</source>
-        <target state="new">Manage Currencies</target>
+        <target state="translated">管理货币</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/currency-selector/currency-selector.component.html</context>
           <context context-type="linenumber">41</context>
@@ -1661,7 +1661,7 @@
       </trans-unit>
       <trans-unit id="6017837271275634719" datatype="html">
         <source>Unable to authorize application</source>
-        <target state="new">Unable to authorize application</target>
+        <target state="translated">无法授权应用程序</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">100</context>
@@ -2025,7 +2025,7 @@
       </trans-unit>
       <trans-unit id="2431921166972534360" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{ clientHost() }}"/> wants to access your Ghostfolio account</source>
-        <target state="new"><x id="INTERPOLATION" equiv-text="{{ clientHost() }}"/> wants to access your Ghostfolio account</target>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ clientHost() }}"/> 想要访问您的 Ghostfolio 账户</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">185</context>
@@ -2377,7 +2377,7 @@
       </trans-unit>
       <trans-unit id="7839020640453851645" datatype="html">
         <source>Authorization blocked</source>
-        <target state="new">Authorization blocked</target>
+        <target state="translated">授权已被阻止</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">18</context>
@@ -2749,7 +2749,7 @@
       </trans-unit>
       <trans-unit id="5783386541509481147" datatype="html">
         <source>Return to <x id="INTERPOLATION" equiv-text="{{ redirectError.redirectHost }}"/></source>
-        <target state="new">Return to <x id="INTERPOLATION" equiv-text="{{ redirectError.redirectHost }}"/></target>
+        <target state="translated">返回 <x id="INTERPOLATION" equiv-text="{{ redirectError.redirectHost }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">84</context>
@@ -2777,7 +2777,7 @@
       </trans-unit>
       <trans-unit id="3846030592263427485" datatype="html">
         <source>The country flags are from <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://github.com/jdecked/twemoji&quot;&gt;"/>Twemoji<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> by Twitter, Inc. and other contributors, licensed under <x id="START_LINK_1" equiv-text="&lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;"/>CC BY 4.0<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</source>
-        <target state="new">The country flags are from <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://github.com/jdecked/twemoji&quot;&gt;"/>Twemoji<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> by Twitter, Inc. and other contributors, licensed under <x id="START_LINK_1" equiv-text="&lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;"/>CC BY 4.0<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>.</target>
+        <target state="translated">国旗图标来自 Twitter, Inc. 及其他贡献者创建的 <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://github.com/jdecked/twemoji&quot;&gt;"/>Twemoji<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/>，遵循 <x id="START_LINK_1" equiv-text="&lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;"/>CC BY 4.0<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/> 许可证。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/license/license-page.html</context>
           <context context-type="linenumber">14</context>
@@ -2901,7 +2901,7 @@
       </trans-unit>
       <trans-unit id="3891487574981300402" datatype="html">
         <source>For your security, this authorization page cannot be displayed inside an embedded frame. Please open it directly in your browser.</source>
-        <target state="new">For your security, this authorization page cannot be displayed inside an embedded frame. Please open it directly in your browser.</target>
+        <target state="translated">为了您的安全，此授权页面无法在嵌入式框架中显示。请在浏览器中直接打开。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">20</context>
@@ -3017,7 +3017,7 @@
       </trans-unit>
       <trans-unit id="4191472320609974471" datatype="html">
         <source>OAuth authorization for the Model Context Protocol (MCP) is not enabled on this Ghostfolio instance.</source>
-        <target state="new">OAuth authorization for the Model Context Protocol (MCP) is not enabled on this Ghostfolio instance.</target>
+        <target state="translated">此 Ghostfolio 实例未启用模型上下文协议（MCP）的 OAuth 授权。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">105</context>
@@ -4637,7 +4637,7 @@
       </trans-unit>
       <trans-unit id="6071583939618457243" datatype="html">
         <source>Available with a Ghostfolio Premium subscription via an API key</source>
-        <target state="new">Available with a Ghostfolio Premium subscription via an API key</target>
+        <target state="translated">可通过 Ghostfolio Premium 订阅及 API 密钥使用</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/i18n.ts</context>
           <context context-type="linenumber">34</context>
@@ -4845,7 +4845,7 @@
       </trans-unit>
       <trans-unit id="7265828722928636144" datatype="html">
         <source>Application: <x id="INTERPOLATION" equiv-text="{{ preview.clientName }}"/></source>
-        <target state="new">Application: <x id="INTERPOLATION" equiv-text="{{ preview.clientName }}"/></target>
+        <target state="translated">应用程序：<x id="INTERPOLATION" equiv-text="{{ preview.clientName }}"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">188</context>
@@ -5257,7 +5257,7 @@
       </trans-unit>
       <trans-unit id="8031699509083070025" datatype="html">
         <source>A Ghostfolio Premium subscription is required to authorize external applications.</source>
-        <target state="new">A Ghostfolio Premium subscription is required to authorize external applications.</target>
+        <target state="translated">授权外部应用程序需要 Ghostfolio Premium 订阅。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">124</context>
@@ -5345,7 +5345,7 @@
       </trans-unit>
       <trans-unit id="5861900149144506753" datatype="html">
         <source>OAuth authorization is not allowed while impersonating another account.</source>
-        <target state="new">OAuth authorization is not allowed while impersonating another account.</target>
+        <target state="translated">在模拟其他账户期间不允许进行 OAuth 授权。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">118</context>
@@ -5786,7 +5786,7 @@
       </trans-unit>
       <trans-unit id="4909473661990923425" datatype="html">
         <source>Authorization request error</source>
-        <target state="new">Authorization request error</target>
+        <target state="translated">授权请求错误</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">61</context>
@@ -5818,7 +5818,7 @@
       </trans-unit>
       <trans-unit id="5273501066845923426" datatype="html">
         <source>Client ID</source>
-        <target state="new">Client ID</target>
+        <target state="translated">客户端 ID</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">200</context>
@@ -5998,7 +5998,7 @@
       </trans-unit>
       <trans-unit id="6225875898439047571" datatype="html">
         <source>Deny</source>
-        <target state="new">Deny</target>
+        <target state="translated">拒绝</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">296</context>
@@ -6014,7 +6014,7 @@
       </trans-unit>
       <trans-unit id="6228258066916107304" datatype="html">
         <source>This application redirects to a local address (<x id="INTERPOLATION" equiv-text="{{ preview.redirectHost }}"/>) on your device. Only approve if you started this connection yourself.</source>
-        <target state="new">This application redirects to a local address (<x id="INTERPOLATION" equiv-text="{{ preview.redirectHost }}"/>) on your device. Only approve if you started this connection yourself.</target>
+        <target state="translated">此应用程序将重定向到您设备上的本地地址（<x id="INTERPOLATION" equiv-text="{{ preview.redirectHost }}"/>）。仅在您本人发起此连接时予以批准。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">215</context>
@@ -6114,7 +6114,7 @@
       </trans-unit>
       <trans-unit id="5279418658525760797" datatype="html">
         <source>Redirect host</source>
-        <target state="new">Redirect host</target>
+        <target state="translated">重定向主机</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">194</context>
@@ -6462,7 +6462,7 @@
       </trans-unit>
       <trans-unit id="4086762059002203418" datatype="html">
         <source>Something went wrong while loading the authorization request. Please try again.</source>
-        <target state="new">Something went wrong while loading the authorization request. Please try again.</target>
+        <target state="translated">加载授权请求时出错。请重试。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">142</context>
@@ -6602,7 +6602,7 @@
       </trans-unit>
       <trans-unit id="2964544924937980284" datatype="html">
         <source>The application sent an invalid authorization request.</source>
-        <target state="new">The application sent an invalid authorization request.</target>
+        <target state="translated">该应用程序发送了无效的授权请求。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">71</context>
@@ -7871,7 +7871,7 @@
       </trans-unit>
       <trans-unit id="349747599997622550" datatype="html">
         <source>Authorize</source>
-        <target state="new">Authorize</target>
+        <target state="translated">授权</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">304</context>
@@ -9118,7 +9118,7 @@
       </trans-unit>
       <trans-unit id="4557093389515038213" datatype="html">
         <source>Experimental features must be enabled in your account settings to authorize Model Context Protocol (MCP) applications.</source>
-        <target state="new">Experimental features must be enabled in your account settings to authorize Model Context Protocol (MCP) applications.</target>
+        <target state="translated">必须在您的账户设置中启用实验性功能，才能授权模型上下文协议（MCP）应用程序。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">111</context>
