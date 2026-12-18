@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added the unrealized change and the unrealized performance to the overview tab of the holding detail dialog (experimental)
+
 ### Changed
 
 - Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
