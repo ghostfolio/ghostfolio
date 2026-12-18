@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Improved the language localization for German (`de`)
+- Improved the language localization for Portuguese (`pt`)
+- Improved the language localization for Ukrainian (`uk`)
 - Upgraded `Nx` from version `23.3.1` to `24.1.1`
 
 ## 3.106.0 - 2026-12-16
