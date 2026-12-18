@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
+
 ### Changed
 
 - Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
