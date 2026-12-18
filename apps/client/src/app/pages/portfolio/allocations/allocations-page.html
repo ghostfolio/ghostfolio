@@ -216,6 +216,7 @@
                 size="large"
                 [isLoading]="isLoading"
                 [isPercent]="true"
+                [locale]="user?.settings?.locale"
                 [value]="markets?.developedMarkets?.valueInPercentage"
                 >Developed Markets</gf-value
               >
@@ -226,6 +227,7 @@
                 size="large"
                 [isLoading]="isLoading"
                 [isPercent]="true"
+                [locale]="user?.settings?.locale"
                 [value]="markets?.emergingMarkets?.valueInPercentage"
                 >Emerging Markets</gf-value
               >
@@ -236,6 +238,7 @@
                 size="large"
                 [isLoading]="isLoading"
                 [isPercent]="true"
+                [locale]="user?.settings?.locale"
                 [value]="markets?.otherMarkets?.valueInPercentage"
                 >Other Markets</gf-value
               >
@@ -247,6 +250,7 @@
                   size="large"
                   [isLoading]="isLoading"
                   [isPercent]="true"
+                  [locale]="user?.settings?.locale"
                   [value]="markets?.[UNKNOWN_KEY]?.valueInPercentage"
                   >No data available</gf-value
                 >
