@@ -538,6 +538,30 @@ export function getNumberFormatGroup(aLocale = getLocale()) {
   })?.value;
 }
 
+export function getQuantityPrecision({
+  assetSubClass,
+  quantity
+}: {
+  assetSubClass?: AssetSubClass | null;
+  quantity?: number;
+}) {
+  if (quantity === undefined || Number.isInteger(quantity)) {
+    return 0;
+  }
+
+  if (assetSubClass === 'CRYPTOCURRENCY') {
+    if (quantity < 10) {
+      return 8;
+    } else if (quantity < 1000) {
+      return 6;
+    } else if (quantity >= 10000000) {
+      return 0;
+    }
+  }
+
+  return 2;
+}
+
 export function getStartOfUtcDate(aDate: Date) {
   const date = new Date(aDate);
   date.setUTCHours(0, 0, 0, 0);
