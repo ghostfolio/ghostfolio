@@ -82,6 +82,7 @@ export class GfLineChartComponent
   public isLoading = true;
 
   private readonly ANIMATION_DURATION = ms('1.2 seconds');
+  private readonly GRADIENT_OPACITY = 0.25;
 
   public constructor(private changeDetectorRef: ChangeDetectorRef) {
     Chart.register(
@@ -149,26 +150,6 @@ export class GfLineChartComponent
       marketPrices.push(historicalDataItem.value);
     });
 
-    const gradient = this.chartCanvas?.nativeElement
-      ?.getContext('2d')
-      ?.createLinearGradient(
-        0,
-        0,
-        0,
-        ((this.chartCanvas.nativeElement.parentNode as HTMLElement)
-          .offsetHeight *
-          4) /
-          5
-      );
-
-    if (gradient && this.showGradient) {
-      gradient.addColorStop(
-        0,
-        `rgba(${primaryColorRgb.r}, ${primaryColorRgb.g}, ${primaryColorRgb.b}, 0.01)`
-      );
-      gradient.addColorStop(1, getBackgroundColor(this.colorScheme));
-    }
-
     const data: ChartData<'line'> = {
       labels,
       datasets: [
@@ -182,12 +163,18 @@ export class GfLineChartComponent
           spanGaps: false
         },
         {
-          backgroundColor: gradient,
+          backgroundColor: this.showGradient
+            ? ({ chart }) => {
+                return this.getGradient(chart);
+              }
+            : 'transparent',
           borderColor: `rgb(${primaryColorRgb.r}, ${primaryColorRgb.g}, ${primaryColorRgb.b})`,
           borderWidth: 2,
           data: marketPrices,
           fill: true,
           label: this.label,
+          // Do not calculate the gradient for each point
+          pointBackgroundColor: 'transparent',
           pointRadius: 0
         }
       ]
@@ -311,6 +298,44 @@ export class GfLineChartComponent
       from: NaN,
       type: 'number'
     };
+  }
+
+  private getGradient(chart: Chart): CanvasGradient | string {
+    const { chartArea, ctx, scales } = chart;
+
+    if (!chartArea) {
+      // The chart area is not available before the first layout
+      return 'transparent';
+    }
+
+    // Relative position of the origin (the base line of the fill) in the
+    // chart area: 0 is the top edge, 1 is the bottom edge
+    const originOffset = Math.min(
+      Math.max((scales.y.getBasePixel() - chartArea.top) / chartArea.height, 0),
+      1
+    );
+
+    if (!Number.isFinite(originOffset)) {
+      return 'transparent';
+    }
+
+    const colorAtEdge = `rgba(${primaryColorRgb.r}, ${primaryColorRgb.g}, ${primaryColorRgb.b}, ${this.GRADIENT_OPACITY})`;
+    const colorAtOrigin = `rgba(${primaryColorRgb.r}, ${primaryColorRgb.g}, ${primaryColorRgb.b}, 0)`;
+
+    const gradient = ctx.createLinearGradient(
+      0,
+      chartArea.top,
+      0,
+      chartArea.bottom
+    );
+
+    // The color is strongest at the edges of the chart area and transparent at
+    // the origin. Thus, the fill is correct for positive and negative values.
+    gradient.addColorStop(0, originOffset > 0 ? colorAtEdge : colorAtOrigin);
+    gradient.addColorStop(originOffset, colorAtOrigin);
+    gradient.addColorStop(1, originOffset < 1 ? colorAtEdge : colorAtOrigin);
+
+    return gradient;
   }
 
   private getTooltipPluginConfiguration(): Partial<TooltipOptions<'line'>> {

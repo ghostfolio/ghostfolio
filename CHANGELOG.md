@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the gradient of the line chart component for negative values
 - Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
 
 ## 3.106.0 - 2026-12-16
