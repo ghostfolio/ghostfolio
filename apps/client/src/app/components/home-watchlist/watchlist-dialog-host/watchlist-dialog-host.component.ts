@@ -77,6 +77,7 @@ export class GfWatchlistDialogHostComponent implements OnDestroy, OnInit {
       GfCreateWatchlistItemDialogComponent,
       CreateWatchlistItemDialogParams
     >(GfCreateWatchlistItemDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         deviceType,
         locale: user?.settings?.locale ?? DEFAULT_LOCALE

@@ -233,6 +233,7 @@ export class GfHistoricalMarketDataEditorComponent
       HistoricalMarketDataEditorDialogParams,
       { withRefresh: boolean }
     >(GfHistoricalMarketDataEditorDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         marketPrice,
         currency: this.currency,
