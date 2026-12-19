@@ -18,6 +18,7 @@ import {
   UpdateOwnAccessTokenDto,
   UpdatePlatformDto,
   UpdatePropertyDto,
+  UpdateScratchpadDto,
   UpdateTagDto,
   UpdateUserSettingDto
 } from '@ghostfolio/common/dtos';
@@ -68,6 +69,7 @@ import {
   PortfolioReportResponse,
   PublicPortfolioResponse,
   RedeemCouponResponse,
+  ScratchpadResponse,
   SymbolResponse,
   UpdatePropertyResponse,
   User,
@@ -829,6 +831,10 @@ export class DataService {
       );
   }
 
+  public fetchScratchpad() {
+    return this.http.get<ScratchpadResponse>('/api/v1/scratchpad');
+  }
+
   public fetchSymbolItem({
     dataSource,
     includeHistoricalData,
@@ -1013,6 +1019,15 @@ export class DataService {
       `/api/v1/platforms/${aPlatform.id}`,
       aPlatform
     );
+  }
+
+  public putScratchpad(
+    aScratchpad: UpdateScratchpadDto,
+    { keepalive = false }: { keepalive?: boolean } = {}
+  ) {
+    return this.http.put<void>('/api/v1/scratchpad', aScratchpad, {
+      keepalive
+    });
   }
 
   public putTag(aTag: UpdateTagDto) {

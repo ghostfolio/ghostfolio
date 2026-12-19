@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added the note to the overview tab of the account detail dialog
+- Added a scratchpad to the user account page (experimental)
 
 ### Changed
 
