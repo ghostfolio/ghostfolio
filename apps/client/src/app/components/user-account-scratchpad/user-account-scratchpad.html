@@ -1,9 +1,11 @@
 <div class="container">
-  <h1 class="align-items-center d-flex h3 justify-content-center mb-3">
-    <span i18n>Scratchpad</span>
-    @if (user?.subscription?.type === 'Basic') {
-      <gf-premium-indicator class="ms-1" />
-    }
+  <h1 class="d-none d-sm-block h3 mb-3">
+    <span class="align-items-center d-flex justify-content-center">
+      <span i18n>Scratchpad</span>
+      @if (user?.subscription?.type === 'Basic') {
+        <gf-premium-indicator class="ms-1" />
+      }
+    </span>
   </h1>
   <mat-form-field appearance="outline" class="w-100">
     <textarea

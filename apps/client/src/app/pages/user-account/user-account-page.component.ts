@@ -16,8 +16,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { addIcons } from 'ionicons';
 import {
+  clipboardOutline,
   diamondOutline,
-  documentTextOutline,
   keyOutline,
   settingsOutline
 } from 'ionicons/icons';
@@ -64,7 +64,7 @@ export class GfUserAccountPageComponent {
               routerLink: internalRoutes.account.subRoutes.access.routerLink
             },
             {
-              iconName: 'document-text-outline',
+              iconName: 'clipboard-outline',
               label: internalRoutes.account.subRoutes.scratchpad.title,
               routerLink:
                 internalRoutes.account.subRoutes.scratchpad.routerLink,
@@ -80,8 +80,8 @@ export class GfUserAccountPageComponent {
       });
 
     addIcons({
+      clipboardOutline,
       diamondOutline,
-      documentTextOutline,
       keyOutline,
       settingsOutline
     });

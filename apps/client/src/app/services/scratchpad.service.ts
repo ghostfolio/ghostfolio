@@ -4,7 +4,7 @@ import { DataService } from '@ghostfolio/ui/services';
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import ms from 'ms';
-import { EMPTY, fromEvent, Observable, of, Subject, timer } from 'rxjs';
+import { EMPTY, fromEvent, merge, Observable, of, Subject, timer } from 'rxjs';
 import {
   catchError,
   concatMap,
@@ -13,7 +13,9 @@ import {
   filter,
   finalize,
   map,
+  startWith,
   switchMap,
+  takeUntil,
   tap
 } from 'rxjs/operators';
 
@@ -73,30 +75,20 @@ export class ScratchpadService {
   }
 
   /**
-   * Gives the content which is not saved yet or otherwise the content of the
-   * API. It does not emit if the content could not be loaded
+   * Gives the content now and each time the page becomes visible or the browser
+   * is online again, as another device or tab can have changed the content
    */
-  public load(): Observable<string> {
-    if (this.hasUnsavedContent()) {
-      return of(this.content);
-    }
-
-    this.hasLoadError.set(false);
-    this.isLoaded = false;
-
-    return this.dataService.fetchScratchpad().pipe(
-      map(({ content }) => {
-        return content;
+  public getContent(): Observable<string> {
+    return merge(
+      fromEvent(document, 'visibilitychange'),
+      fromEvent(window, 'online')
+    ).pipe(
+      filter(() => {
+        return document.visibilityState === 'visible';
       }),
-      tap((content) => {
-        this.content = content;
-        this.isLoaded = true;
-        this.savedContent = content;
-      }),
-      catchError(() => {
-        this.hasLoadError.set(true);
-
-        return EMPTY;
+      startWith(undefined),
+      switchMap(() => {
+        return this.load();
       })
     );
   }
@@ -116,6 +108,42 @@ export class ScratchpadService {
   }
 
   /**
+   * Gives the content which is not saved yet or otherwise the content of the
+   * API. It does not emit if the content could not be loaded or if the user
+   * changes the content during the request
+   */
+  private load(): Observable<string> {
+    if (this.hasUnsavedContent()) {
+      return of(this.content);
+    }
+
+    this.hasLoadError.set(false);
+
+    return this.dataService.fetchScratchpad().pipe(
+      map(({ content }) => {
+        return content;
+      }),
+      tap((content) => {
+        this.content = content;
+        this.isLoaded = true;
+        this.savedContent = content;
+      }),
+      catchError(() => {
+        this.hasLoadError.set(true);
+
+        return EMPTY;
+      }),
+      takeUntil(
+        this.saveSubject.pipe(
+          filter(({ isImmediate }) => {
+            return !isImmediate;
+          })
+        )
+      )
+    );
+  }
+
+  /**
    * The saved content is unknown from the start of a request until its success,
    * as a failed request can still have changed the content in the API
    */
@@ -126,6 +154,7 @@ export class ScratchpadService {
 
     const content = this.content;
 
+    this.hasLoadError.set(false);
     this.isSaving = true;
     this.savedContent = undefined;
 

@@ -69,7 +69,7 @@ export class GfUserAccountScratchpadComponent {
       });
 
     this.scratchpadService
-      .load()
+      .getContent()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((content) => {
         this.contentFormControl.setValue(content, { emitEvent: false });
