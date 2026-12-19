@@ -12,7 +12,14 @@ export default {
     moduleMetadata({
       imports: [CommonModule, GfLineChartComponent, NgxSkeletonLoaderModule]
     })
-  ]
+  ],
+  render: (args, { globals }) => ({
+    props: {
+      ...args,
+      colorScheme: globals.theme === 'Dark' ? 'DARK' : 'LIGHT'
+    },
+    styles: ['gf-line-chart { aspect-ratio: 16 / 9; }']
+  })
 } as Meta<GfLineChartComponent>;
 
 type Story = StoryObj<GfLineChartComponent>;
