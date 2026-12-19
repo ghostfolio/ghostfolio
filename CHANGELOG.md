@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the language localization for Ukrainian (`uk`)
 - Upgraded `chart.js` from version `4.6.2` to `4.6.3`
 
+### Fixed
+
+- Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
+
 ## 3.106.0 - 2026-12-16
 
 ### Changed
