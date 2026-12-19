@@ -11,6 +11,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
+import ms from 'ms';
 import { createHash } from 'node:crypto';
 
 import { OAuthClientMetadata } from './interfaces/oauth-client-metadata.interface';
@@ -114,7 +115,7 @@ describe('MCP OAuth 2.1 flow', () => {
         client_id: clientId,
         code_challenge: codeChallenge,
         code_challenge_method: 'S256',
-        expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+        expiresAt: new Date(Date.now() + ms('1 day')).toISOString(),
         redirect_uri: redirectUri,
         resource,
         response_type: 'code',
@@ -373,7 +374,7 @@ describe('MCP OAuth 2.1 flow', () => {
 
     const staticId = '11111111-2222-3333-4444-555555555555';
     accessStore.set(staticId, {
-      expiresAt: new Date(Date.now() + 86_400_000),
+      expiresAt: new Date(Date.now() + ms('1 day')),
       id: staticId,
       scopes: [scopes.portfolioRead],
       settings: {},
