@@ -2497,14 +2497,14 @@ export abstract class PortfolioCalculator {
             activity.quantity.mul(getFactor(activity.type))
           );
 
+          if (quantity.abs().lt(Number.EPSILON)) {
+            // Reset to zero if quantity is (almost) zero to avoid rounding issues
+            quantity = new Big(0);
+          }
+
           if (quantity.lt(0)) {
             hasNegativeQuantity = true;
           }
-        }
-
-        if (quantity.abs().lt(Number.EPSILON)) {
-          // Reset to zero if quantity is (almost) zero to avoid rounding issues
-          quantity = new Big(0);
         }
 
         quantities[assetProfileIdentifier] = quantity;
