@@ -22,7 +22,7 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
 
-import {
+import type {
   LoginWithAccessTokenDialogParams,
   LoginWithAccessTokenDialogResult
 } from './interfaces/interfaces';
@@ -44,10 +44,7 @@ import {
   templateUrl: './login-with-access-token-dialog.html'
 })
 export class GfLoginWithAccessTokenDialogComponent {
-  public accessTokenFormControl = new FormControl(
-    this.data.accessToken,
-    Validators.required
-  );
+  public accessTokenFormControl: FormControl<string | null>;
   public isAccessTokenHidden = true;
 
   public constructor(
@@ -58,6 +55,11 @@ export class GfLoginWithAccessTokenDialogComponent {
     >,
     private settingsStorageService: SettingsStorageService
   ) {
+    this.accessTokenFormControl = new FormControl(
+      this.data.accessToken,
+      Validators.required
+    );
+
     addIcons({ eyeOffOutline, eyeOutline });
   }
 

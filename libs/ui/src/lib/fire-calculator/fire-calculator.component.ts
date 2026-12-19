@@ -5,7 +5,7 @@ import {
 import { DEFAULT_CURRENCY, primaryColorRgb } from '@ghostfolio/common/config';
 import { formatMonthAndYear, getLocale } from '@ghostfolio/common/helper';
 import { FireCalculationCompleteEvent } from '@ghostfolio/common/interfaces';
-import { ColorScheme } from '@ghostfolio/common/types';
+import type { ColorScheme } from '@ghostfolio/common/types';
 
 import { CommonModule } from '@angular/common';
 import {
@@ -14,6 +14,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  inject,
   Input,
   OnChanges,
   OnDestroy,
@@ -98,6 +99,8 @@ export class GfFireCalculatorComponent implements OnChanges, OnDestroy {
   @Input() public retirementDate?: Date | string;
   @Input() public savingsRate?: number = 0;
 
+  private readonly formBuilder = inject(FormBuilder);
+
   public calculatorForm = this.formBuilder.group({
     annualInterestRate: new FormControl<number | null>(null),
     paymentPerPeriod: new FormControl<number | null>(null),
@@ -132,8 +135,7 @@ export class GfFireCalculatorComponent implements OnChanges, OnDestroy {
   public constructor(
     private changeDetectorRef: ChangeDetectorRef,
     private destroyRef: DestroyRef,
-    private fireCalculatorService: FireCalculatorService,
-    private formBuilder: FormBuilder
+    private fireCalculatorService: FireCalculatorService
   ) {
     Chart.register(
       BarController,
@@ -400,7 +402,10 @@ export class GfFireCalculatorComponent implements OnChanges, OnDestroy {
                 stacked: true,
                 ticks: {
                   callback: (value: number) => {
-                    return transformTickToAbbreviation(value);
+                    return transformTickToAbbreviation({
+                      value,
+                      locale: this.locale
+                    });
                   }
                 }
               }
