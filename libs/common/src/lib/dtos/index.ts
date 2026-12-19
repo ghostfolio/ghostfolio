@@ -31,6 +31,7 @@ import { UpdateOrderDto } from './update-order.dto';
 import { UpdateOwnAccessTokenDto } from './update-own-access-token.dto';
 import { UpdatePlatformDto } from './update-platform.dto';
 import { UpdatePropertyDto } from './update-property.dto';
+import { UpdateScratchpadDto } from './update-scratchpad.dto';
 import { UpdateTagDto } from './update-tag.dto';
 import { UpdateUserSettingDto } from './update-user-setting.dto';
 
@@ -67,6 +68,7 @@ export {
   UpdateOwnAccessTokenDto,
   UpdatePlatformDto,
   UpdatePropertyDto,
+  UpdateScratchpadDto,
   UpdateTagDto,
   UpdateUserSettingDto
 };

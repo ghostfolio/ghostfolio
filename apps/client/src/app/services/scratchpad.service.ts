@@ -1,0 +1,176 @@
+import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { DataService } from '@ghostfolio/ui/services';
+
+import { DestroyRef, inject, Service, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import ms from 'ms';
+import { EMPTY, fromEvent, Observable, of, Subject, timer } from 'rxjs';
+import {
+  catchError,
+  concatMap,
+  debounce,
+  distinctUntilChanged,
+  filter,
+  finalize,
+  map,
+  switchMap,
+  tap
+} from 'rxjs/operators';
+
+@Service()
+export class ScratchpadService {
+  private static SAVE_DELAY = ms('1 second');
+
+  public readonly hasLoadError = signal(false);
+  public readonly hasSaveError = signal(false);
+
+  private content = '';
+  private isLoaded = false;
+  private isSaving = false;
+  private savedContent: string | undefined;
+  private readonly saveSubject = new Subject<{ isImmediate: boolean }>();
+
+  private readonly dataService = inject(DataService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly userService = inject(UserService);
+
+  public constructor() {
+    this.userService.stateChanged
+      .pipe(
+        map((state) => {
+          return state?.user?.id;
+        }),
+        distinctUntilChanged(),
+        tap(() => {
+          this.reset();
+        }),
+        switchMap(() => {
+          return this.saveSubject.pipe(
+            debounce(({ isImmediate }) => {
+              return isImmediate
+                ? of(undefined)
+                : timer(ScratchpadService.SAVE_DELAY);
+            }),
+            concatMap(({ isImmediate }) => {
+              return this.putContent({ keepalive: isImmediate });
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
+
+    fromEvent(document, 'visibilitychange')
+      .pipe(
+        filter(() => {
+          return document.visibilityState === 'hidden';
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        this.saveBeforeUnload();
+      });
+  }
+
+  /**
+   * Gives the content which is not saved yet or otherwise the content of the
+   * API. It does not emit if the content could not be loaded
+   */
+  public load(): Observable<string> {
+    if (this.hasUnsavedContent()) {
+      return of(this.content);
+    }
+
+    this.hasLoadError.set(false);
+    this.isLoaded = false;
+
+    return this.dataService.fetchScratchpad().pipe(
+      map(({ content }) => {
+        return content;
+      }),
+      tap((content) => {
+        this.content = content;
+        this.isLoaded = true;
+        this.savedContent = content;
+      }),
+      catchError(() => {
+        this.hasLoadError.set(true);
+
+        return EMPTY;
+      })
+    );
+  }
+
+  public save() {
+    this.saveSubject.next({ isImmediate: true });
+  }
+
+  public setContent(aContent: string) {
+    this.content = aContent;
+
+    this.saveSubject.next({ isImmediate: false });
+  }
+
+  private hasUnsavedContent() {
+    return this.isLoaded && this.content !== this.savedContent;
+  }
+
+  /**
+   * The saved content is unknown from the start of a request until its success,
+   * as a failed request can still have changed the content in the API
+   */
+  private putContent({ keepalive }: { keepalive: boolean }): Observable<void> {
+    if (!this.hasUnsavedContent()) {
+      return EMPTY;
+    }
+
+    const content = this.content;
+
+    this.isSaving = true;
+    this.savedContent = undefined;
+
+    return this.dataService.putScratchpad({ content }, { keepalive }).pipe(
+      tap(() => {
+        this.hasSaveError.set(false);
+        this.savedContent = content;
+      }),
+      catchError(() => {
+        this.hasSaveError.set(true);
+
+        return EMPTY;
+      }),
+      finalize(() => {
+        this.isSaving = false;
+      })
+    );
+  }
+
+  private reset() {
+    this.content = '';
+    this.hasLoadError.set(false);
+    this.hasSaveError.set(false);
+    this.isLoaded = false;
+    this.isSaving = false;
+    this.savedContent = undefined;
+  }
+
+  /**
+   * The browser can close the page before the running request has completed,
+   * hence the content is also sent outside of the queue. The save in the queue
+   * remains to have the latest content win if the page stays open
+   */
+  private saveBeforeUnload() {
+    if (this.isSaving && this.hasUnsavedContent()) {
+      this.dataService
+        .putScratchpad({ content: this.content }, { keepalive: true })
+        .pipe(
+          catchError(() => {
+            return EMPTY;
+          })
+        )
+        .subscribe();
+    }
+
+    this.save();
+  }
+}
