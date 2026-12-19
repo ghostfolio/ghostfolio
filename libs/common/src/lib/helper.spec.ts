@@ -23,6 +23,7 @@ import {
   isValidCustomAssetProfileSymbol,
   isValidDateAfter1970,
   isValidGranteeOfAccess,
+  isValidSplitDate,
   resolveUserSettings
 } from '@ghostfolio/common/helper';
 import { UserSettings } from '@ghostfolio/common/interfaces';
@@ -745,6 +746,32 @@ describe('Helper', () => {
       expect(
         isValidGranteeOfAccess({ granteeUserId, userId, type: 'MCP' })
       ).toEqual(false);
+    });
+  });
+
+  describe('Is valid split date', () => {
+    beforeAll(() => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-09-03T23:30:00.000Z'));
+    });
+
+    afterAll(() => {
+      jest.useRealTimers();
+    });
+
+    it('Accepts a date in the past', () => {
+      expect(isValidSplitDate('2026-09-02')).toBe(true);
+    });
+
+    it('Accepts the current UTC date', () => {
+      expect(isValidSplitDate('2026-09-03')).toBe(true);
+    });
+
+    it('Refuses a date in the future', () => {
+      expect(isValidSplitDate('2026-09-04')).toBe(false);
+    });
+
+    it('Refuses a date which is not valid', () => {
+      expect(isValidSplitDate('2026-02-30')).toBe(false);
     });
   });
 

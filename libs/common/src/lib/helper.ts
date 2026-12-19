@@ -21,6 +21,7 @@ import {
   getMonth,
   getYear,
   isAfter,
+  isBefore,
   isMatch,
   isValid,
   parse,
@@ -799,6 +800,20 @@ export function isValidGranteeOfAccess({
 
 export function isValidSearchQuery(aQuery: string) {
   return aQuery?.trim().length >= SEARCH_QUERY_MINIMUM_LENGTH;
+}
+
+/**
+ * Validates the date of a stock split. A split adjusts the activities as soon
+ * as it is stored, while the data providers adjust the market data only once
+ * the split is effective. A date after the current UTC date is therefore not
+ * valid.
+ */
+export function isValidSplitDate(aDate: string) {
+  const date = parseISO(aDate);
+
+  return (
+    isValid(date) && isBefore(resetHours(date), getStartOfUtcDateOfTomorrow())
+  );
 }
 
 export function parseDate(date: string): Date | undefined {
