@@ -427,18 +427,34 @@ describe('AssetProfilesService', () => {
       ]);
     });
 
-    it('throws a 409 when the new asset profile identifier is already in use', async () => {
-      transaction.mockRejectedValue(
-        createPrismaClientKnownRequestError('P2002')
-      );
+    it.each([
+      {
+        message:
+          'An asset profile for AAPL (FINANCIAL_MODELING_PREP) exists already',
+        modelName: 'SymbolProfile',
+        status: StatusCodes.CONFLICT
+      },
+      {
+        message:
+          'Market data for AAPL (FINANCIAL_MODELING_PREP) exists already',
+        modelName: 'MarketData',
+        status: StatusCodes.BAD_REQUEST
+      }
+    ])(
+      'throws a $status when the rename violates the unique constraint of $modelName',
+      async ({ message, modelName, status }) => {
+        transaction.mockRejectedValue(
+          createPrismaClientKnownRequestError('P2002', { modelName })
+        );
 
-      await expect(
-        assetProfilesService.patchAssetProfileData(
-          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
-          { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
-        )
-      ).rejects.toMatchObject({ status: StatusCodes.CONFLICT });
-    });
+        await expect(
+          assetProfilesService.patchAssetProfileData(
+            { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+            { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+          )
+        ).rejects.toMatchObject({ message, status });
+      }
+    );
 
     it('throws a 404 when the asset profile to rename does not exist', async () => {
       transaction.mockRejectedValue(
@@ -450,7 +466,10 @@ describe('AssetProfilesService', () => {
           { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
           { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
         )
-      ).rejects.toMatchObject({ status: StatusCodes.NOT_FOUND });
+      ).rejects.toMatchObject({
+        message: 'Could not find the asset profile for AAPL (YAHOO)',
+        status: StatusCodes.NOT_FOUND
+      });
     });
 
     it('rethrows an unexpected error of the rename', async () => {
@@ -476,7 +495,10 @@ describe('AssetProfilesService', () => {
           { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
           { name: 'Apple Inc.' }
         )
-      ).rejects.toMatchObject({ status: StatusCodes.NOT_FOUND });
+      ).rejects.toMatchObject({
+        message: 'Could not find the asset profile for AAPL (YAHOO)',
+        status: StatusCodes.NOT_FOUND
+      });
     });
   });
 
@@ -601,9 +623,13 @@ describe('AssetProfilesService', () => {
   });
 });
 
-function createPrismaClientKnownRequestError(code: string) {
+function createPrismaClientKnownRequestError(
+  code: string,
+  meta?: Record<string, unknown>
+) {
   return new Prisma.PrismaClientKnownRequestError(code, {
     code,
+    meta,
     clientVersion: 'test'
   });
 }

@@ -821,6 +821,8 @@ export class AssetProfilesService {
       url
     }: Prisma.SymbolProfileUpdateInput
   ) {
+    const notFoundMessage = `Could not find the asset profile for ${symbol} (${dataSource})`;
+
     const isConversionToManualDataSource =
       newDataSource === DataSource.MANUAL && dataSource !== DataSource.MANUAL;
 
@@ -842,10 +844,10 @@ export class AssetProfilesService {
         newAssetProfileIdentifier
       ]);
 
+      const conflictMessage = `An asset profile for ${newAssetProfileIdentifier.symbol} (${newAssetProfileIdentifier.dataSource}) exists already`;
+
       if (assetProfile) {
-        throw new ConflictException(
-          `An asset profile for ${newAssetProfileIdentifier.symbol} (${newAssetProfileIdentifier.dataSource}) exists already`
-        );
+        throw new ConflictException(conflictMessage);
       }
 
       const operations: Prisma.PrismaPromise<unknown>[] = [
@@ -873,10 +875,7 @@ export class AssetProfilesService {
           });
 
         if (!currentAssetProfile) {
-          throw new HttpException(
-            getReasonPhrase(StatusCodes.NOT_FOUND),
-            StatusCodes.NOT_FOUND
-          );
+          throw new NotFoundException(notFoundMessage);
         }
 
         const currentAssetProfileWithOverrides = applyAssetProfileOverrides(
@@ -911,15 +910,15 @@ export class AssetProfilesService {
       } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
           if (error.code === 'P2002') {
-            throw new HttpException(
-              getReasonPhrase(StatusCodes.CONFLICT),
-              StatusCodes.CONFLICT
+            if (error.meta?.modelName === 'SymbolProfile') {
+              throw new ConflictException(conflictMessage);
+            }
+
+            throw new BadRequestException(
+              `Market data for ${newAssetProfileIdentifier.symbol} (${newAssetProfileIdentifier.dataSource}) exists already`
             );
           } else if (error.code === 'P2025') {
-            throw new HttpException(
-              getReasonPhrase(StatusCodes.NOT_FOUND),
-              StatusCodes.NOT_FOUND
-            );
+            throw new NotFoundException(notFoundMessage);
           }
         }
 
@@ -971,10 +970,7 @@ export class AssetProfilesService {
           error instanceof Prisma.PrismaClientKnownRequestError &&
           error.code === 'P2025'
         ) {
-          throw new HttpException(
-            getReasonPhrase(StatusCodes.NOT_FOUND),
-            StatusCodes.NOT_FOUND
-          );
+          throw new NotFoundException(notFoundMessage);
         }
 
         throw error;
@@ -1005,27 +1001,16 @@ export class AssetProfilesService {
     });
 
     if (hasChanges) {
-      try {
-        const updatedAssetProfile = await this.patchAssetProfileData(
-          { dataSource, symbol },
-          assetProfileData
-        );
+      const updatedAssetProfile = await this.patchAssetProfileData(
+        { dataSource, symbol },
+        assetProfileData
+      );
 
-        if (!updatedAssetProfile) {
-          throw new NotFoundException(notFoundMessage);
-        }
-
-        return updatedAssetProfile;
-      } catch (error) {
-        if (
-          error instanceof Prisma.PrismaClientKnownRequestError &&
-          error.code === 'P2025'
-        ) {
-          throw new NotFoundException(notFoundMessage);
-        }
-
-        throw error;
+      if (!updatedAssetProfile) {
+        throw new NotFoundException(notFoundMessage);
       }
+
+      return updatedAssetProfile;
     }
 
     const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
