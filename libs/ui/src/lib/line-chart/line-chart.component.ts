@@ -38,6 +38,7 @@ import {
   type TooltipOptions
 } from 'chart.js';
 import 'chartjs-adapter-date-fns';
+import ms from 'ms';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 
 import {
@@ -80,7 +81,7 @@ export class GfLineChartComponent
   public chart?: Chart<'line'>;
   public isLoading = true;
 
-  private readonly ANIMATION_DURATION = 1200;
+  private readonly ANIMATION_DURATION = ms('1.2 seconds');
   private readonly GRADIENT_OPACITY = 0.25;
 
   public constructor(private changeDetectorRef: ChangeDetectorRef) {
