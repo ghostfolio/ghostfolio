@@ -1507,7 +1507,7 @@
       </trans-unit>
       <trans-unit id="5783826618265318685" datatype="html">
         <source>Could not load scratchpad</source>
-        <target state="new">Could not load scratchpad</target>
+        <target state="translated">Der Notizblock konnte nicht geladen werden</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">24</context>
@@ -4535,7 +4535,7 @@
       </trans-unit>
       <trans-unit id="771948502740043086" datatype="html">
         <source>Could not save scratchpad</source>
-        <target state="new">Could not save scratchpad</target>
+        <target state="translated">Der Notizblock konnte nicht gespeichert werden</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">26</context>
@@ -7622,7 +7622,7 @@
       </trans-unit>
       <trans-unit id="1639505212028550017" datatype="html">
         <source>Write down your notes, ideas and TODOs...</source>
-        <target state="new">Write down your notes, ideas and TODOs...</target>
+        <target state="translated">Halte deine Notizen, Ideen und TODOs fest...</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.component.ts</context>
           <context context-type="linenumber">44</context>
@@ -8466,7 +8466,7 @@
       </trans-unit>
       <trans-unit id="155954478738350660" datatype="html">
         <source>Scratchpad</source>
-        <target state="new">Scratchpad</target>
+        <target state="translated">Notizblock</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">4</context>
