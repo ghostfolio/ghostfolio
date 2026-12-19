@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added the note to the overview tab of the account detail dialog
 - Added a scratchpad to the user account page (experimental)
 
 ### Changed
@@ -17,12 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Localized the number formatting of the safe withdrawal rate selector on the _FIRE_ page (experimental)
 - Localized the number formatting of the y-axis labels in the benchmark comparator
 - Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Localized the number formatting in the tooltip of the world map chart component
 - Improved the usability of the dialogs by setting the initial focus to the dialog instead of the close button
 - Extended the _Storybook_ stories of the line chart component
 - Improved the language localization for Chinese (`zh`)
 - Improved the language localization for German (`de`)
 - Improved the language localization for Portuguese (`pt`)
 - Improved the language localization for Ukrainian (`uk`)
+- Upgraded `@internationalized/number` from version `3.6.9` to `3.6.10`
 - Upgraded `chart.js` from version `4.6.2` to `4.6.3`
 
 ### Fixed
