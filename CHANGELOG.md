@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the language localization for German (`de`)
 - Improved the language localization for Portuguese (`pt`)
 - Improved the language localization for Ukrainian (`uk`)
+- Upgraded `@internationalized/number` from version `3.6.9` to `3.6.10`
 - Upgraded `chart.js` from version `4.6.2` to `4.6.3`
 
 ### Fixed
