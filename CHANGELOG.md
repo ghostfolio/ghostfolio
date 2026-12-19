@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Improved the usability of the splits table in the asset profile dialog of the admin control panel by adding an actions menu and a confirmation dialog for the deletion (experimental)
 - Improved the language localization for German (`de`)
 - Upgraded `@rekog/mcp-nest` from version `2.0.9` to `2.3.0`
 
