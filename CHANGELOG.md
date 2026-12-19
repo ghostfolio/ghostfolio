@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added a scratchpad to the user account page (experimental)
+
 ### Changed
 
 - Localized the number formatting of the proportion of net worth and the markets on the allocations page
