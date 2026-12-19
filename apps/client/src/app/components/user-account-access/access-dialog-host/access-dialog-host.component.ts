@@ -157,6 +157,7 @@ export class GfAccessDialogHostComponent implements OnDestroy, OnInit {
       CreateOrUpdateAccessDialogParams
     >(GfCreateOrUpdateAccessDialogComponent, {
       data,
+      autoFocus: 'first-tabbable',
       height: this.deviceType() === 'mobile' ? '98dvh' : undefined,
       panelClass:
         this.deviceType() === 'mobile' ? 'gf-mobile-dialog' : undefined,

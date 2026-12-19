@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Localized the number formatting of the safe withdrawal rate selector on the _FIRE_ page (experimental)
 - Localized the number formatting of the y-axis labels in the benchmark comparator
 - Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Improved the usability of the dialogs by setting the initial focus to the dialog instead of the close button
 - Extended the _Storybook_ stories of the line chart component
 - Improved the language localization for Chinese (`zh`)
 - Improved the language localization for German (`de`)
@@ -25,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the gradient of the line chart component for negative values
 - Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
 - Fixed the status codes of the endpoint to patch an asset profile if the asset profile does not exist or the new asset profile identifier is already in use
+- Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
 
 ## 3.106.0 - 2026-12-16
 
