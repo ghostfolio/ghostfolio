@@ -34,7 +34,7 @@ export interface PublicPortfolioResponse extends PublicPortfolioResponseV1 {
       'currency' | 'dataSource' | 'name' | 'symbol'
     >;
     value: number;
-    valueInBaseCurrency: number;
+    valueInBaseCurrency?: number;
   })[];
   markets?: {
     [key in Market]: Pick<

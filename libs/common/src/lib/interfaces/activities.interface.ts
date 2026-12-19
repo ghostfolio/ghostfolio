@@ -7,13 +7,13 @@ export interface Activity extends Order {
   assetProfile: EnhancedAssetProfile;
   error?: ActivityError;
   feeInAssetProfileCurrency: number;
-  feeInBaseCurrency: number;
+  feeInBaseCurrency?: number;
   tagIds?: string[];
   tags?: Tag[];
   unitPriceInAssetProfileCurrency: number;
   updateAccountBalance?: boolean;
   value: number;
-  valueInBaseCurrency: number;
+  valueInBaseCurrency?: number;
 }
 
 export interface ActivityError {
