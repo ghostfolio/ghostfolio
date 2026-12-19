@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
+- Fixed the date shift of the splits in the asset profile dialog of the admin control panel for users in a time zone behind UTC (experimental)
+- Fixed the missing validation of dates in the future in the endpoint to add a split of an asset profile (experimental)
 
 ## 3.106.0 - 2026-12-16
 
