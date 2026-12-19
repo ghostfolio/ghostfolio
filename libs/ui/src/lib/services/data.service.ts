@@ -610,7 +610,7 @@ export class DataService {
           }
 
           for (const item of data.splits ?? []) {
-            item.date = parseISO(item.date);
+            item.date = getLocalDateFromUtcDate(parseISO(item.date));
           }
 
           return data;

@@ -1,15 +1,17 @@
 import { IsAfter1970Constraint } from '@ghostfolio/common/validator-constraints/is-after-1970';
 import { IsSplitRatioConstraint } from '@ghostfolio/common/validator-constraints/is-split-ratio';
+import { IsValidSplitDateConstraint } from '@ghostfolio/common/validator-constraints/is-valid-split-date';
 
 import { IsInt, IsISO8601, Validate } from 'class-validator';
 
 export class CreateAssetProfileSplitDto {
   /**
    * The date the split becomes effective. Activities before this date are
-   * adjusted by the ratio.
+   * adjusted by the ratio. A date in the future is not valid.
    */
   @IsISO8601()
   @Validate(IsAfter1970Constraint)
+  @Validate(IsValidSplitDateConstraint)
   date: string;
 
   /**
