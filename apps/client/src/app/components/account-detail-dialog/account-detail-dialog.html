@@ -152,6 +152,12 @@
                 >Platform</gf-value
               >
             </div>
+            @if (comment) {
+              <div class="col-12 mb-3">
+                <div class="h5 mb-0" i18n>Note</div>
+                <div class="comment text-break">{{ comment }}</div>
+              </div>
+            }
             <div class="col-12 mb-3">
               <gf-tags-selector [readonly]="true" [tags]="tags" />
             </div>
