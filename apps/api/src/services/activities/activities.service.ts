@@ -755,9 +755,9 @@ export class ActivitiesService {
 
         const [
           feeInAssetProfileCurrency = 0,
-          feeInBaseCurrency = 0,
+          feeInBaseCurrency,
           unitPriceInAssetProfileCurrency = 0,
-          valueInBaseCurrency = 0
+          valueInBaseCurrency
         ] = await Promise.all([
           this.exchangeRateDataService.toCurrencyAtDate(
             order.fee,

@@ -467,7 +467,7 @@ export class PortfolioService {
     let dividends = activities.map(({ date, valueInBaseCurrency }) => {
       return {
         date: format(date, DATE_FORMAT),
-        investment: valueInBaseCurrency
+        investment: valueInBaseCurrency ?? 0
       };
     });
 
@@ -1004,16 +1004,17 @@ export class PortfolioService {
     const {
       activitiesCount,
       averagePrice,
-      currency,
       dateOfFirstActivity,
       dividendInBaseCurrency,
       dividendYieldPercent,
       dividendYieldPercentWithCurrencyEffect,
+      fee,
       feeInBaseCurrency,
       grossPerformance,
       grossPerformancePercentage,
       grossPerformancePercentageWithCurrencyEffect,
       grossPerformanceWithCurrencyEffect,
+      hasMissingExchangeRate,
       investmentWithCurrencyEffect,
       marketPrice,
       netPerformance,
@@ -1021,7 +1022,8 @@ export class PortfolioService {
       netPerformancePercentageWithCurrencyEffectMap,
       netPerformanceWithCurrencyEffectMap,
       quantity,
-      tags
+      tags,
+      valueInBaseCurrency
     } = holding;
 
     const activitiesOfHolding = activities.filter((activity) => {
@@ -1142,11 +1144,20 @@ export class PortfolioService {
       dataProviderInfo: this.dataProviderService
         .getDataProvider(dataSource)
         .getDataProviderInfo(),
-      dividendInBaseCurrency: dividendInBaseCurrency.toNumber(),
-      dividendYieldPercent: dividendYieldPercent.toNumber(),
-      dividendYieldPercentWithCurrencyEffect:
-        dividendYieldPercentWithCurrencyEffect.toNumber(),
-      feeInBaseCurrency: feeInBaseCurrency.toNumber(),
+      dividendInBaseCurrency: hasMissingExchangeRate
+        ? undefined
+        : dividendInBaseCurrency.toNumber(),
+      dividendYieldPercent: hasMissingExchangeRate
+        ? undefined
+        : dividendYieldPercent.toNumber(),
+      dividendYieldPercentWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : dividendYieldPercentWithCurrencyEffect.toNumber(),
+      feeInBaseCurrency: hasMissingExchangeRate
+        ? fee.eq(0)
+          ? 0
+          : undefined
+        : feeInBaseCurrency.toNumber(),
       grossPerformance: grossPerformance?.toNumber(),
       grossPerformancePercent: grossPerformancePercentage?.toNumber(),
       grossPerformancePercentWithCurrencyEffect:
@@ -1154,8 +1165,9 @@ export class PortfolioService {
       grossPerformanceWithCurrencyEffect:
         grossPerformanceWithCurrencyEffect?.toNumber(),
       historicalData: historicalDataArray,
-      investmentInBaseCurrencyWithCurrencyEffect:
-        investmentWithCurrencyEffect?.toNumber(),
+      investmentInBaseCurrencyWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : investmentWithCurrencyEffect?.toNumber(),
       netPerformance: netPerformance?.toNumber(),
       netPerformancePercent: netPerformancePercentage?.toNumber(),
       netPerformancePercentWithCurrencyEffect:
@@ -1170,11 +1182,7 @@ export class PortfolioService {
       },
       quantity: quantity.toNumber(),
       tags: tags ?? [],
-      value: this.exchangeRateDataService.toCurrency(
-        quantity.mul(marketPrice ?? 0).toNumber(),
-        currency,
-        userCurrency
-      )
+      value: hasMissingExchangeRate ? undefined : valueInBaseCurrency.toNumber()
     };
   }
 
