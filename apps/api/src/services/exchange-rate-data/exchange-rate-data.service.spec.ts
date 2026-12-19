@@ -98,17 +98,4 @@ describe('ExchangeRateDataService', () => {
       });
     });
   });
-
-  describe('toCurrencyAtDate', () => {
-    it('returns undefined for today when no exchange rate is available', async () => {
-      const result = await service.toCurrencyAtDate(
-        100,
-        'USD',
-        'IDR',
-        new Date()
-      );
-
-      expect(result).toBeUndefined();
-    });
-  });
 });

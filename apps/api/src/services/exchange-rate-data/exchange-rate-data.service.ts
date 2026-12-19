@@ -264,9 +264,24 @@ export class ExchangeRateDataService {
       return 0;
     }
 
-    const factor = this.getExchangeRate(aFromCurrency, aToCurrency);
+    let factor: number;
 
-    if (factor !== undefined) {
+    if (aFromCurrency === aToCurrency) {
+      factor = 1;
+    } else {
+      if (this.exchangeRates[`${aFromCurrency}${aToCurrency}`]) {
+        factor = this.exchangeRates[`${aFromCurrency}${aToCurrency}`];
+      } else {
+        // Calculate indirectly via base currency
+        const factor1 =
+          this.exchangeRates[`${aFromCurrency}${DEFAULT_CURRENCY}`];
+        const factor2 = this.exchangeRates[`${DEFAULT_CURRENCY}${aToCurrency}`];
+
+        factor = factor1 * factor2;
+      }
+    }
+
+    if (isNumber(factor) && !isNaN(factor)) {
       return factor * aValue;
     }
 
@@ -289,20 +304,7 @@ export class ExchangeRateDataService {
     }
 
     if (isToday(aDate)) {
-      const factor = this.getExchangeRate(aFromCurrency, aToCurrency);
-
-      if (factor !== undefined) {
-        return factor * aValue;
-      }
-
-      this.logger.error(
-        `No exchange rate has been found for ${aFromCurrency}${aToCurrency} at ${format(
-          aDate,
-          DATE_FORMAT
-        )}`
-      );
-
-      return undefined;
+      return this.toCurrency(aValue, aFromCurrency, aToCurrency);
     }
 
     const derivedCurrencyFactor =
@@ -384,26 +386,6 @@ export class ExchangeRateDataService {
     );
 
     return undefined;
-  }
-
-  private getExchangeRate(aFromCurrency: string, aToCurrency: string) {
-    let factor: number | undefined;
-
-    if (aFromCurrency === aToCurrency) {
-      factor = 1;
-    } else if (this.derivedCurrencyFactors[`${aFromCurrency}${aToCurrency}`]) {
-      factor = this.derivedCurrencyFactors[`${aFromCurrency}${aToCurrency}`];
-    } else if (this.exchangeRates[`${aFromCurrency}${aToCurrency}`]) {
-      factor = this.exchangeRates[`${aFromCurrency}${aToCurrency}`];
-    } else {
-      // Calculate indirectly via base currency
-      const factor1 = this.exchangeRates[`${aFromCurrency}${DEFAULT_CURRENCY}`];
-      const factor2 = this.exchangeRates[`${DEFAULT_CURRENCY}${aToCurrency}`];
-
-      factor = factor1 * factor2;
-    }
-
-    return isNumber(factor) && !isNaN(factor) ? factor : undefined;
   }
 
   private async getExchangeRates({

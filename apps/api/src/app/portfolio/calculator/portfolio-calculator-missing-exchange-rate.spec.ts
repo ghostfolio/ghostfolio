@@ -98,6 +98,12 @@ describe('PortfolioCalculator missing exchange rate', () => {
 
       const snapshot = await portfolioCalculator.getSnapshot();
 
+      expect(snapshot.currentValueInBaseCurrency).toEqual(new Big(250));
+      expect(snapshot.historicalData.at(-1)).toMatchObject({
+        netWorth: 250,
+        totalInvestment: 240
+      });
+      expect(snapshot.totalInvestment).toEqual(new Big(240));
       expect(snapshot.hasErrors).toBe(true);
       expect(snapshot.errors).toEqual([
         { dataSource: 'YAHOO', symbol: 'NVDA' }

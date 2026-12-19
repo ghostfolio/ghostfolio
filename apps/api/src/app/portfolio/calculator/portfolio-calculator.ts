@@ -458,7 +458,7 @@ export abstract class PortfolioCalculator {
         grossPerformancePercentage,
         grossPerformancePercentageWithCurrencyEffect,
         grossPerformanceWithCurrencyEffect,
-        hasErrors,
+        hasErrors: hasHoldingPerformanceErrors,
         investmentValuesAccumulated,
         investmentValuesAccumulatedWithCurrencyEffect,
         investmentValuesWithCurrencyEffect,
@@ -484,6 +484,8 @@ export abstract class PortfolioCalculator {
         start: this.startDate,
         symbol: item.symbol
       });
+
+      const hasErrors = hasHoldingPerformanceErrors || hasMissingExchangeRate;
 
       hasAnyHoldingPerformanceErrors =
         hasAnyHoldingPerformanceErrors || hasErrors;
@@ -1564,26 +1566,6 @@ export abstract class PortfolioCalculator {
 
     if (activities.length <= 0) {
       return { holdingPerformance: this.getEmptyHoldingPerformance() };
-    }
-
-    const currency = activities[0]?.assetProfile?.currency ?? this.currency;
-    const hasMissingExchangeRate =
-      currency !== this.currency &&
-      Object.keys(exchangeRates ?? {}).length === 0;
-
-    if (hasMissingExchangeRate) {
-      const { totalDividend } = this.getTotalsFromActivities({
-        activities,
-        exchangeRates: exchangeRates ?? {}
-      });
-
-      return {
-        holdingPerformance: {
-          ...this.getEmptyHoldingPerformance(),
-          totalDividend,
-          hasErrors: true
-        }
-      };
     }
 
     // The dividends, the interest and the liabilities are derived from the
