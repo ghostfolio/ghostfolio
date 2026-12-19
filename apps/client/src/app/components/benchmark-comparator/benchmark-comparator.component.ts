@@ -229,7 +229,8 @@ export class GfBenchmarkComparatorComponent implements OnChanges, OnDestroy {
                 tickCallback: (tickValue) => {
                   return `${new Intl.NumberFormat(this.locale(), {
                     maximumFractionDigits: 2,
-                    minimumFractionDigits: 2
+                    minimumFractionDigits: 2,
+                    useGrouping: true
                   }).format(Number(tickValue))} %`;
                 }
               })
