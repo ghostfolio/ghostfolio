@@ -7,7 +7,8 @@ import {
   GetDividendsParams,
   GetHistoricalParams,
   GetQuotesParams,
-  GetSearchParams
+  GetSearchParams,
+  ListingQuote
 } from '@ghostfolio/api/services/data-provider/interfaces/data-provider.interface';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { DATE_FORMAT } from '@ghostfolio/common/helper';
@@ -64,6 +65,39 @@ export class YahooFinanceService implements DataProviderInterface {
     return (
       (await this.yahooFinanceDataEnhancerService.getAssetProfile(symbol)) ?? {}
     );
+  }
+
+  /** Listing metadata, with a cancellable request; it does not establish the ISIN by itself. */
+  public async getListingQuote({
+    symbol,
+    requestTimeout = 8000
+  }: GetAssetProfileParams): Promise<ListingQuote | undefined> {
+    const quote = await this.yahooFinance.quote(
+      symbol,
+      {
+        fields: [
+          'symbol',
+          'currency',
+          'exchange',
+          'quoteType',
+          'shortName',
+          'longName'
+        ]
+      },
+      { fetchOptions: { signal: AbortSignal.timeout(requestTimeout) } }
+    );
+    if (!quote?.symbol || !quote.currency || !quote.exchange) return undefined;
+    const classes = this.yahooFinanceDataEnhancerService.parseAssetClass({
+      quoteType: quote.quoteType,
+      shortName: quote.shortName
+    });
+    return {
+      symbol: quote.symbol,
+      currency: quote.currency,
+      exchange: quote.exchange,
+      name: quote.longName ?? quote.shortName ?? quote.symbol,
+      ...classes
+    };
   }
 
   public getDataProviderInfo(): DataProviderInfo {
@@ -262,9 +296,14 @@ export class YahooFinanceService implements DataProviderInterface {
 
   public async search({
     includeIndices = false,
-    query
+    query,
+    requestTimeout
   }: GetSearchParams): Promise<LookupResponse> {
     const items: LookupItem[] = [];
+    let unavailable = false;
+    const fetchOptions = requestTimeout
+      ? { signal: AbortSignal.timeout(requestTimeout) }
+      : undefined;
 
     try {
       const quoteTypes = ['EQUITY', 'ETF', 'FUTURE', 'MUTUALFUND'];
@@ -273,7 +312,11 @@ export class YahooFinanceService implements DataProviderInterface {
         quoteTypes.push('INDEX');
       }
 
-      const searchResult = await this.yahooFinance.search(query);
+      const searchResult = await this.yahooFinance.search(
+        query,
+        {},
+        { fetchOptions }
+      );
 
       const quotes = searchResult.quotes
         .filter(
@@ -315,9 +358,12 @@ export class YahooFinanceService implements DataProviderInterface {
             return symbol;
           }).map(({ symbol }) => {
             return symbol;
-          })
+          }),
+          {},
+          { fetchOptions }
         );
       } catch (error) {
+        unavailable = true;
         if (error?.result?.length > 0) {
           marketData = error.result;
         }
@@ -355,6 +401,7 @@ export class YahooFinanceService implements DataProviderInterface {
         });
       }
     } catch (error) {
+      unavailable = true;
       if (error?.name === 'BadRequestError') {
         this.logger.warn(`Could not search for "${query}": ${error.message}`);
       } else {
@@ -362,7 +409,12 @@ export class YahooFinanceService implements DataProviderInterface {
       }
     }
 
-    return { items };
+    return {
+      items,
+      ...(requestTimeout
+        ? { status: unavailable ? ('UNAVAILABLE' as const) : ('OK' as const) }
+        : {})
+    };
   }
 
   private convertToDividendResult(

@@ -35,19 +35,20 @@ model Access {
 }
 
 model Account {
-  activities Order[]
-  balances   AccountBalance[]
-  comment    String?
-  createdAt  DateTime         @default(now())
-  currency   String?
-  id         String           @default(uuid())
-  name       String?
-  platform   Platform?        @relation(fields: [platformId], references: [id])
-  platformId String?
-  tags       TagsOnAccounts[]
-  updatedAt  DateTime         @updatedAt
-  user       User             @relation(fields: [userId], onDelete: Cascade, references: [id])
-  userId     String
+  brokerImports BrokerImportRecord[]
+  activities    Order[]
+  balances      AccountBalance[]
+  comment       String?
+  createdAt     DateTime             @default(now())
+  currency      String?
+  id            String               @default(uuid())
+  name          String?
+  platform      Platform?            @relation(fields: [platformId], references: [id])
+  platformId    String?
+  tags          TagsOnAccounts[]
+  updatedAt     DateTime             @updatedAt
+  user          User                 @relation(fields: [userId], onDelete: Cascade, references: [id])
+  userId        String
 
   @@id([id, userId])
   @@index([currency])
@@ -183,24 +184,25 @@ model MarketData {
 }
 
 model Order {
-  account         Account?      @relation(fields: [accountId, accountUserId], references: [id, userId])
+  brokerImports   BrokerImportRecord[]
+  account         Account?             @relation(fields: [accountId, accountUserId], references: [id, userId])
   accountId       String?
   accountUserId   String?
   comment         String?
-  createdAt       DateTime      @default(now())
+  createdAt       DateTime             @default(now())
   currency        String?
   date            DateTime
   fee             Float
-  id              String        @id @default(uuid())
+  id              String               @id @default(uuid())
   quantity        Float
   symbolProfileId String
   tags            Tag[]
   type            Type
   unitPrice       Float
-  updatedAt       DateTime      @updatedAt
-  user            User          @relation(fields: [userId], onDelete: Cascade, references: [id])
+  updatedAt       DateTime             @updatedAt
+  user            User                 @relation(fields: [userId], onDelete: Cascade, references: [id])
   userId          String
-  SymbolProfile   SymbolProfile @relation(fields: [symbolProfileId], references: [id])
+  SymbolProfile   SymbolProfile        @relation(fields: [symbolProfileId], references: [id])
 
   @@index([accountId])
   @@index([date])
@@ -424,4 +426,23 @@ enum Type {
 enum ViewMode {
   DEFAULT
   ZEN
+}
+
+// Deduplication provenance, not a cash ledger. Deleting an activity leaves a tombstone.
+model BrokerImportRecord {
+  account           Account  @relation(fields: [accountId, userId], references: [id, userId], onDelete: Cascade)
+  accountId         String
+  userId            String
+  key               String
+  fingerprint       String
+  sourceIdentity    String?
+  order             Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  orderId           String?
+  outputFingerprint String
+  details           Json
+  createdAt         DateTime @default(now())
+
+  @@id([accountId, userId, key])
+  @@index([orderId])
+  @@index([accountId, userId, sourceIdentity])
 }

@@ -91,6 +91,17 @@ describe('FetchService', () => {
     directFetch.mockRestore();
   });
 
+  it('can require original provider bytes for financial identity verification', async () => {
+    const signal = AbortSignal.timeout(8000);
+    const response = await fetchService.fetch(
+      URL_WITH_ROUTE,
+      { signal },
+      { allowWebFetch: false }
+    );
+    await expect(response.text()).resolves.toBe('direct');
+    expect(generateText).not.toHaveBeenCalled();
+    expect(directFetch).toHaveBeenCalledWith(URL_WITH_ROUTE, { signal });
+  });
   it('should get the body from the text of the model', async () => {
     mockGenerateText({ text: `\`\`\`json\n${BODY}\n\`\`\`` });
 
