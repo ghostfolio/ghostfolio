@@ -832,7 +832,7 @@ export class GfAssetProfileDialogComponent implements OnInit {
         scraperConfiguration: {
           defaultMarketPrice:
             this.assetProfileForm.controls.scraperConfiguration.controls
-              .defaultMarketPrice?.value,
+              .defaultMarketPrice?.value ?? undefined,
           headers: JSON.parse(
             this.assetProfileForm.controls.scraperConfiguration.controls.headers
               .value ?? '{}'
@@ -841,13 +841,15 @@ export class GfAssetProfileDialogComponent implements OnInit {
             this.assetProfileForm.controls.scraperConfiguration.controls.locale
               ?.value
           ),
-          mode: this.assetProfileForm.controls.scraperConfiguration.controls
-            .mode?.value,
+          mode:
+            this.assetProfileForm.controls.scraperConfiguration.controls.mode
+              ?.value ?? undefined,
           selector:
             this.assetProfileForm.controls.scraperConfiguration.controls
-              .selector.value,
-          url: this.assetProfileForm.controls.scraperConfiguration.controls.url
-            .value
+              .selector.value ?? '',
+          url:
+            this.assetProfileForm.controls.scraperConfiguration.controls.url
+              .value ?? ''
         },
         symbol: this.data.symbol
       })
