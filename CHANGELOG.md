@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the usability of the dialogs by setting the initial focus to the dialog instead of the close button
 - Extended the _Storybook_ stories of the line chart component
 - Improved the language localization for Chinese (`zh`)
+- Improved the language localization for French (`fr`)
 - Improved the language localization for German (`de`)
 - Improved the language localization for Portuguese (`pt`)
 - Improved the language localization for Ukrainian (`uk`)
