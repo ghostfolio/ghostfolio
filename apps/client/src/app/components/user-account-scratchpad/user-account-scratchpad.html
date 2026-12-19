@@ -16,11 +16,7 @@
       matInput
       [formControl]="contentFormControl"
       [maxlength]="SCRATCHPAD_MAXIMUM_LENGTH"
-      [placeholder]="
-        contentFormControl.enabled && hasPermissionToUpdateScratchpad
-          ? placeholder
-          : ''
-      "
+      [placeholder]="placeholder"
       [readonly]="!hasPermissionToUpdateScratchpad"
     ></textarea>
     @if (hasLoadError()) {
