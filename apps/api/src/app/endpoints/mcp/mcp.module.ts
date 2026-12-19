@@ -56,6 +56,7 @@ import { McpService } from './mcp.service';
         )}.`;
 
         return new McpStrategy({
+          capabilities: { prompts: undefined, resources: undefined },
           instructions: ({ request }) => {
             return hasLimitsOfBasicSubscriptionOfBearerToken(request)
               ? instructionsOfBasicSubscription
