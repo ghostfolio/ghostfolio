@@ -15,7 +15,6 @@ import {
   map,
   startWith,
   switchMap,
-  takeUntil,
   tap
 } from 'rxjs/operators';
 
@@ -25,9 +24,9 @@ export class ScratchpadService {
 
   public readonly hasLoadError = signal(false);
   public readonly hasSaveError = signal(false);
+  public readonly isLoaded = signal(false);
 
   private content = '';
-  private isLoaded = false;
   private isSaving = false;
   private savedContent: string | undefined;
   private readonly saveSubject = new Subject<{ isImmediate: boolean }>();
@@ -104,20 +103,24 @@ export class ScratchpadService {
   }
 
   private hasUnsavedContent() {
-    return this.isLoaded && this.content !== this.savedContent;
+    return this.isLoaded() && this.content !== this.savedContent;
   }
 
   /**
-   * Gives the content which is not saved yet or otherwise the content of the
-   * API. It does not emit if the content could not be loaded or if the user
-   * changes the content during the request
+   * Gives the content which is not saved yet and tries to save it again, or
+   * otherwise gives the content of the API. It does not emit if the content could
+   * not be loaded. isLoaded is false from the start of the request until its
+   * success, so that the user cannot change an outdated content
    */
   private load(): Observable<string> {
     if (this.hasUnsavedContent()) {
+      this.save();
+
       return of(this.content);
     }
 
     this.hasLoadError.set(false);
+    this.isLoaded.set(false);
 
     return this.dataService.fetchScratchpad().pipe(
       map(({ content }) => {
@@ -125,21 +128,14 @@ export class ScratchpadService {
       }),
       tap((content) => {
         this.content = content;
-        this.isLoaded = true;
+        this.isLoaded.set(true);
         this.savedContent = content;
       }),
       catchError(() => {
         this.hasLoadError.set(true);
 
         return EMPTY;
-      }),
-      takeUntil(
-        this.saveSubject.pipe(
-          filter(({ isImmediate }) => {
-            return !isImmediate;
-          })
-        )
-      )
+      })
     );
   }
 
@@ -154,7 +150,6 @@ export class ScratchpadService {
 
     const content = this.content;
 
-    this.hasLoadError.set(false);
     this.isSaving = true;
     this.savedContent = undefined;
 
@@ -178,7 +173,7 @@ export class ScratchpadService {
     this.content = '';
     this.hasLoadError.set(false);
     this.hasSaveError.set(false);
-    this.isLoaded = false;
+    this.isLoaded.set(false);
     this.isSaving = false;
     this.savedContent = undefined;
   }

@@ -40,6 +40,7 @@ export class GfUserAccountScratchpadComponent {
   protected readonly hasLoadError: Signal<boolean>;
   protected hasPermissionToUpdateScratchpad: boolean;
   protected readonly hasSaveError: Signal<boolean>;
+  protected readonly isLoaded: Signal<boolean>;
   protected readonly placeholder = $localize`Write down your notes, ideas and TODOs...`;
   protected readonly SCRATCHPAD_MAXIMUM_LENGTH = SCRATCHPAD_MAXIMUM_LENGTH;
   protected user: User;
@@ -52,6 +53,7 @@ export class GfUserAccountScratchpadComponent {
   public constructor() {
     this.hasLoadError = this.scratchpadService.hasLoadError;
     this.hasSaveError = this.scratchpadService.hasSaveError;
+    this.isLoaded = this.scratchpadService.isLoaded;
 
     this.userService.stateChanged
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -90,5 +92,9 @@ export class GfUserAccountScratchpadComponent {
     this.destroyRef.onDestroy(() => {
       this.scratchpadService.save();
     });
+  }
+
+  protected onBlur() {
+    this.scratchpadService.save();
   }
 }

@@ -17,7 +17,8 @@
       [formControl]="contentFormControl"
       [maxlength]="SCRATCHPAD_MAXIMUM_LENGTH"
       [placeholder]="placeholder"
-      [readonly]="!hasPermissionToUpdateScratchpad"
+      [readonly]="!hasPermissionToUpdateScratchpad || !isLoaded()"
+      (blur)="onBlur()"
     ></textarea>
     @if (hasLoadError()) {
       <mat-hint class="text-danger" i18n>Could not load scratchpad</mat-hint>
