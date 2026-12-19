@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the gradient of the line chart component for negative values
 - Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
+- Fixed the status codes of the endpoint to patch an asset profile if the asset profile does not exist or the new asset profile identifier is already in use
 - Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
 
 ## 3.106.0 - 2026-12-16
