@@ -147,6 +147,7 @@ export class ConfigurationService {
         default: environment.rootUrl
       }),
       STRIPE_SECRET_KEY: str({ default: '' }),
+      STRIPE_WEBHOOK_SECRET: str({ default: '' }),
       TRUST_PROXY: trustProxy({ default: '' }),
       TWITTER_ACCESS_TOKEN: str({ default: '' }),
       TWITTER_ACCESS_TOKEN_SECRET: str({ default: '' }),

@@ -69,7 +69,8 @@ async function bootstrap() {
       customLogLevels ??
       (environment.production
         ? ['error', 'log', 'warn']
-        : ['debug', 'error', 'log', 'verbose', 'warn'])
+        : ['debug', 'error', 'log', 'verbose', 'warn']),
+    rawBody: true
   });
 
   app.enableCors();

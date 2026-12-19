@@ -19,11 +19,13 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpException,
   Inject,
   Logger,
   Post,
+  RawBodyRequest,
   Req,
   Res,
   UseGuards
@@ -131,6 +133,18 @@ export class SubscriptionController {
         'ROOT_URL'
       )}/${DEFAULT_LANGUAGE_CODE}/account/membership`
     );
+  }
+
+  @Post('stripe/webhook')
+  @HttpCode(StatusCodes.OK)
+  public async stripeWebhook(
+    @Req() request: RawBodyRequest<Request>,
+    @Headers('stripe-signature') signature?: string
+  ) {
+    return this.subscriptionService.handleStripeWebhook({
+      signature,
+      rawBody: request.rawBody
+    });
   }
 
   @Post('stripe/checkout-session')
