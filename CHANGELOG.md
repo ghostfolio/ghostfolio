@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the language localization for Portuguese (`pt`)
 - Improved the language localization for Ukrainian (`uk`)
 - Upgraded `chart.js` from version `4.6.2` to `4.6.3`
+- Upgraded `Nx` from version `23.3.1` to `24.1.1`
 
 ### Fixed
 
