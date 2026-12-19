@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Localized the number formatting of the proportion of net worth and the markets on the allocations page
 - Localized the number formatting of the safe withdrawal rate selector on the _FIRE_ page (experimental)
 - Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Improved the usability of the splits table in the asset profile dialog of the admin control panel by adding an actions menu and a confirmation dialog for the deletion (experimental)
 - Improved the language localization for Chinese (`zh`)
 - Improved the language localization for German (`de`)
 - Improved the language localization for Portuguese (`pt`)
