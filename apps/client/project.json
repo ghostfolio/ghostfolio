@@ -273,7 +273,10 @@
           "buildTarget": "client:build:production"
         }
       },
-      "continuous": true
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      }
     },
     "extract-i18n": {
       "executor": "ng-extract-i18n-merge:ng-extract-i18n-merge",
@@ -299,19 +302,29 @@
         "trim": true
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["apps/client/**/*.ts"]
-      }
-    },
     "test": {
-      "executor": "@nx/jest:jest",
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        {
+          "env": "TEST_TZ"
+        },
+        {
+          "externalDependencies": [
+            "jest",
+            "@nx/jest",
+            "ts-jest",
+            "jest-preset-angular"
+          ]
+        }
+      ]
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
       "options": {
-        "jestConfig": "apps/client/jest.config.ts",
-        "tsConfig": "apps/client/tsconfig.spec.json"
-      },
-      "outputs": ["{workspaceRoot}/coverage/apps/client"]
+        "command": "tsc --noEmit -p apps/client/tsconfig.spec.json"
+      }
     }
   }
 }

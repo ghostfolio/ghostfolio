@@ -8,7 +8,10 @@
     <div class="col">
       <mat-card appearance="outlined" class="mb-3">
         <mat-card-header class="mb-2 overflow-hidden w-100">
-          <mat-card-title class="m-0 text-truncate" i18n
+          <mat-card-title
+            class="m-0 text-truncate"
+            i18n
+            id="proportion-of-net-worth"
             >Proportion of Net Worth</mat-card-title
           >
           <gf-value
@@ -16,15 +19,14 @@
             size="medium"
             [isLoading]="isLoading"
             [isPercent]="true"
+            [locale]="user?.settings?.locale"
             [value]="portfolioDetails?.summary?.filteredValueInPercentage"
           />
         </mat-card-header>
         <mat-card-content>
           <mat-progress-bar
+            aria-labelledby="proportion-of-net-worth"
             mode="determinate"
-            [title]="`${(
-              (portfolioDetails?.summary?.filteredValueInPercentage ?? 0) * 100
-            ).toFixed(2)}%`"
             [value]="
               (portfolioDetails?.summary?.filteredValueInPercentage ?? 0) * 100
             "
@@ -214,6 +216,7 @@
                 size="large"
                 [isLoading]="isLoading"
                 [isPercent]="true"
+                [locale]="user?.settings?.locale"
                 [value]="markets?.developedMarkets?.valueInPercentage"
                 >Developed Markets</gf-value
               >
@@ -224,6 +227,7 @@
                 size="large"
                 [isLoading]="isLoading"
                 [isPercent]="true"
+                [locale]="user?.settings?.locale"
                 [value]="markets?.emergingMarkets?.valueInPercentage"
                 >Emerging Markets</gf-value
               >
@@ -234,6 +238,7 @@
                 size="large"
                 [isLoading]="isLoading"
                 [isPercent]="true"
+                [locale]="user?.settings?.locale"
                 [value]="markets?.otherMarkets?.valueInPercentage"
                 >Other Markets</gf-value
               >
@@ -245,6 +250,7 @@
                   size="large"
                   [isLoading]="isLoading"
                   [isPercent]="true"
+                  [locale]="user?.settings?.locale"
                   [value]="markets?.[UNKNOWN_KEY]?.valueInPercentage"
                   >No data available</gf-value
                 >

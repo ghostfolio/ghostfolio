@@ -9,42 +9,51 @@ import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
+import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 import { EnhancedAssetProfile } from '@ghostfolio/common/interfaces';
 
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AssetProfileSplit, DataSource } from '@prisma/client';
+import { AssetProfileSplit, DataSource, Prisma } from '@prisma/client';
 import { StatusCodes } from 'http-status-codes';
 
 import { AssetProfilesService } from './asset-profiles.service';
 
 describe('AssetProfilesService', () => {
+  let addSymbolProfile: jest.Mock;
   let assetProfilesService: AssetProfilesService;
   let deleteById: jest.Mock;
   let deleteMany: jest.Mock;
-  let deleteSymbolProfile: jest.Mock;
+  let deleteManyMarketData: jest.Mock;
+  let deleteManySymbolProfiles: jest.Mock;
   let emit: jest.Mock;
   let findMany: jest.Mock;
   let finished: jest.Mock;
   let gatherSymbol: jest.Mock;
+  let getAssetProfiles: jest.Mock;
   let getBenchmarkAssetProfiles: jest.Mock;
   let getByKey: jest.Mock;
   let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
+  let transaction: jest.Mock;
   let upsert: jest.Mock;
 
   beforeEach(() => {
+    addSymbolProfile = jest.fn();
     deleteById = jest.fn();
     deleteMany = jest.fn();
-    deleteSymbolProfile = jest.fn();
+    deleteManyMarketData = jest.fn();
+    deleteManySymbolProfiles = jest.fn();
     emit = jest.fn();
     findMany = jest.fn();
     finished = jest.fn().mockResolvedValue(undefined);
     gatherSymbol = jest.fn().mockResolvedValue([{ finished }]);
+    getAssetProfiles = jest.fn().mockResolvedValue({});
     getBenchmarkAssetProfiles = jest.fn().mockResolvedValue([]);
     getByKey = jest.fn().mockResolvedValue([]);
     getSymbolProfiles = jest.fn().mockResolvedValue([]);
     getUserIdsBySymbolProfileId = jest.fn().mockResolvedValue([]);
+    transaction = jest.fn().mockResolvedValue([]);
     upsert = jest.fn();
 
     assetProfilesService = new AssetProfilesService(
@@ -56,6 +65,7 @@ describe('AssetProfilesService', () => {
       { getBenchmarkAssetProfiles } as unknown as BenchmarkService,
       { gatherSymbol } as unknown as DataGatheringService,
       {
+        getAssetProfiles,
         getDataProvider: jest.fn().mockReturnValue({
           getDataProviderInfo: jest.fn()
         })
@@ -67,19 +77,55 @@ describe('AssetProfilesService', () => {
         getLatest: jest.fn().mockResolvedValue(undefined)
       } as unknown as MarketDataService,
       {
+        $transaction: transaction,
         marketData: {
-          count: jest.fn().mockResolvedValue(0)
+          count: jest.fn().mockResolvedValue(0),
+          deleteMany: deleteManyMarketData
         },
         symbolProfile: {
           findMany,
-          count: jest.fn().mockResolvedValue(0)
+          count: jest.fn().mockResolvedValue(0),
+          deleteMany: deleteManySymbolProfiles
         }
       } as unknown as PrismaService,
       { getByKey } as unknown as PropertyService,
       {
         getSymbolProfiles,
-        delete: deleteSymbolProfile
+        add: addSymbolProfile
       } as unknown as SymbolProfileService
+    );
+  });
+
+  describe('addAssetProfile', () => {
+    it.each([
+      { currency: 'USD', dataSource: DataSource.MANUAL, symbol: 'GF_TEST' },
+      { currency: 'USD', dataSource: DataSource.YAHOO, symbol: 'AAPL' }
+    ])(
+      'throws ConflictException when the asset profile of $symbol ($dataSource) exists already',
+      async ({ currency, dataSource, symbol }) => {
+        getAssetProfiles.mockResolvedValue({
+          [getAssetProfileIdentifier({ dataSource, symbol })]: {
+            currency,
+            dataSource,
+            symbol
+          }
+        });
+        addSymbolProfile.mockRejectedValue(
+          new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+            clientVersion: '',
+            code: 'P2002'
+          })
+        );
+
+        await expect(
+          assetProfilesService.addAssetProfile({ currency, dataSource, symbol })
+        ).rejects.toMatchObject({
+          message: `Asset profile of ${symbol} (${dataSource}) already exists`,
+          status: StatusCodes.CONFLICT
+        });
+
+        expect(addSymbolProfile).toHaveBeenCalledTimes(1);
+      }
     );
   });
 
@@ -248,11 +294,13 @@ describe('AssetProfilesService', () => {
         ).rejects.toMatchObject({ status: StatusCodes.FORBIDDEN });
 
         expect(deleteMany).not.toHaveBeenCalled();
-        expect(deleteSymbolProfile).not.toHaveBeenCalled();
+        expect(transaction).not.toHaveBeenCalled();
       }
     );
 
     it('deletes an asset profile that can be deleted', async () => {
+      deleteManyMarketData.mockReturnValue('marketDataOperation');
+      deleteManySymbolProfiles.mockReturnValue('symbolProfileOperation');
       getSymbolProfiles.mockResolvedValue([
         {
           activitiesCount: 0,
@@ -266,8 +314,41 @@ describe('AssetProfilesService', () => {
         assetProfilesService.deleteProfileData(assetProfileIdentifier)
       ).resolves.toBeUndefined();
 
-      expect(deleteMany).toHaveBeenCalledWith(assetProfileIdentifier);
-      expect(deleteSymbolProfile).toHaveBeenCalledWith(assetProfileIdentifier);
+      expect(deleteManyMarketData).toHaveBeenCalledWith({
+        where: assetProfileIdentifier
+      });
+      expect(deleteManySymbolProfiles).toHaveBeenCalledWith({
+        where: assetProfileIdentifier
+      });
+      expect(transaction).toHaveBeenCalledWith([
+        'marketDataOperation',
+        'symbolProfileOperation'
+      ]);
+    });
+
+    it('deletes the market data of a currency pair without asset profile', async () => {
+      const currencyPairIdentifier = {
+        dataSource: DataSource.YAHOO,
+        symbol: 'USDCHF'
+      };
+
+      deleteManyMarketData.mockReturnValue('marketDataOperation');
+      deleteManySymbolProfiles.mockReturnValue('symbolProfileOperation');
+
+      await expect(
+        assetProfilesService.deleteProfileData(currencyPairIdentifier)
+      ).resolves.toBeUndefined();
+
+      expect(deleteManyMarketData).toHaveBeenCalledWith({
+        where: currencyPairIdentifier
+      });
+      expect(deleteManySymbolProfiles).toHaveBeenCalledWith({
+        where: currencyPairIdentifier
+      });
+      expect(transaction).toHaveBeenCalledWith([
+        'marketDataOperation',
+        'symbolProfileOperation'
+      ]);
     });
   });
 

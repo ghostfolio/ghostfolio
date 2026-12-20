@@ -1,93 +1,22 @@
-import { environment } from '@ghostfolio/api/environments/environment';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
-import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
-import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
-  PROPERTY_CURRENCIES,
-  PROPERTY_IS_READ_ONLY_MODE,
-  PROPERTY_IS_USER_SIGNUP_ENABLED
-} from '@ghostfolio/common/config';
-import {
-  AdminData,
   AdminUserResponse,
   AdminUsersResponse
 } from '@ghostfolio/common/interfaces';
-import { PropertyKey } from '@ghostfolio/common/types';
 
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource, Prisma, Property } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { differenceInDays } from 'date-fns';
 
 @Injectable()
-export class AdminService {
+export class UsersService {
   public constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly dataProviderService: DataProviderService,
-    private readonly exchangeRateDataService: ExchangeRateDataService,
     private readonly prismaService: PrismaService,
-    private readonly propertyService: PropertyService
+    private readonly userService: UserService
   ) {}
-
-  public async get(): Promise<AdminData> {
-    const dataSources = Object.values(DataSource);
-
-    const [activitiesCount, enabledDataSources, settings, userCount] =
-      await Promise.all([
-        this.prismaService.order.count(),
-        this.dataProviderService.getDataSources(),
-        this.propertyService.get(),
-        this.countUsersWithAnalytics()
-      ]);
-
-    const dataProviders = (
-      await Promise.all(
-        dataSources.map(async (dataSource) => {
-          const assetProfileCount =
-            await this.prismaService.symbolProfile.count({
-              where: {
-                dataSource
-              }
-            });
-
-          const isEnabled = enabledDataSources.includes(dataSource);
-
-          if (
-            assetProfileCount > 0 ||
-            dataSource === 'GHOSTFOLIO' ||
-            isEnabled
-          ) {
-            const dataProviderInfo = this.dataProviderService
-              .getDataProvider(dataSource)
-              .getDataProviderInfo();
-
-            return {
-              ...dataProviderInfo,
-              assetProfileCount,
-              useForExchangeRates:
-                dataSource ===
-                this.dataProviderService.getDataSourceForExchangeRates()
-            };
-          }
-
-          return null;
-        })
-      )
-    ).filter(
-      (dataProvider): dataProvider is NonNullable<typeof dataProvider> => {
-        return Boolean(dataProvider);
-      }
-    );
-
-    return {
-      activitiesCount,
-      dataProviders,
-      settings,
-      userCount,
-      version: environment.version
-    };
-  }
 
   public async getUser(id: string): Promise<AdminUserResponse> {
     const [user] = await this.getUsersWithAnalytics({
@@ -120,7 +49,7 @@ export class AdminService {
     take?: number;
   }): Promise<AdminUsersResponse> {
     const [count, users] = await Promise.all([
-      this.countUsersWithAnalytics(),
+      this.userService.countUsersWithAnalytics(),
       this.getUsersWithAnalytics({
         skip,
         take
@@ -128,45 +57,6 @@ export class AdminService {
     ]);
 
     return { count, users };
-  }
-
-  public async putSetting(key: PropertyKey, value?: string) {
-    let response: Property;
-
-    if (value) {
-      response = await this.propertyService.put({
-        key,
-        value
-      });
-    } else {
-      response = await this.propertyService.delete({
-        key
-      });
-    }
-
-    if (key === PROPERTY_IS_READ_ONLY_MODE && value === 'true') {
-      await this.putSetting(PROPERTY_IS_USER_SIGNUP_ENABLED, 'false');
-    } else if (key === PROPERTY_CURRENCIES) {
-      await this.exchangeRateDataService.initialize();
-    }
-
-    return response;
-  }
-
-  private async countUsersWithAnalytics() {
-    let where: Prisma.UserWhereInput | undefined;
-
-    if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
-      where = {
-        NOT: {
-          analytics: null
-        }
-      };
-    }
-
-    return this.prismaService.user.count({
-      where
-    });
   }
 
   private async getUsersWithAnalytics({

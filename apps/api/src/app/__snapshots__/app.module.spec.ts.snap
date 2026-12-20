@@ -810,6 +810,15 @@ exports[`AppModule should keep the security of each route 1`] = `
       "RedactValuesInResponseInterceptor",
     ],
   },
+  "GET /scratchpad": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "readScratchpad",
+  },
   "GET /sitemap.xml (version neutral)": {
     "guards": [],
     "interceptors": [],
@@ -1499,6 +1508,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     "scopes": [
       "activity:update",
     ],
+  },
+  "PUT /scratchpad": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "updateScratchpad",
   },
   "PUT /tags/:id": {
     "allowDuringImpersonation": true,

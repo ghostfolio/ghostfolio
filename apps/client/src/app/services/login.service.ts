@@ -48,7 +48,6 @@ export class LoginService {
       LoginWithAccessTokenDialogParams,
       LoginWithAccessTokenDialogResult
     >(GfLoginWithAccessTokenDialogComponent, {
-      autoFocus: false,
       data: {
         hasPermissionToUseAuthGoogle,
         hasPermissionToUseAuthOidc,

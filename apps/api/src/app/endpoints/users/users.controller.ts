@@ -1,4 +1,3 @@
-import { AdminService } from '@ghostfolio/api/app/admin/admin.service';
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
 import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
@@ -27,13 +26,15 @@ import { REQUEST } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
+import { UsersService } from './users.service';
+
 @AllowDuringImpersonation()
 @Controller('users')
 export class UsersController {
   public constructor(
-    private readonly adminService: AdminService,
     @Inject(REQUEST) private readonly request: RequestWithUser,
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    private readonly usersService: UsersService
   ) {}
 
   @Delete(':id')
@@ -56,7 +57,7 @@ export class UsersController {
   @HasPermission(permissions.accessAdminControl)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async getUser(@Param('id') id: string): Promise<AdminUserResponse> {
-    return this.adminService.getUser(id);
+    return this.usersService.getUser(id);
   }
 
   @Get()
@@ -66,7 +67,7 @@ export class UsersController {
     @Query('skip', new ParseIntPipe({ optional: true })) skip?: number,
     @Query('take', new ParseIntPipe({ optional: true })) take?: number
   ): Promise<AdminUsersResponse> {
-    return this.adminService.getUsers({
+    return this.usersService.getUsers({
       skip,
       take
     });

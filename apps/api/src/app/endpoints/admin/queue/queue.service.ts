@@ -4,7 +4,7 @@ import {
   QUEUE_JOB_STATUS_LIST,
   STATISTICS_GATHERING_QUEUE
 } from '@ghostfolio/common/config';
-import { AdminJobs } from '@ghostfolio/common/interfaces';
+import { AdminJobsResponse } from '@ghostfolio/common/interfaces';
 
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
@@ -57,7 +57,7 @@ export class QueueService {
   }: {
     limit?: number;
     status?: JobStatus[];
-  }): Promise<AdminJobs> {
+  }): Promise<AdminJobsResponse> {
     const [dataGatheringJobs, portfolioSnapshotJobs, statisticsGatheringJobs] =
       await Promise.all([
         this.dataGatheringQueue.getJobs(status),

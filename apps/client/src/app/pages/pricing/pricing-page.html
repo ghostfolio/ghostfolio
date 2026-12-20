@@ -71,9 +71,12 @@
                   </p>
                 </div>
               }
-              @if (durationExtension) {
-                <div class="d-none d-lg-block invisible mt-3">
-                  <div class="badge p-3 w-100">&nbsp;</div>
+              @if (durationExtension || offerExpiresAt) {
+                <div class="d-none d-lg-block invisible mt-3 p-3 small">
+                  &nbsp;
+                  @if (durationExtension && offerExpiresAt) {
+                    <div>&nbsp;</div>
+                  }
                 </div>
               }
             </mat-card-content>
@@ -208,17 +211,25 @@
                   </p>
                 </div>
               }
-              @if (durationExtension) {
-                <div class="mt-3">
-                  <div
-                    class="badge fw-normal gf-promotion-badge p-3 text-dark w-100"
-                  >
-                    <strong i18n>Limited Offer!</strong>
-                    <ng-container>&nbsp;</ng-container>
+              @if (durationExtension || offerExpiresAt) {
+                <div
+                  class="gf-promotion-badge mt-3 p-3 rounded small text-center text-dark"
+                >
+                  @if (offerExpiresAt) {
+                    <div i18n>
+                      Renewal discount valid until
+                      {{ offerExpiresAt | date: defaultDateFormat : '-1200' }}
+                    </div>
+                  }
+                  @if (durationExtension) {
+                    @if (!offerExpiresAt) {
+                      <strong i18n>Limited Offer!</strong>
+                      <ng-container>&nbsp;</ng-container>
+                    }
                     <ng-container i18n
                       >Get {{ durationExtension }} extra</ng-container
                     >
-                  </div>
+                  }
                 </div>
               }
             </mat-card-content>
@@ -274,9 +285,12 @@
                     </p>
                   </div>
                 }
-                @if (durationExtension) {
-                  <div class="d-none d-lg-block invisible mt-3">
-                    <div class="badge p-3 w-100">&nbsp;</div>
+                @if (durationExtension || offerExpiresAt) {
+                  <div class="d-none d-lg-block invisible mt-3 p-3 small">
+                    &nbsp;
+                    @if (durationExtension && offerExpiresAt) {
+                      <div>&nbsp;</div>
+                    }
                   </div>
                 }
               </mat-card-content>

@@ -1,7 +1,7 @@
-import { ScraperConfigurationDto } from '@ghostfolio/common/dtos';
-
 import { Type } from 'class-transformer';
 import { IsObject, ValidateNested } from 'class-validator';
+
+import { ScraperConfigurationDto } from './scraper-configuration.dto';
 
 export class TestMarketDataDto {
   @IsObject()

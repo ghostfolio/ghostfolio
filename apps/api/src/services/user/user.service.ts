@@ -72,6 +72,22 @@ export class UserService {
     return this.prismaService.user.count(args);
   }
 
+  public async countUsersWithAnalytics() {
+    let where: Prisma.UserWhereInput | undefined;
+
+    if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
+      where = {
+        NOT: {
+          analytics: null
+        }
+      };
+    }
+
+    return this.prismaService.user.count({
+      where
+    });
+  }
+
   public createAccessToken({
     password,
     salt
@@ -405,10 +421,11 @@ export class UserService {
     }
 
     if (!(user.settings.settings as UserSettings).isExperimentalFeatures) {
-      // currentPermissions = without(
-      //   currentPermissions,
-      //   permissions.xyz
-      // );
+      currentPermissions = without(
+        currentPermissions,
+        permissions.readScratchpad,
+        permissions.updateScratchpad
+      );
     }
 
     if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
@@ -467,7 +484,8 @@ export class UserService {
           permissions.deleteAssetProfileSplitOfOwnAssetProfile,
           permissions.readAiPrompt,
           permissions.readMarketDataOfOwnAssetProfile,
-          permissions.updateMarketDataOfOwnAssetProfile
+          permissions.updateMarketDataOfOwnAssetProfile,
+          permissions.updateScratchpad
         );
 
         // Reset benchmark
@@ -501,6 +519,7 @@ export class UserService {
           user.subscription.offer.coupon = undefined;
           user.subscription.offer.couponId = undefined;
           user.subscription.offer.durationExtension = undefined;
+          user.subscription.offer.expiresAt = undefined;
           user.subscription.offer.label = undefined;
         }
       }

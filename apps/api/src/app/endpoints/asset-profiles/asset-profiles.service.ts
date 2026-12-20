@@ -88,7 +88,7 @@ export class AssetProfilesService {
           );
         }
 
-        return this.symbolProfileService.add({
+        return await this.symbolProfileService.add({
           currency,
           dataSource,
           symbol
@@ -108,7 +108,7 @@ export class AssetProfilesService {
         );
       }
 
-      return this.symbolProfileService.add(
+      return await this.symbolProfileService.add(
         assetProfile as Prisma.SymbolProfileCreateInput
       );
     } catch (error) {
@@ -116,7 +116,7 @@ export class AssetProfilesService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new BadRequestException(
+        throw new ConflictException(
           `Asset profile of ${symbol} (${dataSource}) already exists`
         );
       }
@@ -185,8 +185,6 @@ export class AssetProfilesService {
       }
     }
 
-    await this.marketDataService.deleteMany({ dataSource, symbol });
-
     const currency = getCurrencyFromSymbol(symbol);
 
     const customCurrencies = await this.propertyService.getByKey<string[]>(
@@ -195,6 +193,8 @@ export class AssetProfilesService {
     );
 
     if (customCurrencies.includes(currency)) {
+      await this.marketDataService.deleteMany({ dataSource, symbol });
+
       const updatedCustomCurrencies = customCurrencies.filter(
         (customCurrency) => {
           return customCurrency !== currency;
@@ -208,7 +208,17 @@ export class AssetProfilesService {
 
       await this.exchangeRateDataService.initialize();
     } else {
-      await this.symbolProfileService.delete({ dataSource, symbol });
+      // A currency pair has market data, but no asset profile, hence the
+      // asset profile is deleted with deleteMany(), which does not throw if
+      // no record exists
+      await this.prismaService.$transaction([
+        this.prismaService.marketData.deleteMany({
+          where: { dataSource, symbol }
+        }),
+        this.prismaService.symbolProfile.deleteMany({
+          where: { dataSource, symbol }
+        })
+      ]);
     }
   }
 
