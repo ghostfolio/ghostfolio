@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Harmonized the default expiration date to one month in the create or update access dialog and on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
 - Improved the language localization for Spanish (`es`)
 
 ## 3.108.0 - 2026-12-21
