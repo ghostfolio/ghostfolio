@@ -41,7 +41,7 @@ export class GfUserAccountScratchpadComponent {
   protected hasPermissionToUpdateScratchpad: boolean;
   protected readonly hasSaveError: Signal<boolean>;
   protected readonly isLoaded: Signal<boolean>;
-  protected readonly placeholder = $localize`Write down your notes, ideas and TODOs...`;
+  protected readonly placeholder = $localize`Write down your investment strategy, ideas and TODOs...`;
   protected readonly SCRATCHPAD_MAXIMUM_LENGTH = SCRATCHPAD_MAXIMUM_LENGTH;
   protected user: User;
 
