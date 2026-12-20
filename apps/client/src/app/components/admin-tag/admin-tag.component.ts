@@ -204,6 +204,7 @@ export class GfAdminTagComponent implements OnInit {
       GfCreateOrUpdateTagDialogComponent,
       CreateOrUpdateTagDialogParams
     >(GfCreateOrUpdateTagDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {} satisfies CreateOrUpdateTagDialogParams,
       height: this.deviceType() === 'mobile' ? '98dvh' : undefined,
       panelClass:
@@ -240,6 +241,7 @@ export class GfAdminTagComponent implements OnInit {
       GfCreateOrUpdateTagDialogComponent,
       CreateOrUpdateTagDialogParams
     >(GfCreateOrUpdateTagDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         tag: {
           id,

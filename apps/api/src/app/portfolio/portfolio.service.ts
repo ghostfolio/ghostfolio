@@ -1004,7 +1004,6 @@ export class PortfolioService {
     const {
       activitiesCount,
       averagePrice,
-      currency,
       dateOfFirstActivity,
       dividendInBaseCurrency,
       dividendYieldPercent,
@@ -1014,6 +1013,7 @@ export class PortfolioService {
       grossPerformancePercentage,
       grossPerformancePercentageWithCurrencyEffect,
       grossPerformanceWithCurrencyEffect,
+      hasMissingExchangeRate,
       investmentWithCurrencyEffect,
       marketPrice,
       netPerformance,
@@ -1021,7 +1021,8 @@ export class PortfolioService {
       netPerformancePercentageWithCurrencyEffectMap,
       netPerformanceWithCurrencyEffectMap,
       quantity,
-      tags
+      tags,
+      valueInBaseCurrency
     } = holding;
 
     const activitiesOfHolding = activities.filter((activity) => {
@@ -1142,26 +1143,46 @@ export class PortfolioService {
       dataProviderInfo: this.dataProviderService
         .getDataProvider(dataSource)
         .getDataProviderInfo(),
-      dividendInBaseCurrency: dividendInBaseCurrency.toNumber(),
-      dividendYieldPercent: dividendYieldPercent.toNumber(),
-      dividendYieldPercentWithCurrencyEffect:
-        dividendYieldPercentWithCurrencyEffect.toNumber(),
-      feeInBaseCurrency: feeInBaseCurrency.toNumber(),
-      grossPerformance: grossPerformance?.toNumber(),
-      grossPerformancePercent: grossPerformancePercentage?.toNumber(),
-      grossPerformancePercentWithCurrencyEffect:
-        grossPerformancePercentageWithCurrencyEffect?.toNumber(),
-      grossPerformanceWithCurrencyEffect:
-        grossPerformanceWithCurrencyEffect?.toNumber(),
+      dividendInBaseCurrency: hasMissingExchangeRate
+        ? undefined
+        : dividendInBaseCurrency.toNumber(),
+      dividendYieldPercent: hasMissingExchangeRate
+        ? undefined
+        : dividendYieldPercent.toNumber(),
+      dividendYieldPercentWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : dividendYieldPercentWithCurrencyEffect.toNumber(),
+      feeInBaseCurrency: hasMissingExchangeRate
+        ? undefined
+        : feeInBaseCurrency.toNumber(),
+      grossPerformance: hasMissingExchangeRate
+        ? undefined
+        : grossPerformance?.toNumber(),
+      grossPerformancePercent: hasMissingExchangeRate
+        ? undefined
+        : grossPerformancePercentage?.toNumber(),
+      grossPerformancePercentWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : grossPerformancePercentageWithCurrencyEffect?.toNumber(),
+      grossPerformanceWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : grossPerformanceWithCurrencyEffect?.toNumber(),
       historicalData: historicalDataArray,
-      investmentInBaseCurrencyWithCurrencyEffect:
-        investmentWithCurrencyEffect?.toNumber(),
-      netPerformance: netPerformance?.toNumber(),
-      netPerformancePercent: netPerformancePercentage?.toNumber(),
-      netPerformancePercentWithCurrencyEffect:
-        netPerformancePercentageWithCurrencyEffectMap?.['max']?.toNumber(),
-      netPerformanceWithCurrencyEffect:
-        netPerformanceWithCurrencyEffectMap?.['max']?.toNumber(),
+      investmentInBaseCurrencyWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : investmentWithCurrencyEffect?.toNumber(),
+      netPerformance: hasMissingExchangeRate
+        ? undefined
+        : netPerformance?.toNumber(),
+      netPerformancePercent: hasMissingExchangeRate
+        ? undefined
+        : netPerformancePercentage?.toNumber(),
+      netPerformancePercentWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : netPerformancePercentageWithCurrencyEffectMap?.['max']?.toNumber(),
+      netPerformanceWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : netPerformanceWithCurrencyEffectMap?.['max']?.toNumber(),
       performances: {
         allTimeHigh: {
           performancePercent,
@@ -1170,11 +1191,7 @@ export class PortfolioService {
       },
       quantity: quantity.toNumber(),
       tags: tags ?? [],
-      value: this.exchangeRateDataService.toCurrency(
-        quantity.mul(marketPrice ?? 0).toNumber(),
-        currency,
-        userCurrency
-      )
+      value: hasMissingExchangeRate ? undefined : valueInBaseCurrency.toNumber()
     };
   }
 

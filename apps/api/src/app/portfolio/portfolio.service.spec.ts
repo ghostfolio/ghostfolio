@@ -12,6 +12,7 @@ import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
+import { DataProviderInterface } from '@ghostfolio/api/services/data-provider/interfaces/data-provider.interface';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
@@ -36,6 +37,10 @@ import {
   PortfolioSummary
 } from '@ghostfolio/common/interfaces';
 import {
+  PortfolioSnapshot,
+  PortfolioSnapshotHolding
+} from '@ghostfolio/common/models';
+import {
   AccountWithBalance,
   DateRange,
   RequestWithUser
@@ -43,7 +48,7 @@ import {
 
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ThrottlerStorage } from '@nestjs/throttler';
-import { AssetClass, DataSource, Prisma } from '@prisma/client';
+import { AssetClass, AssetSubClass, DataSource, Prisma } from '@prisma/client';
 import { Big } from 'big.js';
 import { endOfDay } from 'date-fns';
 import { randomUUID } from 'node:crypto';
@@ -143,7 +148,14 @@ describe('PortfolioService', () => {
       accountBalanceService,
       accountService,
       activitiesService,
-      {} as BenchmarkService,
+      new BenchmarkService(
+        dataProviderService,
+        {} as MarketDataService,
+        {} as PrismaService,
+        {} as PropertyService,
+        {} as RedisCacheService,
+        symbolProfileService
+      ),
       portfolioCalculatorFactory,
       currentRateService,
       dataProviderService,
@@ -650,6 +662,113 @@ describe('PortfolioService', () => {
         userId: userDummyData.id
       });
     });
+
+    it('should preserve holding performance in the holdings table when an exchange rate is missing', async () => {
+      jest.spyOn(userService, 'user').mockResolvedValue(null);
+      jest
+        .spyOn(accountBalanceService, 'getAccountBalanceItems')
+        .mockResolvedValue([]);
+      jest
+        .spyOn(activitiesService, 'getActivitiesForPortfolioCalculator')
+        .mockResolvedValue({ activities: [], count: 0 });
+      jest.spyOn(accountService, 'getAccounts').mockResolvedValue([]);
+      jest.spyOn(accountService, 'getCashDetails').mockResolvedValue({
+        accounts: [],
+        balanceInBaseCurrency: 0
+      });
+      jest.spyOn(symbolProfileService, 'getSymbolProfiles').mockResolvedValue([
+        {
+          activitiesCount: 1,
+          assetClass: AssetClass.EQUITY,
+          assetSubClass: AssetSubClass.STOCK,
+          countries: [],
+          createdAt: new Date(),
+          currency: 'EUR',
+          dataSource: DataSource.YAHOO,
+          holdings: [],
+          id: 'nvda-id',
+          isActive: true,
+          name: 'NVIDIA',
+          sectors: [],
+          symbol: 'NVDA',
+          updatedAt: new Date()
+        }
+      ]);
+
+      const snapshot: PortfolioSnapshot = {
+        activitiesCount: 1,
+        createdAt: new Date(),
+        currentValueInBaseCurrency: new Big(250),
+        dividendYieldPercent: new Big(0),
+        dividendYieldPercentWithCurrencyEffect: new Big(0),
+        errors: [{ dataSource: DataSource.YAHOO, symbol: 'NVDA' }],
+        hasErrors: true,
+        historicalData: [],
+        positions: [
+          {
+            activitiesCount: 1,
+            averageInvestment: new Big(240),
+            averageInvestmentWithCurrencyEffect: new Big(240),
+            averagePrice: new Big(120),
+            currency: 'EUR',
+            dataSource: DataSource.YAHOO,
+            dateOfFirstActivity: '2025-06-08',
+            dividend: new Big(0),
+            dividendInBaseCurrency: new Big(0),
+            dividendYieldPercent: new Big(0),
+            dividendYieldPercentWithCurrencyEffect: new Big(0),
+            fee: new Big(5),
+            feeInBaseCurrency: new Big(0),
+            grossPerformance: new Big(10),
+            grossPerformancePercentage: new Big(10).div(240),
+            grossPerformancePercentageWithCurrencyEffect: new Big(10).div(240),
+            grossPerformanceWithCurrencyEffect: new Big(10),
+            hasMissingExchangeRate: true,
+            investment: new Big(240),
+            investmentWithCurrencyEffect: new Big(240),
+            marketPrice: 125,
+            marketPriceInBaseCurrency: 125,
+            netPerformance: new Big(5),
+            netPerformancePercentage: new Big(5).div(240),
+            netPerformancePercentageWithCurrencyEffectMap: {
+              max: new Big(5).div(240)
+            },
+            netPerformanceWithCurrencyEffectMap: {
+              max: new Big(5)
+            },
+            quantity: new Big(2),
+            symbol: 'NVDA',
+            tags: [],
+            valueInBaseCurrency: new Big(250)
+          }
+        ],
+        totalCashInBaseCurrency: new Big(0),
+        totalFeesWithCurrencyEffect: new Big(0),
+        totalInterestWithCurrencyEffect: new Big(0),
+        totalInvestment: new Big(240),
+        totalInvestmentWithCurrencyEffect: new Big(240),
+        totalLiabilitiesWithCurrencyEffect: new Big(0)
+      };
+
+      jest
+        .spyOn(PortfolioCalculator.prototype, 'getSnapshot')
+        .mockResolvedValue(snapshot);
+
+      const { hasErrors, holdings } = await portfolioService.getDetails({
+        filters: [],
+        userId: userDummyData.id
+      });
+
+      expect(hasErrors).toBe(true);
+      expect(holdings).toEqual([
+        expect.objectContaining({
+          netPerformance: 5,
+          netPerformancePercentWithCurrencyEffect: 5 / 240,
+          netPerformanceWithCurrencyEffect: 5,
+          valueInBaseCurrency: 250
+        })
+      ]);
+    });
   });
 
   describe('getHoldings', () => {
@@ -857,6 +976,218 @@ describe('PortfolioService', () => {
       expect(
         portfolioCalculatorFactory.createCalculator
       ).not.toHaveBeenCalled();
+    });
+
+    function createHoldingPosition(
+      overrides: Partial<PortfolioSnapshotHolding> = {}
+    ): PortfolioSnapshotHolding {
+      return {
+        dataSource,
+        symbol,
+        activitiesCount: 1,
+        averageInvestment: new Big(0),
+        averageInvestmentWithCurrencyEffect: new Big(0),
+        averagePrice: new Big(120),
+        currency: 'EUR',
+        dateOfFirstActivity: '2025-06-08',
+        dividend: new Big(0),
+        dividendInBaseCurrency: new Big(0),
+        dividendYieldPercent: new Big(0),
+        dividendYieldPercentWithCurrencyEffect: new Big(0),
+        fee: new Big(5),
+        feeInBaseCurrency: new Big(0),
+        grossPerformance: null,
+        grossPerformancePercentage: null,
+        grossPerformancePercentageWithCurrencyEffect: null,
+        grossPerformanceWithCurrencyEffect: null,
+        investment: new Big(0),
+        investmentWithCurrencyEffect: new Big(0),
+        marketPrice: 125,
+        marketPriceInBaseCurrency: 125,
+        netPerformance: null,
+        netPerformancePercentage: null,
+        netPerformancePercentageWithCurrencyEffectMap: null,
+        netPerformanceWithCurrencyEffectMap: null,
+        quantity: new Big(2),
+        tags: [],
+        valueInBaseCurrency: new Big(250),
+        ...overrides
+      };
+    }
+
+    function setupHoldingMocks(position: PortfolioSnapshotHolding) {
+      const snapshot: PortfolioSnapshot = {
+        activitiesCount: position.activitiesCount,
+        createdAt: new Date(),
+        currentValueInBaseCurrency: position.valueInBaseCurrency,
+        dividendYieldPercent: position.dividendYieldPercent,
+        dividendYieldPercentWithCurrencyEffect:
+          position.dividendYieldPercentWithCurrencyEffect,
+        errors: [],
+        hasErrors: Boolean(position.hasMissingExchangeRate),
+        historicalData: [],
+        positions: [position],
+        totalCashInBaseCurrency: new Big(0),
+        totalFeesWithCurrencyEffect: position.feeInBaseCurrency,
+        totalInterestWithCurrencyEffect: new Big(0),
+        totalInvestment: position.investment,
+        totalInvestmentWithCurrencyEffect:
+          position.investmentWithCurrencyEffect,
+        totalLiabilitiesWithCurrencyEffect: new Big(0)
+      };
+
+      jest.spyOn(userService, 'user').mockResolvedValue(null);
+
+      jest
+        .spyOn(activitiesService, 'getActivitiesForPortfolioCalculator')
+        .mockResolvedValue({
+          activities: [
+            {
+              ...includedActivity,
+              date: parseRequiredDate('2025-06-08'),
+              feeInAssetProfileCurrency: position.fee.toNumber(),
+              feeInBaseCurrency: position.feeInBaseCurrency.toNumber(),
+              quantity: position.quantity.toNumber(),
+              type: 'BUY',
+              unitPriceInAssetProfileCurrency: position.averagePrice.toNumber()
+            }
+          ],
+          count: 1
+        });
+
+      const dataProvider: DataProviderInterface = {
+        canHandle: () => true,
+        getAssetProfile: async () => undefined,
+        getDataProviderInfo: () => ({ isPremium: false }),
+        getDividends: async () => ({}),
+        getHistorical: async () => ({}),
+        getName: () => dataSource,
+        getQuotes: async () => ({}),
+        getTestSymbol: () => undefined,
+        search: async () => ({ items: [] })
+      };
+
+      jest.spyOn(dataProviderService, 'getHistorical').mockResolvedValue({});
+      jest
+        .spyOn(dataProviderService, 'getDataProvider')
+        .mockReturnValue(dataProvider);
+
+      jest.spyOn(portfolioCalculatorFactory, 'createCalculator').mockRestore();
+      jest
+        .spyOn(PortfolioCalculator.prototype, 'getHoldingBalancesByDate')
+        .mockReturnValue([]);
+      jest
+        .spyOn(PortfolioCalculator.prototype, 'getSnapshot')
+        .mockResolvedValue(snapshot);
+    }
+
+    it('omits base-currency and performance values when the holding has a missing exchange rate', async () => {
+      setupHoldingMocks(
+        createHoldingPosition({
+          dividendInBaseCurrency: new Big(10),
+          dividendYieldPercent: new Big(0.01),
+          dividendYieldPercentWithCurrencyEffect: new Big(0.01),
+          fee: new Big(5),
+          feeInBaseCurrency: new Big(5),
+          grossPerformance: new Big(10),
+          grossPerformancePercentage: new Big(0.04),
+          grossPerformancePercentageWithCurrencyEffect: new Big(0.04),
+          grossPerformanceWithCurrencyEffect: new Big(10),
+          hasMissingExchangeRate: true,
+          investmentWithCurrencyEffect: new Big(240),
+          netPerformance: new Big(5),
+          netPerformancePercentage: new Big(0.02),
+          netPerformancePercentageWithCurrencyEffectMap: {
+            max: new Big(0.02)
+          },
+          netPerformanceWithCurrencyEffectMap: {
+            max: new Big(5)
+          }
+        })
+      );
+
+      const holding = await portfolioService.getHolding({
+        dataSource,
+        symbol,
+        userId: userDummyData.id
+      });
+
+      expect(holding).toMatchObject({
+        averagePrice: 120,
+        dividendInBaseCurrency: undefined,
+        dividendYieldPercent: undefined,
+        dividendYieldPercentWithCurrencyEffect: undefined,
+        feeInBaseCurrency: undefined,
+        grossPerformance: undefined,
+        grossPerformancePercent: undefined,
+        grossPerformancePercentWithCurrencyEffect: undefined,
+        grossPerformanceWithCurrencyEffect: undefined,
+        investmentInBaseCurrencyWithCurrencyEffect: undefined,
+        marketPrice: 125,
+        netPerformance: undefined,
+        netPerformancePercent: undefined,
+        netPerformancePercentWithCurrencyEffect: undefined,
+        netPerformanceWithCurrencyEffect: undefined,
+        quantity: 2,
+        value: undefined
+      });
+    });
+
+    it('omits feeInBaseCurrency even when fee is zero if exchange rate is missing', async () => {
+      setupHoldingMocks(
+        createHoldingPosition({
+          fee: new Big(0),
+          hasMissingExchangeRate: true
+        })
+      );
+
+      const holding = await portfolioService.getHolding({
+        dataSource,
+        symbol,
+        userId: userDummyData.id
+      });
+
+      expect(holding?.feeInBaseCurrency).toBeUndefined();
+      expect(holding?.value).toBeUndefined();
+    });
+
+    it('returns value from valueInBaseCurrency when exchange rate is available', async () => {
+      setupHoldingMocks(
+        createHoldingPosition({
+          dividendInBaseCurrency: new Big(10),
+          dividendYieldPercent: new Big(0.01),
+          dividendYieldPercentWithCurrencyEffect: new Big(0.01),
+          fee: new Big(5),
+          feeInBaseCurrency: new Big(5.5),
+          grossPerformance: new Big(15),
+          grossPerformancePercentage: new Big(0.04),
+          grossPerformancePercentageWithCurrencyEffect: new Big(0.04),
+          grossPerformanceWithCurrencyEffect: new Big(15),
+          investmentWithCurrencyEffect: new Big(264),
+          netPerformance: new Big(9.5),
+          netPerformancePercentage: new Big(0.02),
+          netPerformancePercentageWithCurrencyEffectMap: {
+            max: new Big(0.02)
+          },
+          netPerformanceWithCurrencyEffectMap: {
+            max: new Big(9.5)
+          },
+          valueInBaseCurrency: new Big(275)
+        })
+      );
+
+      const holding = await portfolioService.getHolding({
+        dataSource,
+        symbol,
+        userId: userDummyData.id
+      });
+
+      expect(holding).toMatchObject({
+        dividendInBaseCurrency: 10,
+        feeInBaseCurrency: 5.5,
+        investmentInBaseCurrencyWithCurrencyEffect: 264,
+        value: 275
+      });
     });
   });
 

@@ -192,6 +192,8 @@ export abstract class PortfolioCalculator {
         return a.date?.localeCompare(b.date);
       });
 
+    this.activities = this.sortActivitiesOfSameDay(this.activities);
+
     this.activitiesByAssetProfileIdentifier = groupBy(
       this.activities,
       ({ assetProfile }) => {
@@ -422,15 +424,16 @@ export abstract class PortfolioCalculator {
 
     for (const item of latestHoldingBalances.holdings) {
       const assetProfileIdentifier = getAssetProfileIdentifier(item);
+      const exchangeRates =
+        exchangeRatesByCurrency[`${item.currency}${this.currency}`];
+      const hasMissingExchangeRate =
+        item.currency !== this.currency &&
+        (!exchangeRates || Object.keys(exchangeRates).length === 0);
 
       const marketPriceInBaseCurrency = (
         marketSymbolMap[endDateString]?.[assetProfileIdentifier] ??
         item.averagePrice
-      ).mul(
-        exchangeRatesByCurrency[`${item.currency}${this.currency}`]?.[
-          endDateString
-        ] ?? 1
-      );
+      ).mul(exchangeRates?.[endDateString] ?? 1);
 
       const valueInBaseCurrency = marketPriceInBaseCurrency.mul(item.quantity);
 
@@ -475,14 +478,13 @@ export abstract class PortfolioCalculator {
         marketSymbolMap,
         dataSource: item.dataSource,
         end: this.endDate,
-        exchangeRates:
-          exchangeRatesByCurrency[`${item.currency}${this.currency}`],
+        exchangeRates: exchangeRates ?? {},
         start: this.startDate,
         symbol: item.symbol
       });
 
       hasAnyHoldingPerformanceErrors =
-        hasAnyHoldingPerformanceErrors || hasErrors;
+        hasAnyHoldingPerformanceErrors || hasErrors || hasMissingExchangeRate;
 
       // Cash in the base currency cannot generate a currency effect and thus
       // contributes nothing but its balance to the performance calculation. It
@@ -541,6 +543,7 @@ export abstract class PortfolioCalculator {
         grossPerformanceWithCurrencyEffect: !hasErrors
           ? (grossPerformanceWithCurrencyEffect ?? null)
           : null,
+        ...(hasMissingExchangeRate ? { hasMissingExchangeRate: true } : {}),
         includeInHoldings: item.includeInHoldings,
         includeInPerformance: !isCashInBaseCurrency,
         investment: totalInvestment,
@@ -582,6 +585,7 @@ export abstract class PortfolioCalculator {
 
       if (
         (hasErrors ||
+          hasMissingExchangeRate ||
           currentRateErrors?.find(({ dataSource, symbol }) => {
             return dataSource === item.dataSource && symbol === item.symbol;
           })) &&
@@ -2457,5 +2461,68 @@ export abstract class PortfolioCalculator {
 
       await this.initialize(attempt + 1);
     }
+  }
+
+  /**
+   * The time of the activities on the same day is unknown. If the quantity of
+   * a holding is not negative at the start and at the end of a day, but the
+   * activities of this day in their given order take it below zero, process
+   * the buy activities of this day first.
+   */
+  private sortActivitiesOfSameDay(
+    activities: PortfolioCalculatorActivity[]
+  ): PortfolioCalculatorActivity[] {
+    const quantities: { [assetProfileIdentifier: string]: Big } = {};
+    const sortedActivities: PortfolioCalculatorActivity[] = [];
+
+    for (const activitiesOfDate of Object.values(
+      groupBy(activities, ({ date }) => {
+        return date;
+      })
+    )) {
+      for (const [
+        assetProfileIdentifier,
+        activitiesOfAssetProfile
+      ] of Object.entries(
+        groupBy(activitiesOfDate, ({ assetProfile }) => {
+          return getAssetProfileIdentifier(assetProfile);
+        })
+      )) {
+        const quantityAtStartOfDay =
+          quantities[assetProfileIdentifier] ?? new Big(0);
+
+        let hasNegativeQuantity = false;
+        let quantity = quantityAtStartOfDay;
+
+        for (const activity of activitiesOfAssetProfile) {
+          quantity = quantity.plus(
+            activity.quantity.mul(getFactor(activity.type))
+          );
+
+          if (quantity.abs().lt(Number.EPSILON)) {
+            // Reset to zero if quantity is (almost) zero to avoid rounding issues
+            quantity = new Big(0);
+          }
+
+          if (quantity.lt(0)) {
+            hasNegativeQuantity = true;
+          }
+        }
+
+        quantities[assetProfileIdentifier] = quantity;
+
+        sortedActivities.push(
+          ...(hasNegativeQuantity &&
+          quantityAtStartOfDay.gte(0) &&
+          quantity.gte(0)
+            ? sortBy(activitiesOfAssetProfile, ({ type }) => {
+                return type === 'BUY' ? 0 : 1;
+              })
+            : activitiesOfAssetProfile)
+        );
+      }
+    }
+
+    return sortedActivities;
   }
 }

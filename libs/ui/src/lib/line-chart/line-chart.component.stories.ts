@@ -12,7 +12,14 @@ export default {
     moduleMetadata({
       imports: [CommonModule, GfLineChartComponent, NgxSkeletonLoaderModule]
     })
-  ]
+  ],
+  render: (args, { globals }) => ({
+    props: {
+      ...args,
+      colorScheme: globals.theme === 'Dark' ? 'DARK' : 'LIGHT'
+    },
+    styles: ['gf-line-chart { aspect-ratio: 16 / 9; }']
+  })
 } as Meta<GfLineChartComponent>;
 
 type Story = StoryObj<GfLineChartComponent>;
@@ -232,5 +239,231 @@ export const Simple: Story = {
     isAnimated: true,
     label: 'Net Worth',
     unit: 'USD'
+  }
+};
+
+export const WithGradient: Story = {
+  args: {
+    ...Simple.args,
+    showGradient: true
+  }
+};
+
+export const WithGradientAndNegativeValues: Story = {
+  args: {
+    historicalDataItems: [
+      {
+        date: '2017-01-01',
+        value: 0
+      },
+      {
+        date: '2017-02-01',
+        value: 0.71
+      },
+      {
+        date: '2017-03-01',
+        value: 1.61
+      },
+      {
+        date: '2017-04-01',
+        value: 4.09
+      },
+      {
+        date: '2017-05-01',
+        value: 4.53
+      },
+      {
+        date: '2017-06-01',
+        value: 6.2
+      },
+      {
+        date: '2017-07-01',
+        value: 6.04
+      },
+      {
+        date: '2017-08-01',
+        value: 7.72
+      },
+      {
+        date: '2017-09-01',
+        value: 7.61
+      },
+      {
+        date: '2017-10-01',
+        value: 10.1
+      },
+      {
+        date: '2017-11-01',
+        value: 8.61
+      },
+      {
+        date: '2017-12-01',
+        value: 6.5
+      },
+      {
+        date: '2018-01-01',
+        value: 3.87
+      },
+      {
+        date: '2018-02-01',
+        value: 2.44
+      },
+      {
+        date: '2018-03-01',
+        value: 1.37
+      },
+      {
+        date: '2018-04-01',
+        value: -0.87
+      },
+      {
+        date: '2018-05-01',
+        value: -3.68
+      },
+      {
+        date: '2018-06-01',
+        value: -5.16
+      },
+      {
+        date: '2018-07-01',
+        value: -2.84
+      },
+      {
+        date: '2018-08-01',
+        value: -2.53
+      },
+      {
+        date: '2018-09-01',
+        value: -2.24
+      },
+      {
+        date: '2018-10-01',
+        value: -2.68
+      },
+      {
+        date: '2018-11-01',
+        value: -9.97
+      },
+      {
+        date: '2018-12-01',
+        value: -15.48
+      },
+      {
+        date: '2019-01-01',
+        value: -14.13
+      },
+      {
+        date: '2019-02-01',
+        value: -10.44
+      },
+      {
+        date: '2019-03-01',
+        value: -8.68
+      },
+      {
+        date: '2019-04-01',
+        value: -8.23
+      },
+      {
+        date: '2019-05-01',
+        value: -7.23
+      },
+      {
+        date: '2019-06-01',
+        value: -8.73
+      },
+      {
+        date: '2019-07-01',
+        value: -10.33
+      },
+      {
+        date: '2019-08-01',
+        value: -11.05
+      },
+      {
+        date: '2019-09-01',
+        value: -8.14
+      },
+      {
+        date: '2019-10-01',
+        value: -5.76
+      },
+      {
+        date: '2019-11-01',
+        value: -4.05
+      },
+      {
+        date: '2019-12-01',
+        value: -2.77
+      },
+      {
+        date: '2020-01-01',
+        value: -0.99
+      },
+      {
+        date: '2020-02-01',
+        value: 2.01
+      },
+      {
+        date: '2020-03-01',
+        value: -9.48
+      },
+      {
+        date: '2020-04-01',
+        value: -21.19
+      },
+      {
+        date: '2020-05-01',
+        value: -17.11
+      },
+      {
+        date: '2020-06-01',
+        value: -12.39
+      },
+      {
+        date: '2020-07-01',
+        value: -9.62
+      },
+      {
+        date: '2020-08-01',
+        value: -8.5
+      },
+      {
+        date: '2020-09-01',
+        value: -6.31
+      },
+      {
+        date: '2020-10-01',
+        value: -3.73
+      },
+      {
+        date: '2020-11-01',
+        value: -1.5
+      },
+      {
+        date: '2020-12-01',
+        value: 3.05
+      },
+      {
+        date: '2021-01-01',
+        value: 5.62
+      },
+      {
+        date: '2021-02-01',
+        value: 8.63
+      },
+      {
+        date: '2021-03-01',
+        value: 10.13
+      },
+      {
+        date: '2021-03-18',
+        value: 12.22
+      }
+    ],
+    isAnimated: true,
+    label: 'Performance',
+    showGradient: true,
+    unit: '%'
   }
 };
