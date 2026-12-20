@@ -526,11 +526,11 @@ describe('McpService', () => {
       expect(scratchpadService.getScratchpad).toHaveBeenCalledWith({ user });
     });
 
-    it('Tells that the scratchpad is empty', async () => {
+    it('Tells that no content of the scratchpad is available', async () => {
       setupUser([permissions.readScratchpad]);
 
       expect(await mcpService.getScratchpad({ userId })).toEqual({
-        content: [{ text: 'The scratchpad is empty.', type: 'text' }]
+        content: [{ text: 'No scratchpad content is available.', type: 'text' }]
       });
     });
   });

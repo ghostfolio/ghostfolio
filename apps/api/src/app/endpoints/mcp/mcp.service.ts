@@ -196,7 +196,7 @@ export class McpService {
 
     const { content } = await this.scratchpadService.getScratchpad({ user });
 
-    return this.getTextResult(content || 'The scratchpad is empty.');
+    return this.getTextResult(content || 'No scratchpad content is available.');
   }
 
   public async getWatchlist({ userId }: { userId: string }) {
