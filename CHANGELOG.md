@@ -9,16 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Improved the language localization for German (`de`)
+
+### Fixed
+
+- Fixed the values in base currency in the holding detail dialog if the exchange rate is missing
+
+## 3.107.0 - 2026-12-19
+
+### Added
+
+- Added the note to the overview tab of the account detail dialog
+- Added a scratchpad to the user account page (experimental)
+
+### Changed
+
 - Localized the number formatting of the proportion of net worth and the markets on the allocations page
 - Localized the number formatting of the safe withdrawal rate selector on the _FIRE_ page (experimental)
 - Localized the number formatting of the y-axis labels in the benchmark comparator
 - Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Localized the number formatting in the tooltip of the world map chart component
 - Improved the usability of the dialogs by setting the initial focus to the dialog instead of the close button
 - Extended the _Storybook_ stories of the line chart component
 - Improved the language localization for Chinese (`zh`)
 - Improved the language localization for German (`de`)
 - Improved the language localization for Portuguese (`pt`)
 - Improved the language localization for Ukrainian (`uk`)
+- Upgraded `@internationalized/number` from version `3.6.9` to `3.6.10`
 - Upgraded `chart.js` from version `4.6.2` to `4.6.3`
 
 ### Fixed
@@ -26,7 +43,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the gradient of the line chart component for negative values
 - Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
 - Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
-- Fixed the values in base currency in the holding detail dialog if the exchange rate is missing
 
 ## 3.106.0 - 2026-12-16
 

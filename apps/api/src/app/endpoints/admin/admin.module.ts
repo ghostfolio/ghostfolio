@@ -1,5 +1,3 @@
-import { AssetProfilesModule } from '@ghostfolio/api/app/endpoints/asset-profiles/asset-profiles.module';
-import { TransformDataSourceInRequestModule } from '@ghostfolio/api/interceptors/transform-data-source-in-request/transform-data-source-in-request.module';
 import { DataProviderModule } from '@ghostfolio/api/services/data-provider/data-provider.module';
 import { DemoModule } from '@ghostfolio/api/services/demo/demo.module';
 import { ExchangeRateDataModule } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.module';
@@ -16,7 +14,6 @@ import { QueueModule } from './queue/queue.module';
 
 @Module({
   imports: [
-    AssetProfilesModule,
     DataGatheringQueueModule,
     DataProviderModule,
     DemoModule,
@@ -24,7 +21,6 @@ import { QueueModule } from './queue/queue.module';
     PrismaModule,
     PropertyModule,
     QueueModule,
-    TransformDataSourceInRequestModule,
     UserModule
   ],
   controllers: [AdminController],

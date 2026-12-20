@@ -14,13 +14,17 @@ import { SymbolProfileModule } from '@ghostfolio/api/services/symbol-profile/sym
 
 import { Module } from '@nestjs/common';
 
+import { AdminProfileDataController } from './admin-profile-data.controller';
 import { AssetProfilesController } from './asset-profiles.controller';
 import { AssetProfilesService } from './asset-profiles.service';
 import { AssetController } from './asset.controller';
 
 @Module({
-  controllers: [AssetController, AssetProfilesController],
-  exports: [AssetProfilesService],
+  controllers: [
+    AdminProfileDataController,
+    AssetController,
+    AssetProfilesController
+  ],
   imports: [
     ActivitiesModule,
     ApiModule,

@@ -1,0 +1,29 @@
+<div class="container">
+  <h1 class="d-none d-sm-block h3 mb-3">
+    <span class="align-items-center d-flex justify-content-center">
+      <span i18n>Scratchpad</span>
+      @if (user?.subscription?.type === 'Basic') {
+        <gf-premium-indicator class="ms-1" />
+      }
+    </span>
+  </h1>
+  <mat-form-field appearance="outline" class="w-100">
+    <textarea
+      aria-label="Scratchpad"
+      cdkAutosizeMinRows="10"
+      cdkTextareaAutosize
+      i18n-aria-label
+      matInput
+      [formControl]="contentFormControl"
+      [maxlength]="SCRATCHPAD_MAXIMUM_LENGTH"
+      [placeholder]="placeholder"
+      [readonly]="!hasPermissionToUpdateScratchpad || !isLoaded()"
+      (blur)="onBlur()"
+    ></textarea>
+    @if (hasLoadError()) {
+      <mat-hint class="text-danger" i18n>Could not load scratchpad</mat-hint>
+    } @else if (hasSaveError()) {
+      <mat-hint class="text-danger" i18n>Could not save scratchpad</mat-hint>
+    }
+  </mat-form-field>
+</div>

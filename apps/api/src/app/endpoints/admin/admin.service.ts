@@ -9,7 +9,7 @@ import {
   PROPERTY_IS_READ_ONLY_MODE,
   PROPERTY_IS_USER_SIGNUP_ENABLED
 } from '@ghostfolio/common/config';
-import { AdminData } from '@ghostfolio/common/interfaces';
+import { AdminResponse } from '@ghostfolio/common/interfaces';
 import { PropertyKey } from '@ghostfolio/common/types';
 
 import { Injectable } from '@nestjs/common';
@@ -25,7 +25,7 @@ export class AdminService {
     private readonly userService: UserService
   ) {}
 
-  public async get(): Promise<AdminData> {
+  public async get(): Promise<AdminResponse> {
     const dataSources = Object.values(DataSource);
 
     const [activitiesCount, enabledDataSources, settings, userCount] =
