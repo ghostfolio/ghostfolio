@@ -53,7 +53,7 @@ export class EodHistoricalDataService
   }
 
   public canHandle() {
-    return !!this.apiKey;
+    return !!this.configurationService.get('API_KEY_EOD_HISTORICAL_DATA');
   }
 
   public async getAssetProfile({
