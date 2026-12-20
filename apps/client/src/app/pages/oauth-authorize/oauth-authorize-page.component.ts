@@ -88,6 +88,7 @@ type OAuthViewState =
 interface PreviewRedirectError {
   errorCode: string | null;
   errorDescription: string | null;
+  hasAuthorizationCode: boolean;
   redirectHost: string;
   redirectUrl: string;
 }
@@ -486,6 +487,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         redirectUrl,
         errorCode: parsed.searchParams.get('error'),
         errorDescription: parsed.searchParams.get('error_description'),
+        hasAuthorizationCode: parsed.searchParams.has('code'),
         redirectHost: parsed.host
       };
     } catch {
@@ -493,6 +495,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         redirectUrl,
         errorCode: null,
         errorDescription: null,
+        hasAuthorizationCode: false,
         redirectHost: redirectUrl
       };
     }
@@ -520,7 +523,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
 
         const redirectError = this.parsePreviewRedirectError(redirectUrl);
 
-        if (redirectError.errorCode) {
+        if (redirectError.errorCode && !redirectError.hasAuthorizationCode) {
           this.previewRedirectError.set(redirectError);
           this.viewState.set('preview-redirect-error');
 

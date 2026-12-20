@@ -483,5 +483,26 @@ describe('GfOAuthAuthorizePageComponent', () => {
         'Authorization granted'
       );
     });
+
+    it('shows the granted message if the registered redirect URI contains an error parameter', async () => {
+      dataService.postOAuthAuthorizeConsent.mockReturnValue(
+        of({
+          redirectUrl:
+            'https://client.example/callback?error=server_error&code=code-123&state=state-123'
+        })
+      );
+
+      const { component, fixture } = createComponent();
+
+      await (component as any).onApprove();
+
+      jest.advanceTimersByTime(ms('2 seconds'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Authorization granted'
+      );
+      expect(fixture.nativeElement.textContent).not.toContain('server_error');
+    });
   });
 });
