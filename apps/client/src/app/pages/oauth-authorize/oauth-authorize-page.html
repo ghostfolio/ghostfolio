@@ -25,6 +25,37 @@
           </mat-card>
         }
 
+        @case ('authorized') {
+          <mat-card appearance="outlined">
+            <mat-card-content class="p-4 text-center" role="status">
+              <ion-icon
+                class="mb-3 oauth-icon text-success"
+                name="checkmark-circle-outline"
+              />
+              <h1 class="h5 mb-2" i18n>Authorization granted</h1>
+              <p class="mb-0 text-body-secondary" i18n>
+                Continue in the application. If it does not open within a few
+                moments, start the connection again from there.
+              </p>
+            </mat-card-content>
+          </mat-card>
+        }
+
+        @case ('denied') {
+          <mat-card appearance="outlined">
+            <mat-card-content class="p-4 text-center" role="status">
+              <ion-icon
+                class="mb-3 oauth-icon text-danger"
+                name="close-circle-outline"
+              />
+              <h1 class="h5 mb-2" i18n>Authorization denied</h1>
+              <p class="mb-0 text-body-secondary" i18n>
+                You can return to the application.
+              </p>
+            </mat-card-content>
+          </mat-card>
+        }
+
         @case ('unauthenticated') {
           <mat-card appearance="outlined">
             <mat-card-content class="p-4 text-center">

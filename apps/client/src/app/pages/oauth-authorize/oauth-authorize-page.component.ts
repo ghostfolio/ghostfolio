@@ -57,10 +57,13 @@ import { addIcons } from 'ionicons';
 import {
   alertCircleOutline,
   calendarClearOutline,
+  checkmarkCircleOutline,
+  closeCircleOutline,
   shieldCheckmarkOutline,
   warningOutline
 } from 'ionicons/icons';
-import { EMPTY } from 'rxjs';
+import ms from 'ms';
+import { EMPTY, timer } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 type OAuthErrorType =
@@ -73,8 +76,10 @@ type OAuthErrorType =
   | 'unexpected';
 
 type OAuthViewState =
+  | 'authorized'
   | 'blocked'
   | 'consent'
+  | 'denied'
   | 'error'
   | 'loading'
   | 'preview-redirect-error'
@@ -83,10 +88,12 @@ type OAuthViewState =
 interface PreviewRedirectError {
   errorCode: string | null;
   errorDescription: string | null;
+  hasAuthorizationCode: boolean;
   redirectHost: string;
   redirectUrl: string;
 }
 
+const CONFIRMATION_DELAY_MS = ms('2 seconds');
 const DEFAULT_EXPIRY_DAYS = 30;
 
 @Component({
@@ -175,6 +182,8 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
     addIcons({
       alertCircleOutline,
       calendarClearOutline,
+      checkmarkCircleOutline,
+      closeCircleOutline,
       shieldCheckmarkOutline,
       warningOutline
     });
@@ -478,6 +487,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         redirectUrl,
         errorCode: parsed.searchParams.get('error'),
         errorDescription: parsed.searchParams.get('error_description'),
+        hasAuthorizationCode: parsed.searchParams.has('code'),
         redirectHost: parsed.host
       };
     } catch {
@@ -485,9 +495,43 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         redirectUrl,
         errorCode: null,
         errorDescription: null,
+        hasAuthorizationCode: false,
         redirectHost: redirectUrl
       };
     }
+  }
+
+  /**
+   * Replaces the consent form if the browser is still on this page after the
+   * redirect, e.g. because the callback of the client opens a native application
+   */
+  private showConfirmationAfterRedirect({
+    isApproved,
+    redirectUrl
+  }: {
+    isApproved: boolean;
+    redirectUrl: string;
+  }) {
+    timer(CONFIRMATION_DELAY_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!isApproved) {
+          this.viewState.set('denied');
+
+          return;
+        }
+
+        const redirectError = this.parsePreviewRedirectError(redirectUrl);
+
+        if (redirectError.errorCode && !redirectError.hasAuthorizationCode) {
+          this.previewRedirectError.set(redirectError);
+          this.viewState.set('preview-redirect-error');
+
+          return;
+        }
+
+        this.viewState.set('authorized');
+      });
   }
 
   private submitConsent(dto: OAuthAuthorizeConsentDto) {
@@ -506,6 +550,11 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
       )
       .subscribe(({ redirectUrl }) => {
         this.redirectTo(redirectUrl);
+
+        this.showConfirmationAfterRedirect({
+          redirectUrl,
+          isApproved: dto.approved
+        });
       });
   }
 }
