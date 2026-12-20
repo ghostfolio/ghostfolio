@@ -143,8 +143,6 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
   protected readonly previewRedirectError = signal<
     PreviewRedirectError | undefined
   >(undefined);
-  protected readonly routerLinkAccess =
-    internalRoutes.account.subRoutes.access.routerLink;
   protected readonly routerLinkAccount = internalRoutes.account.routerLink;
   protected readonly routerLinkPricing = publicRoutes.pricing.routerLink;
   protected readonly today = startOfDay(new Date());
