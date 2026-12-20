@@ -424,15 +424,16 @@ export abstract class PortfolioCalculator {
 
     for (const item of latestHoldingBalances.holdings) {
       const assetProfileIdentifier = getAssetProfileIdentifier(item);
+      const exchangeRates =
+        exchangeRatesByCurrency[`${item.currency}${this.currency}`];
+      const hasMissingExchangeRate =
+        item.currency !== this.currency &&
+        (!exchangeRates || Object.keys(exchangeRates).length === 0);
 
       const marketPriceInBaseCurrency = (
         marketSymbolMap[endDateString]?.[assetProfileIdentifier] ??
         item.averagePrice
-      ).mul(
-        exchangeRatesByCurrency[`${item.currency}${this.currency}`]?.[
-          endDateString
-        ] ?? 1
-      );
+      ).mul(exchangeRates?.[endDateString] ?? 1);
 
       const valueInBaseCurrency = marketPriceInBaseCurrency.mul(item.quantity);
 
@@ -477,14 +478,13 @@ export abstract class PortfolioCalculator {
         marketSymbolMap,
         dataSource: item.dataSource,
         end: this.endDate,
-        exchangeRates:
-          exchangeRatesByCurrency[`${item.currency}${this.currency}`],
+        exchangeRates: exchangeRates ?? {},
         start: this.startDate,
         symbol: item.symbol
       });
 
       hasAnyHoldingPerformanceErrors =
-        hasAnyHoldingPerformanceErrors || hasErrors;
+        hasAnyHoldingPerformanceErrors || hasErrors || hasMissingExchangeRate;
 
       // Cash in the base currency cannot generate a currency effect and thus
       // contributes nothing but its balance to the performance calculation. It
@@ -543,6 +543,7 @@ export abstract class PortfolioCalculator {
         grossPerformanceWithCurrencyEffect: !hasErrors
           ? (grossPerformanceWithCurrencyEffect ?? null)
           : null,
+        ...(hasMissingExchangeRate ? { hasMissingExchangeRate: true } : {}),
         includeInHoldings: item.includeInHoldings,
         includeInPerformance: !isCashInBaseCurrency,
         investment: totalInvestment,
@@ -584,6 +585,7 @@ export abstract class PortfolioCalculator {
 
       if (
         (hasErrors ||
+          hasMissingExchangeRate ||
           currentRateErrors?.find(({ dataSource, symbol }) => {
             return dataSource === item.dataSource && symbol === item.symbol;
           })) &&
