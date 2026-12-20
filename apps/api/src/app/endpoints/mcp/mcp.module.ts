@@ -56,6 +56,7 @@ import { McpService } from './mcp.service';
         )}.`;
 
         return new McpStrategy({
+          // Only tools are provided, hence do not advertise prompts and resources
           capabilities: { prompts: undefined, resources: undefined },
           instructions: ({ request }) => {
             return hasLimitsOfBasicSubscriptionOfBearerToken(request)
