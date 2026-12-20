@@ -124,5 +124,17 @@ Generate `localhost.cert` and `localhost.pem` files.
 
 ```
 openssl req -x509 -newkey rsa:2048 -nodes -keyout apps/client/localhost.pem -out apps/client/localhost.cert -days 365 \
-  -subj "/C=CH/ST=State/L=City/O=Organization/OU=Unit/CN=localhost"
+  -subj "/C=CH/ST=State/L=City/O=Organization/OU=Unit/CN=localhost" \
+  -addext "basicConstraints=critical,CA:FALSE" \
+  -addext "subjectAltName=DNS:localhost"
+```
+
+The private key is public in this repository. Keep `CA:FALSE`, so that it cannot be used to sign certificates for other websites.
+
+### Trust Certificate (macOS)
+
+Trust the certificate for `localhost` only, for example to connect a client of the Model Context Protocol (MCP) to https://localhost:4200/mcp:
+
+```
+security add-trusted-cert -r trustRoot -p ssl -s localhost -k ~/Library/Keychains/login.keychain-db apps/client/localhost.cert
 ```
