@@ -11,7 +11,7 @@ export interface PortfolioCalculatorActivity extends Pick<
     Partial<Pick<Activity['assetProfile'], 'assetSubClass'>>;
   date: string;
   fee: Big;
-  feeInBaseCurrency?: Big;
+  feeInBaseCurrency: Big;
   quantity: Big;
   unitPrice: Big;
 }

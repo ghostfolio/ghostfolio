@@ -12,7 +12,6 @@ import { DataProviderService } from '@ghostfolio/api/services/data-provider/data
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
-import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
@@ -399,67 +398,6 @@ describe('ActivitiesService', () => {
       expect(activities).toHaveLength(1);
       expect(activities[0]).not.toHaveProperty('SymbolProfile');
       expect(activities[0].assetProfile).toBe(assetProfile);
-    });
-
-    it('keeps feeInBaseCurrency and valueInBaseCurrency undefined when exchange rate conversion fails', async () => {
-      const assetProfile = createActivity({ symbol: 'NVDA' }).assetProfile;
-      const exchangeRateDataService = new ExchangeRateDataService(
-        {} as DataProviderService,
-        {} as MarketDataService,
-        {} as PrismaService,
-        {} as PropertyService
-      );
-      const symbolProfileService = new SymbolProfileService(
-        {} as PrismaService
-      );
-
-      jest
-        .spyOn(exchangeRateDataService, 'toCurrencyAtDate')
-        .mockImplementation((value, fromCurrency, toCurrency) => {
-          return Promise.resolve(
-            fromCurrency === toCurrency ? value : undefined
-          );
-        });
-      jest
-        .spyOn(symbolProfileService, 'getSymbolProfiles')
-        .mockResolvedValue([assetProfile]);
-
-      const service = createActivitiesService({
-        exchangeRateDataService,
-        symbolProfileService,
-        prismaService: {
-          order: {
-            count: jest.fn().mockResolvedValue(1),
-            findMany: jest.fn().mockResolvedValue([
-              {
-                currency: null,
-                date: parseRequiredDate('2025-06-08'),
-                fee: 5,
-                id: 'order-1',
-                quantity: 2,
-                SymbolProfile: {
-                  currency: 'USD',
-                  dataSource: DataSource.YAHOO,
-                  symbol: 'NVDA'
-                },
-                tags: [],
-                type: 'BUY',
-                unitPrice: 120
-              }
-            ])
-          }
-        } as unknown as PrismaService
-      });
-
-      const { activities } = await service.getActivities({
-        userCurrency: 'IDR',
-        userId: 'user-id'
-      });
-
-      expect(activities[0].feeInAssetProfileCurrency).toBe(5);
-      expect(activities[0].feeInBaseCurrency).toBeUndefined();
-      expect(activities[0].unitPriceInAssetProfileCurrency).toBe(120);
-      expect(activities[0].valueInBaseCurrency).toBeUndefined();
     });
 
     it('excludes the activities of the start date of a date range', async () => {

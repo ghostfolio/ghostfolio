@@ -467,7 +467,7 @@ export class PortfolioService {
     let dividends = activities.map(({ date, valueInBaseCurrency }) => {
       return {
         date: format(date, DATE_FORMAT),
-        investment: valueInBaseCurrency ?? 0
+        investment: valueInBaseCurrency
       };
     });
 
@@ -1008,7 +1008,6 @@ export class PortfolioService {
       dividendInBaseCurrency,
       dividendYieldPercent,
       dividendYieldPercentWithCurrencyEffect,
-      fee,
       feeInBaseCurrency,
       grossPerformance,
       grossPerformancePercentage,
@@ -1154,26 +1153,36 @@ export class PortfolioService {
         ? undefined
         : dividendYieldPercentWithCurrencyEffect.toNumber(),
       feeInBaseCurrency: hasMissingExchangeRate
-        ? fee.eq(0)
-          ? 0
-          : undefined
+        ? undefined
         : feeInBaseCurrency.toNumber(),
-      grossPerformance: grossPerformance?.toNumber(),
-      grossPerformancePercent: grossPerformancePercentage?.toNumber(),
-      grossPerformancePercentWithCurrencyEffect:
-        grossPerformancePercentageWithCurrencyEffect?.toNumber(),
-      grossPerformanceWithCurrencyEffect:
-        grossPerformanceWithCurrencyEffect?.toNumber(),
+      grossPerformance: hasMissingExchangeRate
+        ? undefined
+        : grossPerformance?.toNumber(),
+      grossPerformancePercent: hasMissingExchangeRate
+        ? undefined
+        : grossPerformancePercentage?.toNumber(),
+      grossPerformancePercentWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : grossPerformancePercentageWithCurrencyEffect?.toNumber(),
+      grossPerformanceWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : grossPerformanceWithCurrencyEffect?.toNumber(),
       historicalData: historicalDataArray,
       investmentInBaseCurrencyWithCurrencyEffect: hasMissingExchangeRate
         ? undefined
         : investmentWithCurrencyEffect?.toNumber(),
-      netPerformance: netPerformance?.toNumber(),
-      netPerformancePercent: netPerformancePercentage?.toNumber(),
-      netPerformancePercentWithCurrencyEffect:
-        netPerformancePercentageWithCurrencyEffectMap?.['max']?.toNumber(),
-      netPerformanceWithCurrencyEffect:
-        netPerformanceWithCurrencyEffectMap?.['max']?.toNumber(),
+      netPerformance: hasMissingExchangeRate
+        ? undefined
+        : netPerformance?.toNumber(),
+      netPerformancePercent: hasMissingExchangeRate
+        ? undefined
+        : netPerformancePercentage?.toNumber(),
+      netPerformancePercentWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : netPerformancePercentageWithCurrencyEffectMap?.['max']?.toNumber(),
+      netPerformanceWithCurrencyEffect: hasMissingExchangeRate
+        ? undefined
+        : netPerformanceWithCurrencyEffectMap?.['max']?.toNumber(),
       performances: {
         allTimeHigh: {
           performancePercent,

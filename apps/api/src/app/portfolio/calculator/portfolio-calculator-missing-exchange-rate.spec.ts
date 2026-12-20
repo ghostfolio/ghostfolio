@@ -24,7 +24,7 @@ describe('PortfolioCalculator missing exchange rate', () => {
   });
 
   it.each([PerformanceCalculationType.ROAI, PerformanceCalculationType.ROI])(
-    'reports an error and nulls performance when a currency pair has no exchange rates (%s)',
+    'reports an error while keeping totals and holding performance when a currency pair has no exchange rates (%s)',
     async (calculationType) => {
       jest
         .useFakeTimers()
@@ -85,7 +85,7 @@ describe('PortfolioCalculator missing exchange rate', () => {
             },
             date: parseRequiredDate('2025-06-08'),
             feeInAssetProfileCurrency: 5,
-            feeInBaseCurrency: undefined,
+            feeInBaseCurrency: 0,
             quantity: 2,
             type: 'BUY',
             unitPriceInAssetProfileCurrency: 120
@@ -112,104 +112,17 @@ describe('PortfolioCalculator missing exchange rate', () => {
         expect.objectContaining({
           currency: 'USD',
           dataSource: 'YAHOO',
-          grossPerformance: null,
-          grossPerformancePercentage: null,
-          grossPerformancePercentageWithCurrencyEffect: null,
-          grossPerformanceWithCurrencyEffect: null,
+          grossPerformance: new Big(10),
           hasMissingExchangeRate: true,
           marketPrice: 125,
-          netPerformance: null,
-          netPerformancePercentage: null,
-          netPerformancePercentageWithCurrencyEffectMap: null,
-          netPerformanceWithCurrencyEffectMap: null,
+          netPerformance: new Big(5),
+          netPerformanceWithCurrencyEffectMap: expect.objectContaining({
+            max: new Big(5)
+          }),
           quantity: new Big(2),
           symbol: 'NVDA'
         })
       ]);
     }
   );
-
-  it('falls back to the backfilled exchange rate for fees when only an activity date was missing', async () => {
-    jest
-      .useFakeTimers()
-      .setSystemTime(parseRequiredDate('2025-06-10').getTime());
-
-    const currentRateService = new CurrentRateService(
-      {} as ActivitiesService,
-      {} as DataProviderService,
-      {} as MarketDataService
-    );
-    const exchangeRateDataService = new ExchangeRateDataService(
-      {} as DataProviderService,
-      {} as MarketDataService,
-      {} as PrismaService,
-      {} as PropertyService
-    );
-
-    jest.spyOn(currentRateService, 'getValues').mockResolvedValue({
-      dataProviderInfos: [],
-      errors: [],
-      values: [
-        {
-          dataSource: 'YAHOO',
-          date: parseRequiredDate('2025-06-08'),
-          marketPrice: 120,
-          symbol: 'NVDA'
-        },
-        {
-          dataSource: 'YAHOO',
-          date: parseRequiredDate('2025-06-10'),
-          marketPrice: 125,
-          symbol: 'NVDA'
-        }
-      ]
-    });
-
-    jest
-      .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
-      .mockResolvedValue({
-        USDIDR: {
-          '2025-06-08': 16000,
-          '2025-06-09': 16000,
-          '2025-06-10': 16000
-        }
-      });
-
-    const portfolioCalculatorFactory = createPortfolioCalculatorFactory({
-      currentRateService,
-      exchangeRateDataService,
-      redisCacheService: {} as RedisCacheService
-    });
-
-    const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
-      activities: [
-        {
-          ...activityDummyData,
-          assetProfile: {
-            ...assetProfileDummyData,
-            currency: 'USD',
-            dataSource: 'YAHOO',
-            name: 'NVIDIA',
-            symbol: 'NVDA'
-          },
-          date: parseRequiredDate('2025-06-08'),
-          feeInAssetProfileCurrency: 5,
-          feeInBaseCurrency: undefined,
-          quantity: 2,
-          type: 'BUY',
-          unitPriceInAssetProfileCurrency: 120
-        }
-      ],
-      calculationType: PerformanceCalculationType.ROAI,
-      currency: 'IDR',
-      usePortfolioSnapshotCache: false,
-      userId: userDummyData.id
-    });
-
-    const snapshot = await portfolioCalculator.getSnapshot();
-
-    expect(snapshot.hasErrors).toBe(false);
-    expect(snapshot.positions[0].hasMissingExchangeRate).toBeUndefined();
-    expect(snapshot.positions[0].feeInBaseCurrency).toEqual(new Big(80000));
-  });
 });

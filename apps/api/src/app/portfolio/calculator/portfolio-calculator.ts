@@ -80,7 +80,7 @@ import {
   startOfYear,
   subDays
 } from 'date-fns';
-import { groupBy, isNumber, mapValues, sortBy, uniqBy } from 'lodash-es';
+import { groupBy, mapValues, sortBy, uniqBy } from 'lodash-es';
 
 export abstract class PortfolioCalculator {
   protected static readonly ENABLE_LOGGING = false;
@@ -182,9 +182,7 @@ export abstract class PortfolioCalculator {
             type,
             date: format(date, DATE_FORMAT),
             fee: new Big(feeInAssetProfileCurrency),
-            feeInBaseCurrency: isNumber(feeInBaseCurrency)
-              ? new Big(feeInBaseCurrency)
-              : undefined,
+            feeInBaseCurrency: new Big(feeInBaseCurrency),
             quantity: new Big(quantity),
             unitPrice: new Big(unitPriceInAssetProfileCurrency)
           };
@@ -458,7 +456,7 @@ export abstract class PortfolioCalculator {
         grossPerformancePercentage,
         grossPerformancePercentageWithCurrencyEffect,
         grossPerformanceWithCurrencyEffect,
-        hasErrors: hasHoldingPerformanceErrors,
+        hasErrors,
         investmentValuesAccumulated,
         investmentValuesAccumulatedWithCurrencyEffect,
         investmentValuesWithCurrencyEffect,
@@ -485,10 +483,8 @@ export abstract class PortfolioCalculator {
         symbol: item.symbol
       });
 
-      const hasErrors = hasHoldingPerformanceErrors || hasMissingExchangeRate;
-
       hasAnyHoldingPerformanceErrors =
-        hasAnyHoldingPerformanceErrors || hasErrors;
+        hasAnyHoldingPerformanceErrors || hasErrors || hasMissingExchangeRate;
 
       // Cash in the base currency cannot generate a currency effect and thus
       // contributes nothing but its balance to the performance calculation. It
@@ -523,22 +519,6 @@ export abstract class PortfolioCalculator {
               netWorthValuesWithCurrencyEffect: currentValuesWithCurrencyEffect
             };
 
-      const feeInBaseCurrency =
-        item.hasMissingFeeInBaseCurrency && !hasMissingExchangeRate
-          ? getSum(
-              (
-                this.activitiesByAssetProfileIdentifier[
-                  assetProfileIdentifier
-                ] ?? []
-              ).map((activity) => {
-                return (
-                  activity.feeInBaseCurrency ??
-                  activity.fee.mul(exchangeRates?.[activity.date] ?? 1)
-                );
-              })
-            )
-          : item.feeInBaseCurrency;
-
       positions.push({
         averageInvestment,
         averageInvestmentWithCurrencyEffect,
@@ -552,7 +532,7 @@ export abstract class PortfolioCalculator {
         dividend: totalDividend,
         dividendInBaseCurrency: totalDividendInBaseCurrency,
         fee: item.fee,
-        feeInBaseCurrency,
+        feeInBaseCurrency: item.feeInBaseCurrency,
         grossPerformance: !hasErrors ? (grossPerformance ?? null) : null,
         grossPerformancePercentage: !hasErrors
           ? (grossPerformancePercentage ?? null)
@@ -605,6 +585,7 @@ export abstract class PortfolioCalculator {
 
       if (
         (hasErrors ||
+          hasMissingExchangeRate ||
           currentRateErrors?.find(({ dataSource, symbol }) => {
             return dataSource === item.dataSource && symbol === item.symbol;
           })) &&
@@ -2160,8 +2141,6 @@ export abstract class PortfolioCalculator {
     } of this.activities) {
       let holdingBalance: HoldingBalance;
 
-      const activityFeeInBaseCurrency = feeInBaseCurrency ?? new Big(0);
-      const isFeeInBaseCurrencyMissing = feeInBaseCurrency === undefined;
       const assetSubClass = assetProfile.assetSubClass;
       const currency = assetProfile.currency ?? this.currency;
       const dataSource = assetProfile.dataSource;
@@ -2222,12 +2201,8 @@ export abstract class PortfolioCalculator {
             : investment.div(newQuantity).abs(),
           dateOfFirstActivity: previousHoldingBalance.dateOfFirstActivity,
           fee: previousHoldingBalance.fee.plus(fee),
-          feeInBaseCurrency: previousHoldingBalance.feeInBaseCurrency.plus(
-            activityFeeInBaseCurrency
-          ),
-          hasMissingFeeInBaseCurrency:
-            previousHoldingBalance.hasMissingFeeInBaseCurrency ||
-            isFeeInBaseCurrencyMissing,
+          feeInBaseCurrency:
+            previousHoldingBalance.feeInBaseCurrency.plus(feeInBaseCurrency),
           includeInHoldings: previousHoldingBalance.includeInHoldings,
           quantity: newQuantity,
           tags: (previousHoldingBalance.tags ?? []).concat(tags ?? [])
@@ -2238,8 +2213,7 @@ export abstract class PortfolioCalculator {
           currency,
           dataSource,
           fee,
-          feeInBaseCurrency: activityFeeInBaseCurrency,
-          hasMissingFeeInBaseCurrency: isFeeInBaseCurrencyMissing,
+          feeInBaseCurrency,
           skipErrors,
           symbol,
           tags,
