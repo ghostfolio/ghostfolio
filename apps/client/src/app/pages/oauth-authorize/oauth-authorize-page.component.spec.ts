@@ -21,6 +21,7 @@ import {
 } from '@angular/router';
 import { addDays, endOfDay, startOfDay } from 'date-fns';
 import { StatusCodes } from 'http-status-codes';
+import ms from 'ms';
 import { of, Subject, throwError } from 'rxjs';
 
 import { GfOAuthAuthorizePageComponent } from './oauth-authorize-page.component';
@@ -409,5 +410,78 @@ describe('GfOAuthAuthorizePageComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Sign in required');
     expect(oauthReturnUrlService.consume()).toBeNull();
+  });
+
+  describe('when the browser stays on the page after the redirect', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('replaces the consent form with the granted message on approve', async () => {
+      const { component, fixture } = createComponent();
+
+      await (component as any).onApprove();
+
+      jest.advanceTimersByTime(ms('2 seconds') - 1);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Authorization granted'
+      );
+
+      jest.advanceTimersByTime(1);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Authorization granted'
+      );
+      expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    });
+
+    it('replaces the consent form with the denied message on deny', () => {
+      dataService.postOAuthAuthorizeConsent.mockReturnValue(
+        of({
+          redirectUrl:
+            'http://127.0.0.1:6274/callback?error=access_denied&state=state-123'
+        })
+      );
+
+      const { component, fixture } = createComponent();
+
+      (component as any).onDeny();
+
+      jest.advanceTimersByTime(ms('2 seconds'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Authorization denied'
+      );
+      expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    });
+
+    it('shows the error instead of the granted message if the approved request is rejected', async () => {
+      dataService.postOAuthAuthorizeConsent.mockReturnValue(
+        of({
+          redirectUrl:
+            'http://127.0.0.1:6274/callback?error=invalid_request&error_description=PKCE+required&state=state-123'
+        })
+      );
+
+      const { component, fixture } = createComponent();
+
+      await (component as any).onApprove();
+
+      jest.advanceTimersByTime(ms('2 seconds'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain('PKCE required');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Authorization granted'
+      );
+    });
   });
 });
