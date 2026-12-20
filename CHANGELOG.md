@@ -7,9 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added a confirmation message to the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+
 ### Changed
 
+- Improved the usability of the splits table in the asset profile dialog of the admin control panel by adding an actions menu and a confirmation dialog for the deletion (experimental)
+- Skipped the _EOD Historical Data_ and _Financial Modeling Prep_ services without an API key in the get quotes and get historical functionality of the data provider service
 - Hardened the validation of the date range in the endpoint to gather a symbol
+- Improved the language localization for German (`de`)
+- Upgraded `@rekog/mcp-nest` from version `2.0.9` to `2.3.0`
+- Upgraded `Nx` from version `23.3.1` to `24.1.1`
+
+### Fixed
+
+- Fixed the values in base currency in the holding detail dialog if the exchange rate is missing
+- Fixed the missing localization of the portfolio proportion charts in the asset profile details dialog of the admin control panel
+
+## 3.107.0 - 2026-12-19
+
+### Added
+
+- Added the note to the overview tab of the account detail dialog
+- Added a scratchpad to the user account page (experimental)
+
+### Changed
+
+- Localized the number formatting of the proportion of net worth and the markets on the allocations page
+- Localized the number formatting of the safe withdrawal rate selector on the _FIRE_ page (experimental)
+- Localized the number formatting of the y-axis labels in the benchmark comparator
+- Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Localized the number formatting in the tooltip of the world map chart component
+- Improved the usability of the dialogs by setting the initial focus to the dialog instead of the close button
+- Extended the _Storybook_ stories of the line chart component
+- Improved the language localization for Chinese (`zh`)
+- Improved the language localization for German (`de`)
+- Improved the language localization for Portuguese (`pt`)
+- Improved the language localization for Ukrainian (`uk`)
+- Upgraded `@internationalized/number` from version `3.6.9` to `3.6.10`
+- Upgraded `chart.js` from version `4.6.2` to `4.6.3`
+
+### Fixed
+
+- Fixed the gradient of the line chart component for negative values
+- Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
+- Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
 
 ## 3.106.0 - 2026-12-16
 
