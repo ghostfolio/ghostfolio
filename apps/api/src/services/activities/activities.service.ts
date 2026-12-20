@@ -312,6 +312,29 @@ export class ActivitiesService {
       type: orderInput.type
     });
 
+    let accountBalanceUpdate:
+      | Awaited<ReturnType<AccountService['calculateAccountBalanceUpdate']>>
+      | undefined;
+
+    if (accountId && updateAccountBalance === true) {
+      let amount = new Big(data.unitPrice).mul(data.quantity);
+
+      if (['BUY', 'FEE'].includes(data.type)) {
+        amount = amount.mul(-1);
+      }
+
+      amount = amount.minus(data.fee);
+
+      accountBalanceUpdate =
+        await this.accountService.calculateAccountBalanceUpdate({
+          accountId,
+          userId,
+          amount: amount.toNumber(),
+          currency: orderInput.currency ?? assetProfileCurrency,
+          date: data.date as Date
+        });
+    }
+
     const activity = await this.prismaService.order.create({
       data: {
         ...orderData,
@@ -323,20 +346,12 @@ export class ActivitiesService {
       include: { SymbolProfile: true }
     });
 
-    if (accountId && updateAccountBalance === true) {
-      let amount = new Big(data.unitPrice).mul(data.quantity);
-
-      if (['BUY', 'FEE'].includes(data.type)) {
-        amount = amount.mul(-1);
-      }
-
-      amount = amount.minus(data.fee);
-
+    if (accountId && accountBalanceUpdate?.amountInCurrencyOfAccount) {
       await this.accountService.updateAccountBalance({
         accountId,
         userId,
-        amount: amount.toNumber(),
-        currency: activity.currency ?? activity.SymbolProfile.currency,
+        amount: accountBalanceUpdate.amountInCurrencyOfAccount,
+        currency: accountBalanceUpdate.currencyOfAccount,
         date: data.date as Date
       });
     }
