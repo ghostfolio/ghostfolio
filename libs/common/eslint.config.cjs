@@ -6,7 +6,7 @@ module.exports = [
   },
   ...baseConfig,
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    files: ['**/*.ts', '**/*.tsx'],
     // Override or add rules here
     rules: {},
     languageOptions: {
@@ -14,11 +14,6 @@ module.exports = [
         project: ['libs/common/tsconfig.*?.json']
       }
     }
-  },
-  {
-    files: ['**/*.ts', '**/*.tsx'],
-    // Override or add rules here
-    rules: {}
   },
   {
     files: ['**/*.js', '**/*.jsx'],
