@@ -101,6 +101,7 @@ import {
   calendarClearOutline,
   codeSlashOutline,
   createOutline,
+  ellipsisHorizontal,
   ellipsisVertical,
   gitCompareOutline,
   readerOutline,
@@ -337,6 +338,7 @@ export class GfAssetProfileDialogComponent implements OnInit {
       calendarClearOutline,
       codeSlashOutline,
       createOutline,
+      ellipsisHorizontal,
       ellipsisVertical,
       gitCompareOutline,
       readerOutline,
@@ -599,16 +601,22 @@ export class GfAssetProfileDialogComponent implements OnInit {
   }
 
   protected onDeleteSplit(aId: string) {
-    this.adminService
-      .deleteAssetProfileSplit({
-        dataSource: this.data.dataSource,
-        id: aId,
-        symbol: this.data.symbol
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.initialize();
-      });
+    this.notificationService.confirm({
+      confirmFn: () => {
+        this.adminService
+          .deleteAssetProfileSplit({
+            dataSource: this.data.dataSource,
+            id: aId,
+            symbol: this.data.symbol
+          })
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            this.initialize();
+          });
+      },
+      confirmType: ConfirmationDialogType.Warn,
+      title: $localize`Do you really want to delete this split?`
+    });
   }
 
   protected onMarketDataChanged(withRefresh: boolean = false) {
