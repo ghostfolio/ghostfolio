@@ -58,6 +58,8 @@ import { McpService } from './mcp.service';
         )}, and the tool get-scratchpad gives no content.`;
 
         return new McpStrategy({
+          // Only tools are provided, hence do not advertise prompts and resources
+          capabilities: { prompts: undefined, resources: undefined },
           instructions: ({ request }) => {
             return hasLimitsOfBasicSubscriptionOfBearerToken(request)
               ? instructionsOfBasicSubscription

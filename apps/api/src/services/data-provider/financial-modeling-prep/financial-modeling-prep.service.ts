@@ -86,7 +86,7 @@ export class FinancialModelingPrepService
   }
 
   public canHandle() {
-    return true;
+    return !!this.configurationService.get('API_KEY_FINANCIAL_MODELING_PREP');
   }
 
   public async getAssetProfile({

@@ -86,14 +86,21 @@ export class ExchangeRateDataService {
       const dateStrings = Object.keys(
         exchangeRatesByCurrency[`${currency}${targetCurrency}`]
       );
+
+      if (dateStrings.length === 0) {
+        this.logger.error(
+          `No exchange rate has been found for ${currency}${targetCurrency}`
+        );
+
+        continue;
+      }
+
       const lastDateString = dateStrings.reduce((a, b) => {
         return a > b ? a : b;
       }, '');
 
       let previousExchangeRate =
-        exchangeRatesByCurrency[`${currency}${targetCurrency}`]?.[
-          lastDateString
-        ] ?? 1;
+        exchangeRatesByCurrency[`${currency}${targetCurrency}`][lastDateString];
 
       // Start from the most recent date and fill in missing exchange rates
       // using the latest available rate
