@@ -417,6 +417,7 @@ export const SUPPORTED_LANGUAGE_CODES = [
   'nl',
   'pl',
   'pt',
+  'sv',
   'tr',
   'uk',
   'zh'
