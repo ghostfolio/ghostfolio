@@ -136,5 +136,11 @@ The private key is public in this repository. Keep `CA:FALSE`, so that it cannot
 Trust the certificate for `localhost` only, for example to connect a client of the Model Context Protocol (MCP) to https://localhost:4200/mcp:
 
 ```
-security add-trusted-cert -r trustRoot -p ssl -s localhost -k ~/Library/Keychains/login.keychain-db apps/client/localhost.cert
+security add-trusted-cert -r trustRoot -p ssl -k ~/Library/Keychains/login.keychain-db apps/client/localhost.cert
+```
+
+Remove the trust, for example before you trust a new certificate:
+
+```
+security remove-trusted-cert apps/client/localhost.cert
 ```
