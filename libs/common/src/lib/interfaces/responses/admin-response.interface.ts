@@ -1,6 +1,6 @@
-import { DataProviderInfo } from './data-provider-info.interface';
+import { DataProviderInfo } from '../data-provider-info.interface';
 
-export interface AdminData {
+export interface AdminResponse {
   activitiesCount: number;
   dataProviders: (DataProviderInfo & {
     assetProfileCount: number;

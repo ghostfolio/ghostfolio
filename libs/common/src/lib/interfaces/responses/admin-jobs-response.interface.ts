@@ -1,6 +1,6 @@
 import { Job, JobStatus } from 'bull';
 
-export interface AdminJobs {
+export interface AdminJobsResponse {
   jobs: (Pick<
     Job<any>,
     | 'attemptsMade'

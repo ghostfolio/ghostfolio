@@ -1,6 +1,7 @@
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 
 import { Logger } from '@nestjs/common';
+import ms from 'ms';
 
 import { TrackinsightDataEnhancerService } from './trackinsight.service';
 
@@ -51,7 +52,7 @@ describe('TrackinsightDataEnhancerService', () => {
   const enhance = (response = {}, symbol = 'QQQ') => {
     return trackinsightDataEnhancerService.enhance({
       symbol,
-      requestTimeout: 1000,
+      requestTimeout: ms('1 second'),
       response: { assetClass: 'EQUITY', assetSubClass: 'ETF', ...response }
     });
   };

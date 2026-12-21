@@ -330,7 +330,6 @@ export class GfAdminUsersComponent implements OnInit {
       UserDetailDialogParams,
       UserDetailDialogResult
     >(GfUserDetailDialogComponent, {
-      autoFocus: false,
       data: {
         currentUserId: this.user?.id,
         deviceType: this.deviceType(),

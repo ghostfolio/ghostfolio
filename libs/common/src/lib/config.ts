@@ -381,6 +381,8 @@ export const REPLACE_NAME_PARTS = [
   'Xtrackers (IE) Plc -'
 ];
 
+export const SCRATCHPAD_MAXIMUM_LENGTH = 10000;
+
 export const SEARCH_QUERY_MAXIMUM_LENGTH = 255;
 export const SEARCH_QUERY_MINIMUM_LENGTH = 2;
 
@@ -400,6 +402,8 @@ export const SECTORS = [
 ] as const;
 
 export const STORYBOOK_PATH = '/development/storybook';
+
+export const SUBSCRIPTION_RENEWAL_OFFER_PERIOD = ms('7 days');
 
 export const SUPPORTED_LANGUAGE_CODES = [
   'ca',

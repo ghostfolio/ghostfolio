@@ -1,4 +1,5 @@
 import { OAuthError, OAuthErrorCode } from '@modelcontextprotocol/server';
+import ms from 'ms';
 import { lookup as dnsLookup } from 'node:dns';
 import { BlockList, isIP, LookupFunction } from 'node:net';
 import { Agent, fetch as undiciFetch } from 'undici';
@@ -100,7 +101,7 @@ export async function fetchJsonWithSsrfGuard<T>(
         Accept: 'application/json'
       },
       redirect: 'error',
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(ms('5 seconds'))
     });
 
     if (response.status !== 200) {
