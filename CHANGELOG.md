@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Improved the language localization for Italian (`it`)
 - Improved the language localization for Spanish (`es`)
 
 ## 3.108.0 - 2026-12-21
