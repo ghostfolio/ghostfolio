@@ -1346,6 +1346,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateUserSettings",
   },
   "POST /subscription/stripe/checkout-session": {
     "allowDuringImpersonation": true,
@@ -1355,6 +1356,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateUserSettings",
   },
   "POST /tags": {
     "allowDuringImpersonation": true,
