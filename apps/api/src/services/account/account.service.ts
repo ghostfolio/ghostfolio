@@ -15,7 +15,7 @@ import {
 import { Filter } from '@ghostfolio/common/interfaces';
 import { AccountWithBalance } from '@ghostfolio/common/types';
 
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   Account,
@@ -372,7 +372,12 @@ export class AccountService {
     return account;
   }
 
-  public async updateAccountBalance({
+  /**
+   * Resolves the account and converts the balance delta into the account's
+   * currency at `date`, throwing `BadRequestException` if no exchange rate is
+   * available.
+   */
+  public async calculateAccountBalanceUpdate({
     accountId,
     amount,
     currency,
@@ -380,6 +385,7 @@ export class AccountService {
     userId
   }: {
     accountId: string;
+    /** Signed balance delta in `currency` (negative to debit, positive to credit). */
     amount: number;
     currency: string;
     date?: Date;
@@ -397,14 +403,98 @@ export class AccountService {
     }
 
     const { balance, currency: currencyOfAccount } = account;
+    const targetCurrency = currencyOfAccount ?? currency;
 
     const amountInCurrencyOfAccount =
       await this.exchangeRateDataService.toCurrencyAtDate(
         amount,
         currency,
-        currencyOfAccount ?? currency,
+        targetCurrency,
         date
       );
+
+    if (amountInCurrencyOfAccount === undefined) {
+      throw new BadRequestException(
+        `No exchange rate has been found for ${currency}${targetCurrency}`
+      );
+    }
+
+    return {
+      amountInCurrencyOfAccount,
+      balance,
+      currencyOfAccount: targetCurrency
+    };
+  }
+
+  /**
+   * Transfers `balance` between two accounts, converting to the destination
+   * account's currency before debiting the source account so a missing
+   * exchange rate does not leave a partial transfer.
+   */
+  public async transferBalance({
+    accountIdFrom,
+    accountIdTo,
+    balance,
+    currency,
+    date = new Date(),
+    userId
+  }: {
+    accountIdFrom: string;
+    accountIdTo: string;
+    balance: number;
+    /** Currency of `balance` (the source account's currency). */
+    currency: string;
+    date?: Date;
+    userId: string;
+  }) {
+    const { amountInCurrencyOfAccount, currencyOfAccount } =
+      await this.calculateAccountBalanceUpdate({
+        currency,
+        date,
+        userId,
+        accountId: accountIdTo,
+        amount: balance
+      });
+
+    await this.updateAccountBalance({
+      currency,
+      date,
+      userId,
+      accountId: accountIdFrom,
+      amount: -balance
+    });
+
+    await this.updateAccountBalance({
+      date,
+      userId,
+      accountId: accountIdTo,
+      amount: amountInCurrencyOfAccount,
+      currency: currencyOfAccount
+    });
+  }
+
+  public async updateAccountBalance({
+    accountId,
+    amount,
+    currency,
+    date = new Date(),
+    userId
+  }: {
+    accountId: string;
+    /** Signed balance delta in `currency` (negative to debit, positive to credit). */
+    amount: number;
+    currency: string;
+    date?: Date;
+    userId: string;
+  }) {
+    const { amountInCurrencyOfAccount, balance } =
+      await this.calculateAccountBalanceUpdate({
+        accountId,
+        amount,
+        currency,
+        date,
+        userId
+      });
 
     if (amountInCurrencyOfAccount) {
       await this.accountBalanceService.createOrUpdateAccountBalance({

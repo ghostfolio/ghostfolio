@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the values in base currency in the holding detail dialog if the exchange rate is missing
 - Fixed the missing localization of the portfolio proportion charts in the asset profile details dialog of the admin control panel
+- Fixed the cash balance update in the transfer between accounts and in the creation of an activity if the exchange rate is missing
 
 ## 3.107.0 - 2026-12-19
 

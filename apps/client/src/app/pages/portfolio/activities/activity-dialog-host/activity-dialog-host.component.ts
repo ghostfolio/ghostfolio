@@ -4,6 +4,7 @@ import { Activity, User } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { internalRoutes } from '@ghostfolio/common/routes/routes';
 import { Scope, hasScope, scopes } from '@ghostfolio/common/scopes';
+import { NotificationService } from '@ghostfolio/ui/notifications';
 import { DataService } from '@ghostfolio/ui/services';
 
 import {
@@ -46,6 +47,7 @@ export class GfActivityDialogHostComponent implements OnDestroy, OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly deviceDetectorService = inject(DeviceDetectorService);
   private readonly dialog = inject(MatDialog);
+  private readonly notificationService = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
@@ -210,6 +212,10 @@ export class GfActivityDialogHostComponent implements OnDestroy, OnInit {
 
         request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           error: () => {
+            this.notificationService.alert({
+              title: $localize`Oops! Something went wrong.`
+            });
+
             this.navigateBack();
           },
           next: () => {
