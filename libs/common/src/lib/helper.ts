@@ -38,6 +38,7 @@ import {
   nl,
   pl,
   pt,
+  sv,
   tr,
   uk,
   zhCN
@@ -433,6 +434,8 @@ export function getDateFnsLocale(aLanguageCode?: string) {
     return pl;
   } else if (aLanguageCode === 'pt') {
     return pt;
+  } else if (aLanguageCode === 'sv') {
+    return sv;
   } else if (aLanguageCode === 'tr') {
     return tr;
   } else if (aLanguageCode === 'uk') {

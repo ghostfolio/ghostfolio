@@ -46,6 +46,10 @@
         "baseHref": "/pt/",
         "translation": "apps/client/src/locales/messages.pt.xlf"
       },
+      "sv": {
+        "baseHref": "/sv/",
+        "translation": "apps/client/src/locales/messages.sv.xlf"
+      },
       "tr": {
         "baseHref": "/tr/",
         "translation": "apps/client/src/locales/messages.tr.xlf"
@@ -137,6 +141,10 @@
         "development-pt": {
           "baseHref": "/pt/",
           "localize": ["pt"]
+        },
+        "development-sv": {
+          "baseHref": "/sv/",
+          "localize": ["sv"]
         },
         "development-tr": {
           "baseHref": "/tr/",
@@ -260,6 +268,9 @@
         "development-pt": {
           "buildTarget": "client:build:development-pt"
         },
+        "development-sv": {
+          "buildTarget": "client:build:development-sv"
+        },
         "development-tr": {
           "buildTarget": "client:build:development-tr"
         },
@@ -295,6 +306,7 @@
           "messages.nl.xlf",
           "messages.pl.xlf",
           "messages.pt.xlf",
+          "messages.sv.xlf",
           "messages.tr.xlf",
           "messages.uk.xlf",
           "messages.zh.xlf"
