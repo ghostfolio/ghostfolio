@@ -321,7 +321,13 @@ export function extractNumberFromString({
   try {
     // Only a leading minus sign indicates a negative value. Detect it before
     // stripping so that hyphens within the text cannot flip the sign.
-    const isNegative = value.trim().startsWith('-');
+    const trimmedValue = value.trim();
+
+    if (/^[-+]?\d+(\.\d+)?e[-+]?\d+$/i.test(trimmedValue)) {
+      return Number(trimmedValue);
+    }
+
+    const isNegative = /^[-\u2212]/.test(trimmedValue);
 
     // Remove non-numeric characters (excluding international formatting characters)
     const numericValue = value.replace(/[^\d.,'’\s]/g, '');

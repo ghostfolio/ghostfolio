@@ -146,6 +146,17 @@ describe('Helper', () => {
     it('Not a number', () => {
       expect(extractNumberFromString({ value: 'X' })).toEqual(NaN);
     });
+
+    it('Get number in scientific notation', () => {
+      expect(extractNumberFromString({ value: '5e-8' })).toEqual(0.00000005);
+      expect(extractNumberFromString({ value: '1.5E-8' })).toEqual(0.000000015);
+    });
+
+    it('Get negative number with the Unicode minus sign', () => {
+      expect(
+        extractNumberFromString({ locale: 'sv-SE', value: '\u22121 234,5' })
+      ).toEqual(-1234.5);
+    });
   });
 
   describe('Get country code from currency', () => {

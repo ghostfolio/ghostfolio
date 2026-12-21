@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Improved the language localization for Spanish (`es`)
 
+### Fixed
+
+- Fixed the parsing of numbers in scientific notation and of negative numbers with the Unicode minus sign in the extract number helper
+
 ## 3.108.0 - 2026-12-21
 
 ### Added
