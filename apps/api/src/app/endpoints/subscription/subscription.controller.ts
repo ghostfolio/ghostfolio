@@ -8,6 +8,7 @@ import {
   DEFAULT_LANGUAGE_CODE,
   PROPERTY_COUPONS
 } from '@ghostfolio/common/config';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import {
   Coupon,
   CreateStripeCheckoutSessionResponse,
@@ -58,6 +59,13 @@ export class SubscriptionController {
       throw new HttpException(
         getReasonPhrase(StatusCodes.FORBIDDEN),
         StatusCodes.FORBIDDEN
+      );
+    }
+
+    if (this.request.user.subscription?.type === SubscriptionType.Premium) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
       );
     }
 
