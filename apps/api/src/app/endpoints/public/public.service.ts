@@ -159,8 +159,6 @@ export class PublicService {
       }
     };
 
-    // The value of a holding without a market price is based on its average
-    // price, hence the total value is the sum of the values of the holdings
     const totalValue = getSum(
       holdings.map(({ valueInBaseCurrency }) => {
         return new Big(valueInBaseCurrency ?? 0);
