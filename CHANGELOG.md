@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the outdated market price in the benchmark detail dialog
 - Fixed the values in base currency in the holding detail dialog if the exchange rate is missing
 - Fixed the missing localization of the portfolio proportion charts in the asset profile details dialog of the admin control panel
 
