@@ -8,6 +8,7 @@ import { ScratchpadService } from './scratchpad.service';
 
 @Module({
   controllers: [ScratchpadController],
+  exports: [ScratchpadService],
   imports: [ConfigurationModule, PrismaModule],
   providers: [ScratchpadService]
 })

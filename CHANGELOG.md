@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Set up the language localization for Swedish (`sv`)
 - Added a confirmation message to the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Added a tool to get the scratchpad to the server of the Model Context Protocol (MCP) (experimental)
 
 ### Changed
 

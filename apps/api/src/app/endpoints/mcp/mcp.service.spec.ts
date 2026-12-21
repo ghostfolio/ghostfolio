@@ -1,3 +1,4 @@
+import { ScratchpadService } from '@ghostfolio/api/app/endpoints/scratchpad/scratchpad.service';
 import { CallerFacingError } from '@ghostfolio/api/errors/caller-facing.error';
 import { encodeDataSource } from '@ghostfolio/api/helper/data-source.helper';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
@@ -45,6 +46,7 @@ describe('McpService', () => {
   let importService: ImportService;
   let mcpService: McpService;
   let portfolioTableService: PortfolioTableService;
+  let scratchpadService: ScratchpadService;
   let symbolProfileService: SymbolProfileService;
   let symbolService: SymbolService;
   let userService: UserService;
@@ -94,6 +96,10 @@ describe('McpService', () => {
       getWatchlistTable: jest.fn().mockResolvedValue('## Watchlist')
     } as unknown as PortfolioTableService;
 
+    scratchpadService = {
+      getScratchpad: jest.fn().mockResolvedValue({ content: '' })
+    } as unknown as ScratchpadService;
+
     symbolProfileService = {
       getSymbolProfilesOfUser: jest.fn().mockResolvedValue([])
     } as unknown as SymbolProfileService;
@@ -111,6 +117,7 @@ describe('McpService', () => {
       configurationService,
       importService,
       portfolioTableService,
+      scratchpadService,
       symbolProfileService,
       symbolService,
       userService
@@ -491,6 +498,40 @@ describe('McpService', () => {
       expect(portfolioTableService.getHoldingsTable).toHaveBeenCalledWith(
         expect.objectContaining({ withValues: true })
       );
+    });
+  });
+
+  describe('getScratchpad', () => {
+    it('Refuses a user without the permission to read the scratchpad', async () => {
+      setupUser([]);
+
+      await expect(mcpService.getScratchpad({ userId })).rejects.toThrow(
+        HttpException
+      );
+
+      expect(scratchpadService.getScratchpad).not.toHaveBeenCalled();
+    });
+
+    it('Gives the content of the scratchpad', async () => {
+      const user = setupUser([permissions.readScratchpad]);
+
+      jest
+        .spyOn(scratchpadService, 'getScratchpad')
+        .mockResolvedValue({ content: 'Buy & hold\n\n- Review the ETFs' });
+
+      expect(await mcpService.getScratchpad({ userId })).toEqual({
+        content: [{ text: 'Buy & hold\n\n- Review the ETFs', type: 'text' }]
+      });
+
+      expect(scratchpadService.getScratchpad).toHaveBeenCalledWith({ user });
+    });
+
+    it('Tells that no content of the scratchpad is available', async () => {
+      setupUser([permissions.readScratchpad]);
+
+      expect(await mcpService.getScratchpad({ userId })).toEqual({
+        content: [{ text: 'No scratchpad content is available.', type: 'text' }]
+      });
     });
   });
 

@@ -436,7 +436,7 @@ To change the identifier of the asset profile, send `dataSource` and `symbol` to
 
 ## Model Context Protocol (experimental)
 
-The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio, import activities into it and update the cash balances of your accounts.
+The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio and your scratchpad, import activities into your portfolio and update the cash balances of your accounts.
 
 ### Prerequisites
 
@@ -447,7 +447,7 @@ The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio,
   - **OAuth 2.1:** Set `ENABLE_FEATURE_MCP_OAUTH` to `true`. `ROOT_URL` must use `https://` (except for local development on `http://localhost` or `http://127.0.0.1`).
   - **Static token:** Grant an access of the type _MCP_ in _My Ghostfolio_ under _Access_ and copy its token.
 
-An _MCP_ access with the _Restricted view_ permission reads the portfolio without the monetary values. Grant the _View_ permission to let the client also read the monetary values. Grant the _Restricted view and manage_ or the _View and manage_ permission to let the client also import activities and update the cash balances of your accounts.
+An _MCP_ access with the _Restricted view_ permission reads the portfolio without the monetary values. Grant the _View_ permission to let the client also read the monetary values and your scratchpad. Grant the _Restricted view and manage_ or the _View and manage_ permission to let the client also import activities and update the cash balances of your accounts.
 
 ### Connect a client
 

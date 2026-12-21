@@ -51,8 +51,9 @@ export function getMcpUserOfBearerToken(request: unknown) {
 
 /**
  * Tells if the limits of the Basic subscription apply to the active access
- * which the bearer token carries. The limits concern only value columns, hence
- * they apply only to an access which reads the monetary values.
+ * which the bearer token carries. The limits concern only value columns and the
+ * scratchpad, hence they apply only to an access which reads the monetary
+ * values.
  */
 export function hasLimitsOfBasicSubscriptionOfBearerToken(request: unknown) {
   const impersonationOfBearerToken = getActiveImpersonationOfBearerToken(
