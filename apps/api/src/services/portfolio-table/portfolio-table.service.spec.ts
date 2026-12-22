@@ -90,13 +90,15 @@ function createAccount({
   } as unknown as AccountWithValue;
 }
 
-function createActivity({
-  dataSource = DataSource.YAHOO,
-  symbol = 'AAPL'
-}: {
-  dataSource?: DataSource;
-  symbol?: string;
-} = {}) {
+function createActivity(
+  options: {
+    dataSource?: DataSource;
+    symbol?: string;
+    valueInBaseCurrency?: number;
+  } = {}
+) {
+  const { dataSource = DataSource.YAHOO, symbol = 'AAPL' } = options;
+
   return {
     account: { name: 'Account A' },
     assetProfile: {
@@ -111,7 +113,8 @@ function createActivity({
     quantity: 5,
     type: 'BUY',
     unitPrice: 100,
-    valueInBaseCurrency: 512.3456
+    valueInBaseCurrency:
+      'valueInBaseCurrency' in options ? options.valueInBaseCurrency : 512.3456
   } as unknown as Activity;
 }
 
@@ -464,6 +467,29 @@ describe('PortfolioTableService', () => {
   });
 
   describe('getActivitiesTable', () => {
+    it('renders an empty cell when valueInBaseCurrency is undefined', async () => {
+      const result = await createPortfolioTableService({
+        activities: [
+          createActivity({
+            dataSource: DataSource.YAHOO,
+            symbol: 'NVDA',
+            valueInBaseCurrency: undefined
+          })
+        ]
+      }).getActivitiesTable({
+        take: 50,
+        userCurrency: 'CHF',
+        userId: 'user-id',
+        withValues: true
+      });
+
+      const [row] = result.split('\n').filter((line) => {
+        return line.startsWith('| 2024-01-01');
+      });
+
+      expect(row).toMatch(/\| 1\.5 \| {2}\|$/);
+    });
+
     it('gives the data source, encoded if the subscription is enabled', async () => {
       const result = await createPortfolioTableService({
         activities: [

@@ -6,14 +6,14 @@ export interface Activity extends Order {
   account?: AccountWithPlatform;
   assetProfile: EnhancedAssetProfile;
   error?: ActivityError;
-  feeInAssetProfileCurrency: number;
-  feeInBaseCurrency: number;
+  feeInAssetProfileCurrency?: number;
+  feeInBaseCurrency?: number;
   tagIds?: string[];
   tags?: Tag[];
-  unitPriceInAssetProfileCurrency: number;
+  unitPriceInAssetProfileCurrency?: number;
   updateAccountBalance?: boolean;
   value: number;
-  valueInBaseCurrency: number;
+  valueInBaseCurrency?: number;
 }
 
 export interface ActivityError {

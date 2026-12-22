@@ -467,7 +467,7 @@ export class PortfolioService {
     let dividends = activities.map(({ date, valueInBaseCurrency }) => {
       return {
         date: format(date, DATE_FORMAT),
-        investment: valueInBaseCurrency
+        investment: valueInBaseCurrency ?? 0
       };
     });
 

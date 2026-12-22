@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Improved the language localization for Spanish (`es`)
 
+### Fixed
+
+- Fixed missing exchange rate fallbacks in activities so missing converted values are omitted instead of shown as 0
+
 ## 3.108.0 - 2026-12-21
 
 ### Added
