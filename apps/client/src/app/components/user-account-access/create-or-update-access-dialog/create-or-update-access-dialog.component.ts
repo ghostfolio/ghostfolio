@@ -1,5 +1,8 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
-import { MCP_ENDPOINT } from '@ghostfolio/common/config';
+import {
+  DEFAULT_ACCESS_EXPIRATION_IN_MONTHS,
+  MCP_ENDPOINT
+} from '@ghostfolio/common/config';
 import { CreateAccessDto, UpdateAccessDto } from '@ghostfolio/common/dtos';
 import { canApplyFiltersToAccess } from '@ghostfolio/common/helper';
 import { Filter, PortfolioPosition } from '@ghostfolio/common/interfaces';
@@ -59,7 +62,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { IonIcon } from '@ionic/angular/standalone';
-import { addDays, endOfDay, isValid, startOfDay } from 'date-fns';
+import { addDays, addMonths, endOfDay, isValid, startOfDay } from 'date-fns';
 import { StatusCodes } from 'http-status-codes';
 import { addIcons } from 'ionicons';
 import { calendarClearOutline } from 'ionicons/icons';
@@ -163,7 +166,9 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
       accessLevel: getAccessLevel(access?.scopes),
       alias: [access?.alias ?? ''],
       expiresAt: [
-        access?.expiresAt ? new Date(access.expiresAt) : addDays(this.today, 1),
+        access?.expiresAt
+          ? new Date(access.expiresAt)
+          : addMonths(this.today, DEFAULT_ACCESS_EXPIRATION_IN_MONTHS),
         Validators.required
       ],
       filters: [null],
