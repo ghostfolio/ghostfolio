@@ -75,6 +75,20 @@ describe('adjustActivityBySplits', () => {
       resetHoursSpy.mockRestore();
     }
   });
+
+  it('preserves undefined unitPriceInAssetProfileCurrency when adjusting for a split', () => {
+    const activity: Activity = {
+      ...createActivity('2024-06-14T00:00:00Z'),
+      unitPriceInAssetProfileCurrency: undefined
+    };
+    const split = createSplit('2024-06-15T00:00:00Z', 2, 1);
+
+    const adjustedActivity = adjustActivityBySplits(activity, [split]);
+
+    expect(adjustedActivity.quantity).toBe(20);
+    expect(adjustedActivity.unitPrice).toBe(50);
+    expect(adjustedActivity.unitPriceInAssetProfileCurrency).toBeUndefined();
+  });
 });
 
 function createActivity(date: string): Activity {
