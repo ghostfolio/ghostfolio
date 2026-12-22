@@ -1015,7 +1015,6 @@ export class PortfolioService {
       grossPerformanceWithCurrencyEffect,
       hasMissingExchangeRate,
       investmentWithCurrencyEffect,
-      marketPrice,
       netPerformance,
       netPerformancePercentage,
       netPerformancePercentageWithCurrencyEffectMap,
@@ -1032,11 +1031,30 @@ export class PortfolioService {
       );
     });
 
-    const historicalData = await this.dataProviderService.getHistorical({
-      assetProfileIdentifiers: [{ dataSource, symbol }],
-      from: parseISO(dateOfFirstActivity, { in: utc }),
-      to: new Date()
-    });
+    const isClosedHolding =
+      assetProfile.assetSubClass !== AssetSubClass.CASH && quantity.eq(0);
+
+    const [historicalData, quotes] = await Promise.all([
+      this.dataProviderService.getHistorical({
+        assetProfileIdentifiers: [{ dataSource, symbol }],
+        from: parseISO(dateOfFirstActivity, { in: utc }),
+        to: new Date()
+      }),
+      // The portfolio snapshot is calculated without quotes of closed holdings
+      isClosedHolding
+        ? this.dataProviderService.getQuotes({
+            items: [{ dataSource, symbol }],
+            subscriptionType: user?.subscription?.type
+          })
+        : undefined
+    ]);
+
+    const quote = quotes?.[getAssetProfileIdentifier({ dataSource, symbol })];
+    let { marketPrice } = holding;
+
+    if (quote?.marketPrice) {
+      marketPrice = quote.marketPrice;
+    }
 
     const [firstActivity] = activitiesOfHolding;
     const referenceUnitPrice =
