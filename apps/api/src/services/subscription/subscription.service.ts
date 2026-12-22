@@ -19,7 +19,12 @@ import {
 } from '@ghostfolio/common/types';
 
 import { utc } from '@date-fns/utc';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  Logger
+} from '@nestjs/common';
 import { Prisma, Subscription } from '@prisma/client';
 import { addHours, addMilliseconds, endOfDay, isBefore } from 'date-fns';
 import ms, { StringValue } from 'ms';
@@ -146,51 +151,67 @@ export class SubscriptionService {
 
   public async createSubscriptionViaStripe(aCheckoutSessionId: string) {
     try {
-      const session =
-        await this.stripe.checkout.sessions.retrieve(aCheckoutSessionId);
-
-      if (session.payment_status !== 'paid' || session.status !== 'complete') {
-        throw new Error(
-          `Stripe Checkout Session '${aCheckoutSessionId}' has not been paid (status=${session.status}, payment_status=${session.payment_status})`
-        );
-      }
-
-      const subscriptionOffer: SubscriptionOffer = JSON.parse(
-        session.metadata?.subscriptionOffer ?? '{}'
-      );
-
-      const durationExtension = subscriptionOffer?.durationExtension;
-
-      if (!session.client_reference_id) {
-        throw new Error(
-          `Stripe Checkout Session '${aCheckoutSessionId}' is missing client_reference_id`
-        );
-      }
-
-      try {
-        await this.createSubscription({
-          durationExtension,
-          price: (session.amount_total ?? 0) / 100,
-          stripeCheckoutSessionId: session.id,
-          userId: session.client_reference_id
-        });
-      } catch (error) {
-        if (
-          error instanceof Prisma.PrismaClientKnownRequestError &&
-          error.code === 'P2002'
-        ) {
-          this.logger.log(
-            `Stripe Checkout Session '${session.id}' has already been redeemed`
-          );
-        } else {
-          throw error;
-        }
-      }
-
-      return session.client_reference_id;
+      return await this.fulfillStripeCheckoutSession(aCheckoutSessionId);
     } catch (error) {
       this.logger.error(error);
     }
+  }
+
+  public async handleStripeWebhook({
+    rawBody,
+    signature
+  }: {
+    rawBody?: Buffer;
+    signature?: string;
+  }) {
+    const webhookSecret = this.configurationService.get(
+      'STRIPE_WEBHOOK_SECRET'
+    );
+
+    if (!this.stripe || !webhookSecret) {
+      throw new InternalServerErrorException(
+        'Stripe webhook is not configured'
+      );
+    }
+
+    if (!rawBody || !Buffer.isBuffer(rawBody) || !signature) {
+      throw new BadRequestException(
+        'Missing Stripe webhook payload or signature'
+      );
+    }
+
+    let event: Stripe.Event;
+
+    try {
+      event = this.stripe.webhooks.constructEvent(
+        rawBody,
+        signature,
+        webhookSecret
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Stripe webhook signature verification failed: ${error instanceof Error ? error.message : String(error)}`
+      );
+
+      throw new BadRequestException('Invalid Stripe webhook signature');
+    }
+
+    if (
+      event.type === 'checkout.session.completed' ||
+      event.type === 'checkout.session.async_payment_succeeded'
+    ) {
+      const session = event.data.object;
+
+      if (session.payment_status === 'paid') {
+        const userId = await this.fulfillStripeCheckoutSession(session.id);
+
+        this.logger.log(
+          `Subscription for user '${userId}' has been created via Stripe webhook`
+        );
+      }
+    }
+
+    return { received: true };
   }
 
   public async getSubscription({
@@ -308,5 +329,127 @@ export class SubscriptionService {
     }
 
     return DEFAULT_LANGUAGE_CODE;
+  }
+
+  private async fulfillStripeCheckoutSession(aCheckoutSessionId: string) {
+    const session =
+      await this.stripe.checkout.sessions.retrieve(aCheckoutSessionId);
+
+    if (session.payment_status !== 'paid' || session.status !== 'complete') {
+      throw new Error(
+        `Stripe Checkout Session '${aCheckoutSessionId}' has not been paid (status=${session.status}, payment_status=${session.payment_status})`
+      );
+    }
+
+    if (!session.client_reference_id) {
+      throw new Error(
+        `Stripe Checkout Session '${aCheckoutSessionId}' is missing client_reference_id`
+      );
+    }
+
+    const user = await this.prismaService.user.findUnique({
+      select: { id: true },
+      where: { id: session.client_reference_id }
+    });
+
+    if (!user) {
+      throw new Error(
+        `User '${session.client_reference_id}' for Stripe Checkout Session '${session.id}' was not found`
+      );
+    }
+
+    const durationExtension = this.parseDurationExtension(session.metadata);
+
+    try {
+      await this.createSubscription({
+        durationExtension,
+        price: (session.amount_total ?? 0) / 100,
+        stripeCheckoutSessionId: session.id,
+        userId: user.id
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        const target = error.meta?.target;
+        const isStripeCheckoutSessionConflict =
+          target === undefined ||
+          (Array.isArray(target) &&
+            target.includes('stripeCheckoutSessionId')) ||
+          (typeof target === 'string' &&
+            target.includes('stripeCheckoutSessionId'));
+
+        if (isStripeCheckoutSessionConflict) {
+          const existingSubscription =
+            await this.prismaService.subscription.findUnique({
+              select: { id: true },
+              where: { stripeCheckoutSessionId: session.id }
+            });
+
+          if (existingSubscription) {
+            this.logger.log(
+              `Stripe Checkout Session '${session.id}' has already been redeemed`
+            );
+
+            return user.id;
+          }
+        }
+      }
+
+      throw error;
+    }
+
+    return user.id;
+  }
+
+  private parseDurationExtension(
+    metadata?: Stripe.Metadata | null
+  ): StringValue | undefined {
+    const rawSubscriptionOffer = metadata?.subscriptionOffer;
+
+    if (!rawSubscriptionOffer) {
+      return undefined;
+    }
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(rawSubscriptionOffer);
+    } catch {
+      this.logger.warn(
+        'Ignoring malformed subscriptionOffer metadata on Stripe Checkout Session'
+      );
+
+      return undefined;
+    }
+
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      !('durationExtension' in parsed)
+    ) {
+      return undefined;
+    }
+
+    const { durationExtension } = parsed as { durationExtension?: unknown };
+
+    if (typeof durationExtension !== 'string' || !durationExtension) {
+      return undefined;
+    }
+
+    try {
+      const durationMs = ms(durationExtension as StringValue);
+
+      if (typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs > 0) {
+        return durationExtension as StringValue;
+      }
+    } catch {}
+
+    this.logger.warn(
+      `Ignoring invalid durationExtension '${durationExtension}' on Stripe Checkout Session`
+    );
+
+    return undefined;
   }
 }
