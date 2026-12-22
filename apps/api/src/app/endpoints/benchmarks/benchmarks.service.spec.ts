@@ -9,7 +9,9 @@ import { PropertyService } from '@ghostfolio/api/services/property/property.serv
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import { parseDate } from '@ghostfolio/common/helper';
+import { UserWithSettings } from '@ghostfolio/common/types';
 
 import { DataSource } from '@prisma/client';
 
@@ -55,10 +57,15 @@ describe('BenchmarksService', () => {
 
   describe('getMarketDataForUser', () => {
     const getMarketDataForUser = ({
-      endDate = parseDate('2010-07-19')
-    }: { endDate?: Date } = {}) => {
+      endDate = parseDate('2010-07-19'),
+      subscription
+    }: {
+      endDate?: Date;
+      subscription?: UserWithSettings['subscription'];
+    } = {}) => {
       return benchmarksService.getMarketDataForUser({
         endDate,
+        subscription,
         dataSource: DataSource.COINGECKO,
         dateRange: 'max',
         startDate: parseRequiredDate('2009-01-02'),
@@ -67,6 +74,24 @@ describe('BenchmarksService', () => {
         userSettings: { baseCurrency: 'CHF' }
       });
     };
+
+    it('gets the current market price with the subscription of the user', async () => {
+      const subscription = {
+        type: SubscriptionType.Basic
+      } as UserWithSettings['subscription'];
+
+      marketDataItems.mockResolvedValue([]);
+
+      await getMarketDataForUser({ subscription });
+
+      expect(get).toHaveBeenCalledWith({
+        subscription,
+        dataGatheringItem: {
+          dataSource: DataSource.COINGECKO,
+          symbol: 'bitcoin'
+        }
+      });
+    });
 
     it('calculates the change since the baseline date', async () => {
       marketDataItems.mockResolvedValue([

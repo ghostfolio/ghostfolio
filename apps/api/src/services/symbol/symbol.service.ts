@@ -1,6 +1,7 @@
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import {
   ghostfolioFearAndGreedIndexDataSourceCryptocurrencies,
   ghostfolioFearAndGreedIndexSymbolCryptocurrencies,
@@ -8,7 +9,8 @@ import {
 } from '@ghostfolio/common/config';
 import {
   DATE_FORMAT,
-  getAssetProfileIdentifier
+  getAssetProfileIdentifier,
+  getStartOfUtcDate
 } from '@ghostfolio/common/helper';
 import {
   DataProviderHistoricalResponse,
@@ -29,28 +31,49 @@ export class SymbolService {
 
   public constructor(
     private readonly dataProviderService: DataProviderService,
-    private readonly marketDataService: MarketDataService
+    private readonly marketDataService: MarketDataService,
+    private readonly symbolProfileService: SymbolProfileService
   ) {}
 
   public async get({
     dataGatheringItem,
     includeHistoricalData,
+    subscription,
     useIntradayData = false
   }: {
     dataGatheringItem: DataGatheringItem;
     includeHistoricalData?: number;
+    subscription?: UserWithSettings['subscription'];
     useIntradayData?: boolean;
   }): Promise<SymbolItem | undefined> {
     let currency: string | undefined;
     let marketPrice: number | undefined;
 
-    if (useIntradayData) {
+    const isPremiumRequired = this.dataProviderService.isPremiumRequired({
+      subscription,
+      dataSource: dataGatheringItem.dataSource
+    });
+
+    if (isPremiumRequired || useIntradayData) {
       const latestMarketData = await this.marketDataService.getLatest({
         dataSource: dataGatheringItem.dataSource,
         symbol: dataGatheringItem.symbol
       });
 
       marketPrice = latestMarketData?.marketPrice;
+
+      if (isPremiumRequired) {
+        // The market data has no currency, thus take it from the asset profile
+        const [assetProfile] =
+          await this.symbolProfileService.getSymbolProfiles([
+            {
+              dataSource: dataGatheringItem.dataSource,
+              symbol: dataGatheringItem.symbol
+            }
+          ]);
+
+        currency = assetProfile?.currency;
+      }
     } else {
       const quotes = await this.dataProviderService.getQuotes({
         items: [dataGatheringItem]
@@ -103,8 +126,22 @@ export class SymbolService {
   public async getForDate({
     dataSource,
     date = new Date(),
+    subscription,
     symbol
-  }: DataGatheringItem): Promise<DataProviderHistoricalResponse> {
+  }: DataGatheringItem & {
+    subscription?: UserWithSettings['subscription'];
+  }): Promise<DataProviderHistoricalResponse> {
+    if (
+      this.dataProviderService.isPremiumRequired({ dataSource, subscription })
+    ) {
+      const [marketDataItem] = await this.marketDataService.getRange({
+        assetProfileIdentifiers: [{ dataSource, symbol }],
+        dateQuery: { in: [getStartOfUtcDate(date)] }
+      });
+
+      return { marketPrice: marketDataItem?.marketPrice };
+    }
+
     const assetProfileIdentifier = getAssetProfileIdentifier({
       dataSource,
       symbol
