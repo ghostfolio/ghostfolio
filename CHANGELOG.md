@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the values in base currency of the activities and the fees if the exchange rate is missing
+- Fixed the status of the Ghostfolio data provider if the subscription has expired
 
 ## 3.108.0 - 2026-12-21
 
