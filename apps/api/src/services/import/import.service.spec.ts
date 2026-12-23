@@ -15,7 +15,10 @@ import {
   CreateAssetProfileWithMarketDataDto,
   CreateOrderDto
 } from '@ghostfolio/common/dtos';
-import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
+import {
+  getAssetProfileIdentifier,
+  parseDate
+} from '@ghostfolio/common/helper';
 import {
   Activity,
   AssetProfileIdentifier
@@ -158,6 +161,71 @@ describe('ImportService', () => {
         })
       ).resolves.toEqual([]);
     });
+
+    it.each([4.5, undefined])(
+      'returns the value in base currency at the date of the dividend (%s)',
+      async (valueInBaseCurrency) => {
+        toCurrencyAtDate.mockResolvedValue(valueInBaseCurrency);
+
+        const service = new ImportService(
+          {} as AccountService,
+          {
+            getActivities: jest.fn().mockResolvedValue({ activities: [] })
+          } as unknown as ActivitiesService,
+          {
+            buildFiltersFromQueryParams: jest.fn().mockReturnValue([])
+          } as unknown as ApiService,
+          {} as ConfigurationService,
+          {} as DataGatheringService,
+          {
+            getDividends: jest.fn().mockResolvedValue({
+              '2024-03-15': { marketPrice: 0.5 }
+            })
+          } as unknown as DataProviderService,
+          { toCurrencyAtDate } as unknown as ExchangeRateDataService,
+          {} as MarketDataService,
+          {} as PlatformService,
+          {
+            getAccountsWithAggregations: jest
+              .fn()
+              .mockResolvedValue({ accounts: [] }),
+            getHolding: jest.fn().mockResolvedValue({
+              dateOfFirstActivity: '2024-03-01',
+              historicalData: [{ date: '2024-03-15', quantity: 10 }]
+            })
+          } as unknown as PortfolioService,
+          {
+            getSymbolProfiles: jest.fn().mockResolvedValue([
+              {
+                currency: 'USD',
+                dataSource: DataSource.YAHOO,
+                symbol: 'AAPL'
+              }
+            ])
+          } as unknown as SymbolProfileService,
+          {} as TagService
+        );
+
+        const dividends = await service.getDividends({
+          dataSource: DataSource.YAHOO,
+          symbol: 'AAPL',
+          userCurrency: 'EUR',
+          userId: 'user-id'
+        });
+
+        expect(dividends).toHaveLength(1);
+        expect(dividends[0].unitPrice).toBe(0.5);
+        expect(dividends[0].value).toBe(5);
+        expect(dividends[0].valueInBaseCurrency).toBe(valueInBaseCurrency);
+
+        expect(toCurrencyAtDate).toHaveBeenCalledWith(
+          5,
+          'USD',
+          'EUR',
+          parseDate('2024-03-15')
+        );
+      }
+    );
   });
 
   describe('import', () => {
