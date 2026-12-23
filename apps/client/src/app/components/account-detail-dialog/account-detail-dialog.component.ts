@@ -422,14 +422,16 @@ export class GfAccountDetailDialogComponent implements OnInit {
               return isNumber(item.value);
             });
         } else {
-          this.historicalDataItems = this.accountBalances.map(
-            ({ date, valueInBaseCurrency }) => {
+          this.historicalDataItems = this.accountBalances
+            .map(({ date, valueInBaseCurrency }) => {
               return {
                 date: format(date, DATE_FORMAT),
                 value: valueInBaseCurrency
               };
-            }
-          );
+            })
+            .filter((item): item is LineChartItem => {
+              return isNumber(item.value);
+            });
         }
 
         this.isLoadingChart = false;

@@ -663,7 +663,7 @@ describe('PortfolioService', () => {
       });
     });
 
-    it('should preserve holding performance in the holdings table when an exchange rate is missing', async () => {
+    it('should omit valueInBaseCurrency in the holdings table when an exchange rate is missing', async () => {
       jest.spyOn(userService, 'user').mockResolvedValue(null);
       jest
         .spyOn(accountBalanceService, 'getAccountBalanceItems')
@@ -698,7 +698,7 @@ describe('PortfolioService', () => {
       const snapshot: PortfolioSnapshot = {
         activitiesCount: 1,
         createdAt: new Date(),
-        currentValueInBaseCurrency: new Big(250),
+        currentValueInBaseCurrency: new Big(0),
         dividendYieldPercent: new Big(0),
         dividendYieldPercentWithCurrencyEffect: new Big(0),
         errors: [{ dataSource: DataSource.YAHOO, symbol: 'NVDA' }],
@@ -707,8 +707,8 @@ describe('PortfolioService', () => {
         positions: [
           {
             activitiesCount: 1,
-            averageInvestment: new Big(240),
-            averageInvestmentWithCurrencyEffect: new Big(240),
+            averageInvestment: new Big(0),
+            averageInvestmentWithCurrencyEffect: new Big(0),
             averagePrice: new Big(120),
             currency: 'EUR',
             dataSource: DataSource.YAHOO,
@@ -719,34 +719,30 @@ describe('PortfolioService', () => {
             dividendYieldPercentWithCurrencyEffect: new Big(0),
             fee: new Big(5),
             feeInBaseCurrency: new Big(0),
-            grossPerformance: new Big(10),
-            grossPerformancePercentage: new Big(10).div(240),
-            grossPerformancePercentageWithCurrencyEffect: new Big(10).div(240),
-            grossPerformanceWithCurrencyEffect: new Big(10),
+            grossPerformance: null,
+            grossPerformancePercentage: null,
+            grossPerformancePercentageWithCurrencyEffect: null,
+            grossPerformanceWithCurrencyEffect: null,
             hasMissingExchangeRate: true,
-            investment: new Big(240),
-            investmentWithCurrencyEffect: new Big(240),
+            investment: new Big(0),
+            investmentWithCurrencyEffect: new Big(0),
             marketPrice: 125,
-            marketPriceInBaseCurrency: 125,
-            netPerformance: new Big(5),
-            netPerformancePercentage: new Big(5).div(240),
-            netPerformancePercentageWithCurrencyEffectMap: {
-              max: new Big(5).div(240)
-            },
-            netPerformanceWithCurrencyEffectMap: {
-              max: new Big(5)
-            },
+            marketPriceInBaseCurrency: 0,
+            netPerformance: null,
+            netPerformancePercentage: null,
+            netPerformancePercentageWithCurrencyEffectMap: null,
+            netPerformanceWithCurrencyEffectMap: null,
             quantity: new Big(2),
             symbol: 'NVDA',
             tags: [],
-            valueInBaseCurrency: new Big(250)
+            valueInBaseCurrency: new Big(0)
           }
         ],
         totalCashInBaseCurrency: new Big(0),
         totalFeesWithCurrencyEffect: new Big(0),
         totalInterestWithCurrencyEffect: new Big(0),
-        totalInvestment: new Big(240),
-        totalInvestmentWithCurrencyEffect: new Big(240),
+        totalInvestment: new Big(0),
+        totalInvestmentWithCurrencyEffect: new Big(0),
         totalLiabilitiesWithCurrencyEffect: new Big(0)
       };
 
@@ -762,10 +758,11 @@ describe('PortfolioService', () => {
       expect(hasErrors).toBe(true);
       expect(holdings).toEqual([
         expect.objectContaining({
-          netPerformance: 5,
-          netPerformancePercentWithCurrencyEffect: 5 / 240,
-          netPerformanceWithCurrencyEffect: 5,
-          valueInBaseCurrency: 250
+          allocationInPercentage: 0,
+          netPerformance: 0,
+          netPerformancePercentWithCurrencyEffect: 0,
+          netPerformanceWithCurrencyEffect: 0,
+          valueInBaseCurrency: undefined
         })
       ]);
     });

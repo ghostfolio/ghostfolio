@@ -126,7 +126,10 @@ export class AccountBalanceService {
     const startOfUtcDateOfTomorrow = getStartOfUtcDateOfTomorrow();
 
     for (const { accountId, date, valueInBaseCurrency } of balances) {
-      if (isAccountBalanceInFuture({ date, startOfUtcDateOfTomorrow })) {
+      if (
+        isAccountBalanceInFuture({ date, startOfUtcDateOfTomorrow }) ||
+        valueInBaseCurrency === undefined
+      ) {
         continue;
       }
 

@@ -425,7 +425,7 @@ export class PortfolioService {
       activitiesCount += account.activitiesCount;
 
       totalBalanceInBaseCurrency = totalBalanceInBaseCurrency.plus(
-        account.balanceInBaseCurrency
+        account.balanceInBaseCurrency ?? 0
       );
       totalDividendInBaseCurrency = totalDividendInBaseCurrency.plus(
         account.dividendInBaseCurrency
@@ -725,6 +725,7 @@ export class PortfolioService {
       grossPerformanceWithCurrencyEffect,
       grossPerformancePercentage,
       grossPerformancePercentageWithCurrencyEffect,
+      hasMissingExchangeRate,
       investment,
       marketPrice,
       netPerformance,
@@ -818,7 +819,9 @@ export class PortfolioService {
         netPerformanceWithCurrencyEffect:
           netPerformanceWithCurrencyEffectMap?.[dateRange]?.toNumber() ?? 0,
         quantity: quantity.toNumber(),
-        valueInBaseCurrency: valueInBaseCurrency.toNumber()
+        valueInBaseCurrency: hasMissingExchangeRate
+          ? undefined
+          : valueInBaseCurrency.toNumber()
       });
     }
 
@@ -1840,7 +1843,7 @@ export class PortfolioService {
         userCurrency
       );
 
-      if (convertedBalance === 0) {
+      if (!convertedBalance) {
         continue;
       }
 
@@ -2435,7 +2438,7 @@ export class PortfolioService {
               new Big(quantity).mul(unitPrice).toNumber(),
               currency ?? assetProfile.currency ?? userCurrency,
               userCurrency
-            )
+            ) ?? 0
           );
         })
     );
@@ -2547,11 +2550,11 @@ export class PortfolioService {
         const balanceInBaseCurrency =
           filterBySymbol || isFilteredByAssetClassOtherThanLiquidity
             ? 0
-            : this.exchangeRateDataService.toCurrency(
+            : (this.exchangeRateDataService.toCurrency(
                 account.balance,
                 account.currency ?? userCurrency,
                 userCurrency
-              );
+              ) ?? 0);
 
         accounts[currentAccountId] = {
           balance: account.balance,
@@ -2724,7 +2727,7 @@ export class PortfolioService {
               quantity.mul(unitPrice).toNumber(),
               currency ?? assetProfile.currency ?? userCurrency,
               userCurrency
-            )
+            ) ?? 0
           );
         }
 
@@ -2733,7 +2736,7 @@ export class PortfolioService {
             quantity.mul(marketPrice).toNumber(),
             assetProfile.currency ?? userCurrency,
             userCurrency
-          )
+          ) ?? 0
         );
       })
     );

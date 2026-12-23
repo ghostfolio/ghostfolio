@@ -2,6 +2,6 @@ import type { AccountBalanceResponse } from './account-balance-response.interfac
 
 export interface AccountBalancesResponse {
   balances: (AccountBalanceResponse & {
-    valueInBaseCurrency: number;
+    valueInBaseCurrency?: number;
   })[];
 }
