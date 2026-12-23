@@ -294,18 +294,12 @@ export class AccountsController {
     const currency =
       accountFrom.currency ?? userSettings.baseCurrency ?? DEFAULT_CURRENCY;
 
-    await this.accountService.updateAccountBalance({
+    await this.accountService.transferBalance({
+      balance,
       currency,
       userId,
-      accountId: accountFrom.id,
-      amount: -balance
-    });
-
-    await this.accountService.updateAccountBalance({
-      currency,
-      userId,
-      accountId: accountTo.id,
-      amount: balance
+      accountIdFrom: accountFrom.id,
+      accountIdTo: accountTo.id
     });
   }
 

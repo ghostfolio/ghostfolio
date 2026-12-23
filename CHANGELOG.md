@@ -7,9 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- Harmonized the default expiration date to one month in the create or update access dialog
+- Harmonized the default expiration date to one month on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Improved the language localization for Spanish (`es`)
+
+### Fixed
+
+- Fixed the values in base currency of the activities and the fees if the exchange rate is missing
+- Fixed the allocations of the holdings on the public page which did not add up to 100%
+
+## 3.108.0 - 2026-12-21
+
 ### Added
 
+- Set up the language localization for Swedish (`sv`)
 - Added a confirmation message to the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Added a tool to get the scratchpad to the server of the Model Context Protocol (MCP) (experimental)
 
 ### Changed
 
@@ -23,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the values in base currency in the holding detail dialog if the exchange rate is missing
 - Fixed the missing localization of the portfolio proportion charts in the asset profile details dialog of the admin control panel
-- Fixed the allocations of the holdings on the public page which did not add up to 100%
+- Fixed the cash balance update in the transfer between accounts and in the creation of an activity if the exchange rate is missing
 
 ## 3.107.0 - 2026-12-19
 

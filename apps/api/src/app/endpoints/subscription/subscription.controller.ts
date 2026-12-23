@@ -1,4 +1,5 @@
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
+import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
@@ -8,11 +9,13 @@ import {
   DEFAULT_LANGUAGE_CODE,
   PROPERTY_COUPONS
 } from '@ghostfolio/common/config';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import {
   Coupon,
   CreateStripeCheckoutSessionResponse,
   RedeemCouponResponse
 } from '@ghostfolio/common/interfaces';
+import { permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
 import {
@@ -48,6 +51,7 @@ export class SubscriptionController {
     private readonly subscriptionService: SubscriptionService
   ) {}
 
+  @HasPermission(permissions.updateUserSettings)
   @Post('redeem-coupon')
   @HttpCode(StatusCodes.OK)
   @UseGuards(AuthGuard('jwt'), CustomThrottlerGuard, HasPermissionGuard)
@@ -58,6 +62,13 @@ export class SubscriptionController {
       throw new HttpException(
         getReasonPhrase(StatusCodes.FORBIDDEN),
         StatusCodes.FORBIDDEN
+      );
+    }
+
+    if (this.request.user.subscription?.type === SubscriptionType.Premium) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
       );
     }
 
@@ -133,6 +144,7 @@ export class SubscriptionController {
     );
   }
 
+  @HasPermission(permissions.updateUserSettings)
   @Post('stripe/checkout-session')
   @UseGuards(AuthGuard('jwt'), CustomThrottlerGuard, HasPermissionGuard)
   public async createStripeCheckoutSession(

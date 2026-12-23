@@ -12,6 +12,7 @@ import { DataProviderService } from '@ghostfolio/api/services/data-provider/data
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
@@ -26,6 +27,7 @@ import { parseDate } from '@ghostfolio/common/helper';
 import { Activity, Filter } from '@ghostfolio/common/interfaces';
 import { DateRange } from '@ghostfolio/common/types';
 
+import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   AssetClass,
@@ -207,6 +209,68 @@ describe('ActivitiesService', () => {
       });
 
       expect(data).not.toHaveProperty('currency');
+    });
+
+    it('rejects creating an activity before saving it when updateAccountBalance fails due to a missing exchange rate', async () => {
+      const createOrder = jest.fn();
+      const realAccountService = new AccountService(
+        {} as AccountBalanceService,
+        {} as EventEmitter2,
+        {} as ExchangeRateDataService,
+        {} as PrismaService,
+        {} as TagService
+      );
+
+      jest
+        .spyOn(realAccountService, 'calculateAccountBalanceUpdate')
+        .mockRejectedValue(
+          new BadRequestException('No exchange rate has been found for USDIDR')
+        );
+
+      const service = createActivitiesService({
+        accountService: realAccountService,
+        dataGatheringService: {
+          addJobToQueue: jest.fn()
+        } as unknown as DataGatheringService,
+        prismaService: {
+          order: { create: createOrder },
+          symbolProfile: {
+            findUnique: jest.fn().mockResolvedValue({ currency: 'USD' })
+          }
+        } as unknown as PrismaService,
+        tagService: { validateTagIds: jest.fn() } as unknown as TagService
+      });
+
+      await expect(
+        service.createActivity({
+          accountId: 'account-idr',
+          date: parseRequiredDate('2025-06-10'),
+          fee: 5,
+          quantity: 2,
+          SymbolProfile: {
+            connectOrCreate: {
+              create: {
+                currency: 'USD',
+                dataSource: DataSource.YAHOO,
+                symbol: 'NVDA'
+              },
+              where: {
+                dataSource_symbol: {
+                  dataSource: DataSource.YAHOO,
+                  symbol: 'NVDA'
+                }
+              }
+            }
+          },
+          type: 'BUY',
+          unitPrice: 120,
+          updateAccountBalance: true,
+          user: { connect: { id: 'user-1' } },
+          userId: 'user-1'
+        })
+      ).rejects.toThrow(BadRequestException);
+
+      expect(createOrder).not.toHaveBeenCalled();
     });
 
     async function getCreatedActivityData({
@@ -398,6 +462,66 @@ describe('ActivitiesService', () => {
       expect(activities).toHaveLength(1);
       expect(activities[0]).not.toHaveProperty('SymbolProfile');
       expect(activities[0].assetProfile).toBe(assetProfile);
+    });
+
+    it('keeps converted fields undefined when exchange rate conversion fails', async () => {
+      const assetProfile = createActivity({
+        currency: 'USD',
+        symbol: 'NVDA'
+      }).assetProfile;
+      const exchangeRateDataService = new ExchangeRateDataService(
+        {} as DataProviderService,
+        {} as MarketDataService,
+        {} as PrismaService,
+        {} as PropertyService
+      );
+      const symbolProfileService = new SymbolProfileService(
+        {} as PrismaService
+      );
+
+      jest
+        .spyOn(exchangeRateDataService, 'toCurrencyAtDate')
+        .mockResolvedValue(undefined);
+      jest
+        .spyOn(symbolProfileService, 'getSymbolProfiles')
+        .mockResolvedValue([assetProfile]);
+
+      const service = createActivitiesService({
+        exchangeRateDataService,
+        symbolProfileService,
+        prismaService: {
+          order: {
+            count: jest.fn().mockResolvedValue(1),
+            findMany: jest.fn().mockResolvedValue([
+              {
+                currency: 'EUR',
+                date: parseRequiredDate('2025-06-08'),
+                fee: 5,
+                id: 'order-1',
+                quantity: 2,
+                SymbolProfile: {
+                  currency: 'USD',
+                  dataSource: DataSource.YAHOO,
+                  symbol: 'NVDA'
+                },
+                tags: [],
+                type: 'BUY',
+                unitPrice: 120
+              }
+            ])
+          }
+        } as unknown as PrismaService
+      });
+
+      const { activities } = await service.getActivities({
+        userCurrency: 'IDR',
+        userId: 'user-id'
+      });
+
+      expect(activities[0].feeInAssetProfileCurrency).toBeUndefined();
+      expect(activities[0].feeInBaseCurrency).toBeUndefined();
+      expect(activities[0].unitPriceInAssetProfileCurrency).toBeUndefined();
+      expect(activities[0].valueInBaseCurrency).toBeUndefined();
     });
 
     it('excludes the activities of the start date of a date range', async () => {

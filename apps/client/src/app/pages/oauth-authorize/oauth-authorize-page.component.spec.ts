@@ -19,7 +19,7 @@ import {
   provideRouter,
   Router
 } from '@angular/router';
-import { addDays, endOfDay, startOfDay } from 'date-fns';
+import { addMonths, endOfDay, startOfDay } from 'date-fns';
 import { StatusCodes } from 'http-status-codes';
 import ms from 'ms';
 import { of, Subject, throwError } from 'rxjs';
@@ -239,13 +239,13 @@ describe('GfOAuthAuthorizePageComponent', () => {
     expect(text).toContain('local address');
   });
 
-  it('defaults to READ_RESTRICTED and 30-day expiration and redirects on approve', async () => {
+  it('defaults to READ_RESTRICTED and one-month expiration and redirects on approve', async () => {
     const { component, redirectSpy } = createComponent();
 
     await (component as any).onApprove();
 
     const expectedExpiresAt = endOfDay(
-      addDays(startOfDay(new Date()), 30)
+      addMonths(startOfDay(new Date()), 1)
     ).toISOString();
 
     expect(dataService.postOAuthAuthorizeConsent).toHaveBeenCalledWith(

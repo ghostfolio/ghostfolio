@@ -143,6 +143,23 @@ export class GhostfolioMcpController {
     });
   }
 
+  @RequiresScopeOfAccess(scopes.scratchpadRead)
+  @Tool({
+    annotations: {
+      openWorldHint: false,
+      readOnlyHint: true,
+      title: 'Get scratchpad'
+    },
+    description:
+      'Gives the scratchpad of the user, which is free text written by the user, for example the investment strategy, ideas and TODOs. Use it to consider the personal goals of the user, for example to compare the portfolio with the investment strategy.',
+    name: 'get-scratchpad'
+  })
+  public async getScratchpad(
+    @Impersonation() { userId }: ImpersonationContext
+  ) {
+    return this.mcpService.getScratchpad({ userId });
+  }
+
   @RequiresScopeOfAccess(scopes.watchlistRead)
   @Tool({
     annotations: {

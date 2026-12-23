@@ -1043,12 +1043,12 @@ export class ImportService {
       const value = new Big(quantity).mul(unitPrice).toNumber();
 
       const valueInBaseCurrency =
-        (await this.exchangeRateDataService.toCurrencyAtDate(
+        await this.exchangeRateDataService.toCurrencyAtDate(
           value,
           currency ?? assetProfile.currency,
           userCurrency,
           date
-        )) ?? 0;
+        );
 
       activities.push({
         ...omit(order, ['SymbolProfile']),
