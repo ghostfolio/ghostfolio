@@ -2247,4 +2247,94 @@ describe('PortfolioService', () => {
       expect(platforms[platformId].valueInBaseCurrency).toBe(0.3);
     });
   });
+
+  describe('getAccountsWithAggregations', () => {
+    it('omits converted values on accounts without an exchange rate and excludes them from totals', async () => {
+      jest.spyOn(userService, 'user').mockResolvedValue({
+        id: userDummyData.id,
+        settings: {
+          settings: {
+            baseCurrency: 'IDR'
+          }
+        }
+      } as unknown as Awaited<ReturnType<typeof userService.user>>);
+
+      jest.spyOn(accountService, 'accounts').mockResolvedValue([
+        {
+          activities: [],
+          balance: 500,
+          comment: null,
+          createdAt: parseRequiredDate('2025-01-01'),
+          currency: 'IDR',
+          id: 'account-idr',
+          name: 'IDR Account',
+          platformId: null,
+          updatedAt: parseRequiredDate('2025-01-01'),
+          userId: userDummyData.id
+        },
+        {
+          activities: [],
+          balance: 100,
+          comment: null,
+          createdAt: parseRequiredDate('2025-01-01'),
+          currency: 'USD',
+          id: 'account-usd',
+          name: 'USD Account',
+          platformId: null,
+          updatedAt: parseRequiredDate('2025-01-01'),
+          userId: userDummyData.id
+        }
+      ]);
+
+      jest.spyOn(portfolioService, 'getDetails').mockResolvedValue({
+        accounts: {
+          'account-idr': {
+            balance: 500,
+            currency: 'IDR',
+            name: 'IDR Account',
+            valueInBaseCurrency: 500
+          },
+          'account-usd': {
+            balance: 100,
+            currency: 'USD',
+            name: 'USD Account',
+            valueInBaseCurrency: 0
+          }
+        },
+        createdAt: new Date(),
+        hasErrors: true,
+        holdings: [],
+        platforms: {}
+      });
+
+      jest
+        .spyOn(exchangeRateDataService, 'toCurrency')
+        .mockImplementation((value, fromCurrency, toCurrency) => {
+          return fromCurrency === toCurrency ? value : undefined;
+        });
+
+      const response = await portfolioService.getAccountsWithAggregations({
+        userId: userDummyData.id
+      });
+
+      expect(response.totalBalanceInBaseCurrency).toBe(500);
+      expect(response.totalValueInBaseCurrency).toBe(500);
+      expect(response.accounts).toEqual([
+        expect.objectContaining({
+          allocationInPercentage: 1,
+          balanceInBaseCurrency: 500,
+          id: 'account-idr',
+          value: 500,
+          valueInBaseCurrency: 500
+        }),
+        expect.objectContaining({
+          allocationInPercentage: 0,
+          balanceInBaseCurrency: undefined,
+          id: 'account-usd',
+          value: undefined,
+          valueInBaseCurrency: undefined
+        })
+      ]);
+    });
+  });
 });

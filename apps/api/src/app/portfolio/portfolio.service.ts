@@ -351,27 +351,34 @@ export class PortfolioService {
           ? (details.accounts[account.id]?.quantity ?? 0)
           : undefined;
 
+        const balanceInBaseCurrency = this.exchangeRateDataService.toCurrency(
+          account.balance,
+          account.currency ?? userCurrency,
+          userCurrency
+        );
+
         const valueInBaseCurrency =
-          details.accounts[account.id]?.valueInBaseCurrency ?? 0;
+          balanceInBaseCurrency === undefined
+            ? undefined
+            : (details.accounts[account.id]?.valueInBaseCurrency ?? 0);
 
         const result = {
           ...account,
           activitiesCount,
+          balanceInBaseCurrency,
           dividendInBaseCurrency,
           interestInBaseCurrency,
           valueInBaseCurrency,
           allocationInPercentage: 0,
-          balanceInBaseCurrency: this.exchangeRateDataService.toCurrency(
-            account.balance,
-            account.currency ?? userCurrency,
-            userCurrency
-          ),
           quantity: quantityOfHolding,
-          value: this.exchangeRateDataService.toCurrency(
-            valueInBaseCurrency,
-            userCurrency,
-            account.currency ?? userCurrency
-          )
+          value:
+            valueInBaseCurrency === undefined
+              ? undefined
+              : this.exchangeRateDataService.toCurrency(
+                  valueInBaseCurrency,
+                  userCurrency,
+                  account.currency ?? userCurrency
+                )
         };
 
         delete result.activities;
@@ -434,14 +441,14 @@ export class PortfolioService {
         account.interestInBaseCurrency
       );
       totalValueInBaseCurrency = totalValueInBaseCurrency.plus(
-        account.valueInBaseCurrency
+        account.valueInBaseCurrency ?? 0
       );
     }
 
     for (const account of accounts) {
       account.allocationInPercentage =
         totalValueInBaseCurrency.toNumber() > Number.EPSILON
-          ? Big(account.valueInBaseCurrency)
+          ? Big(account.valueInBaseCurrency ?? 0)
               .div(totalValueInBaseCurrency)
               .toNumber()
           : 0;

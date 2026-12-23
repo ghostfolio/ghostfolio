@@ -13,5 +13,5 @@ export type AccountWithValue = AccountWithBalance & {
   quantity?: number;
   tags?: Tag[];
   value?: number;
-  valueInBaseCurrency: number;
+  valueInBaseCurrency?: number;
 };

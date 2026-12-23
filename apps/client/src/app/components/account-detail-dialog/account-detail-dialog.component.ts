@@ -120,7 +120,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
   protected tags: Tag[];
   protected totalItems: number;
   protected user: User;
-  protected valueInBaseCurrency: number;
+  protected valueInBaseCurrency: number | undefined;
 
   protected readonly data = inject<AccountDetailDialogParams>(MAT_DIALOG_DATA);
 
