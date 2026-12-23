@@ -446,6 +446,17 @@ export abstract class PortfolioCalculator {
         item.currency === this.currency &&
         item.symbol === this.currency;
 
+      const holdingPerformance = this.getHoldingPerformance({
+        chartDates,
+        daysUntilNextChartDate,
+        marketSymbolMap,
+        dataSource: item.dataSource,
+        end: this.endDate,
+        exchangeRates: exchangeRates ?? {},
+        start: this.startDate,
+        symbol: item.symbol
+      });
+
       const {
         averageInvestment,
         averageInvestmentValues,
@@ -479,18 +490,17 @@ export abstract class PortfolioCalculator {
       } = hasMissingExchangeRate
         ? {
             ...this.getEmptyHoldingPerformance(),
-            hasErrors: true
+            grossPerformancePercentage:
+              holdingPerformance.grossPerformancePercentage,
+            grossPerformancePercentageWithCurrencyEffect:
+              holdingPerformance.grossPerformancePercentageWithCurrencyEffect,
+            hasErrors: holdingPerformance.hasErrors,
+            netPerformancePercentage:
+              holdingPerformance.netPerformancePercentage,
+            netPerformancePercentageWithCurrencyEffectMap:
+              holdingPerformance.netPerformancePercentageWithCurrencyEffectMap
           }
-        : this.getHoldingPerformance({
-            chartDates,
-            daysUntilNextChartDate,
-            marketSymbolMap,
-            dataSource: item.dataSource,
-            end: this.endDate,
-            exchangeRates: exchangeRates ?? {},
-            start: this.startDate,
-            symbol: item.symbol
-          });
+        : holdingPerformance;
 
       hasAnyHoldingPerformanceErrors =
         hasAnyHoldingPerformanceErrors || hasErrors || hasMissingExchangeRate;

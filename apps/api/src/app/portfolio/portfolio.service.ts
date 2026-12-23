@@ -357,10 +357,15 @@ export class PortfolioService {
           userCurrency
         );
 
+        const valueOfAccountInBaseCurrency =
+          details.accounts[account.id]?.valueInBaseCurrency ?? 0;
+
+        // Omit the value only if no part of the account can be converted
         const valueInBaseCurrency =
-          balanceInBaseCurrency === undefined
+          balanceInBaseCurrency === undefined &&
+          valueOfAccountInBaseCurrency === 0
             ? undefined
-            : (details.accounts[account.id]?.valueInBaseCurrency ?? 0);
+            : valueOfAccountInBaseCurrency;
 
         const result = {
           ...account,
@@ -1789,14 +1794,12 @@ export class PortfolioService {
       })
     ).toNumber();
 
-    markets.developedMarkets.valueInPercentage =
-      markets.developedMarkets.valueInBaseCurrency / marketsTotalInBaseCurrency;
-    markets.emergingMarkets.valueInPercentage =
-      markets.emergingMarkets.valueInBaseCurrency / marketsTotalInBaseCurrency;
-    markets.otherMarkets.valueInPercentage =
-      markets.otherMarkets.valueInBaseCurrency / marketsTotalInBaseCurrency;
-    markets[UNKNOWN_KEY].valueInPercentage =
-      markets[UNKNOWN_KEY].valueInBaseCurrency / marketsTotalInBaseCurrency;
+    for (const market of Object.values(markets)) {
+      market.valueInPercentage =
+        marketsTotalInBaseCurrency === 0
+          ? 0
+          : market.valueInBaseCurrency / marketsTotalInBaseCurrency;
+    }
 
     const marketsAdvancedTotal =
       marketsAdvanced.asiaPacific.valueInBaseCurrency +
@@ -1807,21 +1810,12 @@ export class PortfolioService {
       marketsAdvanced.otherMarkets.valueInBaseCurrency +
       marketsAdvanced[UNKNOWN_KEY].valueInBaseCurrency;
 
-    marketsAdvanced.asiaPacific.valueInPercentage =
-      marketsAdvanced.asiaPacific.valueInBaseCurrency / marketsAdvancedTotal;
-    marketsAdvanced.emergingMarkets.valueInPercentage =
-      marketsAdvanced.emergingMarkets.valueInBaseCurrency /
-      marketsAdvancedTotal;
-    marketsAdvanced.europe.valueInPercentage =
-      marketsAdvanced.europe.valueInBaseCurrency / marketsAdvancedTotal;
-    marketsAdvanced.japan.valueInPercentage =
-      marketsAdvanced.japan.valueInBaseCurrency / marketsAdvancedTotal;
-    marketsAdvanced.northAmerica.valueInPercentage =
-      marketsAdvanced.northAmerica.valueInBaseCurrency / marketsAdvancedTotal;
-    marketsAdvanced.otherMarkets.valueInPercentage =
-      marketsAdvanced.otherMarkets.valueInBaseCurrency / marketsAdvancedTotal;
-    marketsAdvanced[UNKNOWN_KEY].valueInPercentage =
-      marketsAdvanced[UNKNOWN_KEY].valueInBaseCurrency / marketsAdvancedTotal;
+    for (const market of Object.values(marketsAdvanced)) {
+      market.valueInPercentage =
+        marketsAdvancedTotal === 0
+          ? 0
+          : market.valueInBaseCurrency / marketsAdvancedTotal;
+    }
 
     return { markets, marketsAdvanced };
   }

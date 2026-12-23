@@ -126,10 +126,7 @@ export class AccountBalanceService {
     const startOfUtcDateOfTomorrow = getStartOfUtcDateOfTomorrow();
 
     for (const { accountId, date, valueInBaseCurrency } of balances) {
-      if (
-        isAccountBalanceInFuture({ date, startOfUtcDateOfTomorrow }) ||
-        valueInBaseCurrency === undefined
-      ) {
+      if (isAccountBalanceInFuture({ date, startOfUtcDateOfTomorrow })) {
         continue;
       }
 
@@ -138,7 +135,7 @@ export class AccountBalanceService {
       // stays in the period of the calculation.
       const formattedDate = format(min([date, endOfTodayDate]), DATE_FORMAT);
 
-      lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency);
+      lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency ?? 0);
 
       const totalBalance = getSum(Object.values(lastBalancesByAccount));
 

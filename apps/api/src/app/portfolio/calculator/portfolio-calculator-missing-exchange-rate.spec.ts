@@ -151,12 +151,19 @@ describe('PortfolioCalculator missing exchange rate', () => {
             currency: 'USD',
             dataSource: 'YAHOO',
             feeInBaseCurrency: new Big(0),
-            grossPerformance: null,
+            grossPerformance: new Big(0),
+            grossPerformancePercentage: new Big(10).div(240),
+            grossPerformancePercentageWithCurrencyEffect: new Big(10).div(240),
             hasMissingExchangeRate: true,
             marketPrice: 125,
             marketPriceInBaseCurrency: 0,
-            netPerformance: null,
-            netPerformanceWithCurrencyEffectMap: null,
+            netPerformance: new Big(0),
+            netPerformancePercentage: new Big(5).div(240),
+            netPerformancePercentageWithCurrencyEffectMap:
+              expect.objectContaining({
+                max: new Big(5).div(240)
+              }),
+            netPerformanceWithCurrencyEffectMap: {},
             quantity: new Big(2),
             symbol: 'NVDA',
             valueInBaseCurrency: new Big(0)

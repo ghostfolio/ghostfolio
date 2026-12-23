@@ -69,15 +69,8 @@ describe('AccountBalanceService', () => {
   });
 
   describe('getAccountBalanceItems', () => {
-    it('skips balances whose valueInBaseCurrency is undefined', async () => {
+    it('uses 0 for balances whose valueInBaseCurrency is undefined so cash-only portfolios keep chart items', async () => {
       findMany.mockResolvedValue([
-        {
-          account: { currency: 'IDR', id: 'account-idr' },
-          comment: null,
-          date: parseRequiredDate('2025-06-08'),
-          id: 'balance-idr',
-          value: 500
-        },
         {
           account: { currency: 'USD', id: 'account-usd' },
           comment: null,
@@ -88,16 +81,14 @@ describe('AccountBalanceService', () => {
       ]);
       jest
         .spyOn(exchangeRateDataService, 'toCurrency')
-        .mockImplementation((value, fromCurrency, toCurrency) => {
-          return fromCurrency === toCurrency ? value : undefined;
-        });
+        .mockReturnValue(undefined);
 
       const items = await accountBalanceService.getAccountBalanceItems({
         userCurrency: 'IDR',
         userId: 'user-1'
       });
 
-      expect(items).toEqual([{ date: '2025-06-08', value: 500 }]);
+      expect(items).toEqual([{ date: '2025-06-08', value: 0 }]);
     });
   });
 });
