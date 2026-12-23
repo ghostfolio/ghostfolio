@@ -6,11 +6,12 @@ export interface PortfolioCalculatorActivity extends Pick<
 > {
   assetProfile: Pick<
     Activity['assetProfile'],
-    'assetSubClass' | 'currency' | 'dataSource' | 'name' | 'symbol' | 'userId'
-  >;
+    'currency' | 'dataSource' | 'name' | 'symbol' | 'userId'
+  > &
+    Partial<Pick<Activity['assetProfile'], 'assetSubClass'>>;
   date: string;
   fee: Big;
-  feeInBaseCurrency: Big;
+  feeInBaseCurrency?: Big;
   quantity: Big;
   unitPrice: Big;
 }

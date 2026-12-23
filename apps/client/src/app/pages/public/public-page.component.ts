@@ -77,7 +77,7 @@ export class GfPublicPageComponent implements OnInit {
   protected latestActivitiesDataSource: MatTableDataSource<
     PublicPortfolioResponse['latestActivities'][0]
   >;
-  protected markets: {
+  protected markets?: {
     [key in Market]: { id: Market; valueInPercentage: number };
   };
   protected readonly pageSize = Number.MAX_SAFE_INTEGER;

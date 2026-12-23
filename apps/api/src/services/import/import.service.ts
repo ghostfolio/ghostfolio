@@ -1043,12 +1043,12 @@ export class ImportService {
       const value = new Big(quantity).mul(unitPrice).toNumber();
 
       const valueInBaseCurrency =
-        (await this.exchangeRateDataService.toCurrencyAtDate(
+        await this.exchangeRateDataService.toCurrencyAtDate(
           value,
           currency ?? assetProfile.currency,
           userCurrency,
           date
-        )) ?? 0;
+        );
 
       activities.push({
         ...omit(order, ['SymbolProfile']),
@@ -1137,7 +1137,8 @@ export class ImportService {
 
         const isDuplicate = existingActivities.some((activity) => {
           return (
-            (activity.comment || null) === (comment || null) &&
+            (activity.comment?.length ? activity.comment : null) ===
+              (comment?.length ? comment : null) &&
             (activity.currency === currency ||
               activity.assetProfile.currency === currency) &&
             activity.assetProfile.dataSource === dataSource &&

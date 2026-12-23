@@ -186,6 +186,8 @@ export class GfBenchmarkComponent implements OnInit {
           this.user()?.permissions,
           permissions.accessAdminControl
         ),
+        isExperimentalFeatures:
+          this.user()?.settings?.isExperimentalFeatures ?? false,
         locale: this.locale()
       },
       height: this.deviceType() === 'mobile' ? '98dvh' : undefined,

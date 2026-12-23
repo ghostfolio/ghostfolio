@@ -43,6 +43,14 @@ export const internalRoutes = {
         path: 'membership',
         routerLink: ['/account', 'membership'],
         title: $localize`Membership`
+      },
+      scratchpad: {
+        excludeFromAssistant: (aUser: User) => {
+          return hasPermission(aUser?.permissions, permissions.readScratchpad);
+        },
+        path: 'scratchpad',
+        routerLink: ['/account', 'scratchpad'],
+        title: $localize`Scratchpad`
       }
     },
     title: $localize`Settings`
@@ -173,6 +181,12 @@ export const internalRoutes = {
     path: 'i18n',
     routerLink: ['/i18n'],
     title: $localize`Internationalization`
+  },
+  oauthAuthorize: {
+    excludeFromAssistant: true,
+    path: 'oauth/authorize',
+    routerLink: ['/oauth', 'authorize'],
+    title: $localize`Authorize`
   },
   portfolio: {
     path: 'portfolio',

@@ -85,13 +85,13 @@ export function createMcpAuthorizationMiddleware({
 
         const accessId = authInfo.extra?.accessId as string | undefined;
 
-        impersonation = await impersonationService.resolve({
+        const resolvedImpersonation = await impersonationService.resolve({
           allowOAuthAccess: true,
           impersonationId: accessId,
           types: ['MCP']
         });
 
-        if (!impersonation.isActive) {
+        if (!resolvedImpersonation.isActive) {
           return sendOAuthChallengeResponse({
             resourceMetadataUrl,
             response,
@@ -101,6 +101,8 @@ export function createMcpAuthorizationMiddleware({
             )
           });
         }
+
+        impersonation = resolvedImpersonation;
       } catch (error) {
         if (!(error instanceof OAuthError)) {
           return next(error);
@@ -113,18 +115,20 @@ export function createMcpAuthorizationMiddleware({
         });
       }
     } else {
-      impersonation = await impersonationService.resolve({
+      const resolvedImpersonation = await impersonationService.resolve({
         impersonationId: bearerToken,
         types: ['MCP']
       });
 
-      if (!impersonation.isActive) {
+      if (!resolvedImpersonation.isActive) {
         return sendUnauthorizedResponse({
           configurationService,
           response,
           accessId: bearerToken
         });
       }
+
+      impersonation = resolvedImpersonation;
     }
 
     if (configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {

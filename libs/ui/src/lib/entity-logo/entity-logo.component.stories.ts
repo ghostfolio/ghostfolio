@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ANIMATION_MODULE_TYPE, importProvidersFrom } from '@angular/core';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 
 import { EntityLogoImageSourceServiceMock } from '../mocks/entity-logo-image-source.service.mock';
 import { EntityLogoImageSourceService } from './entity-logo-image-source.service';

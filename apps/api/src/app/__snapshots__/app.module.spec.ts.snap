@@ -148,6 +148,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "accessAdminControl",
   },
+  "DELETE /asset-profiles/:dataSource/:symbol": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "accessAdminControl",
+  },
   "DELETE /asset-profiles/:dataSource/:symbol/splits/:id": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -220,15 +229,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
     "permission": "deleteOwnUser",
-  },
-  "DELETE /user/:id": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "deleteUser",
   },
   "DELETE /users/:id": {
     "allowDuringImpersonation": true,
@@ -431,24 +431,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "accessAdminControl",
   },
-  "GET /admin/user": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
-  },
-  "GET /admin/user/:id": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
-  },
   "GET /ai/prompt/:mode": {
     "guards": [
       "AuthGuard('jwt')",
@@ -513,6 +495,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /auth/oidc (version neutral)": {
     "allowDuringImpersonation": true,
     "guards": [
+      "OidcEnabledGuard",
       "AuthGuard('oidc')",
     ],
     "interceptors": [],
@@ -520,6 +503,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /auth/oidc/callback (version neutral)": {
     "allowDuringImpersonation": true,
     "guards": [
+      "OidcEnabledGuard",
       "OAuthCallbackGuardMixin('oidc')",
     ],
     "interceptors": [],
@@ -825,6 +809,15 @@ exports[`AppModule should keep the security of each route 1`] = `
       "TransformDataSourceInResponseInterceptor",
       "RedactValuesInResponseInterceptor",
     ],
+  },
+  "GET /scratchpad": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "readScratchpad",
   },
   "GET /sitemap.xml (version neutral)": {
     "guards": [],
@@ -1200,6 +1193,28 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "createApiKey",
   },
+  "POST /asset-profiles/:dataSource/:symbol": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInRequestInterceptor",
+    ],
+    "permission": "accessAdminControl",
+  },
+  "POST /asset-profiles/:dataSource/:symbol/merge": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [
+      "TransformDataSourceInRequestInterceptor",
+    ],
+    "permission": "accessAdminControl",
+  },
   "POST /asset-profiles/:dataSource/:symbol/splits": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -1210,6 +1225,13 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
   },
   "POST /auth/anonymous": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "CustomThrottlerGuard",
+    ],
+    "interceptors": [],
+  },
+  "POST /auth/oauth/exchange-code": {
     "allowDuringImpersonation": true,
     "guards": [
       "CustomThrottlerGuard",
@@ -1274,6 +1296,24 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
   },
+  "POST /oauth/authorize/consent": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "CustomThrottlerGuard",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createAccess",
+  },
+  "POST /oauth/authorize/preview": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "CustomThrottlerGuard",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "createAccess",
+  },
   "POST /oauth/token": {
     "guards": [
       "CustomThrottlerGuard",
@@ -1306,6 +1346,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateUserSettings",
   },
   "POST /subscription/stripe/checkout-session": {
     "allowDuringImpersonation": true,
@@ -1315,6 +1356,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateUserSettings",
   },
   "POST /tags": {
     "allowDuringImpersonation": true,
@@ -1329,15 +1371,6 @@ exports[`AppModule should keep the security of each route 1`] = `
       "CustomThrottlerGuard",
     ],
     "interceptors": [],
-  },
-  "POST /user/:id/access-token": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
   },
   "POST /user/access-token": {
     "allowDuringImpersonation": true,
@@ -1477,6 +1510,15 @@ exports[`AppModule should keep the security of each route 1`] = `
     "scopes": [
       "activity:update",
     ],
+  },
+  "PUT /scratchpad": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+    ],
+    "interceptors": [],
+    "permission": "updateScratchpad",
   },
   "PUT /tags/:id": {
     "allowDuringImpersonation": true,

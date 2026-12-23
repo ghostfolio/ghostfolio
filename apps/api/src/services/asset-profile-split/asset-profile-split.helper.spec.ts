@@ -2,8 +2,8 @@ import {
   activityDummyData,
   assetProfileDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import * as commonHelper from '@ghostfolio/common/helper';
-import { parseDate } from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
 
 import { AssetProfileSplit, DataSource } from '@prisma/client';
@@ -75,6 +75,20 @@ describe('adjustActivityBySplits', () => {
       resetHoursSpy.mockRestore();
     }
   });
+
+  it('preserves undefined unitPriceInAssetProfileCurrency when adjusting for a split', () => {
+    const activity: Activity = {
+      ...createActivity('2024-06-14T00:00:00Z'),
+      unitPriceInAssetProfileCurrency: undefined
+    };
+    const split = createSplit('2024-06-15T00:00:00Z', 2, 1);
+
+    const adjustedActivity = adjustActivityBySplits(activity, [split]);
+
+    expect(adjustedActivity.quantity).toBe(20);
+    expect(adjustedActivity.unitPrice).toBe(50);
+    expect(adjustedActivity.unitPriceInAssetProfileCurrency).toBeUndefined();
+  });
 });
 
 function createActivity(date: string): Activity {
@@ -85,14 +99,17 @@ function createActivity(date: string): Activity {
       dataSource: DataSource.YAHOO,
       symbol: 'AAPL'
     },
-    date: parseDate(date),
+    date: parseRequiredDate(date),
+    fee: 0,
+    feeInAssetProfileCurrency: 0,
+    feeInBaseCurrency: 0,
     quantity: 10,
     type: 'BUY',
     unitPrice: 100,
     unitPriceInAssetProfileCurrency: 100,
     value: 1000,
     valueInBaseCurrency: 1000
-  } as Activity;
+  };
 }
 
 function createSplit(

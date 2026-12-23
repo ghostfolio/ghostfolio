@@ -22,7 +22,12 @@ jest.mock('undici', () => ({
 const agentOptions = jest.mocked(Agent).mock.calls[0]?.[0] as {
   connect?: { lookup?: LookupFunction };
 };
-const capturedLookup = agentOptions.connect.lookup;
+const capturedLookup = agentOptions.connect?.lookup;
+
+if (!capturedLookup) {
+  throw new Error('Expected Agent connect.lookup to be defined');
+}
+
 const ssrfSafeAgent = jest.mocked(Agent).mock.results[0].value as Agent;
 
 const dnsLookupMock = dnsLookup as unknown as jest.Mock<

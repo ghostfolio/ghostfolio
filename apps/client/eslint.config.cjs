@@ -35,20 +35,13 @@ module.exports = [
     }
   },
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    files: ['**/*.ts', '**/*.tsx'],
     // Override or add rules here
     rules: {},
     languageOptions: {
       parserOptions: {
         project: ['apps/client/tsconfig.*?.json']
       }
-    }
-  },
-  {
-    files: ['**/*.ts', '**/*.tsx'],
-    // Override or add rules here
-    rules: {
-      '@typescript-eslint/prefer-nullish-coalescing': 'error'
     }
   },
   {

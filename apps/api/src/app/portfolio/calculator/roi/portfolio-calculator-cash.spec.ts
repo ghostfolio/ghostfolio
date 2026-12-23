@@ -1,28 +1,38 @@
 import {
   activityDummyData,
   assetProfileDummyData,
+  createPortfolioCalculatorFactory,
   getPerformanceByDateRange,
   userDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
 import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';
+import { GetValuesObject } from '@ghostfolio/api/app/portfolio/interfaces/get-values-object.interface';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.service';
+import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { ExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
-import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
-import { parseDate } from '@ghostfolio/common/helper';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
+import { TagService } from '@ghostfolio/api/services/tag/tag.service';
 import { PortfolioSnapshotHolding } from '@ghostfolio/common/models';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
+import { Cache } from '@nestjs/cache-manager';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from '@prisma/client';
 import { Big } from 'big.js';
 import { eachDayOfInterval, isSameDay } from 'date-fns';
@@ -75,7 +85,6 @@ describe('PortfolioCalculator (ROI)', () => {
   let dataProviderService: DataProviderService;
   let exchangeRateDataService: ExchangeRateDataService;
   let portfolioCalculatorFactory: PortfolioCalculatorFactory;
-  let portfolioSnapshotService: PortfolioSnapshotService;
   let redisCacheService: RedisCacheService;
 
   beforeEach(() => {
@@ -85,41 +94,44 @@ describe('PortfolioCalculator (ROI)', () => {
     configurationService = new ConfigurationService();
 
     exchangeRateDataService = new ExchangeRateDataService(
-      null,
-      null,
-      null,
-      null
+      {} as DataProviderService,
+      {} as MarketDataService,
+      {} as PrismaService,
+      {} as PropertyService
     );
 
     accountBalanceService = new AccountBalanceService(
-      null,
+      {} as EventEmitter2,
       exchangeRateDataService,
-      null
+      {} as PrismaService
     );
 
     accountService = new AccountService(
       accountBalanceService,
-      null,
+      {} as EventEmitter2,
       exchangeRateDataService,
-      null,
-      null
+      {} as PrismaService,
+      {} as TagService
     );
 
-    redisCacheService = new RedisCacheService(null, configurationService);
+    redisCacheService = new RedisCacheService(
+      {} as Cache,
+      configurationService
+    );
 
     dataProviderService = new DataProviderService(
       configurationService,
-      null,
-      null,
-      null,
-      null,
+      [],
+      {} as MarketDataService,
+      {} as PrismaService,
+      {} as PropertyService,
       redisCacheService
     );
 
     currentRateService = new CurrentRateService(
-      null,
+      {} as ActivitiesService,
       dataProviderService,
-      null
+      {} as MarketDataService
     );
 
     activitiesService = new ActivitiesService(
@@ -128,31 +140,30 @@ describe('PortfolioCalculator (ROI)', () => {
       {
         getSplitsByUserId: jest.fn().mockResolvedValue([])
       } as unknown as AssetProfileSplitService,
-      null,
-      null,
+      {} as BenchmarkService,
+      {} as DataGatheringService,
       dataProviderService,
-      null,
+      {} as EventEmitter2,
       exchangeRateDataService,
-      null,
-      null,
-      null,
-      null
+      {} as MarketDataService,
+      {} as PrismaService,
+      {} as SymbolProfileService,
+      {} as TagService
     );
 
-    portfolioSnapshotService = new PortfolioSnapshotService(null, null);
-
-    portfolioCalculatorFactory = new PortfolioCalculatorFactory(
+    portfolioCalculatorFactory = createPortfolioCalculatorFactory({
       configurationService,
       currentRateService,
       exchangeRateDataService,
-      portfolioSnapshotService,
       redisCacheService
-    );
+    });
   });
 
   describe('Cash Performance', () => {
     it('should count a buy with cash in a foreign currency only once in the invested capital', async () => {
-      jest.useFakeTimers().setSystemTime(parseDate('2025-01-01').getTime());
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2025-01-01').getTime());
 
       const accountId = randomUUID();
 
@@ -164,7 +175,7 @@ describe('PortfolioCalculator (ROI)', () => {
             {
               accountId,
               comment: null,
-              date: parseDate('2023-12-31'),
+              date: parseRequiredDate('2023-12-31'),
               id: randomUUID(),
               value: 1000,
               valueInBaseCurrency: 850
@@ -172,7 +183,7 @@ describe('PortfolioCalculator (ROI)', () => {
             {
               accountId,
               comment: null,
-              date: parseDate('2024-12-31'),
+              date: parseRequiredDate('2024-12-31'),
               id: randomUUID(),
               value: 0,
               valueInBaseCurrency: 0
@@ -185,12 +196,12 @@ describe('PortfolioCalculator (ROI)', () => {
           {
             balance: 0,
             comment: null,
-            createdAt: parseDate('2023-12-31'),
+            createdAt: parseRequiredDate('2023-12-31'),
             currency: 'USD',
             id: accountId,
             name: 'USD',
             platformId: null,
-            updatedAt: parseDate('2023-12-31'),
+            updatedAt: parseRequiredDate('2023-12-31'),
             userId: userDummyData.id
           }
         ],
@@ -212,7 +223,7 @@ describe('PortfolioCalculator (ROI)', () => {
               name: 'Microsoft Inc.',
               symbol: 'MSFT'
             },
-            date: parseDate('2024-12-31'),
+            date: parseRequiredDate('2024-12-31'),
             feeInAssetProfileCurrency: 0,
             feeInBaseCurrency: 0,
             quantity: 10,
@@ -235,7 +246,11 @@ describe('PortfolioCalculator (ROI)', () => {
       jest
         .spyOn(currentRateService, 'getValues')
         .mockImplementation(({ dataGatheringItems, dateQuery }) => {
-          const values = [];
+          const values: GetValuesObject['values'] = [];
+
+          if (!dateQuery.gte || !dateQuery.lt) {
+            throw new Error('Expected dateQuery.gte and dateQuery.lt');
+          }
 
           for (const date of eachDayOfInterval({
             end: dateQuery.lt,
@@ -247,7 +262,7 @@ describe('PortfolioCalculator (ROI)', () => {
                   date,
                   dataSource,
                   symbol,
-                  marketPrice: isSameDay(parseDate('2025-01-01'), date)
+                  marketPrice: isSameDay(parseRequiredDate('2025-01-01'), date)
                     ? 110
                     : 100
                 });

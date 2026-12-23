@@ -86,14 +86,21 @@ export class ExchangeRateDataService {
       const dateStrings = Object.keys(
         exchangeRatesByCurrency[`${currency}${targetCurrency}`]
       );
+
+      if (dateStrings.length === 0) {
+        this.logger.error(
+          `No exchange rate has been found for ${currency}${targetCurrency}`
+        );
+
+        continue;
+      }
+
       const lastDateString = dateStrings.reduce((a, b) => {
         return a > b ? a : b;
       }, '');
 
       let previousExchangeRate =
-        exchangeRatesByCurrency[`${currency}${targetCurrency}`]?.[
-          lastDateString
-        ] ?? 1;
+        exchangeRatesByCurrency[`${currency}${targetCurrency}`][lastDateString];
 
       // Start from the most recent date and fill in missing exchange rates
       // using the latest available rate
@@ -257,24 +264,9 @@ export class ExchangeRateDataService {
       return 0;
     }
 
-    let factor: number;
+    const factor = this.getExchangeRate(aFromCurrency, aToCurrency);
 
-    if (aFromCurrency === aToCurrency) {
-      factor = 1;
-    } else {
-      if (this.exchangeRates[`${aFromCurrency}${aToCurrency}`]) {
-        factor = this.exchangeRates[`${aFromCurrency}${aToCurrency}`];
-      } else {
-        // Calculate indirectly via base currency
-        const factor1 =
-          this.exchangeRates[`${aFromCurrency}${DEFAULT_CURRENCY}`];
-        const factor2 = this.exchangeRates[`${DEFAULT_CURRENCY}${aToCurrency}`];
-
-        factor = factor1 * factor2;
-      }
-    }
-
-    if (isNumber(factor) && !isNaN(factor)) {
+    if (factor !== undefined) {
       return factor * aValue;
     }
 
@@ -297,7 +289,20 @@ export class ExchangeRateDataService {
     }
 
     if (isToday(aDate)) {
-      return this.toCurrency(aValue, aFromCurrency, aToCurrency);
+      const factor = this.getExchangeRate(aFromCurrency, aToCurrency);
+
+      if (factor !== undefined) {
+        return factor * aValue;
+      }
+
+      this.logger.error(
+        `No exchange rate has been found for ${aFromCurrency}${aToCurrency} at ${format(
+          aDate,
+          DATE_FORMAT
+        )}`
+      );
+
+      return undefined;
     }
 
     const derivedCurrencyFactor =
@@ -379,6 +384,28 @@ export class ExchangeRateDataService {
     );
 
     return undefined;
+  }
+
+  /**
+   * Resolves the current exchange rate from `aFromCurrency` to `aToCurrency`,
+   * falling back to an indirect rate via `DEFAULT_CURRENCY`.
+   */
+  private getExchangeRate(aFromCurrency: string, aToCurrency: string) {
+    let factor: number;
+
+    if (aFromCurrency === aToCurrency) {
+      factor = 1;
+    } else if (this.exchangeRates[`${aFromCurrency}${aToCurrency}`]) {
+      factor = this.exchangeRates[`${aFromCurrency}${aToCurrency}`];
+    } else {
+      // Calculate indirectly via base currency
+      const factor1 = this.exchangeRates[`${aFromCurrency}${DEFAULT_CURRENCY}`];
+      const factor2 = this.exchangeRates[`${DEFAULT_CURRENCY}${aToCurrency}`];
+
+      factor = factor1 * factor2;
+    }
+
+    return isNumber(factor) && !isNaN(factor) ? factor : undefined;
   }
 
   private async getExchangeRates({

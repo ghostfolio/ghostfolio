@@ -6,20 +6,23 @@ import {
 import {
   CreateAssetProfileSplitDto,
   MergeAssetProfileDto,
+  TestMarketDataDto,
   UpdateAssetProfileDto
 } from '@ghostfolio/common/dtos';
 import {
-  AdminData,
-  AdminJobs,
+  AdminJobsResponse,
+  AdminResponse,
   AdminUserResponse,
   AdminUsersResponse,
   AssetProfileIdentifier,
   DataProviderGhostfolioStatusResponse,
   DataProviderHistoricalResponse,
-  EnhancedAssetProfile
+  EnhancedAssetProfile,
+  SyncDemoUserAccountResponse,
+  TestMarketDataResponse
 } from '@ghostfolio/common/interfaces';
 import { DateRange } from '@ghostfolio/common/types';
-import type { AssetProfileSplit, MarketData } from '@ghostfolio/prisma/browser';
+import type { AssetProfileSplit } from '@ghostfolio/prisma/browser';
 import { GF_ENVIRONMENT } from '@ghostfolio/ui/environment';
 
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
@@ -33,8 +36,8 @@ export class AdminService {
   private readonly http = inject(HttpClient);
 
   public addAssetProfile({ dataSource, symbol }: AssetProfileIdentifier) {
-    return this.http.post<void>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`,
+    return this.http.post<EnhancedAssetProfile>(
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`,
       null
     );
   }
@@ -67,7 +70,7 @@ export class AdminService {
 
   public deleteProfileData({ dataSource, symbol }: AssetProfileIdentifier) {
     return this.http.delete<void>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`
     );
   }
 
@@ -76,7 +79,7 @@ export class AdminService {
   }
 
   public fetchAdminData() {
-    return this.http.get<AdminData>('/api/v1/admin');
+    return this.http.get<AdminResponse>('/api/v1/admin');
   }
 
   public fetchGhostfolioDataProviderStatus(aApiKey: string) {
@@ -98,7 +101,7 @@ export class AdminService {
       params = params.append('status', status.join(','));
     }
 
-    return this.http.get<AdminJobs>('/api/v1/admin/queue/job', {
+    return this.http.get<AdminJobsResponse>('/api/v1/admin/queue/job', {
       params
     });
   }
@@ -164,7 +167,7 @@ export class AdminService {
 
     const url = `/api/v1/admin/gather/${dataSource}/${encodeURIComponent(symbol)}`;
 
-    return this.http.post<MarketData | void>(url, undefined, { params });
+    return this.http.post<void>(url, undefined, { params });
   }
 
   public fetchSymbolForDate({
@@ -182,7 +185,7 @@ export class AdminService {
     targetAssetProfile: MergeAssetProfileDto
   ) {
     return this.http.post<EnhancedAssetProfile>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}/merge`,
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}/merge`,
       targetAssetProfile
     );
   }
@@ -207,7 +210,7 @@ export class AdminService {
     }: UpdateAssetProfileDto
   ) {
     return this.http.patch<EnhancedAssetProfile>(
-      `/api/v1/admin/profile-data/${dataSource}/${encodeURIComponent(symbol)}`,
+      `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}`,
       {
         assetClass,
         assetSubClass,
@@ -239,15 +242,17 @@ export class AdminService {
   }
 
   public syncDemoUserAccount() {
-    return this.http.get<void>(`/api/v1/admin/demo-user/sync`);
+    return this.http.get<SyncDemoUserAccountResponse>(
+      `/api/v1/admin/demo-user/sync`
+    );
   }
 
   public testMarketData({
     dataSource,
     scraperConfiguration,
     symbol
-  }: AssetProfileIdentifier & UpdateAssetProfileDto['scraperConfiguration']) {
-    return this.http.post<{ price: number }>(
+  }: AssetProfileIdentifier & TestMarketDataDto) {
+    return this.http.post<TestMarketDataResponse>(
       `/api/v1/admin/market-data/${dataSource}/${encodeURIComponent(symbol)}/test`,
       {
         scraperConfiguration

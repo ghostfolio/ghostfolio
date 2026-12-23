@@ -80,7 +80,7 @@ import {
   startOfYear,
   subDays
 } from 'date-fns';
-import { groupBy, mapValues, sortBy, uniqBy } from 'lodash-es';
+import { groupBy, isNumber, mapValues, sortBy, uniqBy } from 'lodash-es';
 
 export abstract class PortfolioCalculator {
   protected static readonly ENABLE_LOGGING = false;
@@ -150,7 +150,8 @@ export abstract class PortfolioCalculator {
     let dateOfFirstActivity = new Date();
 
     if (this.accountBalanceItems[0]) {
-      dateOfFirstActivity = parseDate(this.accountBalanceItems[0].date);
+      dateOfFirstActivity =
+        parseDate(this.accountBalanceItems[0].date) ?? dateOfFirstActivity;
     }
 
     this.activities = activities
@@ -180,16 +181,20 @@ export abstract class PortfolioCalculator {
             tags,
             type,
             date: format(date, DATE_FORMAT),
-            fee: new Big(feeInAssetProfileCurrency),
-            feeInBaseCurrency: new Big(feeInBaseCurrency),
+            fee: new Big(feeInAssetProfileCurrency ?? 0),
+            feeInBaseCurrency: isNumber(feeInBaseCurrency)
+              ? new Big(feeInBaseCurrency)
+              : undefined,
             quantity: new Big(quantity),
-            unitPrice: new Big(unitPriceInAssetProfileCurrency)
+            unitPrice: new Big(unitPriceInAssetProfileCurrency ?? 0)
           };
         }
       )
       .sort((a, b) => {
         return a.date?.localeCompare(b.date);
       });
+
+    this.activities = this.sortActivitiesOfSameDay(this.activities);
 
     this.activitiesByAssetProfileIdentifier = groupBy(
       this.activities,
@@ -250,13 +255,17 @@ export abstract class PortfolioCalculator {
   public async computeSnapshot(): Promise<PortfolioSnapshot> {
     const latestHoldingBalances = this.holdingBalancesByDate.at(-1);
 
-    const holdingBalancesByDate = this.holdingBalancesByDate?.filter(
+    const holdingBalancesByDate = this.holdingBalancesByDate.filter(
       ({ date }) => {
-        return isBefore(parseDate(date), this.endDate);
+        const parsedDate = parseDate(date);
+
+        return parsedDate ? isBefore(parsedDate, this.endDate) : false;
       }
     );
 
-    if (!holdingBalancesByDate.length) {
+    const latestHoldingBalancesInPeriod = holdingBalancesByDate.at(-1);
+
+    if (!latestHoldingBalances || !latestHoldingBalancesInPeriod) {
       return {
         activitiesCount: 0,
         createdAt: new Date(),
@@ -290,7 +299,7 @@ export abstract class PortfolioCalculator {
       dataSource,
       quantity,
       symbol
-    } of holdingBalancesByDate.at(-1).holdings) {
+    } of latestHoldingBalancesInPeriod.holdings) {
       // Gather data for all assets except CASH
       if (assetSubClass !== 'CASH') {
         dataGatheringItems.push({
@@ -383,7 +392,11 @@ export abstract class PortfolioCalculator {
     const daysUntilNextChartDate = parsedChartDates
       .slice(1)
       .map((nextChartDate, index) => {
-        return differenceInDays(nextChartDate, parsedChartDates[index]);
+        const previousChartDate = parsedChartDates[index];
+
+        return nextChartDate && previousChartDate
+          ? differenceInDays(nextChartDate, previousChartDate)
+          : 0;
       });
 
     const errors: ResponseError['errors'] = [];
@@ -413,15 +426,16 @@ export abstract class PortfolioCalculator {
 
     for (const item of latestHoldingBalances.holdings) {
       const assetProfileIdentifier = getAssetProfileIdentifier(item);
+      const exchangeRates =
+        exchangeRatesByCurrency[`${item.currency}${this.currency}`];
+      const hasMissingExchangeRate =
+        item.currency !== this.currency &&
+        (!exchangeRates || Object.keys(exchangeRates).length === 0);
 
       const marketPriceInBaseCurrency = (
         marketSymbolMap[endDateString]?.[assetProfileIdentifier] ??
         item.averagePrice
-      ).mul(
-        exchangeRatesByCurrency[`${item.currency}${this.currency}`]?.[
-          endDateString
-        ] ?? 1
-      );
+      ).mul(exchangeRates?.[endDateString] ?? 1);
 
       const valueInBaseCurrency = marketPriceInBaseCurrency.mul(item.quantity);
 
@@ -466,14 +480,13 @@ export abstract class PortfolioCalculator {
         marketSymbolMap,
         dataSource: item.dataSource,
         end: this.endDate,
-        exchangeRates:
-          exchangeRatesByCurrency[`${item.currency}${this.currency}`],
+        exchangeRates: exchangeRates ?? {},
         start: this.startDate,
         symbol: item.symbol
       });
 
       hasAnyHoldingPerformanceErrors =
-        hasAnyHoldingPerformanceErrors || hasErrors;
+        hasAnyHoldingPerformanceErrors || hasErrors || hasMissingExchangeRate;
 
       // Cash in the base currency cannot generate a currency effect and thus
       // contributes nothing but its balance to the performance calculation. It
@@ -508,6 +521,22 @@ export abstract class PortfolioCalculator {
               netWorthValuesWithCurrencyEffect: currentValuesWithCurrencyEffect
             };
 
+      const feeInBaseCurrency =
+        item.hasMissingFeeInBaseCurrency && !hasMissingExchangeRate
+          ? getSum(
+              (
+                this.activitiesByAssetProfileIdentifier[
+                  assetProfileIdentifier
+                ] ?? []
+              ).map((activity) => {
+                return (
+                  activity.feeInBaseCurrency ??
+                  activity.fee.mul(exchangeRates?.[activity.date] ?? 1)
+                );
+              })
+            )
+          : item.feeInBaseCurrency;
+
       positions.push({
         averageInvestment,
         averageInvestmentWithCurrencyEffect,
@@ -521,7 +550,7 @@ export abstract class PortfolioCalculator {
         dividend: totalDividend,
         dividendInBaseCurrency: totalDividendInBaseCurrency,
         fee: item.fee,
-        feeInBaseCurrency: item.feeInBaseCurrency,
+        feeInBaseCurrency,
         grossPerformance: !hasErrors ? (grossPerformance ?? null) : null,
         grossPerformancePercentage: !hasErrors
           ? (grossPerformancePercentage ?? null)
@@ -532,6 +561,7 @@ export abstract class PortfolioCalculator {
         grossPerformanceWithCurrencyEffect: !hasErrors
           ? (grossPerformanceWithCurrencyEffect ?? null)
           : null,
+        ...(hasMissingExchangeRate ? { hasMissingExchangeRate: true } : {}),
         includeInHoldings: item.includeInHoldings,
         includeInPerformance: !isCashInBaseCurrency,
         investment: totalInvestment,
@@ -573,7 +603,8 @@ export abstract class PortfolioCalculator {
 
       if (
         (hasErrors ||
-          currentRateErrors.find(({ dataSource, symbol }) => {
+          hasMissingExchangeRate ||
+          currentRateErrors?.find(({ dataSource, symbol }) => {
             return dataSource === item.dataSource && symbol === item.symbol;
           })) &&
         item.investment.gt(0) &&
@@ -1080,7 +1111,7 @@ export abstract class PortfolioCalculator {
     let grossPerformanceAtStartDateWithCurrencyEffect = new Big(0);
     let grossPerformanceFromSells = new Big(0);
     let grossPerformanceFromSellsWithCurrencyEffect = new Big(0);
-    let initialValue: Big;
+    let initialValue: Big | undefined;
     const investmentValuesAccumulated: { [date: string]: Big } = {};
 
     const investmentValuesAccumulatedWithCurrencyEffect: {
@@ -1127,10 +1158,14 @@ export abstract class PortfolioCalculator {
       if (activity.itemType === 'start') {
         // Take the unit price of the activity as the market price if there are no
         // activities of this symbol before the start date
-        activity.unitPrice =
+        const startUnitPrice =
           indexOfStartActivity === 0
             ? activities[i + 1]?.unitPrice
             : unitPriceAtStartDate;
+
+        if (startUnitPrice) {
+          activity.unitPrice = startUnitPrice;
+        }
       }
 
       if (activity.fee) {
@@ -1174,11 +1209,11 @@ export abstract class PortfolioCalculator {
 
       if (activity.type === 'BUY') {
         transactionInvestment = activity.quantity
-          .mul(activity.unitPriceInBaseCurrency)
+          .mul(activity.unitPriceInBaseCurrency ?? 0)
           .mul(getFactor(activity.type));
 
         transactionInvestmentWithCurrencyEffect = activity.quantity
-          .mul(activity.unitPriceInBaseCurrencyWithCurrencyEffect)
+          .mul(activity.unitPriceInBaseCurrencyWithCurrencyEffect ?? 0)
           .mul(getFactor(activity.type));
 
         totalQuantityFromBuyTransactions =
@@ -1259,14 +1294,14 @@ export abstract class PortfolioCalculator {
 
       const grossPerformanceFromSell =
         activity.type === 'SELL'
-          ? activity.unitPriceInBaseCurrency
+          ? (activity.unitPriceInBaseCurrency ?? new Big(0))
               .minus(lastAveragePrice)
               .mul(activity.quantity)
           : new Big(0);
 
       const grossPerformanceFromSellWithCurrencyEffect =
         activity.type === 'SELL'
-          ? activity.unitPriceInBaseCurrencyWithCurrencyEffect
+          ? (activity.unitPriceInBaseCurrencyWithCurrencyEffect ?? new Big(0))
               .minus(lastAveragePriceWithCurrencyEffect)
               .mul(activity.quantity)
           : new Big(0);
@@ -1479,7 +1514,7 @@ export abstract class PortfolioCalculator {
       const dateGroup =
         groupBy === 'month' ? date.substring(0, 7) : date.substring(0, 4);
       groupedData[dateGroup] = (groupedData[dateGroup] ?? new Big(0)).plus(
-        investmentValueWithCurrencyEffect
+        investmentValueWithCurrencyEffect ?? 0
       );
     }
 
@@ -1560,7 +1595,9 @@ export abstract class PortfolioCalculator {
 
     if (
       !unitPriceAtEndDate ||
-      (!unitPriceAtStartDate && isBefore(dateOfFirstActivity, start))
+      (!unitPriceAtStartDate &&
+        dateOfFirstActivity &&
+        isBefore(dateOfFirstActivity, start))
     ) {
       // A missing market price can only affect the quantity which is held. The
       // dividends, the interest and the liabilities do not hold any quantity
@@ -1737,7 +1774,9 @@ export abstract class PortfolioCalculator {
         indexOfEndActivity,
         indexOfStartActivity,
         unitPriceAtEndDate,
-        daysInMarket: differenceInDays(new Date(), dateOfFirstActivity)
+        daysInMarket: dateOfFirstActivity
+          ? differenceInDays(new Date(), dateOfFirstActivity)
+          : 0
       }
     };
   }
@@ -1850,38 +1889,47 @@ export abstract class PortfolioCalculator {
 
     const historicalDataItemsOfDateRange: HistoricalDataItem[] = [];
 
-    let dividendInBaseCurrencyAtStartDate: number;
-    let netPerformanceAtStartDate: number;
-    let netPerformanceWithCurrencyEffectAtStartDate: number;
+    let dividendInBaseCurrencyAtStartDate = 0;
+    let netPerformanceAtStartDate = 0;
+    let netPerformanceWithCurrencyEffectAtStartDate = 0;
 
     const endDate = resetHours(end);
     const startDate = resetHours(start);
 
     for (const historicalDataItem of historicalData) {
-      const date = resetHours(parseDate(historicalDataItem.date));
+      const parsedDate = parseDate(historicalDataItem.date);
+
+      if (!parsedDate) {
+        continue;
+      }
+
+      const date = resetHours(parsedDate);
 
       if (!isBefore(date, startDate) && !isAfter(date, endDate)) {
+        const dividendInBaseCurrency =
+          historicalDataItem.dividendInBaseCurrency ?? 0;
+        const netPerformance = historicalDataItem.netPerformance ?? 0;
+        const netPerformanceWithCurrencyEffect =
+          historicalDataItem.netPerformanceWithCurrencyEffect ?? 0;
+
         // Take the values at the start date from the first day of the date
         // range
         if (historicalDataItemsOfDateRange.length === 0) {
-          dividendInBaseCurrencyAtStartDate =
-            historicalDataItem.dividendInBaseCurrency;
+          dividendInBaseCurrencyAtStartDate = dividendInBaseCurrency;
 
-          netPerformanceAtStartDate = historicalDataItem.netPerformance;
+          netPerformanceAtStartDate = netPerformance;
 
           netPerformanceWithCurrencyEffectAtStartDate =
-            historicalDataItem.netPerformanceWithCurrencyEffect;
+            netPerformanceWithCurrencyEffect;
         }
 
         historicalDataItemsOfDateRange.push({
           ...historicalDataItem,
           dividendInBaseCurrency:
-            historicalDataItem.dividendInBaseCurrency -
-            dividendInBaseCurrencyAtStartDate,
-          netPerformance:
-            historicalDataItem.netPerformance - netPerformanceAtStartDate,
+            dividendInBaseCurrency - dividendInBaseCurrencyAtStartDate,
+          netPerformance: netPerformance - netPerformanceAtStartDate,
           netPerformanceWithCurrencyEffect:
-            historicalDataItem.netPerformanceWithCurrencyEffect -
+            netPerformanceWithCurrencyEffect -
             netPerformanceWithCurrencyEffectAtStartDate
         });
       }
@@ -1944,9 +1992,9 @@ export abstract class PortfolioCalculator {
    */
   protected getPerformancePercentagesOfHistoricalDataItem({
     historicalDataItem: {
-      dividendInBaseCurrency,
-      netPerformance,
-      netPerformanceWithCurrencyEffect
+      dividendInBaseCurrency = 0,
+      netPerformance = 0,
+      netPerformanceWithCurrencyEffect = 0
     },
     investedCapital,
     investedCapitalWithCurrencyEffect
@@ -1976,8 +2024,8 @@ export abstract class PortfolioCalculator {
   }
 
   public getStartDate() {
-    let firstAccountBalanceDate: Date;
-    let firstActivityDate: Date;
+    let firstAccountBalanceDate: Date | undefined;
+    let firstActivityDate: Date | undefined;
 
     if (this.accountBalanceItems?.length > 0) {
       try {
@@ -2002,7 +2050,7 @@ export abstract class PortfolioCalculator {
     }
 
     const dates = [firstAccountBalanceDate, firstActivityDate].filter(
-      (date) => {
+      (date): date is Date => {
         return !!date;
       }
     );
@@ -2074,8 +2122,9 @@ export abstract class PortfolioCalculator {
 
     if (
       dataSource === 'MANUAL' &&
-      ['BUY', 'SELL'].includes(latestActivity?.type) &&
-      latestActivity?.unitPrice &&
+      latestActivity?.type &&
+      ['BUY', 'SELL'].includes(latestActivity.type) &&
+      latestActivity.unitPrice &&
       !marketPriceAtEndDate
     ) {
       // For BUY / SELL activities with a MANUAL data source where no historical market price is available,
@@ -2095,8 +2144,8 @@ export abstract class PortfolioCalculator {
       [assetProfileIdentifier: string]: HoldingBalance;
     } = {};
 
-    let lastDate: string = null;
-    let latestHoldingBalances: HoldingBalancesAtDate = null;
+    let lastDate: string | null = null;
+    let latestHoldingBalances: HoldingBalancesAtDate | null = null;
 
     for (const {
       assetProfile,
@@ -2110,8 +2159,10 @@ export abstract class PortfolioCalculator {
     } of this.activities) {
       let holdingBalance: HoldingBalance;
 
+      const activityFeeInBaseCurrency = feeInBaseCurrency ?? new Big(0);
+      const isFeeInBaseCurrencyMissing = feeInBaseCurrency === undefined;
       const assetSubClass = assetProfile.assetSubClass;
-      const currency = assetProfile.currency;
+      const currency = assetProfile.currency ?? this.currency;
       const dataSource = assetProfile.dataSource;
       const factor = getFactor(type);
       const skipErrors = !!assetProfile.userId; // Skip errors for custom asset profiles
@@ -2170,11 +2221,15 @@ export abstract class PortfolioCalculator {
             : investment.div(newQuantity).abs(),
           dateOfFirstActivity: previousHoldingBalance.dateOfFirstActivity,
           fee: previousHoldingBalance.fee.plus(fee),
-          feeInBaseCurrency:
-            previousHoldingBalance.feeInBaseCurrency.plus(feeInBaseCurrency),
+          feeInBaseCurrency: previousHoldingBalance.feeInBaseCurrency.plus(
+            activityFeeInBaseCurrency
+          ),
+          hasMissingFeeInBaseCurrency:
+            previousHoldingBalance.hasMissingFeeInBaseCurrency ||
+            isFeeInBaseCurrencyMissing,
           includeInHoldings: previousHoldingBalance.includeInHoldings,
           quantity: newQuantity,
-          tags: previousHoldingBalance.tags.concat(tags)
+          tags: (previousHoldingBalance.tags ?? []).concat(tags ?? [])
         };
       } else {
         holdingBalance = {
@@ -2182,7 +2237,8 @@ export abstract class PortfolioCalculator {
           currency,
           dataSource,
           fee,
-          feeInBaseCurrency,
+          feeInBaseCurrency: activityFeeInBaseCurrency,
+          hasMissingFeeInBaseCurrency: isFeeInBaseCurrencyMissing,
           skipErrors,
           symbol,
           tags,
@@ -2209,10 +2265,11 @@ export abstract class PortfolioCalculator {
       holdings.push(holdingBalance);
 
       holdings.sort((a, b) => {
-        return (
-          a.symbol?.localeCompare(b.symbol) ||
-          a.dataSource?.localeCompare(b.dataSource)
-        );
+        const symbolComparison = a.symbol.localeCompare(b.symbol);
+
+        return symbolComparison !== 0
+          ? symbolComparison
+          : a.dataSource.localeCompare(b.dataSource);
       });
 
       if (lastDate !== date || latestHoldingBalances === null) {
@@ -2356,16 +2413,18 @@ export abstract class PortfolioCalculator {
       const cachedPortfolioSnapshotValue =
         await this.redisCacheService.get(portfolioSnapshotKey);
 
-      const { expiration, portfolioSnapshot }: PortfolioSnapshotValue =
-        JSON.parse(cachedPortfolioSnapshotValue);
+      if (cachedPortfolioSnapshotValue) {
+        const { expiration, portfolioSnapshot }: PortfolioSnapshotValue =
+          JSON.parse(cachedPortfolioSnapshotValue);
 
-      cachedPortfolioSnapshot = plainToClass(
-        PortfolioSnapshot,
-        portfolioSnapshot
-      );
+        cachedPortfolioSnapshot = plainToClass(
+          PortfolioSnapshot,
+          portfolioSnapshot
+        );
 
-      if (isPast(new Date(expiration))) {
-        isCachedPortfolioSnapshotExpired = true;
+        if (isPast(new Date(expiration))) {
+          isCachedPortfolioSnapshotExpired = true;
+        }
       }
     } catch {}
 
@@ -2427,5 +2486,68 @@ export abstract class PortfolioCalculator {
 
       await this.initialize(attempt + 1);
     }
+  }
+
+  /**
+   * The time of the activities on the same day is unknown. If the quantity of
+   * a holding is not negative at the start and at the end of a day, but the
+   * activities of this day in their given order take it below zero, process
+   * the buy activities of this day first.
+   */
+  private sortActivitiesOfSameDay(
+    activities: PortfolioCalculatorActivity[]
+  ): PortfolioCalculatorActivity[] {
+    const quantities: { [assetProfileIdentifier: string]: Big } = {};
+    const sortedActivities: PortfolioCalculatorActivity[] = [];
+
+    for (const activitiesOfDate of Object.values(
+      groupBy(activities, ({ date }) => {
+        return date;
+      })
+    )) {
+      for (const [
+        assetProfileIdentifier,
+        activitiesOfAssetProfile
+      ] of Object.entries(
+        groupBy(activitiesOfDate, ({ assetProfile }) => {
+          return getAssetProfileIdentifier(assetProfile);
+        })
+      )) {
+        const quantityAtStartOfDay =
+          quantities[assetProfileIdentifier] ?? new Big(0);
+
+        let hasNegativeQuantity = false;
+        let quantity = quantityAtStartOfDay;
+
+        for (const activity of activitiesOfAssetProfile) {
+          quantity = quantity.plus(
+            activity.quantity.mul(getFactor(activity.type))
+          );
+
+          if (quantity.abs().lt(Number.EPSILON)) {
+            // Reset to zero if quantity is (almost) zero to avoid rounding issues
+            quantity = new Big(0);
+          }
+
+          if (quantity.lt(0)) {
+            hasNegativeQuantity = true;
+          }
+        }
+
+        quantities[assetProfileIdentifier] = quantity;
+
+        sortedActivities.push(
+          ...(hasNegativeQuantity &&
+          quantityAtStartOfDay.gte(0) &&
+          quantity.gte(0)
+            ? sortBy(activitiesOfAssetProfile, ({ type }) => {
+                return type === 'BUY' ? 0 : 1;
+              })
+            : activitiesOfAssetProfile)
+        );
+      }
+    }
+
+    return sortedActivities;
   }
 }

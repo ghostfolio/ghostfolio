@@ -6,6 +6,7 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PlatformService } from '@ghostfolio/api/services/platform/platform.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
@@ -34,6 +35,7 @@ describe('ImportService', () => {
   let createActivity: jest.Mock;
   let gatherSymbols: jest.Mock;
   let importService: ImportService;
+  let toCurrencyAtDate: jest.Mock;
   let updateManyMarketData: jest.Mock;
 
   beforeEach(() => {
@@ -46,6 +48,7 @@ describe('ImportService', () => {
     addSymbolProfile = jest.fn();
     createActivity = jest.fn();
     gatherSymbols = jest.fn();
+    toCurrencyAtDate = jest.fn().mockResolvedValue(0);
     updateManyMarketData = jest.fn();
 
     const validateActivities = jest.fn(
@@ -55,6 +58,10 @@ describe('ImportService', () => {
         } = {};
 
         for (const { currency, dataSource, symbol } of activitiesDto) {
+          if (!dataSource) {
+            throw new Error(`Expected dataSource for ${symbol}`);
+          }
+
           assetProfiles[getAssetProfileIdentifier({ dataSource, symbol })] ??= {
             currency,
             dataSource,
@@ -75,7 +82,7 @@ describe('ImportService', () => {
         createActivity,
         getActivities: jest.fn().mockResolvedValue({ activities: [], count: 0 })
       } as unknown as ActivitiesService,
-      null,
+      {} as ApiService,
       {
         get: (key: keyof typeof configuration) => {
           return configuration[key];
@@ -87,11 +94,11 @@ describe('ImportService', () => {
         getDataSourceForImport: jest.fn().mockReturnValue(DataSource.MANUAL)
       } as unknown as DataProviderService,
       {
-        toCurrencyAtDate: jest.fn().mockResolvedValue(0)
+        toCurrencyAtDate
       } as unknown as ExchangeRateDataService,
       { updateMany: updateManyMarketData } as unknown as MarketDataService,
-      null,
-      null,
+      {} as PlatformService,
+      {} as PortfolioService,
       {
         add: addSymbolProfile,
         getCustomSymbolProfilesByNames: jest.fn().mockResolvedValue([]),
@@ -106,15 +113,15 @@ describe('ImportService', () => {
   describe('getDividends', () => {
     it('returns no dividends if another request fails while the dividends are loading', async () => {
       const service = new ImportService(
-        null,
+        {} as AccountService,
         {
           getActivities: jest.fn().mockRejectedValue(new Error())
         } as unknown as ActivitiesService,
         {
           buildFiltersFromQueryParams: jest.fn().mockReturnValue([])
         } as unknown as ApiService,
-        null,
-        null,
+        {} as ConfigurationService,
+        {} as DataGatheringService,
         {
           getDividends: jest.fn(() => {
             return new Promise((resolve) => {
@@ -124,9 +131,9 @@ describe('ImportService', () => {
             });
           })
         } as unknown as DataProviderService,
-        null,
-        null,
-        null,
+        {} as ExchangeRateDataService,
+        {} as MarketDataService,
+        {} as PlatformService,
         {
           getAccountsWithAggregations: jest
             .fn()
@@ -139,7 +146,7 @@ describe('ImportService', () => {
         {
           getSymbolProfiles: jest.fn().mockResolvedValue([])
         } as unknown as SymbolProfileService,
-        null
+        {} as TagService
       );
 
       await expect(
@@ -507,6 +514,25 @@ describe('ImportService', () => {
         { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
         { dataSource: DataSource.YAHOO, symbol: 'AAPL' }
       ]);
+    });
+
+    it('keeps valueInBaseCurrency undefined when exchange rate conversion fails', async () => {
+      toCurrencyAtDate.mockResolvedValueOnce(undefined);
+
+      const activities = await importActivities({
+        activitiesDto: [
+          createActivityDto({
+            dataSource: DataSource.YAHOO,
+            date: '2025-06-08',
+            symbol: 'NVDA',
+            type: 'BUY'
+          })
+        ],
+        isDryRun: true
+      });
+
+      expect(activities).toHaveLength(1);
+      expect(activities[0].valueInBaseCurrency).toBeUndefined();
     });
   });
 

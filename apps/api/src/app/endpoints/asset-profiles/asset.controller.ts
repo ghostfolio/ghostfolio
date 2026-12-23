@@ -6,6 +6,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseEnumPipe,
   UseGuards,
   UseInterceptors
 } from '@nestjs/common';
@@ -26,7 +27,8 @@ export class AssetController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
   public async getAsset(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<AssetResponse> {
     const { assetProfile, marketData, splits } =

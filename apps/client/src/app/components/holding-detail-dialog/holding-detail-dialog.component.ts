@@ -154,10 +154,10 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected dataProviderInfo: DataProviderInfo;
   protected dataSource: MatTableDataSource<Activity>;
   protected dateOfFirstActivity: Date;
-  protected dividendInBaseCurrency: number;
+  protected dividendInBaseCurrency: number | undefined;
   protected dividendInBaseCurrencyPrecision = 2;
-  protected dividendYieldPercentWithCurrencyEffect: number;
-  protected feeInBaseCurrency: number;
+  protected dividendYieldPercentWithCurrencyEffect: number | undefined;
+  protected feeInBaseCurrency: number | undefined;
   protected readonly getCountryName = getCountryName;
   protected hasPermissionToCreateOwnTag: boolean;
   protected hasPermissionToReadMarketDataOfOwnAssetProfile: boolean;
@@ -165,7 +165,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected holdingForm: FormGroup<{
     tags: FormControl<Tag[] | null>;
   }>;
-  protected investmentInBaseCurrencyWithCurrencyEffect: number;
+  protected investmentInBaseCurrencyWithCurrencyEffect: number | undefined;
   protected investmentInBaseCurrencyWithCurrencyEffectPrecision = 2;
   protected isLoading = true;
   protected isOwnAssetProfile: boolean;
@@ -177,9 +177,9 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected marketPriceMin: number;
   protected marketPriceMinPrecision = 2;
   protected marketPricePrecision = 2;
-  protected netPerformancePercentWithCurrencyEffect: number;
+  protected netPerformancePercentWithCurrencyEffect: number | undefined;
   protected netPerformancePercentWithCurrencyEffectPrecision = 2;
-  protected netPerformanceWithCurrencyEffect: number;
+  protected netPerformanceWithCurrencyEffect: number | undefined;
   protected netPerformanceWithCurrencyEffectPrecision = 2;
   protected pageIndex = 0;
   protected readonly pageSize = DEFAULT_PAGE_SIZE;
@@ -199,7 +199,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected tagsOfAccounts: Tag[];
   protected readonly translate = translate;
   protected user: User;
-  protected value: number;
+  protected value: number | undefined;
 
   protected readonly data = inject<HoldingDetailDialogParams>(MAT_DIALOG_DATA);
   protected readonly dialogRef =
@@ -365,6 +365,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
 
           if (
             this.data.deviceType === 'mobile' &&
+            isNumber(this.dividendInBaseCurrency) &&
             this.dividendInBaseCurrency >=
               NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
           ) {
@@ -406,6 +407,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
 
           if (
             this.data.deviceType === 'mobile' &&
+            isNumber(this.investmentInBaseCurrencyWithCurrencyEffect) &&
             this.investmentInBaseCurrencyWithCurrencyEffect >=
               NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
           ) {
@@ -447,6 +449,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
 
           if (
             this.data.deviceType === 'mobile' &&
+            isNumber(this.netPerformancePercentWithCurrencyEffect) &&
             this.netPerformancePercentWithCurrencyEffect >=
               NUMERICAL_PRECISION_THRESHOLD_3_FIGURES
           ) {
@@ -458,6 +461,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
 
           if (
             this.data.deviceType === 'mobile' &&
+            isNumber(this.netPerformanceWithCurrencyEffect) &&
             this.netPerformanceWithCurrencyEffect >=
               NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
           ) {

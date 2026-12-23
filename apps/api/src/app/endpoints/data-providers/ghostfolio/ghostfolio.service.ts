@@ -80,7 +80,11 @@ export class GhostfolioService {
                 ];
               const dataSourceOrigin = DataSource.GHOSTFOLIO;
 
-              if (assetProfile) {
+              if (
+                assetProfile?.currency &&
+                assetProfile.dataSource &&
+                assetProfile.symbol
+              ) {
                 await this.prismaService.assetProfileResolution.upsert({
                   create: {
                     dataSourceOrigin,
@@ -404,7 +408,9 @@ export class GhostfolioService {
           return currency ? true : false;
         })
         .sort(({ name: name1 }, { name: name2 }) => {
-          return name1?.toLowerCase().localeCompare(name2?.toLowerCase());
+          return (name1 ?? '')
+            .toLowerCase()
+            .localeCompare((name2 ?? '').toLowerCase());
         })
         .map((lookupItem) => {
           lookupItem.dataProviderInfo = this.getDataProviderInfo();

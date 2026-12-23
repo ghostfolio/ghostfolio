@@ -133,8 +133,7 @@ export class SitemapService {
           languageCode,
           rootUrl,
           route: {
-            routerLink: [publicRoutes.blog.path, ...routerLink],
-            path: undefined
+            routerLink: [publicRoutes.blog.path, ...routerLink]
           }
         });
       })
@@ -165,8 +164,7 @@ export class SitemapService {
           languageCode,
           rootUrl,
           route: {
-            routerLink,
-            path: undefined
+            routerLink
           }
         });
       });
@@ -199,7 +197,7 @@ export class SitemapService {
     currentDate: string;
     languageCode: string;
     rootUrl: string;
-    route?: PublicRoute;
+    route?: Pick<PublicRoute, 'routerLink'>;
   }): string {
     const segments = this.i18nService.getLocalizedRouterLink({
       languageCode,

@@ -31,7 +31,7 @@ export class GfDemoPageComponent {
       this.notificationService.alert({
         title: $localize`As you are already logged in, you cannot access the demo account.`
       });
-    } else {
+    } else if (this.info.demoAuthToken) {
       this.tokenStorageService.saveToken(this.info.demoAuthToken, true);
     }
 

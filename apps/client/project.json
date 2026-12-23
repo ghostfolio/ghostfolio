@@ -50,6 +50,10 @@
         "baseHref": "/pt/",
         "translation": "apps/client/src/locales/messages.pt.xlf"
       },
+      "sv": {
+        "baseHref": "/sv/",
+        "translation": "apps/client/src/locales/messages.sv.xlf"
+      },
       "tr": {
         "baseHref": "/tr/",
         "translation": "apps/client/src/locales/messages.tr.xlf"
@@ -146,6 +150,10 @@
           "baseHref": "/pt/",
           "localize": ["pt"]
         },
+        "development-sv": {
+          "baseHref": "/sv/",
+          "localize": ["sv"]
+        },
         "development-tr": {
           "baseHref": "/tr/",
           "localize": ["tr"]
@@ -217,13 +225,16 @@
           },
           {
             "command": "shx cp LICENSE dist/apps/client/assets"
+          },
+          {
+            "command": "shx cp node_modules/country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2 dist/apps/client/assets/fonts"
           }
         ],
         "parallel": false
       }
     },
     "serve": {
-      "executor": "@nx/angular:dev-server",
+      "executor": "@angular/build:dev-server",
       "options": {
         "buildTarget": "client:build",
         "proxyConfig": "apps/client/proxy.conf.json",
@@ -268,6 +279,9 @@
         "development-pt": {
           "buildTarget": "client:build:development-pt"
         },
+        "development-sv": {
+          "buildTarget": "client:build:development-sv"
+        },
         "development-tr": {
           "buildTarget": "client:build:development-tr"
         },
@@ -281,7 +295,10 @@
           "buildTarget": "client:build:production"
         }
       },
-      "continuous": true
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      }
     },
     "extract-i18n": {
       "executor": "ng-extract-i18n-merge:ng-extract-i18n-merge",
@@ -301,6 +318,7 @@
           "messages.nl.xlf",
           "messages.pl.xlf",
           "messages.pt.xlf",
+          "messages.sv.xlf",
           "messages.tr.xlf",
           "messages.uk.xlf",
           "messages.zh.xlf"
@@ -308,19 +326,29 @@
         "trim": true
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["apps/client/**/*.ts"]
-      }
-    },
     "test": {
-      "executor": "@nx/jest:jest",
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        {
+          "env": "TEST_TZ"
+        },
+        {
+          "externalDependencies": [
+            "jest",
+            "@nx/jest",
+            "ts-jest",
+            "jest-preset-angular"
+          ]
+        }
+      ]
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
       "options": {
-        "jestConfig": "apps/client/jest.config.ts",
-        "tsConfig": "apps/client/tsconfig.spec.json"
-      },
-      "outputs": ["{workspaceRoot}/coverage/apps/client"]
+        "command": "tsc --noEmit -p apps/client/tsconfig.spec.json"
+      }
     }
   }
 }

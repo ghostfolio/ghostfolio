@@ -69,7 +69,9 @@ function getAmount(value: number) {
 }
 
 function getPercentage(value: number) {
-  return `${(value * 100).toFixed(3)}%`;
+  const percentage = (value * 100).toFixed(3);
+
+  return `${Number.parseFloat(percentage) === 0 ? (0).toFixed(3) : percentage}%`;
 }
 
 /**
@@ -219,7 +221,9 @@ export class PortfolioTableService {
     {
       align: 'right',
       getValue: ({ valueInBaseCurrency }) => {
-        return getAmount(valueInBaseCurrency);
+        return valueInBaseCurrency === undefined
+          ? ''
+          : getAmount(valueInBaseCurrency);
       },
       name: 'Value in Base Currency'
     }
@@ -258,13 +262,17 @@ export class PortfolioTableService {
       },
       {
         getValue: ({ assetProfile }, { assetClassTranslations }) => {
-          return assetClassTranslations[assetProfile.assetClass] ?? '';
+          return assetProfile.assetClass
+            ? (assetClassTranslations[assetProfile.assetClass] ?? '')
+            : '';
         },
         name: 'Asset Class'
       },
       {
         getValue: ({ assetProfile }, { assetSubClassTranslations }) => {
-          return assetSubClassTranslations[assetProfile.assetSubClass] ?? '';
+          return assetProfile.assetSubClass
+            ? (assetSubClassTranslations[assetProfile.assetSubClass] ?? '')
+            : '';
         },
         name: 'Asset Sub Class'
       },
@@ -327,14 +335,10 @@ export class PortfolioTableService {
           netPerformancePercentage,
           netPerformancePercentageWithCurrencyEffect
         }) => {
-          const currencyPerformancePercentage = getPercentage(
+          return getPercentage(
             netPerformancePercentageWithCurrencyEffect -
               netPerformancePercentage
           );
-
-          return Number.parseFloat(currencyPerformancePercentage) === 0
-            ? getPercentage(0)
-            : currencyPerformancePercentage;
         },
         name: 'Currency Performance in Percentage'
       },
@@ -655,27 +659,33 @@ export class PortfolioTableService {
       return b.allocationInPercentage - a.allocationInPercentage;
     });
 
-    return [
-      '## Holdings',
-      '',
-      await getMarkdownTable({
-        columnDefinitions: this.getColumnDefinitions({
-          withValues,
-          columnDefinitions:
-            PortfolioTableService.HOLDINGS_TABLE_COLUMN_DEFINITIONS,
-          valueColumnDefinitions:
-            PortfolioTableService.HOLDINGS_TABLE_VALUE_COLUMN_DEFINITIONS
-        }).filter(({ name }) => {
-          return withDataSource || name !== DATA_SOURCE_COLUMN_NAME;
-        }),
-        context: {
-          assetClassTranslations,
-          assetSubClassTranslations,
-          configurationService: this.configurationService
-        },
-        rows: sortedHoldings
-      })
-    ].join('\n');
+    const holdingsSection = ['## Holdings', ''];
+
+    if (holdings.length > 0) {
+      holdingsSection.push(
+        await getMarkdownTable({
+          columnDefinitions: this.getColumnDefinitions({
+            withValues,
+            columnDefinitions:
+              PortfolioTableService.HOLDINGS_TABLE_COLUMN_DEFINITIONS,
+            valueColumnDefinitions:
+              PortfolioTableService.HOLDINGS_TABLE_VALUE_COLUMN_DEFINITIONS
+          }).filter(({ name }) => {
+            return withDataSource || name !== DATA_SOURCE_COLUMN_NAME;
+          }),
+          context: {
+            assetClassTranslations,
+            assetSubClassTranslations,
+            configurationService: this.configurationService
+          },
+          rows: sortedHoldings
+        })
+      );
+    } else {
+      holdingsSection.push('No holdings');
+    }
+
+    return holdingsSection.join('\n');
   }
 
   public async getPerformanceTable({

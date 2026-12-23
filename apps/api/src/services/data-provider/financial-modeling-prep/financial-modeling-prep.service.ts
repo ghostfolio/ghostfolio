@@ -55,6 +55,7 @@ export class FinancialModelingPrepService
 {
   private static countriesMapping = {
     'Aland Islands': 'AX',
+    Congo: 'CG',
     'Congo (Dem. Rep. of the)': 'CD',
     'Congo (Rep. of)': 'CG',
     'Czech Republic': 'CZ',
@@ -85,7 +86,7 @@ export class FinancialModelingPrepService
   }
 
   public canHandle() {
-    return true;
+    return !!this.configurationService.get('API_KEY_FINANCIAL_MODELING_PREP');
   }
 
   public async getAssetProfile({

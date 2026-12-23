@@ -4,7 +4,7 @@ import {
   QUEUE_JOB_STATUS_LIST,
   STATISTICS_GATHERING_QUEUE
 } from '@ghostfolio/common/config';
-import { AdminJobs } from '@ghostfolio/common/interfaces';
+import { AdminJobsResponse } from '@ghostfolio/common/interfaces';
 
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
@@ -24,9 +24,7 @@ export class QueueService {
   public async deleteJob(aId: string) {
     let job = await this.dataGatheringQueue.getJob(aId);
 
-    if (!job) {
-      job = await this.portfolioSnapshotQueue.getJob(aId);
-    }
+    job ??= await this.portfolioSnapshotQueue.getJob(aId);
 
     return job?.remove();
   }
@@ -48,9 +46,7 @@ export class QueueService {
   public async executeJob(aId: string) {
     let job = await this.dataGatheringQueue.getJob(aId);
 
-    if (!job) {
-      job = await this.portfolioSnapshotQueue.getJob(aId);
-    }
+    job ??= await this.portfolioSnapshotQueue.getJob(aId);
 
     return job?.promote();
   }
@@ -61,7 +57,7 @@ export class QueueService {
   }: {
     limit?: number;
     status?: JobStatus[];
-  }): Promise<AdminJobs> {
+  }): Promise<AdminJobsResponse> {
     const [dataGatheringJobs, portfolioSnapshotJobs, statisticsGatheringJobs] =
       await Promise.all([
         this.dataGatheringQueue.getJobs(status),

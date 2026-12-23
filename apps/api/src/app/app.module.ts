@@ -1,3 +1,4 @@
+import { BullBoardExpressAdapter } from '@ghostfolio/api/adapters/bull-board-express.adapter';
 import { EventsModule } from '@ghostfolio/api/events/events.module';
 import { PortfolioSnapshotComputationExceptionFilter } from '@ghostfolio/api/filters/portfolio-snapshot-computation-exception.filter';
 import { ImpersonationWriteGuard } from '@ghostfolio/api/guards/impersonation-write.guard';
@@ -21,7 +22,6 @@ import {
   THROTTLE_DEFAULT_TTL
 } from '@ghostfolio/common/config';
 
-import { ExpressAdapter } from '@bull-board/express';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { BullModule } from '@nestjs/bull';
@@ -35,11 +35,11 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 import { join } from 'node:path';
 
-import { AdminModule } from './admin/admin.module';
 import { AppController } from './app.controller';
 import { AccessesModule } from './endpoints/accesses/accesses.module';
 import { AccountsModule } from './endpoints/accounts/accounts.module';
 import { ActivitiesModule } from './endpoints/activities/activities.module';
+import { AdminModule } from './endpoints/admin/admin.module';
 import { AiModule } from './endpoints/ai/ai.module';
 import { ApiKeysModule } from './endpoints/api-keys/api-keys.module';
 import { AssetProfilesModule } from './endpoints/asset-profiles/asset-profiles.module';
@@ -60,6 +60,7 @@ import { McpModule } from './endpoints/mcp/mcp.module';
 import { OAuthModule } from './endpoints/oauth/oauth.module';
 import { PlatformsModule } from './endpoints/platforms/platforms.module';
 import { PublicModule } from './endpoints/public/public.module';
+import { ScratchpadModule } from './endpoints/scratchpad/scratchpad.module';
 import { SitemapModule } from './endpoints/sitemap/sitemap.module';
 import { SubscriptionModule } from './endpoints/subscription/subscription.module';
 import { SymbolsModule } from './endpoints/symbols/symbols.module';
@@ -83,14 +84,10 @@ import { PortfolioModule } from './portfolio/portfolio.module';
     AuthModule,
     BenchmarksModule,
     BullBoardModule.forRoot({
-      adapter: ExpressAdapter,
+      adapter: BullBoardExpressAdapter,
       boardOptions: {
         uiConfig: {
-          boardLogo: {
-            height: 0,
-            path: '',
-            width: 0
-          },
+          boardLogo: false,
           boardTitle: 'Job Queues',
           favIcon: {
             alternative: '/assets/favicon-32x32.png',
@@ -137,6 +134,7 @@ import { PortfolioModule } from './portfolio/portfolio.module';
     PublicModule,
     RedisCacheModule,
     ScheduleModule.forRoot(),
+    ScratchpadModule,
     ServeStaticModule.forRoot({
       exclude: [
         `${BULL_BOARD_ROUTE}/*wildcard`,

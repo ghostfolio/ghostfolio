@@ -1,7 +1,10 @@
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { resetHours } from '@ghostfolio/common/helper';
 import { AssetProfileIdentifier } from '@ghostfolio/common/interfaces';
 
@@ -34,14 +37,14 @@ jest.mock('@ghostfolio/api/services/market-data/market-data.service', () => {
           });
         },
         getLatest: () => {
-          return Promise.resolve<MarketData>(null);
+          return Promise.resolve<MarketData | null>(null);
         },
         getRange: ({
           assetProfileIdentifiers,
           dateQuery
         }: {
           assetProfileIdentifiers: AssetProfileIdentifier[];
-          dateQuery: DateQuery;
+          dateQuery: Required<Pick<DateQuery, 'gte' | 'lt'>>;
           skip?: number;
           take?: number;
         }) => {
@@ -117,22 +120,22 @@ describe('CurrentRateService', () => {
   beforeAll(async () => {
     activitiesService = {
       getLatestActivity: () => {
-        return Promise.resolve<Order>(null);
+        return Promise.resolve<Order | null>(null);
       }
     } as unknown as ActivitiesService;
 
-    propertyService = new PropertyService(null);
+    propertyService = new PropertyService({} as PrismaService);
 
     dataProviderService = new DataProviderService(
-      null,
+      {} as ConfigurationService,
       [],
-      null,
-      null,
+      {} as MarketDataService,
+      {} as PrismaService,
       propertyService,
-      null
+      {} as RedisCacheService
     );
 
-    marketDataService = new MarketDataService(null);
+    marketDataService = new MarketDataService({} as PrismaService);
 
     currentRateService = new CurrentRateService(
       activitiesService,

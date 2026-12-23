@@ -183,6 +183,7 @@ export class GfAdminPlatformComponent implements OnInit {
       GfCreateOrUpdatePlatformDialogComponent,
       CreateOrUpdatePlatformDialogParams
     >(GfCreateOrUpdatePlatformDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {} satisfies CreateOrUpdatePlatformDialogParams,
       height: this.deviceType() === 'mobile' ? '98dvh' : undefined,
       panelClass:
@@ -219,6 +220,7 @@ export class GfAdminPlatformComponent implements OnInit {
       GfCreateOrUpdatePlatformDialogComponent,
       CreateOrUpdatePlatformDialogParams
     >(GfCreateOrUpdatePlatformDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         platform: {
           id,

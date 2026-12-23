@@ -4,6 +4,7 @@
  */
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
+import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
 import { permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
@@ -29,7 +30,7 @@ describe('MarketDataController in a time zone ahead of UTC', () => {
       {
         getSymbolProfiles: jest.fn().mockResolvedValue([{}])
       } as unknown as SymbolProfileService,
-      null
+      {} as SymbolService
     );
   });
 

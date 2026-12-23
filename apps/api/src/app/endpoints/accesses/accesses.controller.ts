@@ -98,7 +98,7 @@ export class AccessesController {
     try {
       const access = await this.accessService.createAccess({
         type,
-        alias: data.alias || undefined,
+        alias: data.alias?.length ? data.alias : undefined,
         expiresAt: new Date(data.expiresAt),
         granteeUser: data.granteeUserId
           ? { connect: { id: data.granteeUserId } }
@@ -224,7 +224,7 @@ export class AccessesController {
     try {
       const access = await this.accessService.updateAccess({
         data: {
-          alias: data.alias || null,
+          alias: data.alias?.length ? data.alias : null,
           expiresAt: new Date(data.expiresAt),
           granteeUser: data.granteeUserId
             ? { connect: { id: data.granteeUserId } }
@@ -253,7 +253,7 @@ export class AccessesController {
     const { alias, expiresAt, granteeUserId, id, lastUsedAt, settings, type } =
       access;
 
-    const { filters } = (settings ?? {}) as AccessSettings;
+    const { filters, oauth } = (settings ?? {}) as AccessSettings;
 
     return {
       alias,
@@ -263,7 +263,10 @@ export class AccessesController {
       type,
       grantee: granteeUserId ?? undefined,
       scopes: getScopesOfAccess(access),
-      settings: canApplyFiltersToAccess({ type }) ? { filters } : {}
+      settings: {
+        ...(canApplyFiltersToAccess({ type }) ? { filters } : {}),
+        ...(oauth ? { oauth } : {})
+      }
     };
   }
 }

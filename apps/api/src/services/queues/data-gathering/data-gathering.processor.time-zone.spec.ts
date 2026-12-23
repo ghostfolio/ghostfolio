@@ -3,10 +3,12 @@
  * @jest-environment-options {"timeZone": "America/New_York"}
  */
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 
 import { Job } from 'bull';
 
 import { DataGatheringProcessor } from './data-gathering.processor';
+import { DataGatheringService } from './data-gathering.service';
 
 describe('DataGatheringProcessor in a time zone behind UTC', () => {
   let dataGatheringProcessor: DataGatheringProcessor;
@@ -34,10 +36,10 @@ describe('DataGatheringProcessor in a time zone behind UTC', () => {
     };
 
     dataGatheringProcessor = new DataGatheringProcessor(
-      null,
+      {} as DataGatheringService,
       dataProviderService as any,
       marketDataService as any,
-      null
+      {} as SymbolProfileService
     );
   });
 

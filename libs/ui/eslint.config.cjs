@@ -16,7 +16,7 @@ module.exports = [
     }
   },
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    files: ['**/*.ts', '**/*.tsx'],
     rules: {
       '@angular-eslint/directive-selector': [
         'error',
@@ -35,8 +35,7 @@ module.exports = [
         }
       ],
       '@angular-eslint/prefer-inject': 'off',
-      '@angular-eslint/prefer-standalone': 'off',
-      '@typescript-eslint/prefer-nullish-coalescing': 'error'
+      '@angular-eslint/prefer-standalone': 'off'
     },
     languageOptions: {
       parserOptions: {

@@ -312,6 +312,29 @@ export class ActivitiesService {
       type: orderInput.type
     });
 
+    let accountBalanceUpdate:
+      | Awaited<ReturnType<AccountService['calculateAccountBalanceUpdate']>>
+      | undefined;
+
+    if (accountId && updateAccountBalance === true) {
+      let amount = new Big(data.unitPrice).mul(data.quantity);
+
+      if (['BUY', 'FEE'].includes(data.type)) {
+        amount = amount.mul(-1);
+      }
+
+      amount = amount.minus(data.fee);
+
+      accountBalanceUpdate =
+        await this.accountService.calculateAccountBalanceUpdate({
+          accountId,
+          userId,
+          amount: amount.toNumber(),
+          currency: orderInput.currency ?? assetProfileCurrency,
+          date: data.date as Date
+        });
+    }
+
     const activity = await this.prismaService.order.create({
       data: {
         ...orderData,
@@ -323,20 +346,12 @@ export class ActivitiesService {
       include: { SymbolProfile: true }
     });
 
-    if (accountId && updateAccountBalance === true) {
-      let amount = new Big(data.unitPrice).mul(data.quantity);
-
-      if (['BUY', 'FEE'].includes(data.type)) {
-        amount = amount.mul(-1);
-      }
-
-      amount = amount.minus(data.fee);
-
+    if (accountId && accountBalanceUpdate?.amountInCurrencyOfAccount) {
       await this.accountService.updateAccountBalance({
         accountId,
         userId,
-        amount: amount.toNumber(),
-        currency: activity.currency ?? activity.SymbolProfile.currency,
+        amount: accountBalanceUpdate.amountInCurrencyOfAccount,
+        currency: accountBalanceUpdate.currencyOfAccount,
         date: data.date as Date
       });
     }
@@ -745,13 +760,19 @@ export class ActivitiesService {
           );
         });
 
+        if (!assetProfile) {
+          throw new Error(
+            `Asset profile not found for ${order.SymbolProfile.dataSource}:${order.SymbolProfile.symbol}`
+          );
+        }
+
         const value = new Big(order.quantity).mul(order.unitPrice).toNumber();
 
         const [
-          feeInAssetProfileCurrency = 0,
-          feeInBaseCurrency = 0,
-          unitPriceInAssetProfileCurrency = 0,
-          valueInBaseCurrency = 0
+          feeInAssetProfileCurrency,
+          feeInBaseCurrency,
+          unitPriceInAssetProfileCurrency,
+          valueInBaseCurrency
         ] = await Promise.all([
           this.exchangeRateDataService.toCurrencyAtDate(
             order.fee,
@@ -781,7 +802,7 @@ export class ActivitiesService {
 
         return {
           ...omit(order, ['SymbolProfile']),
-          assetProfile: assetProfile as EnhancedAssetProfile,
+          assetProfile,
           feeInAssetProfileCurrency,
           feeInBaseCurrency,
           unitPriceInAssetProfileCurrency,
@@ -949,7 +970,7 @@ export class ActivitiesService {
       })
     });
 
-    if (!data.comment) {
+    if (data.comment === '' || data.comment === undefined) {
       data.comment = null;
     }
 

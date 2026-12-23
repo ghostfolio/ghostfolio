@@ -30,11 +30,12 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { format } from 'date-fns';
 import { addIcons } from 'ionicons';
 import { createOutline } from 'ionicons/icons';
+import { round } from 'lodash-es';
 import { filter } from 'rxjs/operators';
 
 import { GfLineChartComponent } from '../../line-chart/line-chart.component';
 import { GfValueComponent } from '../../value/value.component';
-import {
+import type {
   BenchmarkDetailDialogParams,
   BenchmarkDetailDialogResult
 } from './interfaces/interfaces';
@@ -61,7 +62,12 @@ export class GfBenchmarkDetailDialogComponent implements OnInit {
   public assetProfile?: AdminMarketDataDetails['assetProfile'];
   public historicalDataItems: LineChartItem[];
   public isLoading = true;
+  public marketPriceMax: number;
+  public marketPriceMaxPrecision = 2;
+  public marketPriceMin: number;
+  public marketPriceMinPrecision = 2;
   public precision = 2;
+  public readonly round = round;
 
   public readonly routerLinkAdminControlMarketDataUpdate =
     internalRoutes.adminControl.subRoutes.marketData.subRoutes.update
@@ -101,32 +107,62 @@ export class GfBenchmarkDetailDialogComponent implements OnInit {
         symbol: this.data.symbol
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ assetProfile, marketData }) => {
-        this.assetProfile = assetProfile;
+      .subscribe({
+        error: () => {
+          this.historicalDataItems = [];
+          this.isLoading = false;
 
-        this.historicalDataItems = marketData.map(
-          ({ date, marketPrice }, index) => {
-            if (marketData.length - 1 === index) {
-              this.value = marketPrice;
+          this.changeDetectorRef.markForCheck();
+        },
+        next: ({ assetProfile, marketData }) => {
+          this.assetProfile = assetProfile;
+
+          this.historicalDataItems = marketData.map(
+            ({ date, marketPrice }, index) => {
+              if (index === 0 || marketPrice > this.marketPriceMax) {
+                this.marketPriceMax = marketPrice;
+              }
+
+              if (index === 0 || marketPrice < this.marketPriceMin) {
+                this.marketPriceMin = marketPrice;
+              }
+
+              if (marketData.length - 1 === index) {
+                this.value = marketPrice;
+              }
+
+              return {
+                date: format(date, DATE_FORMAT),
+                value: marketPrice
+              };
             }
+          );
 
-            return {
-              date: format(date, DATE_FORMAT),
-              value: marketPrice
-            };
+          if (
+            this.data.deviceType === 'mobile' &&
+            this.value >= NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
+          ) {
+            this.precision = 0;
           }
-        );
 
-        if (
-          this.data.deviceType === 'mobile' &&
-          this.value >= NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
-        ) {
-          this.precision = 0;
+          if (
+            this.data.deviceType === 'mobile' &&
+            this.marketPriceMax >= NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
+          ) {
+            this.marketPriceMaxPrecision = 0;
+          }
+
+          if (
+            this.data.deviceType === 'mobile' &&
+            this.marketPriceMin >= NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
+          ) {
+            this.marketPriceMinPrecision = 0;
+          }
+
+          this.isLoading = false;
+
+          this.changeDetectorRef.markForCheck();
         }
-
-        this.isLoading = false;
-
-        this.changeDetectorRef.markForCheck();
       });
   }
 

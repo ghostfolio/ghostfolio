@@ -9,17 +9,28 @@ export function languageRedirectMiddleware(
   response: Response,
   next: NextFunction
 ) {
-  if (
-    !environment.production ||
-    request.path !== '/' ||
-    !['GET', 'HEAD'].includes(request.method)
-  ) {
+  if (!environment.production || !['GET', 'HEAD'].includes(request.method)) {
+    return next();
+  }
+
+  const isRoot = request.path === '/';
+  const isOAuthAuthorize =
+    request.path === '/oauth/authorize' || request.path === '/oauth/authorize/';
+
+  if (!isRoot && !isOAuthAuthorize) {
     return next();
   }
 
   const languageCode = getLanguageCodeFromHeader(
     request.headers['accept-language']
   );
+
+  if (isOAuthAuthorize) {
+    return response.redirect(
+      StatusCodes.MOVED_TEMPORARILY,
+      `/${languageCode}${request.url}`
+    );
+  }
 
   return response.redirect(
     StatusCodes.MOVED_PERMANENTLY,

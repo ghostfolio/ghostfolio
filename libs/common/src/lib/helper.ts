@@ -39,6 +39,7 @@ import {
   nl,
   pl,
   pt,
+  sv,
   tr,
   uk,
   zhCN
@@ -235,7 +236,11 @@ export function canMergeAssetProfile({
 
 export function canOpenHoldingDetail({
   assetProfile
-}: Pick<PortfolioPosition, 'assetProfile'>): boolean {
+}: {
+  assetProfile?: Partial<
+    Pick<PortfolioPosition['assetProfile'], 'assetSubClass'>
+  >;
+}): boolean {
   return assetProfile?.assetSubClass !== AssetSubClass.CASH;
 }
 
@@ -432,6 +437,8 @@ export function getDateFnsLocale(aLanguageCode?: string) {
     return pl;
   } else if (aLanguageCode === 'pt') {
     return pt;
+  } else if (aLanguageCode === 'sv') {
+    return sv;
   } else if (aLanguageCode === 'tr') {
     return tr;
   } else if (aLanguageCode === 'uk') {
@@ -487,8 +494,9 @@ export function getHoldingName({
   symbol
 }: Pick<
   PortfolioPosition['assetProfile'],
-  'assetSubClass' | 'assetSubClassLabel' | 'name' | 'symbol'
->) {
+  'assetSubClassLabel' | 'name' | 'symbol'
+> &
+  Partial<Pick<PortfolioPosition['assetProfile'], 'assetSubClass'>>) {
   if (isCashPosition({ assetSubClass }) && assetSubClassLabel) {
     return `${assetSubClassLabel} (${symbol})`;
   }
