@@ -42,8 +42,8 @@ export class GfProductPageComponent {
     isOpenSource: true,
     key: 'ghostfolio',
     languages: [
+      // 'Arabic (العربية)',
       // 'Català',
-      'Arabic (العربية)',
       'Chinese (简体中文)',
       'Deutsch',
       'English',
