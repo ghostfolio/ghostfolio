@@ -329,16 +329,16 @@ export class GfPortfolioProportionChartComponent
       labels = labelSubCategory.concat(labels);
     }
 
-    if (datasets[0]?.data?.length === 0 || datasets[0]?.data?.[0] === 0) {
-      labels = [''];
-      datasets[0].backgroundColor = [this.colorMap[UNKNOWN_KEY]];
-      datasets[0].data[0] = Number.MAX_SAFE_INTEGER;
-    }
+    for (const dataset of datasets) {
+      const hasValue = dataset.data.some((value) => {
+        return value !== 0;
+      });
 
-    if (datasets[1]?.data?.length === 0 || datasets[1]?.data?.[1] === 0) {
-      labels = [''];
-      datasets[1].backgroundColor = [this.colorMap[UNKNOWN_KEY]];
-      datasets[1].data[1] = Number.MAX_SAFE_INTEGER;
+      if (!hasValue) {
+        labels = [''];
+        dataset.backgroundColor = [this.colorMap[UNKNOWN_KEY]];
+        dataset.data = [Number.MAX_SAFE_INTEGER];
+      }
     }
 
     const data: ChartData<'doughnut'> = {
