@@ -144,8 +144,8 @@ export class ImportService {
 
       const account = this.isUniqueAccount(accounts) ? accounts[0] : undefined;
 
-      return await Promise.all(
-        Object.entries(dividends).flatMap(([dateString, { marketPrice }]) => {
+      const dividendActivities: Activity[][] = await Promise.all(
+        Object.entries(dividends).map(async ([dateString, { marketPrice }]) => {
           const date = parseDate(dateString);
 
           if (!date) {
@@ -158,6 +158,14 @@ export class ImportService {
             })?.quantity ?? 0;
 
           const value = new Big(quantity).mul(marketPrice).toNumber();
+
+          const valueInBaseCurrency =
+            await this.exchangeRateDataService.toCurrencyAtDate(
+              value,
+              assetProfile.currency ?? userCurrency,
+              userCurrency,
+              date
+            );
 
           const isDuplicate = activities.some((activity) => {
             return (
@@ -184,6 +192,7 @@ export class ImportService {
               quantity,
               userId,
               value,
+              valueInBaseCurrency,
               accountId: account?.id ?? null,
               accountUserId: null,
               comment: null,
@@ -197,12 +206,13 @@ export class ImportService {
               type: 'DIVIDEND',
               unitPrice: marketPrice,
               unitPriceInAssetProfileCurrency: marketPrice,
-              updatedAt: new Date(),
-              valueInBaseCurrency: value
+              updatedAt: new Date()
             }
           ];
         })
       );
+
+      return dividendActivities.flat();
     } catch {
       return [];
     }
