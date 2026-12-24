@@ -499,6 +499,8 @@ export class GfHoldingDetailDialogComponent implements OnInit {
           this.value = value;
 
           if (
+            isNumber(this.investmentInBaseCurrencyWithCurrencyEffect) &&
+            isNumber(this.value) &&
             this.quantity > 0 &&
             this.investmentInBaseCurrencyWithCurrencyEffect > 0
           ) {
