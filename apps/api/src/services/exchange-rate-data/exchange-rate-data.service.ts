@@ -197,9 +197,9 @@ export class ExchangeRateDataService {
         const hasHistoricalRate = this.currencyPairs.some(
           ({ dataSource, symbol }) => {
             const rate =
-              historicalData[getAssetProfileIdentifier({ dataSource, symbol })]?.[
-                dateStringOfYesterday
-              ]?.marketPrice;
+              historicalData[
+                getAssetProfileIdentifier({ dataSource, symbol })
+              ]?.[dateStringOfYesterday]?.marketPrice;
 
             return Number.isFinite(rate) && rate > 0;
           }

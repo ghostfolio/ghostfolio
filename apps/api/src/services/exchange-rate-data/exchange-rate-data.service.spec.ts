@@ -5,7 +5,6 @@ import { MarketDataService } from '@ghostfolio/api/services/market-data/market-d
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
-
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 
 import { Logger } from '@nestjs/common';
