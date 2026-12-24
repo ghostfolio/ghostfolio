@@ -398,6 +398,13 @@ export class DataGatheringService {
     priority: number;
     removeOnComplete?: JobOptions['removeOnComplete'];
   }): Promise<Job[]> {
+    for (const item of dataGatheringItems) {
+      this.validateHistoricalJob(
+        GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_NAME,
+        item
+      );
+    }
+
     return this.addJobsToQueue(
       dataGatheringItems.map(({ dataSource, date, symbol }) => {
         return {
