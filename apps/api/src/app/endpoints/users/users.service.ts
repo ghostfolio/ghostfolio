@@ -1,6 +1,8 @@
+import { WHERE_ACTIVITY_NOT_DRAFT } from '@ghostfolio/api/helper/activity.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
+import { INVESTMENT_ACTIVITY_TYPES } from '@ghostfolio/common/config';
 import {
   AdminUserResponse,
   AdminUsersResponse
@@ -8,7 +10,7 @@ import {
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { differenceInDays } from 'date-fns';
+import { differenceInDays, min } from 'date-fns';
 
 @Injectable()
 export class UsersService {
@@ -38,7 +40,12 @@ export class UsersService {
       });
     }
 
-    return user;
+    const [dateOfFirstActivity, holdingCount] = await Promise.all([
+      this.getDateOfFirstActivity(id),
+      this.getHoldingCount(id)
+    ]);
+
+    return { ...user, dateOfFirstActivity, holdingCount };
   }
 
   public async getUsers({
@@ -57,6 +64,44 @@ export class UsersService {
     ]);
 
     return { count, users };
+  }
+
+  private async getDateOfFirstActivity(
+    userId: string
+  ): Promise<Date | undefined> {
+    const [firstAccountBalance, firstActivity] = await Promise.all([
+      this.prismaService.accountBalance.aggregate({
+        _min: { date: true },
+        where: { account: { userId } }
+      }),
+      this.prismaService.order.aggregate({
+        _min: { date: true },
+        where: { ...WHERE_ACTIVITY_NOT_DRAFT, userId }
+      })
+    ]);
+
+    const dates = [
+      firstAccountBalance._min.date,
+      firstActivity._min.date
+    ].filter((date): date is Date => {
+      return date !== null;
+    });
+
+    return dates.length > 0 ? min(dates) : undefined;
+  }
+
+  private async getHoldingCount(userId: string): Promise<number> {
+    return this.prismaService.symbolProfile.count({
+      where: {
+        activities: {
+          some: {
+            ...WHERE_ACTIVITY_NOT_DRAFT,
+            userId,
+            type: { in: INVESTMENT_ACTIVITY_TYPES }
+          }
+        }
+      }
+    });
   }
 
   private async getUsersWithAnalytics({
