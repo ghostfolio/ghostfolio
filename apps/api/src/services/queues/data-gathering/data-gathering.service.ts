@@ -70,12 +70,16 @@ export class DataGatheringService {
     name: string;
     opts?: JobOptions;
   }) {
+    this.validateHistoricalJob(name, data);
     return this.dataGatheringQueue.add(name, data, opts);
   }
 
   public async addJobsToQueue(
     jobs: { data: any; name: string; opts?: JobOptions }[]
   ) {
+    for (const { name, data } of jobs) {
+      this.validateHistoricalJob(name, data);
+    }
     return this.dataGatheringQueue.addBulk(jobs);
   }
 
@@ -631,5 +635,20 @@ export class DataGatheringService {
       });
 
     return [...currencyPairsToGather, ...symbolProfilesToGather];
+  }
+
+  private validateHistoricalJob(name: string, data: unknown): void {
+    if (name !== GATHER_HISTORICAL_MARKET_DATA_PROCESS_JOB_NAME) {
+      return;
+    }
+
+    const date =
+      typeof data === 'object' && data !== null && 'date' in data
+        ? data.date
+        : undefined;
+
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+      throw new Error('Invalid historical gathering date');
+    }
   }
 }

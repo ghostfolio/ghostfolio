@@ -96,7 +96,20 @@ export class DataGatheringProcessor {
     const { dataSource, date, force, symbol } = job.data;
 
     try {
-      let currentDate = parseISO(date as unknown as string);
+      const serializedDate: unknown = date;
+      const parsedDate =
+        typeof serializedDate === 'string'
+          ? parseISO(serializedDate)
+          : undefined;
+
+      if (!parsedDate || !Number.isFinite(parsedDate.getTime())) {
+        await job.discard();
+        throw new Error(
+          `Invalid historical gathering date for ${symbol} (${dataSource}), job ${job.id}`
+        );
+      }
+
+      let currentDate = parsedDate;
 
       this.logger.log(
         `Historical market data gathering has been started for ${symbol} (${dataSource}) at ${format(

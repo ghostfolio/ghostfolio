@@ -61,6 +61,21 @@ describe('DataGatheringService', () => {
     jest.useRealTimers();
   });
 
+  describe('gatherSymbols', () => {
+    it.each([undefined, new Date(NaN)])(
+      'rejects invalid historical dates before enqueue: %s',
+      async (date) => {
+        await expect(
+          dataGatheringService.gatherSymbols({
+            dataGatheringItems: [{ dataSource: 'YAHOO', symbol: 'MSFT', date }],
+            priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+          })
+        ).rejects.toThrow('Invalid historical gathering date');
+        expect(dataGatheringQueue.addBulk).not.toHaveBeenCalled();
+      }
+    );
+  });
+
   describe('gatherAssetProfiles', () => {
     const assetProfileIdentifier = { dataSource: 'YAHOO', symbol: 'VWCE.DE' };
 
