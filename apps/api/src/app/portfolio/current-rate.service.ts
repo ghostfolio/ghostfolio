@@ -6,11 +6,7 @@ import {
   getAssetProfileIdentifier,
   resetHours
 } from '@ghostfolio/common/helper';
-import {
-  AssetProfileIdentifier,
-  DataProviderInfo,
-  ResponseError
-} from '@ghostfolio/common/interfaces';
+import { DataProviderInfo, ResponseError } from '@ghostfolio/common/interfaces';
 
 import { utc } from '@date-fns/utc';
 import { Injectable } from '@nestjs/common';
@@ -24,8 +20,6 @@ import { GetValuesParams } from './interfaces/get-values-params.interface';
 
 @Injectable()
 export class CurrentRateService {
-  private static readonly MARKET_DATA_PAGE_SIZE = 50000;
-
   public constructor(
     private readonly activitiesService: ActivitiesService,
     private readonly dataProviderService: DataProviderService,
@@ -79,36 +73,23 @@ export class CurrentRateService {
       }
     }
 
-    const assetProfileIdentifiers: AssetProfileIdentifier[] =
-      dataGatheringItems.map(({ dataSource, symbol }) => {
-        return { dataSource, symbol };
-      });
-
-    const marketDataCount = await this.marketDataService.getRangeCount({
-      assetProfileIdentifiers,
-      dateQuery
-    });
-
-    for (
-      let i = 0;
-      i < marketDataCount;
-      i += CurrentRateService.MARKET_DATA_PAGE_SIZE
-    ) {
-      // Use page size to limit the number of records fetched at once
-      const data = await this.marketDataService.getRange({
-        assetProfileIdentifiers,
+    // Query the market data per asset profile, as the database does not use the
+    // index by asset profile for a query with many asset profiles
+    for (const { dataSource, symbol } of dataGatheringItems) {
+      const marketData = await this.marketDataService.getRange({
         dateQuery,
-        skip: i,
-        take: CurrentRateService.MARKET_DATA_PAGE_SIZE
+        assetProfileIdentifiers: [{ dataSource, symbol }]
       });
 
       values.push(
-        ...data.map(({ dataSource, date, marketPrice, symbol }) => ({
-          dataSource,
-          date,
-          marketPrice,
-          symbol
-        }))
+        ...marketData.map(({ date, marketPrice }) => {
+          return {
+            dataSource,
+            date,
+            marketPrice,
+            symbol
+          };
+        })
       );
     }
 
