@@ -186,12 +186,36 @@ export class ExchangeRateDataService {
       to: startOfUtcDateOfYesterday
     });
 
-    const quotes = await this.dataProviderService.getQuotes({
-      items: this.currencyPairs.map(({ dataSource, symbol }) => {
-        return { dataSource, symbol };
-      }),
-      requestTimeout: ms('30 seconds')
-    });
+    const quotes = await this.dataProviderService
+      .getQuotes({
+        items: this.currencyPairs.map(({ dataSource, symbol }) => {
+          return { dataSource, symbol };
+        }),
+        requestTimeout: ms('30 seconds')
+      })
+      .catch((error) => {
+        const hasHistoricalRate = this.currencyPairs.some(
+          ({ dataSource, symbol }) => {
+            const rate =
+              historicalData[getAssetProfileIdentifier({ dataSource, symbol })]?.[
+                dateStringOfYesterday
+              ]?.marketPrice;
+
+            return Number.isFinite(rate) && rate > 0;
+          }
+        );
+
+        if (!hasHistoricalRate) {
+          throw error;
+        }
+
+        this.logger.warn(
+          'Could not load exchange rate quotes; using available historical rates',
+          error
+        );
+
+        return {};
+      });
 
     const result: {
       [symbol: string]: { [date: string]: DataProviderHistoricalResponse };
@@ -203,13 +227,19 @@ export class ExchangeRateDataService {
         symbol
       });
 
-      if (historicalData[assetProfileIdentifier]) {
-        result[symbol] = historicalData[assetProfileIdentifier];
+      const historicalRate =
+        historicalData[assetProfileIdentifier]?.[dateStringOfYesterday]
+          ?.marketPrice;
+
+      if (Number.isFinite(historicalRate) && historicalRate > 0) {
+        result[symbol] = {
+          [dateStringOfYesterday]: { marketPrice: historicalRate }
+        };
       }
 
       const quote = quotes[assetProfileIdentifier];
 
-      if (isNumber(quote?.marketPrice)) {
+      if (Number.isFinite(quote?.marketPrice) && quote.marketPrice > 0) {
         result[symbol] = {
           [dateStringOfYesterday]: {
             marketPrice: quote.marketPrice
