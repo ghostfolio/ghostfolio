@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the outdated market price of closed holdings in the holding detail dialog
 - Fixed the values in base currency of the activities and the fees if the exchange rate is missing
 
 ## 3.108.0 - 2026-12-21

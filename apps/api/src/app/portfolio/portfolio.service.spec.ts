@@ -30,6 +30,7 @@ import {
   TAG_ID_EXCLUDE_FROM_ANALYSIS,
   UNKNOWN_KEY
 } from '@ghostfolio/common/config';
+import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 import {
   Activity,
   AssetProfileIdentifier,
@@ -1187,6 +1188,111 @@ describe('PortfolioService', () => {
         feeInBaseCurrency: 5.5,
         investmentInBaseCurrencyWithCurrencyEffect: 264,
         value: 275
+      });
+    });
+
+    describe('market price', () => {
+      const closedPosition = createHoldingPosition({
+        marketPrice: 155.07,
+        quantity: new Big(0),
+        valueInBaseCurrency: new Big(0)
+      });
+
+      let getQuotes: jest.SpyInstance;
+
+      beforeEach(() => {
+        getQuotes = jest
+          .spyOn(dataProviderService, 'getQuotes')
+          .mockResolvedValue({
+            [getAssetProfileIdentifier({ dataSource, symbol })]: {
+              dataSource,
+              currency: 'EUR',
+              marketPrice: 140.16,
+              marketState: 'delayed'
+            }
+          });
+
+        jest
+          .spyOn(symbolProfileService, 'getSymbolProfiles')
+          .mockResolvedValue([
+            { dataSource, symbol, assetSubClass: AssetSubClass.STOCK }
+          ] as Awaited<
+            ReturnType<typeof symbolProfileService.getSymbolProfiles>
+          >);
+      });
+
+      it('uses the quote for a closed holding', async () => {
+        setupHoldingMocks(closedPosition);
+
+        jest.spyOn(dataProviderService, 'getHistorical').mockResolvedValue({
+          [getAssetProfileIdentifier({ dataSource, symbol })]: {
+            '2025-06-08': { marketPrice: 121 },
+            '2025-06-09': { marketPrice: 155.07 }
+          }
+        });
+
+        const holding = await portfolioService.getHolding({
+          dataSource,
+          symbol,
+          userId: userDummyData.id
+        });
+
+        expect(getQuotes).toHaveBeenCalledTimes(1);
+        expect(getQuotes).toHaveBeenCalledWith({
+          items: [{ dataSource, symbol }],
+          subscriptionType: undefined
+        });
+        expect(holding).toMatchObject({
+          marketPrice: 140.16,
+          marketPriceMax: 155.07,
+          marketPriceMin: 120,
+          quantity: 0,
+          value: 0
+        });
+        expect(
+          holding?.performances.allTimeHigh.performancePercent
+        ).toBeCloseTo(-0.09615);
+      });
+
+      it.each([
+        { name: 'without a quote', quotes: {} },
+        {
+          name: 'with a quote of 0',
+          quotes: {
+            [getAssetProfileIdentifier({ dataSource, symbol })]: {
+              marketPrice: 0
+            }
+          }
+        }
+      ])(
+        'falls back to the market price of the portfolio snapshot for a closed holding $name',
+        async ({ quotes }) => {
+          setupHoldingMocks(closedPosition);
+
+          getQuotes.mockResolvedValue(quotes);
+
+          const holding = await portfolioService.getHolding({
+            dataSource,
+            symbol,
+            userId: userDummyData.id
+          });
+
+          expect(getQuotes).toHaveBeenCalledTimes(1);
+          expect(holding?.marketPrice).toBe(155.07);
+        }
+      );
+
+      it('keeps the market price of the portfolio snapshot for an active holding', async () => {
+        setupHoldingMocks(createHoldingPosition());
+
+        const holding = await portfolioService.getHolding({
+          dataSource,
+          symbol,
+          userId: userDummyData.id
+        });
+
+        expect(getQuotes).not.toHaveBeenCalled();
+        expect(holding?.marketPrice).toBe(125);
       });
     });
   });
