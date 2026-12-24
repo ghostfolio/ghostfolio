@@ -93,6 +93,56 @@
                 }
               </gf-value>
             </div>
+            @if (
+              user?.settings?.isExperimentalFeatures &&
+              isNumber(unrealizedPerformanceWithCurrencyEffect)
+            ) {
+              <div class="col-6 mb-3">
+                <gf-value
+                  i18n
+                  size="medium"
+                  [colorizeSign]="true"
+                  [isCurrency]="true"
+                  [isLoading]="isLoading"
+                  [locale]="data.locale"
+                  [precision]="unrealizedPerformanceWithCurrencyEffectPrecision"
+                  [unit]="data.baseCurrency"
+                  [value]="unrealizedPerformanceWithCurrencyEffect"
+                >
+                  @if (
+                    assetProfile?.currency &&
+                    data.baseCurrency !== assetProfile?.currency
+                  ) {
+                    Unrealized Change with currency effect
+                  } @else {
+                    Unrealized Change
+                  }
+                </gf-value>
+              </div>
+              <div class="col-6 mb-3">
+                <gf-value
+                  i18n
+                  size="medium"
+                  [colorizeSign]="true"
+                  [isLoading]="isLoading"
+                  [isPercent]="true"
+                  [locale]="data.locale"
+                  [precision]="
+                    unrealizedPerformancePercentWithCurrencyEffectPrecision
+                  "
+                  [value]="unrealizedPerformancePercentWithCurrencyEffect"
+                >
+                  @if (
+                    assetProfile?.currency &&
+                    data.baseCurrency !== assetProfile?.currency
+                  ) {
+                    Unrealized Performance with currency effect
+                  } @else {
+                    Unrealized Performance
+                  }
+                </gf-value>
+              </div>
+            }
             <div class="col-6 mb-3">
               <gf-value
                 i18n

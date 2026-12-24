@@ -169,6 +169,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected investmentInBaseCurrencyWithCurrencyEffectPrecision = 2;
   protected isLoading = true;
   protected isOwnAssetProfile: boolean;
+  protected readonly isNumber = isNumber;
   protected readonly isUUID = isUUID;
   protected marketDataItems: MarketData[] = [];
   protected marketPrice: number;
@@ -198,6 +199,10 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected tagsAvailable: Tag[];
   protected tagsOfAccounts: Tag[];
   protected readonly translate = translate;
+  protected unrealizedPerformancePercentWithCurrencyEffect: number | undefined;
+  protected unrealizedPerformancePercentWithCurrencyEffectPrecision = 2;
+  protected unrealizedPerformanceWithCurrencyEffect: number | undefined;
+  protected unrealizedPerformanceWithCurrencyEffectPrecision = 2;
   protected user: User;
   protected value: number | undefined;
 
@@ -494,6 +499,36 @@ export class GfHoldingDetailDialogComponent implements OnInit {
           this.holdingForm.setValue({ tags: this.tags }, { emitEvent: false });
 
           this.value = value;
+
+          if (
+            isNumber(this.investmentInBaseCurrencyWithCurrencyEffect) &&
+            isNumber(this.value) &&
+            this.quantity > 0 &&
+            this.investmentInBaseCurrencyWithCurrencyEffect > 0
+          ) {
+            this.unrealizedPerformanceWithCurrencyEffect =
+              this.value - this.investmentInBaseCurrencyWithCurrencyEffect;
+
+            this.unrealizedPerformancePercentWithCurrencyEffect =
+              this.unrealizedPerformanceWithCurrencyEffect /
+              this.investmentInBaseCurrencyWithCurrencyEffect;
+
+            if (this.data.deviceType === 'mobile') {
+              if (
+                Math.abs(this.unrealizedPerformanceWithCurrencyEffect) >=
+                NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
+              ) {
+                this.unrealizedPerformanceWithCurrencyEffectPrecision = 0;
+              }
+
+              if (
+                this.unrealizedPerformancePercentWithCurrencyEffect >=
+                NUMERICAL_PRECISION_THRESHOLD_3_FIGURES
+              ) {
+                this.unrealizedPerformancePercentWithCurrencyEffectPrecision = 0;
+              }
+            }
+          }
 
           const reportDataGlitchSubject = `Ghostfolio Data Glitch Report${
             this.assetProfile?.symbol ? ` (${this.assetProfile.symbol})` : ''
