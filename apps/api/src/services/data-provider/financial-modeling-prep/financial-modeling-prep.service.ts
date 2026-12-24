@@ -30,6 +30,7 @@ import {
 } from '@ghostfolio/common/interfaces';
 import { MarketState } from '@ghostfolio/common/types';
 
+import { utc } from '@date-fns/utc';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import {
   AssetClass,
@@ -456,7 +457,7 @@ export class FinancialModelingPrepService
         }),
         this.fetchService
           .fetch(
-            `${this.getUrl({ version: 'stable' })}/batch-quote-short?${queryParams.toString()}`,
+            `${this.getUrl({ version: 'stable' })}/batch-quote?${queryParams.toString()}`,
             {
               signal: AbortSignal.timeout(requestTimeout)
             }
@@ -465,6 +466,7 @@ export class FinancialModelingPrepService
             const json = (await res.json()) as unknown as {
               price: number;
               symbol: string;
+              timestamp: number;
             }[];
 
             return isArray(json) ? json : [];
@@ -508,10 +510,17 @@ export class FinancialModelingPrepService
         );
       }
 
-      for (const { price, symbol } of quotes) {
+      const now = new Date();
+
+      for (const { price, symbol, timestamp } of quotes) {
         let marketState: MarketState = 'delayed';
 
-        if (isCurrencySymbol(symbol)) {
+        // The timestamp (in seconds) is the time of the price, thus it is not
+        // from today for a delisted asset or before the market opens
+        if (
+          isCurrencySymbol(symbol) ||
+          isSameDay(new Date(timestamp * 1000), now, { in: utc })
+        ) {
           marketState = 'open';
         }
 

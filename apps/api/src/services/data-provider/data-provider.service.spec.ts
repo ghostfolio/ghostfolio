@@ -113,6 +113,97 @@ describe('DataProviderService', () => {
     });
   });
 
+  describe('getQuotes', () => {
+    beforeEach(() => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-12-22T17:07:44.000Z'));
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('stores the quotes of an open market with the requested data source sorted by symbol', async () => {
+      const updateMany = jest.fn().mockResolvedValue([]);
+
+      const dataProvider = {
+        canHandle: () => {
+          return true;
+        },
+        getDataProviderInfo: () => {
+          return { isPremium: false };
+        },
+        getName: () => {
+          return DataSource.FINANCIAL_MODELING_PREP;
+        },
+        getQuotes: jest.fn().mockResolvedValue({
+          MSFT: {
+            currency: 'USD',
+            dataSource: DataSource.FINANCIAL_MODELING_PREP,
+            marketPrice: 480.5,
+            marketState: 'open'
+          },
+          TWTR: {
+            currency: 'USD',
+            dataSource: DataSource.FINANCIAL_MODELING_PREP,
+            marketPrice: 53.7,
+            marketState: 'delayed'
+          },
+          AAPL: {
+            currency: 'USD',
+            dataSource: DataSource.FINANCIAL_MODELING_PREP,
+            marketPrice: 341.65,
+            marketState: 'open'
+          }
+        })
+      } as unknown as DataProviderInterface;
+
+      const dataProviderService = new DataProviderService(
+        { get: jest.fn() } as unknown as ConfigurationService,
+        [dataProvider],
+        { updateMany } as unknown as MarketDataService,
+        {} as PrismaService,
+        {
+          getByKey: jest.fn().mockResolvedValue({
+            [DataSource.YAHOO]: DataSource.FINANCIAL_MODELING_PREP
+          })
+        } as unknown as PropertyService,
+        {
+          get: jest.fn(),
+          getQuoteKey: jest.fn(),
+          set: jest.fn()
+        } as unknown as RedisCacheService
+      );
+
+      await dataProviderService.onModuleInit();
+
+      await dataProviderService.getQuotes({
+        items: ['MSFT', 'TWTR', 'AAPL'].map((symbol) => {
+          return { symbol, dataSource: DataSource.YAHOO };
+        })
+      });
+
+      expect(updateMany).toHaveBeenCalledTimes(1);
+      expect(updateMany).toHaveBeenCalledWith({
+        data: [
+          {
+            dataSource: DataSource.YAHOO,
+            date: new Date('2026-12-22T00:00:00.000Z'),
+            marketPrice: 341.65,
+            state: 'INTRADAY',
+            symbol: 'AAPL'
+          },
+          {
+            dataSource: DataSource.YAHOO,
+            date: new Date('2026-12-22T00:00:00.000Z'),
+            marketPrice: 480.5,
+            state: 'INTRADAY',
+            symbol: 'MSFT'
+          }
+        ]
+      });
+    });
+  });
+
   describe('validateActivities', () => {
     const assetProfileOfUser = {
       assetClass: AssetClass.EQUITY,

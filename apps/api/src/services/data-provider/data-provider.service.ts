@@ -42,7 +42,7 @@ import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { DataSource, MarketData, Prisma, SymbolProfile } from '@prisma/client';
 import { Big } from 'big.js';
 import { eachDayOfInterval, format, isValid } from 'date-fns';
-import { groupBy, isEmpty, isNumber, omit, uniqWith } from 'lodash-es';
+import { groupBy, isEmpty, isNumber, omit, sortBy, uniqWith } from 'lodash-es';
 import ms from 'ms';
 
 import { AssetProfileInvalidError } from './errors/asset-profile-invalid.error';
@@ -830,25 +830,34 @@ export class DataProviderService implements OnModuleInit {
               ).toFixed(3)} seconds`
             );
 
+            // Sort the quotes to store them in the same order in parallel
+            // requests, which avoids deadlocks
+            const quotesToStore = sortBy(
+              fetchedQuotes.filter(({ marketPrice, marketState }) => {
+                return (
+                  isNumber(marketPrice) &&
+                  marketPrice > 0 &&
+                  marketState === 'open'
+                );
+              }),
+              ({ symbol }) => {
+                return symbol;
+              }
+            );
+
             try {
               await this.marketDataService.updateMany({
-                data: fetchedQuotes
-                  .filter(({ marketPrice, marketState }) => {
-                    return (
-                      isNumber(marketPrice) &&
-                      marketPrice > 0 &&
-                      marketState === 'open'
-                    );
-                  })
-                  .map((dataProviderResponse) => {
-                    return {
-                      dataSource: dataProviderResponse.dataSource,
-                      date: getStartOfUtcDate(new Date()),
-                      marketPrice: dataProviderResponse.marketPrice,
-                      state: 'INTRADAY',
-                      symbol: dataProviderResponse.symbol
-                    };
-                  })
+                data: quotesToStore.map(({ marketPrice, symbol }) => {
+                  return {
+                    marketPrice,
+                    symbol,
+                    // Use the requested data source, because the data source of
+                    // the quote is different for a mapped data provider
+                    dataSource: DataSource[dataSource],
+                    date: getStartOfUtcDate(new Date()),
+                    state: 'INTRADAY'
+                  };
+                })
               });
             } catch {}
           })
