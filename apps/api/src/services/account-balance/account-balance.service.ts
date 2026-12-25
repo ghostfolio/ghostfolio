@@ -135,7 +135,7 @@ export class AccountBalanceService {
       // stays in the period of the calculation.
       const formattedDate = format(min([date, endOfTodayDate]), DATE_FORMAT);
 
-      lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency);
+      lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency ?? 0);
 
       const totalBalance = getSum(Object.values(lastBalancesByAccount));
 
