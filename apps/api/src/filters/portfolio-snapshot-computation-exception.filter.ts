@@ -1,4 +1,4 @@
-import { PortfolioSnapshotComputationError } from '@ghostfolio/api/app/portfolio/errors/portfolio-snapshot-computation.error';
+import { PortfolioSnapshotComputationError } from '@ghostfolio/api/services/portfolio/errors/portfolio-snapshot-computation.error';
 
 import { ArgumentsHost, Catch, ExceptionFilter, Logger } from '@nestjs/common';
 import { Response } from 'express';
