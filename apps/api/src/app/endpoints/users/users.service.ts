@@ -1,10 +1,10 @@
 import { WHERE_ACCOUNT_NOT_EXCLUDED } from '@ghostfolio/api/helper/account.helper';
+import { WHERE_ACTIVITY_NOT_DRAFT } from '@ghostfolio/api/helper/activity.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
   INVESTMENT_ACTIVITY_TYPES,
-  TAG_ID_DRAFT,
   TAG_ID_EXCLUDE_FROM_ANALYSIS
 } from '@ghostfolio/common/config';
 import {
@@ -215,10 +215,9 @@ export class UsersService {
   private getWhereActivity(userId: string): Prisma.OrderWhereInput {
     return {
       userId,
+      AND: [WHERE_ACTIVITY_NOT_DRAFT],
       OR: [{ account: null }, { account: WHERE_ACCOUNT_NOT_EXCLUDED }],
-      tags: {
-        none: { id: { in: [TAG_ID_DRAFT, TAG_ID_EXCLUDE_FROM_ANALYSIS] } }
-      }
+      tags: { none: { id: TAG_ID_EXCLUDE_FROM_ANALYSIS } }
     };
   }
 }
