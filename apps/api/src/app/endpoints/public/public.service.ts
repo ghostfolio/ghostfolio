@@ -166,9 +166,8 @@ export class PublicService {
     ).toNumber();
 
     for (const holding of holdings) {
-      const valueInPercentage = totalValue
-        ? (holding.valueInBaseCurrency ?? 0) / totalValue
-        : 0;
+      const valueInPercentage =
+        totalValue > 0 ? (holding.valueInBaseCurrency ?? 0) / totalValue : 0;
 
       publicPortfolioResponse.holdings.push({
         valueInPercentage,

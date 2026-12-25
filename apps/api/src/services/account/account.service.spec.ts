@@ -74,6 +74,35 @@ describe('AccountService', () => {
     jest.restoreAllMocks();
   });
 
+  describe('getCashDetails', () => {
+    it('excludes accounts whose currency cannot be converted to base currency', async () => {
+      jest.spyOn(accountService, 'accounts').mockResolvedValue([
+        createAccountFixture({
+          balance: 500,
+          currency: 'IDR',
+          id: 'account-idr'
+        }),
+        createAccountFixture({
+          balance: 100,
+          currency: 'USD',
+          id: 'account-usd'
+        })
+      ]);
+      jest
+        .spyOn(exchangeRateDataService, 'toCurrency')
+        .mockImplementation((value, fromCurrency, toCurrency) => {
+          return fromCurrency === toCurrency ? value : undefined;
+        });
+
+      const result = await accountService.getCashDetails({
+        currency: 'IDR',
+        userId: 'user-1'
+      });
+
+      expect(result.balanceInBaseCurrency).toBe(500);
+    });
+  });
+
   describe('updateAccountBalance', () => {
     it('throws BadRequestException without updating the balance when no exchange rate is available', async () => {
       jest

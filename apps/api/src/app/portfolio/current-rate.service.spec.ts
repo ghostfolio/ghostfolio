@@ -45,7 +45,6 @@ jest.mock('@ghostfolio/api/services/market-data/market-data.service', () => {
         }: {
           assetProfileIdentifiers: AssetProfileIdentifier[];
           dateQuery: Required<Pick<DateQuery, 'gte' | 'lt'>>;
-          skip?: number;
           take?: number;
         }) => {
           return Promise.resolve<MarketData[]>([
@@ -70,13 +69,6 @@ jest.mock('@ghostfolio/api/services/market-data/market-data.service', () => {
               symbol: assetProfileIdentifiers[0].symbol
             }
           ]);
-        },
-        getRangeCount: ({}: {
-          assetProfileIdentifiers: AssetProfileIdentifier[];
-          dateRangeEnd: Date;
-          dateRangeStart: Date;
-        }) => {
-          return Promise.resolve<number>(2);
         }
       };
     })
@@ -176,6 +168,45 @@ describe('CurrentRateService', () => {
     });
   });
 
+  it('should get the historical market data per asset profile', async () => {
+    const dateQuery: DateQuery = {
+      gte: new Date(Date.UTC(2020, 0, 1, 0, 0, 0)),
+      lt: new Date(Date.UTC(2020, 0, 2, 0, 0, 0))
+    };
+
+    const getRange = jest.spyOn(marketDataService, 'getRange');
+
+    const { values } = await currentRateService.getValues({
+      dateQuery,
+      assetProfileIdentifiersWithQuotes: [],
+      dataGatheringItems: [
+        { dataSource: DataSource.YAHOO, symbol: 'AMZN' },
+        { dataSource: DataSource.YAHOO, symbol: 'MSFT' }
+      ]
+    });
+
+    expect(getRange).toHaveBeenCalledTimes(2);
+    expect(getRange).toHaveBeenNthCalledWith(1, {
+      dateQuery,
+      assetProfileIdentifiers: [
+        { dataSource: DataSource.YAHOO, symbol: 'AMZN' }
+      ]
+    });
+    expect(getRange).toHaveBeenNthCalledWith(2, {
+      dateQuery,
+      assetProfileIdentifiers: [
+        { dataSource: DataSource.YAHOO, symbol: 'MSFT' }
+      ]
+    });
+    expect(
+      values.map(({ symbol }) => {
+        return symbol;
+      })
+    ).toEqual(['AMZN', 'AMZN', 'MSFT', 'MSFT']);
+
+    getRange.mockRestore();
+  });
+
   describe('getValues without a quote', () => {
     const today = resetHours(new Date());
     const yesterday = subDays(today, 1);
@@ -191,7 +222,7 @@ describe('CurrentRateService', () => {
 
     beforeEach(() => {
       jest.spyOn(dataProviderService, 'getQuotes').mockResolvedValue({});
-      jest.spyOn(marketDataService, 'getRangeCount').mockResolvedValue(0);
+      jest.spyOn(marketDataService, 'getRange').mockResolvedValue([]);
     });
 
     afterEach(() => {
@@ -263,8 +294,6 @@ describe('CurrentRateService', () => {
 
     it('should carry the latest market price forward without a quote request', async () => {
       const getQuotes = jest.spyOn(dataProviderService, 'getQuotes');
-
-      jest.spyOn(marketDataService, 'getRangeCount').mockResolvedValue(1);
 
       jest.spyOn(marketDataService, 'getRange').mockResolvedValue([
         {
