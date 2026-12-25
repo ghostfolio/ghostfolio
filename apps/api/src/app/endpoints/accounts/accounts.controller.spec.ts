@@ -1,9 +1,9 @@
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
 import {
