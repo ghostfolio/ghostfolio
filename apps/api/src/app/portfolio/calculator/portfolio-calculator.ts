@@ -498,7 +498,8 @@ export abstract class PortfolioCalculator {
             netPerformancePercentage:
               holdingPerformance.netPerformancePercentage,
             netPerformancePercentageWithCurrencyEffectMap:
-              holdingPerformance.netPerformancePercentageWithCurrencyEffectMap
+              holdingPerformance.netPerformancePercentageWithCurrencyEffectMap,
+            totalDividend: holdingPerformance.totalDividend
           }
         : holdingPerformance;
 
