@@ -123,7 +123,11 @@ export class BenchmarksController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async getBenchmarkMarketDataForUser(
     @Impersonation()
-    { userId, userSettings, userSubscription }: ImpersonationContext,
+    {
+      authenticatedUserSubscription,
+      userId,
+      userSettings
+    }: ImpersonationContext,
     @Param('dataSource', new ParseEnumPipe(DataSource))
     dataSource: DataSource,
     @Param('startDateString') startDateString: string,
@@ -162,7 +166,7 @@ export class BenchmarksController {
       userSettings,
       withExcludedAccounts,
       dateRange: range,
-      subscription: userSubscription
+      subscription: authenticatedUserSubscription
     });
   }
 }
