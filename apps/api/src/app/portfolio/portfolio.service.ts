@@ -360,10 +360,13 @@ export class PortfolioService {
         const valueOfAccountInBaseCurrency =
           details.accounts[account.id]?.valueInBaseCurrency ?? 0;
 
+        const hasMissingExchangeRate =
+          balanceInBaseCurrency === undefined ||
+          Boolean(details.accounts[account.id]?.hasMissingExchangeRate);
+
         // Omit the value only if no part of the account can be converted
         const valueInBaseCurrency =
-          balanceInBaseCurrency === undefined &&
-          valueOfAccountInBaseCurrency === 0
+          hasMissingExchangeRate && valueOfAccountInBaseCurrency === 0
             ? undefined
             : valueOfAccountInBaseCurrency;
 
@@ -914,7 +917,8 @@ export class PortfolioService {
         emergencyFundHoldingsValueInBaseCurrency:
           this.getEmergencyFundHoldingsValueInBaseCurrency({
             holdings
-          })
+          }),
+        hasCashErrors: Boolean(cashDetails.hasErrors)
       });
     }
 
@@ -1376,11 +1380,7 @@ export class PortfolioService {
         withSummary: true
       });
 
-    // The cash balance of the summary is split into the emergency fund and
-    // the remainder, both denominated in the base currency of the user
-    const cashBalanceInBaseCurrency = new Big(summary?.cash ?? 0)
-      .plus(summary?.emergencyFund.cash ?? 0)
-      .toNumber();
+    const cashBalanceInBaseCurrency = summary?.totalCashInBaseCurrency ?? 0;
 
     const emergencyFundInBaseCurrency = userSettings.emergencyFund ?? 0;
 
@@ -2227,6 +2227,7 @@ export class PortfolioService {
     balanceInBaseCurrency,
     emergencyFundHoldingsValueInBaseCurrency,
     filteredValueInBaseCurrency,
+    hasCashErrors = false,
     portfolioCalculator,
     userCurrency,
     userId
@@ -2234,6 +2235,7 @@ export class PortfolioService {
     balanceInBaseCurrency: number;
     emergencyFundHoldingsValueInBaseCurrency: number;
     filteredValueInBaseCurrency: Big;
+    hasCashErrors?: boolean;
     portfolioCalculator: PortfolioCalculator;
     userCurrency: string;
     userId: string;
@@ -2306,10 +2308,12 @@ export class PortfolioService {
       activityType: 'SELL'
     }).toNumber();
 
-    const cash = new Big(balanceInBaseCurrency)
-      .minus(totalEmergencyFund)
-      .plus(emergencyFundHoldingsValueInBaseCurrency)
-      .toNumber();
+    const cash = hasCashErrors
+      ? undefined
+      : new Big(balanceInBaseCurrency)
+          .minus(totalEmergencyFund)
+          .plus(emergencyFundHoldingsValueInBaseCurrency)
+          .toNumber();
 
     const [
       cashDetailsWithExcludedAccounts,
@@ -2584,21 +2588,38 @@ export class PortfolioService {
         continue;
       }
 
+      const quantityByAssetProfileIdentifier: { [id: string]: Big } = {};
       let quantityOfAccount = new Big(0);
       let valueOfAccountInBaseCurrency = new Big(0);
 
       for (const { assetProfile, quantity, type } of ordersByAccount) {
+        const assetProfileIdentifier = getAssetProfileIdentifier(assetProfile);
         const currentQuantityOfSymbol = new Big(quantity).mul(getFactor(type));
+
+        quantityByAssetProfileIdentifier[assetProfileIdentifier] = (
+          quantityByAssetProfileIdentifier[assetProfileIdentifier] ?? new Big(0)
+        ).plus(currentQuantityOfSymbol);
 
         quantityOfAccount = quantityOfAccount.plus(currentQuantityOfSymbol);
 
         valueOfAccountInBaseCurrency = valueOfAccountInBaseCurrency.plus(
           currentQuantityOfSymbol.mul(
-            portfolioItemsNow[getAssetProfileIdentifier(assetProfile)]
+            portfolioItemsNow[assetProfileIdentifier]
               ?.marketPriceInBaseCurrency ?? 0
           )
         );
       }
+
+      const hasMissingExchangeRate = Object.entries(
+        quantityByAssetProfileIdentifier
+      ).some(([assetProfileIdentifier, quantity]) => {
+        return (
+          !quantity.eq(0) &&
+          Boolean(
+            portfolioItemsNow[assetProfileIdentifier]?.hasMissingExchangeRate
+          )
+        );
+      });
 
       // The quantity is only meaningful if the activities are filtered by a
       // single holding
@@ -2613,10 +2634,15 @@ export class PortfolioService {
         )
           .plus(valueOfAccountInBaseCurrency)
           .toNumber();
+
+        if (hasMissingExchangeRate) {
+          accounts[currentAccountId].hasMissingExchangeRate = true;
+        }
       } else {
         accounts[currentAccountId] = {
           balance: 0,
           currency: account?.currency,
+          ...(hasMissingExchangeRate ? { hasMissingExchangeRate: true } : {}),
           name: account?.name,
           quantity: quantityOfHolding,
           valueInBaseCurrency: valueOfAccountInBaseCurrency.toNumber()
