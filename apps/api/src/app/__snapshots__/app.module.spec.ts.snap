@@ -515,6 +515,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateAuthDevice",
   },
   "GET /benchmarks": {
     "allowDuringImpersonation": true,
@@ -1256,6 +1257,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateAuthDevice",
   },
   "POST /auth/webauthn/verify-authentication": {
     "allowDuringImpersonation": true,

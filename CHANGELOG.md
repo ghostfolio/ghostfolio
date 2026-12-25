@@ -7,16 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Fixed the status of the Ghostfolio data provider if the subscription has expired
+
+## 3.109.0 - 2026-12-25
+
 ### Changed
 
 - Harmonized the default expiration date to one month in the create or update access dialog
 - Harmonized the default expiration date to one month on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Extended the user detail dialog in the users section of the admin control panel to include the date of the first activity and the number of holdings
+- Extended the _Storybook_ stories of the portfolio proportion chart component
+- Improved the performance of the portfolio snapshot calculation by loading the historical market data per asset profile
 - Improved the language localization for Spanish (`es`)
+- Improved the language localization for Swedish (`sv`)
+- Upgraded `prettier` from version `3.10.1` to `3.10.3`
 
 ### Fixed
 
+- Fixed the portfolio totals and currency conversions if the exchange rate is missing
 - Fixed the values in base currency of the activities and the fees if the exchange rate is missing
-- Fixed the status of the Ghostfolio data provider if the subscription has expired
+- Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
 
 ## 3.108.0 - 2026-12-21
 

@@ -595,7 +595,9 @@ export class ActivitiesService {
             type: ActivityType.BUY,
             value: balanceItem.value - currentBalance,
             valueInBaseCurrency:
-              balanceItem.valueInBaseCurrency - currentBalanceInBaseCurrency
+              balanceItem.valueInBaseCurrency !== undefined
+                ? balanceItem.valueInBaseCurrency - currentBalanceInBaseCurrency
+                : undefined
           });
         } else if (currentBalance > balanceItem.value) {
           // SELL
@@ -605,12 +607,14 @@ export class ActivitiesService {
             type: ActivityType.SELL,
             value: currentBalance - balanceItem.value,
             valueInBaseCurrency:
-              currentBalanceInBaseCurrency - balanceItem.valueInBaseCurrency
+              balanceItem.valueInBaseCurrency !== undefined
+                ? currentBalanceInBaseCurrency - balanceItem.valueInBaseCurrency
+                : undefined
           });
         }
 
         currentBalance = balanceItem.value;
-        currentBalanceInBaseCurrency = balanceItem.valueInBaseCurrency;
+        currentBalanceInBaseCurrency = balanceItem.valueInBaseCurrency ?? 0;
       }
     }
 

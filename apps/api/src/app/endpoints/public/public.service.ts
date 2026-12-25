@@ -168,13 +168,14 @@ export class PublicService {
             quantity * marketPrice,
             assetProfile.currency ?? userCurrency,
             userCurrency
-          )
+          ) ?? 0
         );
       })
     ).toNumber();
 
     for (const holding of holdings) {
-      const valueInPercentage = (holding.valueInBaseCurrency ?? 0) / totalValue;
+      const valueInPercentage =
+        totalValue > 0 ? (holding.valueInBaseCurrency ?? 0) / totalValue : 0;
 
       publicPortfolioResponse.holdings.push({
         valueInPercentage,
