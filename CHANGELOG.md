@@ -11,12 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Harmonized the default expiration date to one month in the create or update access dialog
 - Harmonized the default expiration date to one month on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Extended the _Storybook_ stories of the portfolio proportion chart component
 - Improved the language localization for Spanish (`es`)
+- Improved the language localization for Swedish (`sv`)
+- Upgraded `prettier` from version `3.10.1` to `3.10.3`
 
 ### Fixed
 
 - Fixed the values in base currency of the activities and the fees if the exchange rate is missing
 - Fixed the allocations of the holdings on the public page which did not add up to 100%
+- Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
 
 ## 3.108.0 - 2026-12-21
 
