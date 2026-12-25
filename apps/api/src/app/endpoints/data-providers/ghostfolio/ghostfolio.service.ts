@@ -340,7 +340,11 @@ export class GhostfolioService {
         user.dataProviderGhostfolioDailyRequests
       ),
       isWithinSetupPeriod: this.isWithinSetupPeriod({ user }),
-      subscription: user.subscription && { ...user.subscription, expiresAt }
+      subscription: user.subscription && {
+        ...user.subscription,
+        expiresAt,
+        offer: undefined
+      }
     };
   }
 
