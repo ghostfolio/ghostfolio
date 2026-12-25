@@ -97,7 +97,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
   protected dataSource: MatTableDataSource<Activity>;
   protected dividendInBaseCurrency: number;
   protected dividendInBaseCurrencyPrecision = 2;
-  protected equity: number | null;
+  protected equity: number | null | undefined;
   protected equityPrecision = 2;
   protected hasPermissionToDeleteAccountBalance: boolean;
   protected historicalDataItems: LineChartItem[];
@@ -301,7 +301,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
               this.equityPrecision = 0;
             }
           } else {
-            this.equity = null;
+            this.equity = value === undefined ? undefined : null;
           }
 
           this.interestInBaseCurrency = interestInBaseCurrency;
