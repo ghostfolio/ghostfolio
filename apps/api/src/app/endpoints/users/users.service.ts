@@ -1,6 +1,12 @@
+import { WHERE_ACCOUNT_NOT_EXCLUDED } from '@ghostfolio/api/helper/account.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
+import {
+  INVESTMENT_ACTIVITY_TYPES,
+  TAG_ID_DRAFT,
+  TAG_ID_EXCLUDE_FROM_ANALYSIS
+} from '@ghostfolio/common/config';
 import {
   AdminUserResponse,
   AdminUsersResponse
@@ -8,7 +14,7 @@ import {
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { differenceInDays } from 'date-fns';
+import { differenceInDays, min } from 'date-fns';
 
 @Injectable()
 export class UsersService {
@@ -38,7 +44,12 @@ export class UsersService {
       });
     }
 
-    return user;
+    const [dateOfFirstActivity, holdingCount] = await Promise.all([
+      this.getDateOfFirstActivity(id),
+      this.getHoldingCount(id)
+    ]);
+
+    return { ...user, dateOfFirstActivity, holdingCount };
   }
 
   public async getUsers({
@@ -57,6 +68,43 @@ export class UsersService {
     ]);
 
     return { count, users };
+  }
+
+  private async getDateOfFirstActivity(
+    userId: string
+  ): Promise<Date | undefined> {
+    const [firstAccountBalance, firstActivity] = await Promise.all([
+      this.prismaService.accountBalance.aggregate({
+        _min: { date: true },
+        where: { userId, account: WHERE_ACCOUNT_NOT_EXCLUDED }
+      }),
+      this.prismaService.order.aggregate({
+        _min: { date: true },
+        where: this.getWhereActivity(userId)
+      })
+    ]);
+
+    const dates = [
+      firstAccountBalance._min.date,
+      firstActivity._min.date
+    ].filter((date): date is Date => {
+      return date !== null;
+    });
+
+    return dates.length > 0 ? min(dates) : undefined;
+  }
+
+  private async getHoldingCount(userId: string): Promise<number> {
+    return this.prismaService.symbolProfile.count({
+      where: {
+        activities: {
+          some: {
+            ...this.getWhereActivity(userId),
+            type: { in: INVESTMENT_ACTIVITY_TYPES }
+          }
+        }
+      }
+    });
   }
 
   private async getUsersWithAnalytics({
@@ -162,5 +210,15 @@ export class UsersService {
         };
       }
     );
+  }
+
+  private getWhereActivity(userId: string): Prisma.OrderWhereInput {
+    return {
+      userId,
+      OR: [{ account: null }, { account: WHERE_ACCOUNT_NOT_EXCLUDED }],
+      tags: {
+        none: { id: { in: [TAG_ID_DRAFT, TAG_ID_EXCLUDE_FROM_ANALYSIS] } }
+      }
+    };
   }
 }

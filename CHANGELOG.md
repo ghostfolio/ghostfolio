@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Harmonized the default expiration date to one month in the create or update access dialog
 - Harmonized the default expiration date to one month on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Extended the user detail dialog in the users section of the admin control panel to include the date of the first activity and the number of holdings
 - Extended the _Storybook_ stories of the portfolio proportion chart component
 - Improved the language localization for Spanish (`es`)
 - Improved the language localization for Swedish (`sv`)
