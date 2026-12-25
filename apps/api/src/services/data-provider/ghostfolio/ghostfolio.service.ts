@@ -90,8 +90,7 @@ export class GhostfolioService implements DataProviderInterface {
           error?.status
         )
       ) {
-        message =
-          'RequestError: The API key is invalid. Please update it in the Settings section of the Admin Control panel.';
+        message = await this.getErrorMessageOfDeniedRequest(error);
       }
 
       this.logger.error(message);
@@ -155,8 +154,7 @@ export class GhostfolioService implements DataProviderInterface {
           error?.status
         )
       ) {
-        message =
-          'RequestError: The API key is invalid. Please update it in the Settings section of the Admin Control panel.';
+        message = await this.getErrorMessageOfDeniedRequest(error);
       }
 
       this.logger.error(message);
@@ -210,8 +208,7 @@ export class GhostfolioService implements DataProviderInterface {
         )
       ) {
         error.name = 'RequestError';
-        error.message =
-          'RequestError: The API key is invalid. Please update it in the Settings section of the Admin Control panel.';
+        error.message = await this.getErrorMessageOfDeniedRequest(error);
       }
 
       this.logger.error(error.message);
@@ -272,8 +269,7 @@ export class GhostfolioService implements DataProviderInterface {
           error?.status
         )
       ) {
-        message =
-          'RequestError: The API key is invalid. Please update it in the Settings section of the Admin Control panel.';
+        message = await this.getErrorMessageOfDeniedRequest(error);
       }
 
       this.logger.error(message);
@@ -339,8 +335,7 @@ export class GhostfolioService implements DataProviderInterface {
           error?.status
         )
       ) {
-        message =
-          'RequestError: The API key is invalid. Please update it in the Settings section of the Admin Control panel.';
+        message = await this.getErrorMessageOfDeniedRequest(error);
       }
 
       this.logger.error(message);
@@ -394,14 +389,27 @@ export class GhostfolioService implements DataProviderInterface {
           error?.status
         )
       ) {
-        message =
-          'RequestError: The API key is invalid. Please update it in the Settings section of the Admin Control panel.';
+        message = await this.getErrorMessageOfDeniedRequest(error);
       }
 
       this.logger.error(message);
     }
 
     return searchResult;
+  }
+
+  private async getErrorMessageOfDeniedRequest(response: Response) {
+    let reason: string | undefined;
+
+    try {
+      ({ reason } = (await response.json()) as { reason?: string });
+    } catch {
+      // The body is not JSON if the request has not been denied by Ghostfolio
+    }
+
+    return reason === 'SUBSCRIPTION_EXPIRED'
+      ? 'RequestError: The subscription has expired. Please renew it on https://ghostfol.io.'
+      : 'RequestError: The API key is invalid. Please update it in the Settings section of the Admin Control panel.';
   }
 
   private async getRequestHeaders() {
