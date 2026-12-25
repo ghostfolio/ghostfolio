@@ -81,16 +81,9 @@ export class CurrentRateService {
         assetProfileIdentifiers: [{ dataSource, symbol }]
       });
 
-      values.push(
-        ...marketData.map(({ date, marketPrice }) => {
-          return {
-            dataSource,
-            date,
-            marketPrice,
-            symbol
-          };
-        })
-      );
+      for (const { date, marketPrice } of marketData) {
+        values.push({ dataSource, date, marketPrice, symbol });
+      }
     }
 
     const response: GetValuesObject = {
