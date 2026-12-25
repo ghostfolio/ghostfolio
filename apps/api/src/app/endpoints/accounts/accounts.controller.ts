@@ -1,4 +1,3 @@
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { Impersonation } from '@ghostfolio/api/decorators/impersonation.decorator';
 import { RequiresScope } from '@ghostfolio/api/decorators/requires-scope.decorator';
@@ -7,6 +6,7 @@ import { TransformDataSourceInRequestInterceptor } from '@ghostfolio/api/interce
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import {
   CreateAccountBalanceDto,
