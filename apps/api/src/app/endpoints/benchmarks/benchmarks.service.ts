@@ -151,6 +151,7 @@ export class BenchmarksService {
 
     const exchangeRates =
       await this.exchangeRateDataService.getExchangeRatesByCurrency({
+        endDate,
         currencies: currentSymbolItem.currency
           ? [currentSymbolItem.currency]
           : [],
@@ -158,17 +159,15 @@ export class BenchmarksService {
         targetCurrency: userCurrency
       });
 
-    // TODO: Format the keys of the exchange rates in UTC, together with the
-    // market data in the portfolio calculator
     const exchangeRateAtStartDate =
       exchangeRates[`${currentSymbolItem.currency}${userCurrency}`]?.[
-        format(firstMarketDataItem.date, DATE_FORMAT)
+        format(firstMarketDataItem.date, DATE_FORMAT, { in: utc })
       ];
 
     for (const marketDataItem of marketDataItems) {
       const exchangeRate =
         exchangeRates[`${currentSymbolItem.currency}${userCurrency}`]?.[
-          format(marketDataItem.date, DATE_FORMAT)
+          format(marketDataItem.date, DATE_FORMAT, { in: utc })
         ];
 
       const exchangeRateFactor =
