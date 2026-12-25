@@ -149,7 +149,6 @@ export class WatchlistService {
             ?.marketPrice;
 
         if (!marketPrice) {
-          // If missing quote, fallback to the latest available historical market price
           const latestMarketData = await this.marketDataService.getLatest({
             dataSource,
             symbol

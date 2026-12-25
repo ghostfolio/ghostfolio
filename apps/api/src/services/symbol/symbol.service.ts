@@ -63,7 +63,6 @@ export class SymbolService {
       marketPrice = latestMarketData?.marketPrice;
 
       if (isPremiumRequired) {
-        // The market data has no currency, thus take it from the asset profile
         const [assetProfile] =
           await this.symbolProfileService.getSymbolProfiles([
             {
