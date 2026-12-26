@@ -229,7 +229,7 @@
       "executor": "@angular/build:dev-server",
       "options": {
         "buildTarget": "client:build",
-        "proxyConfig": "apps/client/proxy.conf.json",
+        "proxyConfig": "apps/client/proxy.conf.mjs",
         "ssl": true,
         "sslCert": "apps/client/localhost.cert",
         "sslKey": "apps/client/localhost.pem"
