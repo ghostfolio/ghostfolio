@@ -806,6 +806,70 @@ describe('ActivitiesService', () => {
       ]);
     });
 
+    it('preserves undefined valueInBaseCurrency on synthetic cash activities when exchange rate is missing', async () => {
+      const getAccountBalances = jest.fn().mockResolvedValue({
+        balances: [
+          {
+            account: {
+              currency: 'USD',
+              id: 'account-usd',
+              name: 'USD Cash',
+              platformId: null,
+              userId: 'user-id'
+            },
+            accountId: 'account-usd',
+            comment: null,
+            date: parseRequiredDate('2025-06-08'),
+            id: 'balance-1',
+            value: 100,
+            valueInBaseCurrency: undefined
+          }
+        ]
+      });
+
+      const service = createActivitiesService({
+        accountBalanceService: {
+          getAccountBalances
+        } as unknown as AccountBalanceService,
+        dataProviderService: {
+          getDataSourceForExchangeRates: jest
+            .fn()
+            .mockReturnValue(DataSource.YAHOO)
+        } as unknown as DataProviderService
+      });
+
+      const result = await service.getCashActivities({
+        cashDetails: {
+          accounts: [
+            {
+              balance: 100,
+              comment: null,
+              createdAt: parseRequiredDate('2025-01-01'),
+              currency: 'USD',
+              id: 'account-usd',
+              name: 'USD Cash',
+              platformId: null,
+              updatedAt: parseRequiredDate('2025-01-01'),
+              userId: 'user-id'
+            }
+          ],
+          balanceInBaseCurrency: 0
+        },
+        userCurrency: 'IDR',
+        userId: 'user-id'
+      });
+
+      expect(result.activities).toEqual([
+        expect.objectContaining({
+          currency: 'USD',
+          quantity: 100,
+          type: ActivityType.BUY,
+          value: 100,
+          valueInBaseCurrency: undefined
+        })
+      ]);
+    });
+
     async function getAdjustedActivity(
       activity: Activity,
       splits: AssetProfileSplit[]

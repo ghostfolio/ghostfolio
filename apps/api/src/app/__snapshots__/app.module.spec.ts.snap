@@ -515,6 +515,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateAuthDevice",
   },
   "GET /benchmarks": {
     "allowDuringImpersonation": true,
@@ -542,6 +543,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /data-providers/ghostfolio/asset-profile/:symbol": {
     "guards": [
       "AuthGuard('api-key')",
+      "ActiveSubscriptionGuard",
       "HasPermissionGuard",
     ],
     "interceptors": [],
@@ -550,6 +552,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /data-providers/ghostfolio/dividends/:symbol (version 2)": {
     "guards": [
       "AuthGuard('api-key')",
+      "ActiveSubscriptionGuard",
       "HasPermissionGuard",
     ],
     "interceptors": [],
@@ -558,6 +561,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /data-providers/ghostfolio/historical/:symbol (version 2)": {
     "guards": [
       "AuthGuard('api-key')",
+      "ActiveSubscriptionGuard",
       "HasPermissionGuard",
     ],
     "interceptors": [],
@@ -566,6 +570,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /data-providers/ghostfolio/lookup (version 2)": {
     "guards": [
       "AuthGuard('api-key')",
+      "ActiveSubscriptionGuard",
       "HasPermissionGuard",
     ],
     "interceptors": [],
@@ -574,6 +579,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /data-providers/ghostfolio/markets": {
     "guards": [
       "AuthGuard('api-key')",
+      "ActiveSubscriptionGuard",
       "HasPermissionGuard",
     ],
     "interceptors": [],
@@ -582,6 +588,7 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /data-providers/ghostfolio/quotes (version 2)": {
     "guards": [
       "AuthGuard('api-key')",
+      "ActiveSubscriptionGuard",
       "HasPermissionGuard",
     ],
     "interceptors": [],
@@ -590,10 +597,8 @@ exports[`AppModule should keep the security of each route 1`] = `
   "GET /data-providers/ghostfolio/status (version 2)": {
     "guards": [
       "AuthGuard('api-key')",
-      "HasPermissionGuard",
     ],
     "interceptors": [],
-    "permission": "enableDataProviderGhostfolio",
   },
   "GET /exchange-rate/:symbol/:dateString": {
     "guards": [
@@ -1252,6 +1257,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateAuthDevice",
   },
   "POST /auth/webauthn/verify-authentication": {
     "allowDuringImpersonation": true,

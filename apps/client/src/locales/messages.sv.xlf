@@ -1347,7 +1347,7 @@
       </trans-unit>
       <trans-unit id="1571586885867250615" datatype="html">
         <source>Write down your investment strategy, ideas and TODOs...</source>
-        <target state="new">Write down your investment strategy, ideas and TODOs...</target>
+        <target state="translated">Skriv ner din investeringsstrategi, dina idéer och saker att göra...</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.component.ts</context>
           <context context-type="linenumber">44</context>
@@ -1579,7 +1579,7 @@
       </trans-unit>
       <trans-unit id="6781110430541609790" datatype="html">
         <source>Authorization granted</source>
-        <target state="new">Authorization granted</target>
+        <target state="translated">Auktorisering beviljad</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">12</context>
@@ -5867,7 +5867,7 @@
       </trans-unit>
       <trans-unit id="12253252641275724" datatype="html">
         <source>Continue in the application. If it does not open within a few moments, start the connection again from there.</source>
-        <target state="new">Continue in the application. If it does not open within a few moments, start the connection again from there.</target>
+        <target state="translated">Fortsätt i applikationen. Om den inte öppnas inom några ögonblick, starta anslutningen på nytt därifrån.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">14</context>
@@ -7514,7 +7514,7 @@
       </trans-unit>
       <trans-unit id="7855011374247116623" datatype="html">
         <source>You can return to the application.</source>
-        <target state="new">You can return to the application.</target>
+        <target state="translated">Du kan återvända till applikationen.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">181</context>
@@ -7870,7 +7870,7 @@
       </trans-unit>
       <trans-unit id="3199274544172469553" datatype="html">
         <source>Authorization denied</source>
-        <target state="new">Authorization denied</target>
+        <target state="translated">Auktorisering nekad</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">179</context>
@@ -8668,7 +8668,7 @@
       </trans-unit>
       <trans-unit id="8506456769353213391" datatype="html">
         <source>Do you really want to delete this split?</source>
-        <target state="new">Do you really want to delete this split?</target>
+        <target state="translated">Vill du verkligen ta bort den här splitten?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts</context>
           <context context-type="linenumber">618</context>

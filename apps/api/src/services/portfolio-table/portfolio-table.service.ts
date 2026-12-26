@@ -142,7 +142,9 @@ export class PortfolioTableService {
       {
         align: 'right',
         getValue: ({ valueInBaseCurrency }) => {
-          return getAmount(valueInBaseCurrency);
+          return valueInBaseCurrency === undefined
+            ? ''
+            : getAmount(valueInBaseCurrency);
         },
         name: 'Value in Base Currency'
       }
