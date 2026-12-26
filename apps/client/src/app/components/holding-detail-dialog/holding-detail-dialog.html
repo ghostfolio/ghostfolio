@@ -445,6 +445,7 @@
 
     @if (
       data.hasPermissionToAccessAdminControl ||
+      (data.hasPermissionToCreateActivity && quantity > 0) ||
       (dataSource?.data.length > 0 &&
         data.hasPermissionToReportDataGlitch === true)
     ) {
