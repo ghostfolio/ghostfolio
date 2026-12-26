@@ -20,6 +20,7 @@ import {
   canMergeAssetProfile,
   getAssetProfileIdentifier,
   getCurrencyFromSymbol,
+  getStartOfUtcDate,
   hasGhostfolioPrefix,
   isCurrency
 } from '@ghostfolio/common/helper';
@@ -28,6 +29,7 @@ import {
   AssetProfileIdentifier,
   AssetProfileItem,
   AssetProfilesResponse,
+  AssetResponse,
   DataProviderInfo,
   EnhancedAssetProfile,
   Filter
@@ -51,6 +53,7 @@ import {
   Prisma,
   SymbolProfile
 } from '@prisma/client';
+import { isBefore } from 'date-fns';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 import { groupBy } from 'lodash-es';
 import { randomUUID } from 'node:crypto';
@@ -577,6 +580,52 @@ export class AssetProfilesService {
       assetProfiles,
       count
     };
+  }
+
+  /**
+   * Adds the quote as the market data item of today, if no market data item
+   * of today is stored. The data gathering stores the market price of today
+   * only for an asset profile with the hourly data gathering frequency.
+   */
+  public async getMarketDataWithQuote({
+    dataSource,
+    marketData,
+    symbol
+  }: AssetProfileIdentifier &
+    Pick<AdminMarketDataDetails, 'marketData'>): Promise<
+    AssetResponse['marketData']
+  > {
+    const lastMarketDataItem = marketData.at(-1);
+    const today = getStartOfUtcDate(new Date());
+
+    // Keep the empty state if no market data is stored, and keep the stored
+    // market data item of today (e.g. from the hourly data gathering)
+    if (!lastMarketDataItem || !isBefore(lastMarketDataItem.date, today)) {
+      return marketData;
+    }
+
+    const quotes = await this.dataProviderService.getQuotes({
+      items: [{ dataSource, symbol }]
+    });
+
+    const marketPrice =
+      quotes[getAssetProfileIdentifier({ dataSource, symbol })]?.marketPrice;
+
+    if (!marketPrice) {
+      return marketData;
+    }
+
+    return [
+      ...marketData,
+      {
+        dataSource,
+        marketPrice,
+        symbol,
+        date: today,
+        isCarriedForward: false,
+        state: 'INTRADAY'
+      }
+    ];
   }
 
   /**
