@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added a confirmation dialog to the close holding button of the holding detail dialog
+
 ### Fixed
 
 - Fixed the status of the Ghostfolio data provider if the subscription has expired
