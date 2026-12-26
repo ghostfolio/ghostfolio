@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the values in base currency of the activities and the fees if the exchange rate is missing
 - Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
 
+### Fixed
+
+- Fixed the parsing of numbers in scientific notation and of negative numbers with the Unicode minus sign in the extract number helper
+
 ## 3.108.0 - 2026-12-21
 
 ### Added
