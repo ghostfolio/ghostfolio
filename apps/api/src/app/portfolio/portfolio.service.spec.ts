@@ -2032,6 +2032,51 @@ describe('PortfolioService', () => {
       });
 
       expect(coverageRule?.value).toBe(false);
+
+      const liquidityCategory = report.xRay.categories.find(({ key }) => {
+        return key === 'liquidity';
+      });
+
+      expect(liquidityCategory?.rules).toBeUndefined();
+    });
+
+    it('passes EmergencyFundCoverage when the cash is equal to the emergency fund', async () => {
+      jest.spyOn(userService, 'user').mockResolvedValue({
+        id: userDummyData.id,
+        settings: {
+          settings: {
+            baseCurrency: 'EUR',
+            emergencyFund: 5000
+          }
+        }
+      } as unknown as Awaited<ReturnType<typeof userService.user>>);
+
+      jest.spyOn(portfolioService, 'getDetails').mockResolvedValue({
+        accounts: {},
+        holdings: [],
+        summary: {
+          cash: 0,
+          emergencyFund: {
+            assets: 0,
+            cash: 5000,
+            total: 5000
+          },
+          totalCashInBaseCurrency: 4999.999999999999
+        }
+      } as unknown as Awaited<ReturnType<typeof portfolioService.getDetails>>);
+
+      const report = await portfolioService.getReport({
+        userId: userDummyData.id
+      });
+
+      const emergencyFundCategory = report.xRay.categories.find(({ key }) => {
+        return key === 'emergencyFund';
+      });
+      const coverageRule = emergencyFundCategory?.rules?.find(({ key }) => {
+        return key === 'EmergencyFundCoverage';
+      });
+
+      expect(coverageRule?.value).toBe(true);
     });
   });
 

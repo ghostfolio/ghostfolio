@@ -1380,7 +1380,10 @@ export class PortfolioService {
         withSummary: true
       });
 
-    const cashBalanceInBaseCurrency = summary?.totalCashInBaseCurrency ?? 0;
+    const cashBalanceInBaseCurrency =
+      summary?.cash === undefined
+        ? (summary?.totalCashInBaseCurrency ?? 0)
+        : new Big(summary.cash).plus(summary.emergencyFund.cash).toNumber();
 
     const emergencyFundInBaseCurrency = userSettings.emergencyFund ?? 0;
 
@@ -1413,17 +1416,20 @@ export class PortfolioService {
           languageCode,
           id: 'rule.liquidity.category'
         }),
-        rules: await this.rulesService.evaluate(
-          [
-            new BuyingPower({
-              languageCode,
-              buyingPower: summary?.cash ?? 0,
-              exchangeRateDataService: this.exchangeRateDataService,
-              i18nService: this.i18nService
-            })
-          ],
-          userSettings
-        )
+        rules:
+          summary?.cash === undefined
+            ? undefined
+            : await this.rulesService.evaluate(
+                [
+                  new BuyingPower({
+                    languageCode,
+                    buyingPower: summary.cash,
+                    exchangeRateDataService: this.exchangeRateDataService,
+                    i18nService: this.i18nService
+                  })
+                ],
+                userSettings
+              )
       },
       {
         key: 'emergencyFund',
