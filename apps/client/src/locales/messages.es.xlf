@@ -1332,7 +1332,7 @@
       </trans-unit>
       <trans-unit id="1571586885867250615" datatype="html">
         <source>Write down your investment strategy, ideas and TODOs...</source>
-        <target state="new">Write down your investment strategy, ideas and TODOs...</target>
+        <target state="translated">Anota tu estrategia de inversión, ideas y tareas pendientes...</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.component.ts</context>
           <context context-type="linenumber">44</context>
@@ -1504,7 +1504,7 @@
       </trans-unit>
       <trans-unit id="5783826618265318685" datatype="html">
         <source>Could not load scratchpad</source>
-        <target state="new">Could not load scratchpad</target>
+        <target state="translated">No se pudo cargar el bloc de notas</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">24</context>
@@ -1564,7 +1564,7 @@
       </trans-unit>
       <trans-unit id="6781110430541609790" datatype="html">
         <source>Authorization granted</source>
-        <target state="new">Authorization granted</target>
+        <target state="translated">Autorización concedida</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">12</context>
@@ -4536,7 +4536,7 @@
       </trans-unit>
       <trans-unit id="771948502740043086" datatype="html">
         <source>Could not save scratchpad</source>
-        <target state="new">Could not save scratchpad</target>
+        <target state="translated">No se pudo guardar el bloc de notas</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">26</context>
@@ -5844,7 +5844,7 @@
       </trans-unit>
       <trans-unit id="12253252641275724" datatype="html">
         <source>Continue in the application. If it does not open within a few moments, start the connection again from there.</source>
-        <target state="new">Continue in the application. If it does not open within a few moments, start the connection again from there.</target>
+        <target state="translated">Continúa en la aplicación. Si no se abre en unos instantes, inicia de nuevo la conexión desde allí.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">14</context>
@@ -7491,7 +7491,7 @@
       </trans-unit>
       <trans-unit id="7855011374247116623" datatype="html">
         <source>You can return to the application.</source>
-        <target state="new">You can return to the application.</target>
+        <target state="translated">Puedes volver a la aplicación.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">181</context>
@@ -7847,7 +7847,7 @@
       </trans-unit>
       <trans-unit id="3199274544172469553" datatype="html">
         <source>Authorization denied</source>
-        <target state="new">Authorization denied</target>
+        <target state="translated">Autorización denegada</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">179</context>
@@ -8487,7 +8487,7 @@
       </trans-unit>
       <trans-unit id="155954478738350660" datatype="html">
         <source>Scratchpad</source>
-        <target state="new">Scratchpad</target>
+        <target state="translated">Bloc de notas</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">4</context>
@@ -8645,7 +8645,7 @@
       </trans-unit>
       <trans-unit id="8506456769353213391" datatype="html">
         <source>Do you really want to delete this split?</source>
-        <target state="new">Do you really want to delete this split?</target>
+        <target state="translated">¿Seguro que quieres eliminar este desdoblamiento?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts</context>
           <context context-type="linenumber">618</context>
