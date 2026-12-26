@@ -56,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the usability of the splits table in the asset profile dialog of the admin control panel by adding an actions menu and a confirmation dialog for the deletion (experimental)
 - Skipped the _EOD Historical Data_ and _Financial Modeling Prep_ services without an API key in the get quotes and get historical functionality of the data provider service
 - Improved the language localization for German (`de`)
+- Improved the language localization for French (`fr`)
 - Upgraded `@rekog/mcp-nest` from version `2.0.9` to `2.3.0`
 - Upgraded `Nx` from version `23.3.1` to `24.1.1`
 
