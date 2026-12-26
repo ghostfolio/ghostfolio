@@ -12,6 +12,19 @@ import {
   MarketDataState,
   Prisma
 } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
+
+const HISTORICAL_MARKET_DATA_BATCH_SIZE = 200;
+
+export type HistoricalMarketData = Pick<
+  MarketData,
+  | 'dataSource'
+  | 'date'
+  | 'isCarriedForward'
+  | 'marketPrice'
+  | 'state'
+  | 'symbol'
+>;
 
 @Injectable()
 export class MarketDataService {
@@ -195,6 +208,84 @@ export class MarketDataService {
       where: {
         dataSource: oldAssetProfileIdentifier.dataSource,
         symbol: oldAssetProfileIdentifier.symbol
+      }
+    });
+  }
+
+  /**
+   * Atomically upsert historical observations without returning the
+   * persisted rows. Each observation must have a unique market data key.
+   */
+  public async upsertHistoricalData({
+    data
+  }: {
+    data: HistoricalMarketData[];
+  }): Promise<void> {
+    if (data.length === 0) {
+      return;
+    }
+
+    const keys = new Set<string>();
+
+    for (const { dataSource, date, symbol } of data) {
+      const key = JSON.stringify([dataSource, symbol, date.toISOString()]);
+
+      if (keys.has(key)) {
+        throw new Error('Duplicate historical market data observation');
+      }
+
+      keys.add(key);
+    }
+
+    await this.prismaService.$transaction(async (prisma) => {
+      for (
+        let offset = 0;
+        offset < data.length;
+        offset += HISTORICAL_MARKET_DATA_BATCH_SIZE
+      ) {
+        const batch = data.slice(
+          offset,
+          offset + HISTORICAL_MARKET_DATA_BATCH_SIZE
+        );
+
+        const values = batch.map(
+          ({
+            dataSource,
+            date,
+            isCarriedForward,
+            marketPrice,
+            state,
+            symbol
+          }) => {
+            return Prisma.sql`(
+              ${randomUUID()},
+              ${dataSource}::"DataSource",
+              ${symbol},
+              ${date},
+              ${marketPrice},
+              ${isCarriedForward},
+              ${state}::"MarketDataState"
+            )`;
+          }
+        );
+
+        await prisma.$executeRaw`
+          INSERT INTO "MarketData" (
+            "id",
+            "dataSource",
+            "symbol",
+            "date",
+            "marketPrice",
+            "isCarriedForward",
+            "state"
+          )
+          VALUES ${Prisma.join(values)}
+          ON CONFLICT ("dataSource", "symbol", "date")
+          DO UPDATE SET
+            "marketPrice" = EXCLUDED."marketPrice",
+            "isCarriedForward" = EXCLUDED."isCarriedForward",
+            "state" = EXCLUDED."state"
+        `;
       }
     });
   }

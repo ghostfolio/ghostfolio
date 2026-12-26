@@ -15,7 +15,11 @@ import { DataGatheringService } from './data-gathering.service';
 describe('DataGatheringProcessor', () => {
   let dataGatheringProcessor: DataGatheringProcessor;
   let dataProviderService: { getHistoricalRaw: jest.Mock };
-  let marketDataService: { replaceForSymbol: jest.Mock; updateMany: jest.Mock };
+  let marketDataService: {
+    replaceForSymbol: jest.Mock;
+    updateMany: jest.Mock;
+    upsertHistoricalData: jest.Mock;
+  };
 
   const createJob = ({
     dataSource,
@@ -70,7 +74,8 @@ describe('DataGatheringProcessor', () => {
     dataProviderService = { getHistoricalRaw: jest.fn() };
     marketDataService = {
       replaceForSymbol: jest.fn(),
-      updateMany: jest.fn()
+      updateMany: jest.fn(),
+      upsertHistoricalData: jest.fn()
     };
 
     dataGatheringProcessor = new DataGatheringProcessor(
@@ -108,7 +113,7 @@ describe('DataGatheringProcessor', () => {
       })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data).toHaveLength(7);
     expect(
@@ -135,7 +140,7 @@ describe('DataGatheringProcessor', () => {
       createJob({ dataSource: 'YAHOO', date: '2026-08-17', symbol: 'AAPL' })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data).toEqual([
       expect.objectContaining({
@@ -193,7 +198,7 @@ describe('DataGatheringProcessor', () => {
       createJob({ dataSource: 'YAHOO', date: '2026-08-17', symbol: 'AAPL' })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data).toHaveLength(7);
     expect(data.slice(5)).toEqual([
@@ -227,7 +232,7 @@ describe('DataGatheringProcessor', () => {
       createJob({ dataSource: 'YAHOO', date: '2026-08-17', symbol: 'AAPL' })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data).toHaveLength(5);
     expect(data[0]).toEqual(
@@ -258,7 +263,7 @@ describe('DataGatheringProcessor', () => {
       createJob({ dataSource: 'YAHOO', date: '2026-08-17', symbol: 'AAPL' })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data[2]).toEqual(
       expect.objectContaining({
@@ -267,5 +272,69 @@ describe('DataGatheringProcessor', () => {
         marketPrice: 2
       })
     );
+  });
+
+  it('uses atomic replacement for forced historical gathering', async () => {
+    mockHistoricalData({
+      dataSource: 'YAHOO',
+      symbol: 'AAPL',
+      prices: {
+        '2026-08-23': 100
+      }
+    });
+
+    const job = createJob({
+      dataSource: 'YAHOO',
+      date: '2026-08-23',
+      symbol: 'AAPL'
+    });
+
+    job.data.force = true;
+
+    await dataGatheringProcessor.gatherHistoricalMarketData(job);
+
+    expect(marketDataService.replaceForSymbol).toHaveBeenCalledTimes(1);
+
+    expect(marketDataService.replaceForSymbol).toHaveBeenCalledWith({
+      data: [
+        {
+          dataSource: 'YAHOO',
+          date: new Date('2026-08-23T00:00:00.000Z'),
+          isCarriedForward: false,
+          marketPrice: 100,
+          state: 'CLOSE',
+          symbol: 'AAPL'
+        }
+      ],
+      dataSource: 'YAHOO',
+      symbol: 'AAPL'
+    });
+
+    expect(marketDataService.upsertHistoricalData).not.toHaveBeenCalled();
+
+    expect(marketDataService.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('uses bulk upsert for ordinary historical gathering', async () => {
+    mockHistoricalData({
+      dataSource: 'YAHOO',
+      symbol: 'AAPL',
+      prices: {
+        '2026-08-23': 100
+      }
+    });
+
+    await dataGatheringProcessor.gatherHistoricalMarketData(
+      createJob({
+        dataSource: 'YAHOO',
+        date: '2026-08-23',
+        symbol: 'AAPL'
+      })
+    );
+
+    expect(marketDataService.upsertHistoricalData).toHaveBeenCalledTimes(1);
+
+    expect(marketDataService.updateMany).not.toHaveBeenCalled();
+    expect(marketDataService.replaceForSymbol).not.toHaveBeenCalled();
   });
 });
