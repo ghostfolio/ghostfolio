@@ -1,6 +1,8 @@
+import { WHERE_ACCOUNT_NOT_EXCLUDED } from '@ghostfolio/api/helper/account.helper';
 import {
   NON_INVESTMENT_ACTIVITY_TYPES,
-  TAG_ID_DRAFT
+  TAG_ID_DRAFT,
+  TAG_ID_EXCLUDE_FROM_ANALYSIS
 } from '@ghostfolio/common/config';
 
 import { Prisma, Type as ActivityType } from '@prisma/client';
@@ -11,6 +13,15 @@ export const WHERE_ACTIVITY_NOT_DRAFT: Prisma.OrderWhereInput = {
   tags: {
     none: {
       id: TAG_ID_DRAFT
+    }
+  }
+};
+
+export const WHERE_ACTIVITY_NOT_EXCLUDED: Prisma.OrderWhereInput = {
+  OR: [{ account: null }, { account: WHERE_ACCOUNT_NOT_EXCLUDED }],
+  tags: {
+    none: {
+      id: TAG_ID_EXCLUDE_FROM_ANALYSIS
     }
   }
 };
