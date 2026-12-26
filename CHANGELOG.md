@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the portfolio totals and currency conversions if the exchange rate is missing
 - Fixed the values in base currency of the activities and the fees if the exchange rate is missing
+- Fixed the allocations of the holdings on the public page which did not add up to 100%
 - Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
 
 ## 3.108.0 - 2026-12-21

@@ -3,11 +3,6 @@ import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
-import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
-import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
-import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { PortfolioPosition } from '@ghostfolio/common/interfaces';
 
@@ -51,81 +46,105 @@ function createPublicHolding(
   };
 }
 
-describe('PublicService', () => {
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
+function createPublicService(holdings: PortfolioPosition[]) {
+  const accessService = {
+    access: jest.fn().mockResolvedValue({
+      alias: 'Public Portfolio',
+      id: 'access-1',
+      settings: {},
+      userId: 'user-1'
+    }),
+    isExpired: jest.fn().mockReturnValue(false),
+    updateLastUsedAt: jest.fn().mockResolvedValue(undefined)
+  } as unknown as AccessService;
 
+  const activitiesService = {
+    getActivities: jest.fn().mockResolvedValue({ activities: [], count: 0 })
+  } as unknown as ActivitiesService;
+
+  const configurationService = {
+    get: jest.fn().mockReturnValue(false)
+  } as unknown as ConfigurationService;
+
+  const portfolioService = {
+    getDetails: jest.fn().mockResolvedValue({
+      createdAt: parseRequiredDate('2025-06-10'),
+      holdings,
+      markets: undefined
+    }),
+    getPerformance: jest.fn().mockResolvedValue({
+      performance: {
+        netPerformancePercentageWithCurrencyEffect: 0
+      }
+    })
+  } as unknown as PortfolioService;
+
+  const userService = {
+    user: jest.fn().mockResolvedValue({
+      id: 'user-1',
+      settings: {
+        settings: {
+          baseCurrency: 'IDR'
+        }
+      }
+    })
+  } as unknown as UserService;
+
+  return new PublicService(
+    accessService,
+    activitiesService,
+    configurationService,
+    portfolioService,
+    userService
+  );
+}
+
+describe('PublicService', () => {
   describe('getPublicPortfolio', () => {
     it('computes 0 allocation instead of NaN when no holdings have exchange rates', async () => {
-      const exchangeRateDataService = new ExchangeRateDataService(
-        {} as DataProviderService,
-        {} as MarketDataService,
-        {} as PrismaService,
-        {} as PropertyService
-      );
-
-      jest
-        .spyOn(exchangeRateDataService, 'toCurrency')
-        .mockReturnValue(undefined);
-
-      const accessService = {
-        access: jest.fn().mockResolvedValue({
-          alias: 'Public Portfolio',
-          id: 'access-1',
-          settings: {},
-          userId: 'user-1'
-        }),
-        isExpired: jest.fn().mockReturnValue(false),
-        updateLastUsedAt: jest.fn().mockResolvedValue(undefined)
-      } as unknown as AccessService;
-
-      const activitiesService = {
-        getActivities: jest.fn().mockResolvedValue({ activities: [], count: 0 })
-      } as unknown as ActivitiesService;
-
-      const configurationService = {
-        get: jest.fn().mockReturnValue(false)
-      } as unknown as ConfigurationService;
-
-      const portfolioService = {
-        getDetails: jest.fn().mockResolvedValue({
-          createdAt: parseRequiredDate('2025-06-10'),
-          holdings: [createPublicHolding()],
-          markets: undefined
-        }),
-        getPerformance: jest.fn().mockResolvedValue({
-          performance: {
-            netPerformancePercentageWithCurrencyEffect: 0
-          }
-        })
-      } as unknown as PortfolioService;
-
-      const userService = {
-        user: jest.fn().mockResolvedValue({
-          id: 'user-1',
-          settings: {
-            settings: {
-              baseCurrency: 'IDR'
-            }
-          }
-        })
-      } as unknown as UserService;
-
-      const publicService = new PublicService(
-        accessService,
-        activitiesService,
-        configurationService,
-        exchangeRateDataService,
-        portfolioService,
-        userService
-      );
+      const publicService = createPublicService([createPublicHolding()]);
 
       const response = await publicService.getPublicPortfolio('access-1');
 
       expect(response.holdings).toHaveLength(1);
       expect(response.holdings[0].allocationInPercentage).toBe(0);
       expect(response.holdings[0].valueInPercentage).toBe(0);
+    });
+
+    it('gives allocations which add up to 1 if a holding has no market price', async () => {
+      const publicService = createPublicService([
+        createPublicHolding({
+          marketPrice: 150,
+          quantity: 10,
+          valueInBaseCurrency: 1500
+        }),
+        createPublicHolding({
+          marketPrice: 1,
+          quantity: 10,
+          valueInBaseCurrency: 500
+        })
+      ]);
+
+      const { holdings } = await publicService.getPublicPortfolio('access-1');
+
+      expect(
+        holdings.map(({ allocationInPercentage, valueInPercentage }) => {
+          return [allocationInPercentage, valueInPercentage];
+        })
+      ).toEqual([
+        [0.75, 0.75],
+        [0.25, 0.25]
+      ]);
+    });
+
+    it('gives an allocation of 0 if the holdings have no value', async () => {
+      const publicService = createPublicService([
+        createPublicHolding({ valueInBaseCurrency: 0 })
+      ]);
+
+      const { holdings } = await publicService.getPublicPortfolio('access-1');
+
+      expect(holdings[0].allocationInPercentage).toBe(0);
     });
   });
 });
