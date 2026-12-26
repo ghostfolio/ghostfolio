@@ -160,9 +160,15 @@ describe('PortfolioService', () => {
       currentRateService,
       dataProviderService,
       exchangeRateDataService,
-      {} as I18nService,
-      {} as RequestWithUser,
-      {} as RulesService,
+      new I18nService(),
+      {
+        user: {
+          settings: {
+            settings: {}
+          }
+        }
+      } as RequestWithUser,
+      new RulesService(),
       symbolProfileService,
       userService
     );
@@ -1923,6 +1929,155 @@ describe('PortfolioService', () => {
       expect(summary.excludedAccountsAndActivities).toBe(900);
       expect(summary.totalValueInBaseCurrency).toBe(3900);
     });
+
+    it('should omit buying power when cash has missing exchange rates', async () => {
+      jest.spyOn(userService, 'user').mockResolvedValue({
+        id: userDummyData.id,
+        settings: {
+          settings: {
+            baseCurrency: 'EUR',
+            emergencyFund: 5000
+          }
+        }
+      } as unknown as Awaited<ReturnType<typeof userService.user>>);
+
+      jest.spyOn(accountService, 'getCashDetails').mockResolvedValue({
+        accounts: [],
+        balanceInBaseCurrency: 0,
+        hasErrors: true
+      });
+
+      const summary = await getSummary({
+        balanceInBaseCurrency: 0,
+        emergencyFundHoldingsValueInBaseCurrency: 0,
+        filteredValueInBaseCurrency: new Big(3000),
+        hasCashErrors: true,
+        portfolioCalculator: createPortfolioCalculator(),
+        userCurrency: 'EUR',
+        userId: userDummyData.id
+      });
+
+      expect(summary.cash).toBeUndefined();
+    });
+  });
+
+  describe('getReport', () => {
+    it('fails EmergencyFundCoverage when cash has no exchange rate and summary.cash is undefined', async () => {
+      jest.spyOn(userService, 'user').mockResolvedValue({
+        id: userDummyData.id,
+        settings: {
+          settings: {
+            baseCurrency: 'EUR',
+            emergencyFund: 5000
+          }
+        }
+      } as unknown as Awaited<ReturnType<typeof userService.user>>);
+
+      jest.spyOn(portfolioService, 'getDetails').mockResolvedValue({
+        accounts: {},
+        createdAt: new Date(),
+        hasErrors: true,
+        holdings: [],
+        platforms: {},
+        summary: {
+          activityCount: 0,
+          annualizedPerformancePercent: 0,
+          annualizedPerformancePercentWithCurrencyEffect: 0,
+          cash: undefined,
+          currentNetWorth: 0,
+          currentValueInBaseCurrency: 0,
+          dividendInBaseCurrency: 0,
+          dividendPercentageWithCurrencyEffect: 0,
+          dividendYieldPercent: 0,
+          dividendYieldPercentWithCurrencyEffect: 0,
+          emergencyFund: {
+            assets: 0,
+            cash: 5000,
+            total: 5000
+          },
+          excludedAccountsAndActivities: 0,
+          fees: 0,
+          fireWealth: {
+            today: {
+              valueInBaseCurrency: 0
+            }
+          },
+          grossPerformance: 0,
+          grossPerformanceWithCurrencyEffect: 0,
+          interestInBaseCurrency: 0,
+          liabilitiesInBaseCurrency: 0,
+          netPerformance: 0,
+          netPerformancePercentage: 0,
+          netPerformancePercentageWithCurrencyEffect: 0,
+          netPerformanceWithCurrencyEffect: 0,
+          totalAssetsInBaseCurrency: 0,
+          totalBuy: 0,
+          totalCashInBaseCurrency: 0,
+          totalInvestment: 0,
+          totalInvestmentValueWithCurrencyEffect: 0,
+          totalSell: 0,
+          totalValueInBaseCurrency: 0
+        }
+      });
+
+      const report = await portfolioService.getReport({
+        userId: userDummyData.id
+      });
+
+      const emergencyFundCategory = report.xRay.categories.find(({ key }) => {
+        return key === 'emergencyFund';
+      });
+      const coverageRule = emergencyFundCategory?.rules?.find(({ key }) => {
+        return key === 'EmergencyFundCoverage';
+      });
+
+      expect(coverageRule?.value).toBe(false);
+
+      const liquidityCategory = report.xRay.categories.find(({ key }) => {
+        return key === 'liquidity';
+      });
+
+      expect(liquidityCategory?.rules).toBeUndefined();
+    });
+
+    it('passes EmergencyFundCoverage when the cash is equal to the emergency fund', async () => {
+      jest.spyOn(userService, 'user').mockResolvedValue({
+        id: userDummyData.id,
+        settings: {
+          settings: {
+            baseCurrency: 'EUR',
+            emergencyFund: 5000
+          }
+        }
+      } as unknown as Awaited<ReturnType<typeof userService.user>>);
+
+      jest.spyOn(portfolioService, 'getDetails').mockResolvedValue({
+        accounts: {},
+        holdings: [],
+        summary: {
+          cash: 0,
+          emergencyFund: {
+            assets: 0,
+            cash: 5000,
+            total: 5000
+          },
+          totalCashInBaseCurrency: 4999.999999999999
+        }
+      } as unknown as Awaited<ReturnType<typeof portfolioService.getDetails>>);
+
+      const report = await portfolioService.getReport({
+        userId: userDummyData.id
+      });
+
+      const emergencyFundCategory = report.xRay.categories.find(({ key }) => {
+        return key === 'emergencyFund';
+      });
+      const coverageRule = emergencyFundCategory?.rules?.find(({ key }) => {
+        return key === 'EmergencyFundCoverage';
+      });
+
+      expect(coverageRule?.value).toBe(true);
+    });
   });
 
   describe('getValueOfAccountsAndPlatforms', () => {
@@ -2253,6 +2408,75 @@ describe('PortfolioService', () => {
       // 0.1 (balance) + 0.2 (balance)
       expect(platforms[platformId].valueInBaseCurrency).toBe(0.3);
     });
+
+    it('sets hasMissingExchangeRate only when an account has an open holding without an exchange rate', async () => {
+      const openAccount = {
+        ...account,
+        balance: 0,
+        currency: 'EUR',
+        id: 'account-open'
+      };
+      const closedAccount = {
+        ...account,
+        balance: 0,
+        currency: 'EUR',
+        id: 'account-closed'
+      };
+
+      jest
+        .spyOn(accountService, 'getAccounts')
+        .mockResolvedValue([
+          openAccount,
+          closedAccount
+        ] as unknown as AccountWithBalance[]);
+
+      const { accounts } = await getValueOfAccountsAndPlatforms({
+        activities: [
+          {
+            account: openAccount,
+            accountId: openAccount.id,
+            assetProfile: { dataSource: DataSource.YAHOO, symbol: 'NVDA' },
+            quantity: 2,
+            type: 'BUY'
+          },
+          {
+            account: closedAccount,
+            accountId: closedAccount.id,
+            assetProfile: { dataSource: DataSource.YAHOO, symbol: 'NVDA' },
+            quantity: 2,
+            type: 'BUY'
+          },
+          {
+            account: closedAccount,
+            accountId: closedAccount.id,
+            assetProfile: { dataSource: DataSource.YAHOO, symbol: 'NVDA' },
+            quantity: 2,
+            type: 'SELL'
+          }
+        ],
+        filters: [],
+        portfolioItemsNow: {
+          'YAHOO-NVDA': {
+            hasMissingExchangeRate: true,
+            marketPriceInBaseCurrency: 0
+          }
+        },
+        userCurrency: 'EUR',
+        userId: userDummyData.id
+      });
+
+      expect(accounts[openAccount.id]).toMatchObject({
+        hasMissingExchangeRate: true,
+        valueInBaseCurrency: 0
+      });
+      expect(accounts[closedAccount.id]).toMatchObject({
+        valueInBaseCurrency: 0
+      });
+      expect(
+        (accounts[closedAccount.id] as { hasMissingExchangeRate?: boolean })
+          .hasMissingExchangeRate
+      ).toBeUndefined();
+    });
   });
 
   describe('getAccountsWithAggregations', () => {
@@ -2403,6 +2627,68 @@ describe('PortfolioService', () => {
           id: 'account-mixed',
           value: undefined,
           valueInBaseCurrency: 10000
+        })
+      ]);
+    });
+
+    it('omits valueInBaseCurrency and value when an account has 0 cash and only holdings without an exchange rate', async () => {
+      jest.spyOn(userService, 'user').mockResolvedValue({
+        id: userDummyData.id,
+        settings: {
+          settings: {
+            baseCurrency: 'EUR'
+          }
+        }
+      } as unknown as Awaited<ReturnType<typeof userService.user>>);
+
+      jest.spyOn(accountService, 'accounts').mockResolvedValue([
+        {
+          activities: [],
+          balance: 0,
+          comment: null,
+          createdAt: parseRequiredDate('2025-01-01'),
+          currency: 'EUR',
+          id: 'account-eur',
+          name: 'EUR Account',
+          platformId: null,
+          updatedAt: parseRequiredDate('2025-01-01'),
+          userId: userDummyData.id
+        }
+      ]);
+
+      jest.spyOn(portfolioService, 'getDetails').mockResolvedValue({
+        accounts: {
+          'account-eur': {
+            balance: 0,
+            currency: 'EUR',
+            hasMissingExchangeRate: true,
+            name: 'EUR Account',
+            valueInBaseCurrency: 0
+          }
+        },
+        createdAt: new Date(),
+        hasErrors: true,
+        holdings: [],
+        platforms: {}
+      });
+
+      jest
+        .spyOn(exchangeRateDataService, 'toCurrency')
+        .mockImplementation((value, fromCurrency, toCurrency) => {
+          return fromCurrency === toCurrency ? value : undefined;
+        });
+
+      const response = await portfolioService.getAccountsWithAggregations({
+        userId: userDummyData.id
+      });
+
+      expect(response.totalValueInBaseCurrency).toBe(0);
+      expect(response.accounts).toEqual([
+        expect.objectContaining({
+          balanceInBaseCurrency: 0,
+          id: 'account-eur',
+          value: undefined,
+          valueInBaseCurrency: undefined
         })
       ]);
     });

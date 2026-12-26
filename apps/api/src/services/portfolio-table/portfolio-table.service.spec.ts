@@ -854,6 +854,7 @@ describe('PortfolioTableService', () => {
         configuration,
         watchlist
       }).getWatchlistTable({
+        subscription: undefined,
         userId: 'user-id'
       });
     }

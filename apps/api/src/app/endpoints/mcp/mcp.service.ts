@@ -16,6 +16,7 @@ import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import { DEFAULT_LANGUAGE_CODE } from '@ghostfolio/common/config';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
+import { UserWithSettings } from '@ghostfolio/common/types';
 
 import { HttpException, Injectable } from '@nestjs/common';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
@@ -199,8 +200,15 @@ export class McpService {
     return this.getTextResult(content || 'No scratchpad content is available.');
   }
 
-  public async getWatchlist({ userId }: { userId: string }) {
+  public async getWatchlist({
+    subscription,
+    userId
+  }: {
+    subscription: UserWithSettings['subscription'];
+    userId: string;
+  }) {
     const table = await this.portfolioTableService.getWatchlistTable({
+      subscription,
       userId
     });
 

@@ -63,6 +63,7 @@ describe('BenchmarksService in a time zone behind UTC', () => {
         dataSource: DataSource.COINGECKO,
         dateRange: 'max',
         startDate: parseRequiredDate('2010-07-18'),
+        subscription: undefined,
         symbol: 'bitcoin',
         userId: 'user-id',
         userSettings: { baseCurrency: 'USD' }

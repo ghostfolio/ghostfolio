@@ -17,7 +17,11 @@ import {
   PortfolioPerformance,
   WatchlistResponse
 } from '@ghostfolio/common/interfaces';
-import { AccountWithValue, DateRange } from '@ghostfolio/common/types';
+import {
+  AccountWithValue,
+  DateRange,
+  UserWithSettings
+} from '@ghostfolio/common/types';
 
 import { Injectable } from '@nestjs/common';
 import {
@@ -736,8 +740,17 @@ export class PortfolioTableService {
     return performanceSection.join('\n');
   }
 
-  public async getWatchlistTable({ userId }: { userId: string }) {
-    const watchlist = await this.watchlistService.getWatchlistItems(userId);
+  public async getWatchlistTable({
+    subscription,
+    userId
+  }: {
+    subscription: UserWithSettings['subscription'];
+    userId: string;
+  }) {
+    const watchlist = await this.watchlistService.getWatchlistItems({
+      subscription,
+      userId
+    });
 
     const watchlistSection = ['## Watchlist', ''];
 
