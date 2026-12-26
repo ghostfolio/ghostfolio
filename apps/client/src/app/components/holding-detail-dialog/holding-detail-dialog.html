@@ -445,6 +445,7 @@
 
     @if (
       data.hasPermissionToAccessAdminControl ||
+      (data.hasPermissionToCreateActivity && quantity > 0) ||
       (dataSource?.data.length > 0 &&
         data.hasPermissionToReportDataGlitch === true)
     ) {
@@ -456,6 +457,7 @@
               <button
                 color="warn"
                 mat-stroked-button
+                [disabled]="!accounts"
                 (click)="onCloseHolding()"
               >
                 <ion-icon class="me-1" name="arrow-down-circle-outline" /><span
