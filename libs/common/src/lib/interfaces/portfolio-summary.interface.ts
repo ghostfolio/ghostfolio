@@ -5,7 +5,7 @@ export interface PortfolioSummary extends PortfolioPerformance {
   activityCount: number;
   annualizedPerformancePercent: number;
   annualizedPerformancePercentWithCurrencyEffect: number;
-  cash: number;
+  cash?: number;
   dateOfFirstActivity?: Date;
   dividendYieldPercent: number;
   dividendYieldPercentWithCurrencyEffect: number;
