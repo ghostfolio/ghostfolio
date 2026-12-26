@@ -2,7 +2,6 @@ import { environment } from '@ghostfolio/api/environments/environment';
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { getSupportedLanguageCode } from '@ghostfolio/api/helper/language.helper';
 import { getRandomString } from '@ghostfolio/api/helper/string.helper';
-import { getXRayRulesSettings } from '@ghostfolio/api/models/rules/rule-settings';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
@@ -12,7 +11,6 @@ import { SubscriptionService } from '@ghostfolio/api/services/subscription/subsc
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
 import {
   DEFAULT_CURRENCY,
-  DEFAULT_DATE_RANGE,
   DEFAULT_LOCALE,
   DELETE_OWN_USER_PERIOD,
   PROPERTY_API_KEY_GHOSTFOLIO,
@@ -25,6 +23,7 @@ import {
   THROTTLE_DAILY_KEY,
   THROTTLE_DAILY_TTL
 } from '@ghostfolio/common/config';
+import { UpdateUserSettingDto } from '@ghostfolio/common/dtos';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { resolveUserSettings } from '@ghostfolio/common/helper';
 import {
@@ -41,15 +40,20 @@ import {
 } from '@ghostfolio/common/permissions';
 import { getScopesOfAccess } from '@ghostfolio/common/scopes';
 import { UserWithSettings } from '@ghostfolio/common/types';
-import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectThrottlerStorage, ThrottlerStorage } from '@nestjs/throttler';
 import { Prisma, RequestClient, Role, User } from '@prisma/client';
 import { addMilliseconds, differenceInDays, isBefore, subDays } from 'date-fns';
 import { isNil, without } from 'lodash-es';
 import { createHmac } from 'node:crypto';
+
+import {
+  applyBasicUserSettingsRestrictions,
+  applyUserSettingsDefaults,
+  mergeUserSettings
+} from './user-settings.helper';
 
 @Injectable()
 export class UserService {
@@ -366,52 +370,7 @@ export class UserService {
       };
     }
 
-    // Set default value for annual interest rate
-    if (!(user.settings.settings as UserSettings)?.annualInterestRate) {
-      (user.settings.settings as UserSettings).annualInterestRate = 5;
-    }
-
-    // Set default value for base currency
-    if (!(user.settings.settings as UserSettings)?.baseCurrency) {
-      (user.settings.settings as UserSettings).baseCurrency = DEFAULT_CURRENCY;
-    }
-
-    // Set default value for date range
-    (user.settings.settings as UserSettings).dateRange =
-      (user.settings.settings as UserSettings).viewMode === 'ZEN'
-        ? 'max'
-        : ((user.settings.settings as UserSettings)?.dateRange ??
-          DEFAULT_DATE_RANGE);
-
-    // Set default value for performance calculation type
-    if (!(user.settings.settings as UserSettings)?.performanceCalculationType) {
-      (user.settings.settings as UserSettings).performanceCalculationType =
-        PerformanceCalculationType.ROAI;
-    }
-
-    // Set default value for projected total amount
-    if (!(user.settings.settings as UserSettings)?.projectedTotalAmount) {
-      (user.settings.settings as UserSettings).projectedTotalAmount = 0;
-    }
-
-    // Set default value for safe withdrawal rate
-    if (!(user.settings.settings as UserSettings)?.safeWithdrawalRate) {
-      (user.settings.settings as UserSettings).safeWithdrawalRate = 0.04;
-    }
-
-    // Set default value for savings rate
-    if (!(user.settings.settings as UserSettings)?.savingsRate) {
-      (user.settings.settings as UserSettings).savingsRate = 0;
-    }
-
-    // Set default value for view mode
-    if (!(user.settings.settings as UserSettings).viewMode) {
-      (user.settings.settings as UserSettings).viewMode = 'DEFAULT';
-    }
-
-    (user.settings.settings as UserSettings).xRayRules = getXRayRulesSettings(
-      user.settings.settings
-    );
+    applyUserSettingsDefaults(user.settings.settings);
 
     let currentPermissions = getPermissions(user.role);
 
@@ -488,14 +447,7 @@ export class UserService {
           permissions.updateScratchpad
         );
 
-        // Reset benchmark
-        user.settings.settings.benchmark = undefined;
-
-        // Reset holdings view mode
-        user.settings.settings.holdingsViewMode = undefined;
-
-        // Reset Ghostfolio AI
-        user.settings.settings.isGhostfolioAiEnabled = undefined;
+        applyBasicUserSettingsRestrictions(user.settings.settings);
       } else if (user.subscription?.type === SubscriptionType.Premium) {
         if (!hasRole(user, Role.DEMO)) {
           currentPermissions.push(permissions.createApiKey);
@@ -695,12 +647,7 @@ export class UserService {
       } catch {}
     }
 
-    try {
-      await this.prismaService.settings.delete({
-        where: { userId: where.id }
-      });
-    } catch {}
-
+    // The Settings foreign key cascades when the owner is deleted.
     return this.prismaService.user.delete({
       where
     });
@@ -782,30 +729,48 @@ export class UserService {
   }
 
   public async updateUserSetting({
+    data,
     emitPortfolioChangedEvent,
-    userId,
-    userSettings
+    subscriptionType,
+    userId
   }: {
+    data: UpdateUserSettingDto;
     emitPortfolioChangedEvent: boolean;
+    subscriptionType?: SubscriptionType;
     userId: string;
-    userSettings: UserSettings;
   }) {
-    const { settings } = await this.prismaService.settings.upsert({
-      create: {
-        settings: userSettings as unknown as Prisma.JsonObject,
-        user: {
-          connect: {
-            id: userId
-          }
+    const { settings } = await this.prismaService.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SET LOCAL lock_timeout = '3s'`;
+
+        // The owner exists even before the first settings write. Lock it
+        // before reading so a waiting writer sees the previous commit.
+        const [owner] = await tx.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "User" WHERE "id" = ${userId} FOR NO KEY UPDATE
+        `;
+        if (!owner) {
+          throw new NotFoundException();
         }
+
+        const current = await tx.settings.findUnique({ where: { userId } });
+        const updatedSettings = mergeUserSettings({
+          current: (current?.settings ?? {}) as UserSettings,
+          data,
+          subscriptionType
+        }) as unknown as Prisma.JsonObject;
+
+        return tx.settings.upsert({
+          create: { settings: updatedSettings, userId },
+          update: { settings: updatedSettings },
+          where: { userId }
+        });
       },
-      update: {
-        settings: userSettings as unknown as Prisma.JsonObject
-      },
-      where: {
-        userId
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+        maxWait: 2000,
+        timeout: 5000
       }
-    });
+    );
 
     if (emitPortfolioChangedEvent) {
       this.eventEmitter.emit(
