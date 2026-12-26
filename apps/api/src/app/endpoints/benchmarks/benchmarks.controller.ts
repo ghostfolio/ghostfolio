@@ -10,7 +10,6 @@ import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.s
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import { DEFAULT_DATE_RANGE } from '@ghostfolio/common/config';
 import type {
-  AssetProfileIdentifier,
   BenchmarkMarketDataDetailsResponse,
   BenchmarkResponse
 } from '@ghostfolio/common/interfaces';
@@ -35,6 +34,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { DataSource, SymbolProfile } from '@prisma/client';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
+import { AddBenchmarkDto } from './add-benchmark.dto';
 import { BenchmarksService } from './benchmarks.service';
 import { GetBenchmarkMarketDataDto } from './get-benchmark-market-data.dto';
 
@@ -50,9 +50,7 @@ export class BenchmarksController {
   @HasPermission(permissions.accessAdminControl)
   @Post()
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async addBenchmark(
-    @Body() { dataSource, symbol }: AssetProfileIdentifier
-  ) {
+  public async addBenchmark(@Body() { dataSource, symbol }: AddBenchmarkDto) {
     let benchmark: Partial<SymbolProfile> | null;
 
     try {
