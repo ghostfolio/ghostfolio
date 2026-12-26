@@ -2,7 +2,9 @@
   <div class="mb-5 row">
     <div class="col">
       <h2 class="text-center" i18n>Data Providers</h2>
-      @if (isGhostfolioApiKeyValid === false) {
+      @if (
+        isGhostfolioApiKeyValid === false || isGhostfolioSubscriptionExpired
+      ) {
         <mat-card
           appearance="outlined"
           class="my-3 special"
@@ -118,6 +120,12 @@
               ) {
                 <span class="text-danger" i18n>Invalid API key</span>
               } @else if (
+                hasGhostfolioApiKey &&
+                isGhostfolioSubscriptionExpired &&
+                isGhostfolioDataProvider(element)
+              ) {
+                <span class="text-danger" i18n>Expired</span>
+              } @else if (
                 hasGhostfolioApiKey || !isGhostfolioDataProvider(element)
               ) {
                 <gf-data-provider-status [dataSource]="element.dataSource" />
@@ -148,7 +156,8 @@
             <td *matCellDef="let element" class="px-1" mat-cell>
               @if (
                 isGhostfolioDataProvider(element) &&
-                isGhostfolioApiKeyValid === true
+                isGhostfolioApiKeyValid === true &&
+                !isGhostfolioSubscriptionExpired
               ) {
                 <div
                   [matTooltip]="ghostfolioApiStatusTooltip"

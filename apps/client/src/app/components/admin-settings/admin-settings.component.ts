@@ -7,7 +7,10 @@ import {
   E_MAIL_LINE_BREAK,
   PROPERTY_API_KEY_GHOSTFOLIO
 } from '@ghostfolio/common/config';
-import { ConfirmationDialogType } from '@ghostfolio/common/enums';
+import {
+  ConfirmationDialogType,
+  SubscriptionType
+} from '@ghostfolio/common/enums';
 import { getDateFormatString } from '@ghostfolio/common/helper';
 import {
   DataProviderGhostfolioStatusResponse,
@@ -88,6 +91,7 @@ export class GfAdminSettingsComponent implements OnInit {
   public readonly ghostfolioApiStatusTooltip = $localize`Additional requests are granted while you are setting up your instance`;
   public hasGhostfolioApiKey: boolean;
   public isGhostfolioApiKeyValid: boolean;
+  public isGhostfolioSubscriptionExpired = false;
   public isLoading = false;
   public readonly premiumDataProviderMailHref = `mailto:hi@ghostfol.io?subject=Ghostfolio Premium Data Provider&body=${[
     'Hello,',
@@ -213,6 +217,8 @@ export class GfAdminSettingsComponent implements OnInit {
             .subscribe((status) => {
               this.ghostfolioApiStatus = status;
               this.isGhostfolioApiKeyValid = true;
+              this.isGhostfolioSubscriptionExpired =
+                status.subscription?.type === SubscriptionType.Basic;
 
               this.changeDetectorRef.markForCheck();
             });
