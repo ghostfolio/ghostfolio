@@ -10,6 +10,7 @@ import {
   AssetProfileIdentifier,
   WatchlistResponse
 } from '@ghostfolio/common/interfaces';
+import { UserWithSettings } from '@ghostfolio/common/types';
 
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -99,9 +100,13 @@ export class WatchlistService {
   }
 
   @LogPerformance
-  public async getWatchlistItems(
-    userId: string
-  ): Promise<WatchlistResponse['watchlist']> {
+  public async getWatchlistItems({
+    subscription,
+    userId
+  }: {
+    subscription: UserWithSettings['subscription'];
+    userId: string;
+  }): Promise<WatchlistResponse['watchlist']> {
     const user = await this.prismaService.user.findUnique({
       select: {
         watchlist: {
@@ -120,7 +125,8 @@ export class WatchlistService {
       this.dataProviderService.getQuotes({
         items: user.watchlist.map(({ dataSource, symbol }) => {
           return { dataSource, symbol };
-        })
+        }),
+        subscriptionType: subscription?.type
       })
     ]);
 
@@ -138,9 +144,19 @@ export class WatchlistService {
           this.benchmarkService.getBenchmarkTrends({ dataSource, symbol })
         ]);
 
-        const marketPrice =
+        let marketPrice: number | undefined =
           quotes[getAssetProfileIdentifier({ dataSource, symbol })]
             ?.marketPrice;
+
+        if (!marketPrice) {
+          const latestMarketData = await this.marketDataService.getLatest({
+            dataSource,
+            symbol
+          });
+
+          marketPrice = latestMarketData?.marketPrice;
+        }
+
         const performancePercent =
           allTimeHigh?.marketPrice && marketPrice
             ? this.benchmarkService.calculateChangeInPercentage(
