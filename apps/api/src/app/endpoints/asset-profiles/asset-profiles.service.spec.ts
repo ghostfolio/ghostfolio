@@ -36,6 +36,7 @@ describe('AssetProfilesService', () => {
   let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
   let transaction: jest.Mock;
+  let updateSymbolProfile: jest.Mock;
   let upsert: jest.Mock;
 
   beforeEach(() => {
@@ -54,6 +55,7 @@ describe('AssetProfilesService', () => {
     getSymbolProfiles = jest.fn().mockResolvedValue([]);
     getUserIdsBySymbolProfileId = jest.fn().mockResolvedValue([]);
     transaction = jest.fn().mockResolvedValue([]);
+    updateSymbolProfile = jest.fn();
     upsert = jest.fn();
 
     assetProfilesService = new AssetProfilesService(
@@ -74,7 +76,8 @@ describe('AssetProfilesService', () => {
       {} as ExchangeRateDataService,
       {
         deleteMany,
-        getLatest: jest.fn().mockResolvedValue(undefined)
+        getLatest: jest.fn().mockResolvedValue(undefined),
+        updateAssetProfileIdentifier: jest.fn()
       } as unknown as MarketDataService,
       {
         $transaction: transaction,
@@ -91,7 +94,10 @@ describe('AssetProfilesService', () => {
       { getByKey } as unknown as PropertyService,
       {
         getSymbolProfiles,
-        add: addSymbolProfile
+        updateSymbolProfile,
+        add: addSymbolProfile,
+        getAssetProfileUpdateInput: jest.fn().mockReturnValue({}),
+        updateAssetProfileIdentifier: jest.fn()
       } as unknown as SymbolProfileService
     );
   });
@@ -420,6 +426,80 @@ describe('AssetProfilesService', () => {
         { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
       ]);
     });
+
+    it.each([
+      {
+        message:
+          'An asset profile for AAPL (FINANCIAL_MODELING_PREP) exists already',
+        modelName: 'SymbolProfile',
+        status: StatusCodes.CONFLICT
+      },
+      {
+        message:
+          'Market data for AAPL (FINANCIAL_MODELING_PREP) exists already',
+        modelName: 'MarketData',
+        status: StatusCodes.BAD_REQUEST
+      }
+    ])(
+      'throws a $status when the rename violates the unique constraint of $modelName',
+      async ({ message, modelName, status }) => {
+        transaction.mockRejectedValue(
+          createPrismaClientKnownRequestError('P2002', { modelName })
+        );
+
+        await expect(
+          assetProfilesService.patchAssetProfileData(
+            { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+            { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+          )
+        ).rejects.toMatchObject({ message, status });
+      }
+    );
+
+    it('throws a 404 when the asset profile to rename does not exist', async () => {
+      transaction.mockRejectedValue(
+        createPrismaClientKnownRequestError('P2025')
+      );
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+        )
+      ).rejects.toMatchObject({
+        message: 'Could not find the asset profile for AAPL (YAHOO)',
+        status: StatusCodes.NOT_FOUND
+      });
+    });
+
+    it('rethrows an unexpected error of the rename', async () => {
+      const error = new Error('Connection lost');
+
+      transaction.mockRejectedValue(error);
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+        )
+      ).rejects.toBe(error);
+    });
+
+    it('throws a 404 when the asset profile to update does not exist', async () => {
+      updateSymbolProfile.mockRejectedValue(
+        createPrismaClientKnownRequestError('P2025')
+      );
+
+      await expect(
+        assetProfilesService.patchAssetProfileData(
+          { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+          { name: 'Apple Inc.' }
+        )
+      ).rejects.toMatchObject({
+        message: 'Could not find the asset profile for AAPL (YAHOO)',
+        status: StatusCodes.NOT_FOUND
+      });
+    });
   });
 
   describe('updateAssetProfile', () => {
@@ -542,6 +622,17 @@ describe('AssetProfilesService', () => {
     });
   });
 });
+
+function createPrismaClientKnownRequestError(
+  code: string,
+  meta?: Record<string, unknown>
+) {
+  return new Prisma.PrismaClientKnownRequestError(code, {
+    code,
+    meta,
+    clientVersion: 'test'
+  });
+}
 
 function createSymbolProfile({
   activitiesCount,
