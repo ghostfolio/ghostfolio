@@ -37,7 +37,7 @@ export class PrismaService
     super({
       adapter,
       log,
-      errorFormat: 'colorless'
+      errorFormat: 'minimal'
     });
   }
 
