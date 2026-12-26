@@ -4,10 +4,11 @@ import { ImportModule as ImportServiceModule } from '@ghostfolio/api/services/im
 
 import { Module } from '@nestjs/common';
 
+import { BrokerImportController } from './broker-import.controller';
 import { ImportController } from './import.controller';
 
 @Module({
-  controllers: [ImportController],
+  controllers: [ImportController, BrokerImportController],
   imports: [
     ImportServiceModule,
     TransformDataSourceInRequestModule,

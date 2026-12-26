@@ -9,7 +9,19 @@ import { Granularity } from '@ghostfolio/common/types';
 
 import { DataSource, SymbolProfile } from '@prisma/client';
 
+export interface ListingQuote {
+  symbol: string;
+  currency: string;
+  exchange: string;
+  name: string;
+  assetClass?: SymbolProfile['assetClass'];
+  assetSubClass?: SymbolProfile['assetSubClass'];
+}
 export interface DataProviderInterface {
+  getListingQuote?(
+    params: GetAssetProfileParams
+  ): Promise<ListingQuote | undefined>;
+
   canHandle(symbol: string): boolean;
 
   getAssetProfile({
