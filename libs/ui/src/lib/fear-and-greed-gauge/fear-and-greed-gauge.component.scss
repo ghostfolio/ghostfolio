@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  width: 100%;
+
+  svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 180px;
+    width: 100%;
+  }
+
+  .needle {
+    transform-origin: 100px 91px;
+    transition: transform 350ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .needle {
+      transition: none;
+    }
+  }
+}

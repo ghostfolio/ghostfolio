@@ -1,0 +1,19 @@
+<svg aria-hidden="true" viewBox="0 0 200 104">
+  @for (sector of sectors; track sector.color) {
+    <path
+      fill="none"
+      stroke-linecap="round"
+      stroke-width="12"
+      [attr.d]="sector.path"
+      [attr.stroke]="sector.color"
+    />
+  }
+  <g class="needle" [style.transform]="'rotate(' + angle() + 'deg)'">
+    <path d="M 96 91 L 100 32 L 104 91 Z" fill="currentColor" />
+  </g>
+  <circle cx="100" cy="91" fill="currentColor" r="5" />
+</svg>
+<div class="h4 mb-0 text-center">
+  {{ formattedScore() }}<small class="text-body-secondary">/100</small>
+</div>
+<div class="text-center">{{ sentiment() }}</div>

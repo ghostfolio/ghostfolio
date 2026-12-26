@@ -10255,6 +10255,30 @@
           <context context-type="linenumber">170</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="marketSentimentTitle" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Fear &amp; Greed Index</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentStale" datatype="html">
+        <source>Data may be outdated</source>
+        <target state="translated">Gegevens zijn mogelijk verouderd</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentUnavailable" datatype="html">
+        <source>Fear &amp; Greed Index unavailable</source>
+        <target state="translated">Fear &amp; Greed Index niet beschikbaar</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentLoading" datatype="html">
+        <source>Loading...</source>
+        <target state="translated">Laden...</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+        <target>Laatst bijgewerkt</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+        <target>Bron</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
