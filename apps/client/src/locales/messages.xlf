@@ -9267,6 +9267,24 @@
           <context context-type="linenumber">122</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="marketSentimentTitle" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+      </trans-unit>
+      <trans-unit id="marketSentimentStale" datatype="html">
+        <source>Data may be outdated</source>
+      </trans-unit>
+      <trans-unit id="marketSentimentUnavailable" datatype="html">
+        <source>Fear &amp; Greed Index unavailable</source>
+      </trans-unit>
+      <trans-unit id="marketSentimentLoading" datatype="html">
+        <source>Loading...</source>
+      </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

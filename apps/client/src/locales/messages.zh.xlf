@@ -10256,6 +10256,30 @@
           <context context-type="linenumber">170</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="marketSentimentTitle" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">恐惧与贪婪指数</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentStale" datatype="html">
+        <source>Data may be outdated</source>
+        <target state="translated">数据可能已过时</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentUnavailable" datatype="html">
+        <source>Fear &amp; Greed Index unavailable</source>
+        <target state="translated">恐惧与贪婪指数不可用</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentLoading" datatype="html">
+        <source>Loading...</source>
+        <target state="translated">加载中...</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+        <target>最后更新</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+        <target>来源</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

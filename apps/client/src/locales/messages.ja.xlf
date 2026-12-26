@@ -10256,6 +10256,30 @@
           <context context-type="linenumber">122</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="marketSentimentTitle" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Fear &amp; Greed指数</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentStale" datatype="html">
+        <source>Data may be outdated</source>
+        <target state="translated">データが古い可能性があります</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentUnavailable" datatype="html">
+        <source>Fear &amp; Greed Index unavailable</source>
+        <target state="translated">Fear &amp; Greed指数を取得できません</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentLoading" datatype="html">
+        <source>Loading...</source>
+        <target state="translated">読み込み中...</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+        <target>最終更新</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+        <target>出典</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

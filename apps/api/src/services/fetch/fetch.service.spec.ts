@@ -4,6 +4,7 @@ import {
   PROPERTY_OPENROUTER_ENGINE_WEB_FETCH,
   PROPERTY_OPENROUTER_MODEL,
   PROPERTY_OPENROUTER_MODEL_WEB_FETCH,
+  PROPERTY_PROXY_ROUTES,
   PROPERTY_WEB_FETCH_ROUTES
 } from '@ghostfolio/common/config';
 
@@ -249,6 +250,58 @@ describe('FetchService', () => {
 
     expect(generateText).not.toHaveBeenCalled();
     expect(directFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('should bypass web fetch when explicitly disabled', async () => {
+    mockGenerateText({ text: BODY });
+
+    const init: RequestInit = {
+      headers: { Accept: 'application/json' },
+      redirect: 'error'
+    };
+
+    const response = await fetchService.fetch(URL_WITH_ROUTE, init, {
+      allowWebFetch: false
+    });
+
+    await expect(response.text()).resolves.toBe('direct');
+
+    expect(generateText).not.toHaveBeenCalled();
+    expect(createOpenRouter).not.toHaveBeenCalled();
+    expect(directFetch).toHaveBeenCalledTimes(1);
+    expect(directFetch).toHaveBeenCalledWith(URL_WITH_ROUTE, init);
+  });
+
+  it('should preserve proxy routing when web fetch is disabled', async () => {
+    mockGenerateText({ text: BODY });
+
+    properties[PROPERTY_PROXY_ROUTES] = [
+      {
+        domain: 'example.com',
+        url: 'https://proxy.example.net'
+      }
+    ];
+
+    await fetchService.onModuleInit();
+
+    const init: RequestInit = {
+      headers: { Accept: 'application/json' },
+      redirect: 'error'
+    };
+
+    const response = await fetchService.fetch(URL_WITH_ROUTE, init, {
+      allowWebFetch: false
+    });
+
+    await expect(response.text()).resolves.toBe('direct');
+
+    expect(generateText).not.toHaveBeenCalled();
+    expect(createOpenRouter).not.toHaveBeenCalled();
+    expect(directFetch).toHaveBeenCalledTimes(1);
+    expect(directFetch).toHaveBeenCalledWith(
+      'https://proxy.example.net/data.json',
+      init
+    );
   });
 
   describe('logging', () => {

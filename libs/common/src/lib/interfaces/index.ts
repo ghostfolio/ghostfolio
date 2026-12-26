@@ -85,6 +85,11 @@ import type { InfoResponse } from './responses/info-response.interface';
 import type { LivenessHealthResponse } from './responses/liveness-health-response.interface';
 import type { LookupResponse } from './responses/lookup-response.interface';
 import type { MarketDataOfMarketsResponse } from './responses/market-data-of-markets-response.interface';
+import type {
+  MarketSentimentData,
+  MarketSentimentResponse,
+  MarketSentimentSummary
+} from './responses/market-sentiment-response.interface';
 import type { OAuthResponse } from './responses/oauth-response.interface';
 import type { PlatformResponse } from './responses/platform-response.interface';
 import type { PlatformsResponse } from './responses/platforms-response.interface';
@@ -192,6 +197,9 @@ export {
   LookupResponse,
   MarketData,
   MarketDataOfMarketsResponse,
+  MarketSentimentData,
+  MarketSentimentResponse,
+  MarketSentimentSummary,
   NullableLineChartItem,
   OAuthAuthorizeConsentResponse,
   OAuthAuthorizePreviewDetails,
