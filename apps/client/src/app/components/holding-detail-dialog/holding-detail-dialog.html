@@ -445,19 +445,23 @@
 
     @if (
       data.hasPermissionToAccessAdminControl ||
-      (data.hasPermissionToCreateActivity && quantity > 0) ||
+      (data.hasPermissionToCreateActivity && (isLoading || quantity > 0)) ||
       (dataSource?.data.length > 0 &&
         data.hasPermissionToReportDataGlitch === true)
     ) {
       <hr />
       <div class="row">
         <div class="col">
-          <div class="button-container d-flex flex-wrap">
-            @if (data.hasPermissionToCreateActivity && quantity > 0) {
+          <div
+            class="button-container d-flex flex-column flex-sm-row flex-wrap"
+          >
+            @if (
+              data.hasPermissionToCreateActivity && (isLoading || quantity > 0)
+            ) {
               <button
                 color="warn"
                 mat-stroked-button
-                [disabled]="!accounts"
+                [disabled]="!accounts || isLoading"
                 (click)="onCloseHolding()"
               >
                 <ion-icon class="me-1" name="arrow-down-circle-outline" /><span
