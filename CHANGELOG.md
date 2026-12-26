@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added a confirmation dialog to the close holding button of the holding detail dialog
+- Set up the language localization for Arabic (`ar`)
 
 ### Changed
 

@@ -105,6 +105,7 @@ export class GfUserAccountSettingsComponent implements OnInit {
   protected isWebAuthnEnabled: boolean;
   protected readonly language = document.documentElement.lang;
   protected locales = [
+    'ar',
     'ca',
     'de',
     'de-CH',
