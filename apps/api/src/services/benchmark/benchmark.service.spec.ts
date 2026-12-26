@@ -12,12 +12,14 @@ import { BenchmarkService } from './benchmark.service';
 
 describe('BenchmarkService', () => {
   let benchmarkService: BenchmarkService;
+  let marketDataItems: jest.Mock;
   let findFirst: jest.Mock;
   let getByKey: jest.Mock;
   let put: jest.Mock;
   let remove: jest.Mock;
 
   beforeEach(() => {
+    marketDataItems = jest.fn();
     findFirst = jest.fn();
     getByKey = jest.fn();
     put = jest.fn().mockResolvedValue(undefined);
@@ -25,7 +27,7 @@ describe('BenchmarkService', () => {
 
     benchmarkService = new BenchmarkService(
       {} as DataProviderService,
-      {} as MarketDataService,
+      { marketDataItems } as unknown as MarketDataService,
       { symbolProfile: { findFirst } } as unknown as PrismaService,
       { getByKey, put } as unknown as PropertyService,
       { remove } as unknown as RedisCacheService,
@@ -58,6 +60,158 @@ describe('BenchmarkService', () => {
     expect(benchmarkService.getPerformancePercentFromAllTimeHigh(0)).toEqual(0);
     expect(benchmarkService.getPerformancePercentFromAllTimeHigh(-0.1)).toEqual(
       -0.1
+    );
+  });
+
+  describe('getBenchmarkTrends', () => {
+    const day = 24 * 60 * 60 * 1000;
+
+    function mockHistoricalData(
+      now: string,
+      count = 400,
+      trend = 'UP',
+      carryForward = false
+    ) {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date(now));
+
+      const today = new Date(now);
+      today.setUTCHours(0, 0, 0, 0);
+
+      const historicalData = Array.from({ length: count }, (_, index) => {
+        const date = new Date(today.getTime() - (index + 1) * day);
+
+        const weekday = date.getUTCDay();
+        const carriedDays = carryForward
+          ? weekday === 6
+            ? 1
+            : weekday === 0
+              ? 2
+              : 0
+          : 0;
+
+        const priceIndex = index + carriedDays;
+
+        return {
+          date,
+          isCarriedForward: carriedDays > 0,
+          marketPrice:
+            trend === 'NEUTRAL'
+              ? 100
+              : trend === 'DOWN'
+                ? 1 + priceIndex
+                : 1000 - priceIndex
+        };
+      });
+
+      marketDataItems.mockImplementation(async ({ where }) => {
+        return historicalData.filter(({ date }) => {
+          return (
+            date >= where.date.gte && (!where.date.lt || date < where.date.lt)
+          );
+        });
+      });
+
+      return today;
+    }
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it.each([
+      '2026-12-26T00:00:00.000Z',
+      '2026-12-26T12:00:00.000Z',
+      '2026-03-29T12:00:00.000Z',
+      '2026-10-25T12:00:00.000Z',
+      '2026-03-08T12:00:00.000Z',
+      '2026-11-01T12:00:00.000Z'
+    ])(
+      'calculates both trends with 400 complete UTC days at %s',
+      async (now) => {
+        const today = mockHistoricalData(now);
+
+        const result = await benchmarkService.getBenchmarkTrends({
+          dataSource: DataSource.YAHOO,
+          symbol: '^GSPC'
+        });
+
+        expect(marketDataItems).toHaveBeenCalledWith(
+          expect.objectContaining({
+            orderBy: { date: 'desc' },
+            where: expect.objectContaining({
+              dataSource: DataSource.YAHOO,
+              symbol: '^GSPC',
+              date: expect.objectContaining({
+                gte: new Date(today.getTime() - 400 * day)
+              })
+            })
+          })
+        );
+
+        expect(result).toEqual({
+          trend50d: 'UP',
+          trend200d: 'UP'
+        });
+      }
+    );
+
+    it.each([
+      {
+        count: 400,
+        trend: 'DOWN',
+        carryForward: false,
+        expected50d: 'DOWN',
+        expected200d: 'DOWN'
+      },
+      {
+        count: 400,
+        trend: 'NEUTRAL',
+        carryForward: false,
+        expected50d: 'NEUTRAL',
+        expected200d: 'NEUTRAL'
+      },
+      {
+        count: 399,
+        trend: 'UP',
+        carryForward: false,
+        expected50d: 'UP',
+        expected200d: 'UNKNOWN'
+      },
+      {
+        count: 99,
+        trend: 'UP',
+        carryForward: false,
+        expected50d: 'UNKNOWN',
+        expected200d: 'UNKNOWN'
+      },
+      {
+        count: 400,
+        trend: 'UP',
+        carryForward: true,
+        expected50d: 'UP',
+        expected200d: 'UP'
+      }
+    ])(
+      'preserves trend calculation with $count observations, $trend trend and carryForward=$carryForward',
+      async ({ count, trend, carryForward, expected50d, expected200d }) => {
+        mockHistoricalData(
+          '2026-12-26T12:00:00.000Z',
+          count,
+          trend,
+          carryForward
+        );
+
+        const result = await benchmarkService.getBenchmarkTrends({
+          dataSource: DataSource.YAHOO,
+          symbol: '^GSPC'
+        });
+
+        expect(result).toEqual({
+          trend50d: expected50d,
+          trend200d: expected200d
+        });
+      }
     );
   });
 
