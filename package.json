@@ -138,7 +138,7 @@
     "ngx-markdown": "22.0.2",
     "ngx-skeleton-loader": "14.0.0",
     "open-color": "1.9.1",
-    "papaparse": "5.7.0",
+    "papaparse": "5.7.2",
     "passport": "0.7.0",
     "passport-google-oauth20": "2.0.0",
     "passport-headerapikey": "1.2.2",
@@ -228,5 +228,11 @@
   },
   "engines": {
     "node": ">=22.24.0"
+  },
+  "overrides": {
+    "follow-redirects@1": "1.16.3",
+    "node-forge@1": "1.4.5",
+    "cross-spawn@6": "6.0.10",
+    "cross-spawn@7": "7.1.2"
   }
 }
