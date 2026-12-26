@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Improved the style of the action buttons in the benchmark detail dialog on mobile
 - Improved the style of the action buttons in the holding detail dialog on mobile
+- Improved the language localization for Chinese (`zh`)
 
 ### Fixed
 
