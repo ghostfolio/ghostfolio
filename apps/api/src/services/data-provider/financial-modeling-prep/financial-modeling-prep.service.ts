@@ -469,7 +469,15 @@ export class FinancialModelingPrepService
               timestamp: number;
             }[];
 
-            return isArray(json) ? json : [];
+            if (!isArray(json)) {
+              this.logger.error(
+                `Could not get quotes for ${symbols.join(', ')} (${this.getName()}): ${JSON.stringify(json)}`
+              );
+
+              return [];
+            }
+
+            return json;
           })
       ]);
 
