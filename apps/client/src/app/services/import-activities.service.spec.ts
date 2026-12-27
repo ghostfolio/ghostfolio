@@ -89,7 +89,7 @@ describe('ImportActivitiesService', () => {
     await service.importCsv({
       fileContent: [
         'Date,Code,Symbol,Ccy,Currency,Price,Quantity,Type,Fee,Comment,Note,Account,AccountId',
-        '2021-09-01,,AAPL,,USD,150.5,2,buy,1,,hello,,account-01'
+        '2021-09-01,,AAPL,,USD,150.5,2,buy,1,,My first order,,account-01'
       ].join('\n'),
       isDryRun: true,
       userAccounts: [{ id: 'account-01', name: '01' } as Account]
@@ -99,7 +99,7 @@ describe('ImportActivitiesService', () => {
 
     expect(activity).toMatchObject({
       accountId: 'account-01',
-      comment: 'hello',
+      comment: 'My first order',
       currency: 'USD',
       symbol: 'AAPL'
     });
@@ -108,16 +108,17 @@ describe('ImportActivitiesService', () => {
   it('should trim cells and skip cells with only spaces', async () => {
     await service.importCsv({
       fileContent: [
-        'Date,Code,Symbol,Currency,Price,Quantity,Type,Fee',
-        ' 20230403 ,   , 7203 ,USD,150.5,2,buy,1'
+        'Date,Code,Symbol,Currency,Price,Quantity,Type,Fee,Account',
+        ' 20230403 ,   , 7203 ,USD,150.5,2,buy,1, Trading '
       ].join('\n'),
       isDryRun: true,
-      userAccounts: []
+      userAccounts: [{ id: 'account-01', name: 'Trading ' } as Account]
     });
 
     const [activity] = post.mock.calls[0][1].activities;
 
     expect(activity).toMatchObject({
+      accountId: 'account-01',
       date: new Date(2023, 3, 3).toISOString(),
       symbol: '7203'
     });
