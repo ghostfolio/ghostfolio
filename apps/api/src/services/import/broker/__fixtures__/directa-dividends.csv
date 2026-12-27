@@ -1,0 +1,8 @@
+Movimenti;;;;;;;;;;;
+Conto : SYNTHETIC Dividend Cases;;;;;;;;;;;
+
+Data operazione;Data valuta;Tipo operazione;Ticker;Isin;Protocollo;Descrizione;Quantità;Importo euro;Importo Divisa;Divisa;Riferimento ordine
+10-01-2026;12-01-2026;Incasso dividendi italia;SYN1;XX0000000002;INC-DOM;Synthetic domestic income;0;20;0;EUR;0
+10-01-2026;12-01-2026;Incasso dividendi esteri;SYN2;XX0000000010;INC-FOR;Synthetic foreign income;0;30;0;EUR;0
+10-01-2026;12-01-2026;Ritenuta dividendi esteri;SYN2;XX0000000010;TAX-FOR;Synthetic foreign withholding;0;-7,80;0;EUR;0
+10-01-2026;12-01-2026;Ritenuta dividendi italia;SYN1;XX0000000002;TAX-DOM;Synthetic domestic withholding;0;-5,20;0;EUR;0

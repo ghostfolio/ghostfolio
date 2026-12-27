@@ -130,6 +130,13 @@ export class GfActivitiesTableComponent<
   @Output() export = new EventEmitter<void>();
   @Output() exportDrafts = new EventEmitter<string[]>();
   @Output() import = new EventEmitter<void>();
+  @Output() importBroker = new EventEmitter<string>();
+  readonly brokerSources = [
+    {
+      format: 'DIRECTA',
+      label: $localize`:@@brokerUpstream_fromDirecta:Import from Directa`
+    }
+  ];
   @Output() importDividends = new EventEmitter<AssetProfileIdentifier>();
   @Output() pageChanged = new EventEmitter<PageEvent>();
   @Output() selectedActivities = new EventEmitter<T[]>();

@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+section {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #8884;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td,
+th {
+  padding: 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #8884;
+}
+th {
+  white-space: nowrap;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+mat-form-field {
+  width: 100%;
+}
+.source-controls,
+.filter-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.source-controls > * {
+  flex: 1 1 16rem;
+}
+.filter-controls > mat-form-field {
+  flex: 1 1 10rem;
+}
+.preview-action {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.summary-grid > div {
+  padding: 0.75rem;
+  border: 1px solid #8884;
+  border-radius: 0.4rem;
+}
+.summary-grid strong {
+  display: block;
+  font-size: 1.4rem;
+}
+.instrument-card {
+  padding: 1rem 0;
+  border-bottom: 1px solid #8884;
+}
+.confirmation-controls {
+  width: 100%;
+  padding: 0.5rem 0;
+}
+details > summary {
+  cursor: pointer;
+  font-weight: 500;
+  margin: 0.75rem 0;
+}
+mat-dialog-actions {
+  background: var(--mat-dialog-container-color, inherit);
+}

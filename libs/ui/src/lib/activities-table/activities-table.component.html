@@ -30,6 +30,29 @@
           <ion-icon class="me-2" name="cloud-upload-outline" />
           <span><ng-container i18n>Import Activities</ng-container>...</span>
         </button>
+        <button
+          aria-label="Choose import source"
+          class="no-min-width px-2"
+          i18n-aria-label="@@brokerUpstream_sourceMenu"
+          mat-stroked-button
+          [matMenuTriggerFor]="brokerSourceMenu"
+        >
+          <ion-icon name="ellipsis-vertical" />
+        </button>
+        <mat-menu #brokerSourceMenu="matMenu"
+          ><button
+            i18n="@@brokerUpstream_fromGhostfolio"
+            mat-menu-item
+            (click)="onImport()"
+          >
+            Import from Ghostfolio
+          </button>
+          @for (source of brokerSources; track source.format) {
+            <button mat-menu-item (click)="importBroker.emit(source.format)">
+              {{ source.label }}
+            </button>
+          }
+        </mat-menu>
       }
       @if (hasPermissionToExportActivities || hasPermissionToDeleteActivity) {
         <button
