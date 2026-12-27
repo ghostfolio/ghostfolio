@@ -100,6 +100,7 @@ describe('AccountService', () => {
       });
 
       expect(result.balanceInBaseCurrency).toBe(500);
+      expect(result.hasErrors).toBe(true);
     });
   });
 

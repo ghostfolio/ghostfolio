@@ -42,6 +42,7 @@ npm-debug.log
 /connect.lock
 /coverage
 /dist
+/docker/secrets
 /libpeerconnection.log
 testem.log
 /typings

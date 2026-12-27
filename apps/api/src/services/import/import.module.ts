@@ -1,4 +1,3 @@
-import { PortfolioModule } from '@ghostfolio/api/app/portfolio/portfolio.module';
 import { AccountModule } from '@ghostfolio/api/services/account/account.module';
 import { ActivitiesModule } from '@ghostfolio/api/services/activities/activities.module';
 import { ApiModule } from '@ghostfolio/api/services/api/api.module';
@@ -7,6 +6,7 @@ import { DataProviderModule } from '@ghostfolio/api/services/data-provider/data-
 import { ExchangeRateDataModule } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.module';
 import { MarketDataModule } from '@ghostfolio/api/services/market-data/market-data.module';
 import { PlatformModule } from '@ghostfolio/api/services/platform/platform.module';
+import { PortfolioModule } from '@ghostfolio/api/services/portfolio/portfolio.module';
 import { DataGatheringQueueModule } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.module';
 import { SymbolProfileModule } from '@ghostfolio/api/services/symbol-profile/symbol-profile.module';
 import { TagModule } from '@ghostfolio/api/services/tag/tag.module';

@@ -279,6 +279,7 @@ export class AccountService {
     userId: string;
     withExcludedAccounts?: boolean;
   }): Promise<CashDetails> {
+    let hasErrors = false;
     let totalCashBalanceInBaseCurrency = new Big(0);
 
     const where: Prisma.AccountWhereInput = {
@@ -304,17 +305,23 @@ export class AccountService {
     const accounts = await this.accounts({ where });
 
     for (const account of accounts) {
-      totalCashBalanceInBaseCurrency = totalCashBalanceInBaseCurrency.plus(
-        this.exchangeRateDataService.toCurrency(
-          account.balance,
-          account.currency ?? currency,
-          currency
-        ) ?? 0
+      const convertedBalance = this.exchangeRateDataService.toCurrency(
+        account.balance,
+        account.currency ?? currency,
+        currency
       );
+
+      if (convertedBalance === undefined) {
+        hasErrors = true;
+      } else {
+        totalCashBalanceInBaseCurrency =
+          totalCashBalanceInBaseCurrency.plus(convertedBalance);
+      }
     }
 
     return {
       accounts,
+      hasErrors,
       balanceInBaseCurrency: totalCashBalanceInBaseCurrency.toNumber()
     };
   }

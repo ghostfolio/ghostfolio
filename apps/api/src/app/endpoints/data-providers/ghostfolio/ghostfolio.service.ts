@@ -25,6 +25,7 @@ import {
 } from '@ghostfolio/common/helper';
 import {
   DataProviderGhostfolioAssetProfileResponse,
+  DataProviderGhostfolioStatusResponse,
   DataProviderHistoricalResponse,
   DataProviderInfo,
   DividendsResponse,
@@ -318,8 +319,17 @@ export class GhostfolioService {
     }
   }
 
-  public async getStatus({ user }: { user: UserWithSettings }) {
+  public async getStatus({
+    user
+  }: {
+    user: UserWithSettings;
+  }): Promise<DataProviderGhostfolioStatusResponse> {
     const dailyRequestsMax = await this.getMaxDailyRequests();
+
+    // UserService omits the expiry date of an expired subscription
+    const expiresAt =
+      user.subscription?.expiresAt ??
+      (await this.getExpiryDateOfLastSubscription({ userId: user.id }));
 
     return {
       dailyRequestsMax,
@@ -330,7 +340,11 @@ export class GhostfolioService {
         user.dataProviderGhostfolioDailyRequests
       ),
       isWithinSetupPeriod: this.isWithinSetupPeriod({ user }),
-      subscription: user.subscription
+      subscription: user.subscription && {
+        ...user.subscription,
+        expiresAt,
+        offer: undefined
+      }
     };
   }
 
@@ -449,6 +463,20 @@ export class GhostfolioService {
       .map((dataSource) => {
         return this.dataProviderService.getDataProvider(DataSource[dataSource]);
       });
+  }
+
+  private async getExpiryDateOfLastSubscription({
+    userId
+  }: {
+    userId: string;
+  }) {
+    const subscription = await this.prismaService.subscription.findFirst({
+      orderBy: { expiresAt: 'desc' },
+      select: { expiresAt: true },
+      where: { userId }
+    });
+
+    return subscription?.expiresAt;
   }
 
   private async getMaxDailyRequests() {

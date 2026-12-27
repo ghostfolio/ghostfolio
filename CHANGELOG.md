@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
+
+## 3.110.1 - 2026-12-27
+
+### Added
+
+- Added a confirmation dialog to the close holding button of the holding detail dialog
+
+### Changed
+
+- Improved the style of the action buttons in the benchmark detail dialog on mobile
+- Improved the style of the action buttons in the holding detail dialog on mobile
+- Improved the get quotes functionality of the _Financial Modeling Prep_ service by setting the market state based on the timestamp of the quote
+- Improved the language localization for German (`de`)
+- Upgraded `papaparse` from version `5.7.0` to `5.7.2`
+
+### Fixed
+
+- Fixed the visibility of the close holding button in the holding detail dialog
+- Fixed the parsing of text columns and dates with a time zone in the import of activities from CSV files
+- Fixed the value of the accounts if the exchange rate is missing
+- Fixed the buying power in the portfolio summary if the exchange rate is missing
+- Fixed the allocations on the public page if the exchange rate is missing
+- Fixed the status of the Ghostfolio data provider if the subscription has expired
+
+## 3.109.0 - 2026-12-25
+
 ### Changed
 
 - Harmonized the default expiration date to one month in the create or update access dialog
@@ -22,7 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the portfolio totals and currency conversions if the exchange rate is missing
 - Fixed the values in base currency of the activities and the fees if the exchange rate is missing
-- Fixed the allocations of the holdings on the public page which did not add up to 100%
 - Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
 
 ## 3.108.0 - 2026-12-21

@@ -15,6 +15,7 @@ import {
   DEFAULT_LANGUAGE_CODE,
   MCP_MAX_ACTIVITIES
 } from '@ghostfolio/common/config';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import { Activity, Filter } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import type {
@@ -537,11 +538,16 @@ describe('McpService', () => {
 
   describe('getWatchlist', () => {
     it('Gives the table of the watchlist', async () => {
-      expect(await mcpService.getWatchlist({ userId })).toEqual({
+      const subscription = {
+        type: SubscriptionType.Basic
+      } as UserWithSettings['subscription'];
+
+      expect(await mcpService.getWatchlist({ subscription, userId })).toEqual({
         content: [{ text: '## Watchlist', type: 'text' }]
       });
 
       expect(portfolioTableService.getWatchlistTable).toHaveBeenCalledWith({
+        subscription,
         userId
       });
     });

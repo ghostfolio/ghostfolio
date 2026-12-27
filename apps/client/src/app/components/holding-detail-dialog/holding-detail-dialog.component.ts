@@ -8,6 +8,7 @@ import {
   TAG_ID_DRAFT
 } from '@ghostfolio/common/config';
 import { CreateOrderDto } from '@ghostfolio/common/dtos';
+import { ConfirmationDialogType } from '@ghostfolio/common/enums';
 import {
   DATE_FORMAT,
   downloadAsFile,
@@ -34,6 +35,7 @@ import { GfDialogHeaderComponent } from '@ghostfolio/ui/dialog-header';
 import { GfHistoricalMarketDataEditorComponent } from '@ghostfolio/ui/historical-market-data-editor';
 import { translate } from '@ghostfolio/ui/i18n';
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
+import { NotificationService } from '@ghostfolio/ui/notifications';
 import { GfPortfolioProportionChartComponent } from '@ghostfolio/ui/portfolio-proportion-chart';
 import { GfPremiumIndicatorComponent } from '@ghostfolio/ui/premium-indicator';
 import { DataService } from '@ghostfolio/ui/services';
@@ -216,6 +218,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   private readonly impersonationStorageService = inject(
     ImpersonationStorageService
   );
+  private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
 
@@ -668,14 +671,20 @@ export class GfHoldingDetailDialogComponent implements OnInit {
       unitPrice: this.marketPrice
     };
 
-    this.dataService
-      .postActivity(activity)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.userService.get(true).subscribe();
+    this.notificationService.confirm({
+      confirmFn: () => {
+        this.dataService
+          .postActivity(activity)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            this.userService.get(true).subscribe();
 
-        this.navigateToActivities();
-      });
+            this.navigateToActivities();
+          });
+      },
+      confirmType: ConfirmationDialogType.Warn,
+      title: $localize`Do you really want to close this holding?`
+    });
   }
 
   protected onExport() {

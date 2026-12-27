@@ -1,8 +1,8 @@
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { PortfolioPosition } from '@ghostfolio/common/interfaces';
 
@@ -68,8 +68,8 @@ function createPublicService(holdings: PortfolioPosition[]) {
 
   const portfolioService = {
     getDetails: jest.fn().mockResolvedValue({
-      createdAt: parseRequiredDate('2025-06-10'),
       holdings,
+      createdAt: parseRequiredDate('2025-06-10'),
       markets: undefined
     }),
     getPerformance: jest.fn().mockResolvedValue({
@@ -100,6 +100,10 @@ function createPublicService(holdings: PortfolioPosition[]) {
 }
 
 describe('PublicService', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   describe('getPublicPortfolio', () => {
     it('computes 0 allocation instead of NaN when no holdings have exchange rates', async () => {
       const publicService = createPublicService([createPublicHolding()]);
@@ -109,6 +113,24 @@ describe('PublicService', () => {
       expect(response.holdings).toHaveLength(1);
       expect(response.holdings[0].allocationInPercentage).toBe(0);
       expect(response.holdings[0].valueInPercentage).toBe(0);
+    });
+
+    it('calculates holding percentages solely from holding valueInBaseCurrency', async () => {
+      const publicService = createPublicService([
+        createPublicHolding({ valueInBaseCurrency: 300 }),
+        createPublicHolding({
+          assetProfile: {
+            ...createPublicHolding().assetProfile,
+            symbol: 'AAPL'
+          },
+          valueInBaseCurrency: 700
+        })
+      ]);
+
+      const response = await publicService.getPublicPortfolio('access-1');
+
+      expect(response.holdings[0].allocationInPercentage).toBe(0.3);
+      expect(response.holdings[1].allocationInPercentage).toBe(0.7);
     });
 
     it('gives allocations which add up to 1 if a holding has no market price', async () => {
