@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added a confirmation dialog to the close holding button of the holding detail dialog
 
+### Added
+
+- Set up the language localization for Arabic (`ar`)
+- Added support for right-to-left languages
+
 ### Changed
 
 - Improved the style of the action buttons in the benchmark detail dialog on mobile
