@@ -1,8 +1,8 @@
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import {
   activityDummyData,
   assetProfileDummyData
-} from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
-import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
+} from '@ghostfolio/api/services/portfolio/calculator/portfolio-calculator-test-utils';
 import * as commonHelper from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
 
