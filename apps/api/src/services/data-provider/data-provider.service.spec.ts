@@ -136,22 +136,22 @@ describe('DataProviderService', () => {
           return DataSource.FINANCIAL_MODELING_PREP;
         },
         getQuotes: jest.fn().mockResolvedValue({
-          MSFT: {
+          AAPL: {
             currency: 'USD',
             dataSource: DataSource.FINANCIAL_MODELING_PREP,
-            marketPrice: 480.5,
+            marketPrice: 341.65,
             marketState: 'open'
           },
-          TWTR: {
+          AMZN: {
             currency: 'USD',
             dataSource: DataSource.FINANCIAL_MODELING_PREP,
             marketPrice: 53.7,
             marketState: 'delayed'
           },
-          AAPL: {
+          MSFT: {
             currency: 'USD',
             dataSource: DataSource.FINANCIAL_MODELING_PREP,
-            marketPrice: 341.65,
+            marketPrice: 480.5,
             marketState: 'open'
           }
         })
@@ -177,7 +177,7 @@ describe('DataProviderService', () => {
       await dataProviderService.onModuleInit();
 
       await dataProviderService.getQuotes({
-        items: ['MSFT', 'TWTR', 'AAPL'].map((symbol) => {
+        items: ['AAPL', 'AMZN', 'MSFT'].map((symbol) => {
           return { symbol, dataSource: DataSource.YAHOO };
         })
       });
