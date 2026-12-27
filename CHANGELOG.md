@@ -19,11 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the visibility of the close holding button in the holding detail dialog
+- Fixed the parsing of text columns and dates with a time zone in the import of activities from CSV files
 - Fixed the value of the accounts if the exchange rate is missing
 - Fixed the buying power in the portfolio summary if the exchange rate is missing
 - Fixed the allocations on the public page if the exchange rate is missing
 - Fixed the status of the Ghostfolio data provider if the subscription has expired
-- Fixed the parsing of text columns and dates with a time zone in the import of activities from CSV files
 
 ## 3.109.0 - 2026-12-25
 
