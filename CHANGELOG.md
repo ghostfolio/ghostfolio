@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
 
-## 3.110.0 - 2026-12-27
+## 3.110.1 - 2026-12-27
 
 ### Added
 
