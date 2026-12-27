@@ -159,7 +159,7 @@ services:
 
 secrets:
   redis_password:
-    file: ./redis_password.txt
+    file: ./secrets/redis_password.txt
 ```
 
 ### Run with Docker Compose

@@ -17,7 +17,7 @@ file_env() {
 
   if [ -n "$file" ]; then
     if [ ! -r "$file" ]; then
-      echo "The file of $file_var ($file) is not readable" >&2
+      echo "The file of $file_var is not readable" >&2
       exit 1
     fi
 
