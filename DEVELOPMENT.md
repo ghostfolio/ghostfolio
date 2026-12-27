@@ -139,7 +139,7 @@ Trust the certificate for `localhost` only, for example to connect a client of t
 security add-trusted-cert -r trustRoot -p ssl -k ~/Library/Keychains/login.keychain-db apps/client/localhost.cert
 ```
 
-Remove the trust, for example before you trust a new certificate:
+Remove the trust before you replace `apps/client/localhost.cert`, because the command needs the trusted certificate:
 
 ```
 security remove-trusted-cert apps/client/localhost.cert
