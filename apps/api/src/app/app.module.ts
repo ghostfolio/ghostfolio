@@ -59,6 +59,7 @@ import { MarketDataModule } from './endpoints/market-data/market-data.module';
 import { McpModule } from './endpoints/mcp/mcp.module';
 import { OAuthModule } from './endpoints/oauth/oauth.module';
 import { PlatformsModule } from './endpoints/platforms/platforms.module';
+import { PortfolioModule } from './endpoints/portfolio/portfolio.module';
 import { PublicModule } from './endpoints/public/public.module';
 import { ScratchpadModule } from './endpoints/scratchpad/scratchpad.module';
 import { SitemapModule } from './endpoints/sitemap/sitemap.module';
@@ -67,7 +68,6 @@ import { SymbolsModule } from './endpoints/symbols/symbols.module';
 import { TagsModule } from './endpoints/tags/tags.module';
 import { UsersModule } from './endpoints/users/users.module';
 import { WatchlistModule } from './endpoints/watchlist/watchlist.module';
-import { PortfolioModule } from './portfolio/portfolio.module';
 
 @Module({
   controllers: [AppController],

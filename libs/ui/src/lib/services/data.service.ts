@@ -60,7 +60,7 @@ import {
   OAuthResponse,
   PlatformResponse,
   PlatformsResponse,
-  PortfolioDetails,
+  PortfolioDetailsResponse,
   PortfolioDividendsResponse,
   PortfolioHoldingResponse,
   PortfolioHoldingsResponse,
@@ -659,7 +659,7 @@ export class DataService {
   }: {
     filters?: Filter[];
     withMarkets?: boolean;
-  } = {}): Observable<PortfolioDetails> {
+  } = {}): Observable<PortfolioDetailsResponse> {
     let params = this.buildFiltersAsQueryParams({ filters });
 
     if (withMarkets) {
