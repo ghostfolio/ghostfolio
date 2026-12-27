@@ -144,3 +144,15 @@ Remove the trust, for example before you trust a new certificate:
 ```
 security remove-trusted-cert apps/client/localhost.cert
 ```
+
+## Model Context Protocol (MCP)
+
+Add the following environment variables to the `.env` file to connect an MCP client to https://localhost:4200/mcp with OAuth 2.1:
+
+```
+ENABLE_FEATURE_MCP=true
+ENABLE_FEATURE_MCP_OAUTH=true
+ROOT_URL=https://localhost:4200
+```
+
+Restart the [server](#start-server) and make sure the [client](#start-client) is running, because it forwards the requests to the server. The [README](README.md#model-context-protocol-experimental) describes the remaining prerequisites and how to connect a client.
