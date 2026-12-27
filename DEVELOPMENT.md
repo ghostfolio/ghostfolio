@@ -145,6 +145,14 @@ Remove the trust, for example before you trust a new certificate:
 security remove-trusted-cert apps/client/localhost.cert
 ```
 
+### Trust Certificate (Node.js)
+
+Node.js does not use the certificates of the operating system by default. Set the following environment variable for an MCP client which runs on Node.js:
+
+```
+NODE_EXTRA_CA_CERTS=<INSERT_PATH_TO_REPOSITORY>/apps/client/localhost.cert
+```
+
 ## Model Context Protocol (MCP)
 
 Add the following environment variables to the `.env` file to connect an MCP client to https://localhost:4200/mcp with OAuth 2.1:
