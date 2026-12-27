@@ -1,6 +1,6 @@
 {
   "name": "ghostfolio",
-  "version": "3.108.0",
+  "version": "3.109.0",
   "homepage": "https://ghostfol.io",
   "license": "AGPL-3.0",
   "repository": "https://github.com/ghostfolio/ghostfolio",
@@ -210,7 +210,7 @@
     "jest-environment-node": "30.3.0",
     "jest-preset-angular": "17.0.0",
     "nx": "24.1.1",
-    "prettier": "3.10.1",
+    "prettier": "3.10.3",
     "prettier-plugin-organize-attributes": "1.0.0",
     "prisma": "7.10.1",
     "react": "18.2.0",

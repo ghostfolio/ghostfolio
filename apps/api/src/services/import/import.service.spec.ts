@@ -15,6 +15,7 @@ import {
   CreateAssetProfileWithMarketDataDto,
   CreateOrderDto
 } from '@ghostfolio/common/dtos';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 import {
   Activity,
@@ -129,7 +130,8 @@ describe('ImportService', () => {
                 resolve({});
               }, 10);
             });
-          })
+          }),
+          isPremiumRequired: jest.fn().mockReturnValue(false)
         } as unknown as DataProviderService,
         {} as ExchangeRateDataService,
         {} as MarketDataService,
@@ -152,11 +154,53 @@ describe('ImportService', () => {
       await expect(
         service.getDividends({
           dataSource: DataSource.YAHOO,
+          subscription: undefined,
           symbol: 'AAPL',
           userCurrency: 'USD',
           userId: 'user-id'
         })
       ).resolves.toEqual([]);
+    });
+
+    it('returns no dividends without a request to the data provider if Premium is required', async () => {
+      const getDividends = jest.fn();
+      const getHolding = jest.fn();
+      const isPremiumRequired = jest.fn().mockReturnValue(true);
+      const subscription = {
+        type: SubscriptionType.Basic
+      } as UserWithSettings['subscription'];
+
+      const service = new ImportService(
+        {} as AccountService,
+        {} as ActivitiesService,
+        {} as ApiService,
+        {} as ConfigurationService,
+        {} as DataGatheringService,
+        { getDividends, isPremiumRequired } as unknown as DataProviderService,
+        {} as ExchangeRateDataService,
+        {} as MarketDataService,
+        {} as PlatformService,
+        { getHolding } as unknown as PortfolioService,
+        {} as SymbolProfileService,
+        {} as TagService
+      );
+
+      await expect(
+        service.getDividends({
+          subscription,
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
+          symbol: 'AAPL',
+          userCurrency: 'USD',
+          userId: 'user-id'
+        })
+      ).resolves.toEqual([]);
+
+      expect(isPremiumRequired).toHaveBeenCalledWith({
+        subscription,
+        dataSource: DataSource.FINANCIAL_MODELING_PREP
+      });
+      expect(getDividends).not.toHaveBeenCalled();
+      expect(getHolding).not.toHaveBeenCalled();
     });
   });
 

@@ -82,14 +82,22 @@ export class ImportService {
 
   public async getDividends({
     dataSource,
+    subscription,
     symbol,
     userCurrency,
     userId
   }: AssetProfileIdentifier & {
+    subscription: UserWithSettings['subscription'];
     userCurrency: string;
     userId: string;
   }): Promise<Activity[]> {
     try {
+      if (
+        this.dataProviderService.isPremiumRequired({ dataSource, subscription })
+      ) {
+        return [];
+      }
+
       const holding = await this.portfolioService.getHolding({
         dataSource,
         symbol,

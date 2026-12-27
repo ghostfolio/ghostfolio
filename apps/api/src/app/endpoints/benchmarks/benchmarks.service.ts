@@ -11,7 +11,7 @@ import {
   Filter,
   UserSettings
 } from '@ghostfolio/common/interfaces';
-import { DateRange } from '@ghostfolio/common/types';
+import { DateRange, UserWithSettings } from '@ghostfolio/common/types';
 
 import { utc } from '@date-fns/utc';
 import { Injectable, Logger } from '@nestjs/common';
@@ -36,6 +36,7 @@ export class BenchmarksService {
     endDate = new Date(),
     filters,
     startDate,
+    subscription,
     symbol,
     userId,
     userSettings,
@@ -45,6 +46,7 @@ export class BenchmarksService {
     endDate?: Date;
     filters?: Filter[];
     startDate: Date;
+    subscription: UserWithSettings['subscription'];
     userId: string;
     userSettings: UserSettings;
     withExcludedAccounts?: boolean;
@@ -67,6 +69,7 @@ export class BenchmarksService {
 
     const [currentSymbolItem, marketDataItems] = await Promise.all([
       this.symbolService.get({
+        subscription,
         dataGatheringItem: {
           dataSource,
           symbol

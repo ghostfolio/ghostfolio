@@ -99,6 +99,26 @@ describe('ExchangeRateDataService', () => {
     });
   });
 
+  describe('toCurrency', () => {
+    it('returns undefined when no exchange rate is available', () => {
+      const result = service.toCurrency(100, 'USD', 'IDR');
+
+      expect(result).toBeUndefined();
+    });
+
+    it('returns 0 when the value is 0', () => {
+      const result = service.toCurrency(0, 'USD', 'IDR');
+
+      expect(result).toBe(0);
+    });
+
+    it('returns the original value when currencies match', () => {
+      const result = service.toCurrency(100, 'USD', 'USD');
+
+      expect(result).toBe(100);
+    });
+  });
+
   describe('toCurrencyAtDate', () => {
     it('returns undefined for today when no exchange rate is available', async () => {
       const result = await service.toCurrencyAtDate(

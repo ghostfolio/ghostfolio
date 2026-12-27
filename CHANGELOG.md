@@ -7,16 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Added a confirmation dialog to the close holding button of the holding detail dialog
+
+### Changed
+
+- Improved the style of the action buttons in the benchmark detail dialog on mobile
+- Improved the style of the action buttons in the holding detail dialog on mobile
+- Improved the get quotes functionality of the _Financial Modeling Prep_ service by setting the market state based on the timestamp of the quote
+
+### Fixed
+
+- Fixed the visibility of the close holding button in the holding detail dialog
+- Fixed the value of the accounts if the exchange rate is missing
+- Fixed the buying power in the portfolio summary if the exchange rate is missing
+- Fixed the allocations on the public page if the exchange rate is missing
+- Fixed the status of the Ghostfolio data provider if the subscription has expired
+
+## 3.109.0 - 2026-12-25
+
 ### Changed
 
 - Harmonized the default expiration date to one month in the create or update access dialog
 - Harmonized the default expiration date to one month on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
-- Improved the get quotes functionality of the _Financial Modeling Prep_ service by setting the market state based on the timestamp of the quote
+- Extended the user detail dialog in the users section of the admin control panel to include the date of the first activity and the number of holdings
+- Extended the _Storybook_ stories of the portfolio proportion chart component
+- Improved the performance of the portfolio snapshot calculation by loading the historical market data per asset profile
 - Improved the language localization for Spanish (`es`)
+- Improved the language localization for Swedish (`sv`)
+- Upgraded `prettier` from version `3.10.1` to `3.10.3`
 
 ### Fixed
 
+- Fixed the portfolio totals and currency conversions if the exchange rate is missing
 - Fixed the values in base currency of the activities and the fees if the exchange rate is missing
+- Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
 
 ## 3.108.0 - 2026-12-21
 

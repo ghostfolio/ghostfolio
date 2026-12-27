@@ -432,10 +432,12 @@ export abstract class PortfolioCalculator {
         item.currency !== this.currency &&
         (!exchangeRates || Object.keys(exchangeRates).length === 0);
 
-      const marketPriceInBaseCurrency = (
-        marketSymbolMap[endDateString]?.[assetProfileIdentifier] ??
-        item.averagePrice
-      ).mul(exchangeRates?.[endDateString] ?? 1);
+      const marketPriceInBaseCurrency = hasMissingExchangeRate
+        ? new Big(0)
+        : (
+            marketSymbolMap[endDateString]?.[assetProfileIdentifier] ??
+            item.averagePrice
+          ).mul(exchangeRates?.[endDateString] ?? 1);
 
       const valueInBaseCurrency = marketPriceInBaseCurrency.mul(item.quantity);
 
@@ -443,6 +445,17 @@ export abstract class PortfolioCalculator {
         item.assetSubClass === AssetSubClass.CASH &&
         item.currency === this.currency &&
         item.symbol === this.currency;
+
+      const holdingPerformance = this.getHoldingPerformance({
+        chartDates,
+        daysUntilNextChartDate,
+        marketSymbolMap,
+        dataSource: item.dataSource,
+        end: this.endDate,
+        exchangeRates: exchangeRates ?? {},
+        start: this.startDate,
+        symbol: item.symbol
+      });
 
       const {
         averageInvestment,
@@ -474,16 +487,21 @@ export abstract class PortfolioCalculator {
         totalInvestment,
         totalInvestmentWithCurrencyEffect,
         totalLiabilitiesInBaseCurrency
-      } = this.getHoldingPerformance({
-        chartDates,
-        daysUntilNextChartDate,
-        marketSymbolMap,
-        dataSource: item.dataSource,
-        end: this.endDate,
-        exchangeRates: exchangeRates ?? {},
-        start: this.startDate,
-        symbol: item.symbol
-      });
+      } = hasMissingExchangeRate
+        ? {
+            ...this.getEmptyHoldingPerformance(),
+            grossPerformancePercentage:
+              holdingPerformance.grossPerformancePercentage,
+            grossPerformancePercentageWithCurrencyEffect:
+              holdingPerformance.grossPerformancePercentageWithCurrencyEffect,
+            hasErrors: holdingPerformance.hasErrors,
+            netPerformancePercentage:
+              holdingPerformance.netPerformancePercentage,
+            netPerformancePercentageWithCurrencyEffectMap:
+              holdingPerformance.netPerformancePercentageWithCurrencyEffectMap,
+            totalDividend: holdingPerformance.totalDividend
+          }
+        : holdingPerformance;
 
       hasAnyHoldingPerformanceErrors =
         hasAnyHoldingPerformanceErrors || hasErrors || hasMissingExchangeRate;
@@ -521,8 +539,9 @@ export abstract class PortfolioCalculator {
               netWorthValuesWithCurrencyEffect: currentValuesWithCurrencyEffect
             };
 
-      const feeInBaseCurrency =
-        item.hasMissingFeeInBaseCurrency && !hasMissingExchangeRate
+      const feeInBaseCurrency = hasMissingExchangeRate
+        ? new Big(0)
+        : item.hasMissingFeeInBaseCurrency
           ? getSum(
               (
                 this.activitiesByAssetProfileIdentifier[

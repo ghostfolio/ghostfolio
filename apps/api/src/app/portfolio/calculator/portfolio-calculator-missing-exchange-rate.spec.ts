@@ -24,7 +24,7 @@ describe('PortfolioCalculator missing exchange rate', () => {
   });
 
   it.each([PerformanceCalculationType.ROAI, PerformanceCalculationType.ROI])(
-    'reports an error while keeping totals and holding performance when a currency pair has no exchange rates (%s)',
+    'excludes holdings without exchange rates from portfolio totals and reports an error (%s)',
     async (calculationType) => {
       jest
         .useFakeTimers()
@@ -49,6 +49,18 @@ describe('PortfolioCalculator missing exchange rate', () => {
           {
             dataSource: 'YAHOO',
             date: parseRequiredDate('2025-06-08'),
+            marketPrice: 100,
+            symbol: 'BBCA.JK'
+          },
+          {
+            dataSource: 'YAHOO',
+            date: parseRequiredDate('2025-06-10'),
+            marketPrice: 100,
+            symbol: 'BBCA.JK'
+          },
+          {
+            dataSource: 'YAHOO',
+            date: parseRequiredDate('2025-06-08'),
             marketPrice: 120,
             symbol: 'NVDA'
           },
@@ -63,7 +75,14 @@ describe('PortfolioCalculator missing exchange rate', () => {
 
       jest
         .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
-        .mockResolvedValue({ USDIDR: {} });
+        .mockResolvedValue({
+          IDRIDR: {
+            '2025-06-08': 1,
+            '2025-06-09': 1,
+            '2025-06-10': 1
+          },
+          USDIDR: {}
+        });
 
       const portfolioCalculatorFactory = createPortfolioCalculatorFactory({
         currentRateService,
@@ -74,6 +93,22 @@ describe('PortfolioCalculator missing exchange rate', () => {
       const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
         calculationType,
         activities: [
+          {
+            ...activityDummyData,
+            assetProfile: {
+              ...assetProfileDummyData,
+              currency: 'IDR',
+              dataSource: 'YAHOO',
+              name: 'Bank Central Asia',
+              symbol: 'BBCA.JK'
+            },
+            date: parseRequiredDate('2025-06-08'),
+            feeInAssetProfileCurrency: 0,
+            feeInBaseCurrency: 0,
+            quantity: 1,
+            type: 'BUY',
+            unitPriceInAssetProfileCurrency: 100
+          },
           {
             ...activityDummyData,
             assetProfile: {
@@ -98,31 +133,43 @@ describe('PortfolioCalculator missing exchange rate', () => {
 
       const snapshot = await portfolioCalculator.getSnapshot();
 
-      expect(snapshot.currentValueInBaseCurrency).toEqual(new Big(250));
+      expect(snapshot.currentValueInBaseCurrency).toEqual(new Big(100));
       expect(snapshot.historicalData.at(-1)).toMatchObject({
-        netWorth: 250,
-        totalInvestment: 240
+        netWorth: 100,
+        totalInvestment: 100
       });
-      expect(snapshot.totalInvestment).toEqual(new Big(240));
+      expect(snapshot.totalFeesWithCurrencyEffect).toEqual(new Big(0));
+      expect(snapshot.totalInvestment).toEqual(new Big(100));
+      expect(snapshot.totalInvestmentWithCurrencyEffect).toEqual(new Big(100));
       expect(snapshot.hasErrors).toBe(true);
       expect(snapshot.errors).toEqual([
         { dataSource: 'YAHOO', symbol: 'NVDA' }
       ]);
-      expect(snapshot.positions).toEqual([
-        expect.objectContaining({
-          currency: 'USD',
-          dataSource: 'YAHOO',
-          grossPerformance: new Big(10),
-          hasMissingExchangeRate: true,
-          marketPrice: 125,
-          netPerformance: new Big(5),
-          netPerformanceWithCurrencyEffectMap: expect.objectContaining({
-            max: new Big(5)
-          }),
-          quantity: new Big(2),
-          symbol: 'NVDA'
-        })
-      ]);
+      expect(snapshot.positions).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            currency: 'USD',
+            dataSource: 'YAHOO',
+            feeInBaseCurrency: new Big(0),
+            grossPerformance: new Big(0),
+            grossPerformancePercentage: new Big(10).div(240),
+            grossPerformancePercentageWithCurrencyEffect: new Big(10).div(240),
+            hasMissingExchangeRate: true,
+            marketPrice: 125,
+            marketPriceInBaseCurrency: 0,
+            netPerformance: new Big(0),
+            netPerformancePercentage: new Big(5).div(240),
+            netPerformancePercentageWithCurrencyEffectMap:
+              expect.objectContaining({
+                max: new Big(5).div(240)
+              }),
+            netPerformanceWithCurrencyEffectMap: {},
+            quantity: new Big(2),
+            symbol: 'NVDA',
+            valueInBaseCurrency: new Big(0)
+          })
+        ])
+      );
     }
   );
 
