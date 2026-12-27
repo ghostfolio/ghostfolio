@@ -130,7 +130,7 @@ export class ImportActivitiesService {
         dataSource,
         symbol,
         type,
-        accountId: this.parseAccount({ item, userAccounts }),
+        accountId: this.parseAccount({ content, index, item, userAccounts }),
         comment: this.parseComment({ item }),
         date: this.parseDate({ content, index, item }),
         fee: this.parseFee({ content, index, item }),
@@ -249,9 +249,13 @@ export class ImportActivitiesService {
   }
 
   private parseAccount({
+    content,
+    index,
     item,
     userAccounts
   }: {
+    content: Record<string, unknown>[];
+    index: number;
     item: Record<string, unknown>;
     userAccounts: Account[];
   }) {
@@ -261,11 +265,24 @@ export class ImportActivitiesService {
       const value = item[key];
 
       if (isNumber(value) || isString(value)) {
-        return userAccounts.find(({ id, name }) => {
+        if (String(value).length === 0) {
+          return undefined;
+        }
+
+        const account = userAccounts.find(({ id, name }) => {
           return (
             id === value || name?.toLowerCase() === String(value).toLowerCase()
           );
-        })?.id;
+        });
+
+        if (!account) {
+          throw {
+            activities: content,
+            message: `activities.${index}.account ("${value}") is not valid`
+          };
+        }
+
+        return account.id;
       }
     }
 
