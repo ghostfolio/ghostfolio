@@ -273,7 +273,9 @@ export class ImportActivitiesService {
 
       if (isString(value)) {
         return userAccounts.find(({ id, name }) => {
-          return id === value || name?.toLowerCase() === value.toLowerCase();
+          return (
+            id === value || name?.trim().toLowerCase() === value.toLowerCase()
+          );
         })?.id;
       }
     }
