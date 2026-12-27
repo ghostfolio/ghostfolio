@@ -350,7 +350,11 @@ export class PortfolioController {
     return { dividends };
   }
 
-  @Get('holding/:dataSource/:symbol')
+  @Get([
+    'holdings/:dataSource/:symbol',
+    /** @deprecated */
+    'holding/:dataSource/:symbol'
+  ])
   @UseInterceptors(RedactValuesInResponseInterceptor)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
@@ -636,7 +640,11 @@ export class PortfolioController {
   }
 
   @HasPermission(permissions.updateActivity)
-  @Put('holding/:dataSource/:symbol/tags')
+  @Put([
+    'holdings/:dataSource/:symbol/tags',
+    /** @deprecated */
+    'holding/:dataSource/:symbol/tags'
+  ])
   @RequiresScope(scopes.activityUpdate)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async updateHoldingTags(
