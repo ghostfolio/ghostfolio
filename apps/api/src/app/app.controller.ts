@@ -9,9 +9,9 @@ export class AppController implements OnApplicationBootstrap {
   ) {}
 
   public onApplicationBootstrap() {
-    // Load the exchange rates after the initialization of the data providers,
-    // but do not wait for them to not delay the start of the application
-    this.initialize();
+    // Load the exchange rates after the initialization of the data providers.
+    // The start of the application does not wait for the result.
+    void this.initialize();
   }
 
   private async initialize() {
