@@ -25,6 +25,7 @@ describe('Scopes', () => {
         scopes.activityRead,
         scopes.portfolioRead,
         scopes.portfolioReadValues,
+        scopes.scratchpadRead,
         scopes.watchlistRead
       ]);
     });
@@ -156,6 +157,15 @@ describe('Scopes', () => {
       }
     });
 
+    it('Cannot expose the scratchpad', () => {
+      expect(
+        getScopesOfAccess({
+          scopes: [...SCOPES_OF_READ_ACCESS],
+          type: 'PRIVATE'
+        })
+      ).not.toContain(scopes.scratchpadRead);
+    });
+
     it('Drops an unknown scope', () => {
       expect(
         getScopesOfAccess({
@@ -208,6 +218,15 @@ describe('Scopes', () => {
       ).not.toContain(scopes.portfolioReadValues);
     });
 
+    it('Cannot expose the scratchpad', () => {
+      expect(
+        getScopesOfAccess({
+          scopes: [...SCOPES_OF_READ_ACCESS],
+          type: 'PUBLIC'
+        })
+      ).not.toContain(scopes.scratchpadRead);
+    });
+
     // The dialog offers no permission which changes data for a public access,
     // hence this function is the sole barrier for it
     it('Gives no write scope', () => {
@@ -256,6 +275,32 @@ describe('Scopes', () => {
           type: 'MCP'
         })
       ).not.toContain(scopes.portfolioReadValues);
+    });
+
+    it('Allows reading the scratchpad with the monetary values only', () => {
+      for (const accessLevel of [
+        'CREATE_READ_UPDATE_DELETE',
+        'READ'
+      ] as AccessLevel[]) {
+        expect(
+          getScopesOfAccess({
+            scopes: getScopesOfAccessLevel(accessLevel),
+            type: 'MCP'
+          })
+        ).toContain(scopes.scratchpadRead);
+      }
+
+      for (const accessLevel of [
+        'CREATE_READ_RESTRICTED_UPDATE_DELETE',
+        'READ_RESTRICTED'
+      ] as AccessLevel[]) {
+        expect(
+          getScopesOfAccess({
+            scopes: getScopesOfAccessLevel(accessLevel),
+            type: 'MCP'
+          })
+        ).not.toContain(scopes.scratchpadRead);
+      }
     });
 
     // The controller exposes no tool for a further write scope, hence it stays
@@ -328,6 +373,7 @@ describe('Scopes', () => {
         scopes.activityUpdate,
         scopes.portfolioRead,
         scopes.portfolioReadValues,
+        scopes.scratchpadRead,
         scopes.watchlistCreate,
         scopes.watchlistDelete,
         scopes.watchlistRead
@@ -338,7 +384,7 @@ describe('Scopes', () => {
   describe('Get scopes of unrestricted impersonation', () => {
     // A new scope has to be added here deliberately to confirm that it is
     // granted to an administrator impersonating an arbitrary user
-    it('Covers every read scope but the monetary values', () => {
+    it('Covers every read scope but the monetary values and the scratchpad', () => {
       expect(getScopesOfUnrestrictedImpersonation()).toEqual([
         scopes.accountRead,
         scopes.activityRead,

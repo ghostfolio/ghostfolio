@@ -74,6 +74,8 @@ export class GfHistoricalMarketDataEditorComponent
 
   @Output() marketDataChanged = new EventEmitter<boolean>();
 
+  private readonly formBuilder = inject(FormBuilder);
+
   public historicalDataForm = this.formBuilder.group({
     historicalData: this.formBuilder.group({
       csvString: ''
@@ -115,7 +117,6 @@ export class GfHistoricalMarketDataEditorComponent
   public constructor(
     private dataService: DataService,
     private dialog: MatDialog,
-    private formBuilder: FormBuilder,
     private snackBar: MatSnackBar
   ) {}
 
@@ -152,8 +153,11 @@ export class GfHistoricalMarketDataEditorComponent
 
     const marketDataItems = [...missingMarketData, ...this.marketData()];
 
-    const lastDate = marketDataItems.at(-1)?.date;
-    if (!lastDate || !isToday(lastDate)) {
+    const hasMarketDataOfToday = marketDataItems.some(({ date }) => {
+      return isToday(date);
+    });
+
+    if (!hasMarketDataOfToday) {
       marketDataItems.push({ date: new Date() });
     }
 
@@ -229,6 +233,7 @@ export class GfHistoricalMarketDataEditorComponent
       HistoricalMarketDataEditorDialogParams,
       { withRefresh: boolean }
     >(GfHistoricalMarketDataEditorDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         marketPrice,
         currency: this.currency,

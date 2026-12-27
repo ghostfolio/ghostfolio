@@ -8,6 +8,7 @@ import { TransformDataSourceInResponseInterceptor } from '@ghostfolio/api/interc
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
+import { DEFAULT_DATE_RANGE } from '@ghostfolio/common/config';
 import type {
   AssetProfileIdentifier,
   BenchmarkMarketDataDetailsResponse,
@@ -24,6 +25,7 @@ import {
   Get,
   HttpException,
   Param,
+  ParseEnumPipe,
   Post,
   Query,
   UseGuards,
@@ -79,7 +81,8 @@ export class BenchmarksController {
   @HasPermission(permissions.accessAdminControl)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async deleteBenchmark(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ) {
     let benchmark: Partial<SymbolProfile> | null;
@@ -119,8 +122,14 @@ export class BenchmarksController {
   @RequiresScope(scopes.portfolioRead)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async getBenchmarkMarketDataForUser(
-    @Impersonation() { userId, userSettings }: ImpersonationContext,
-    @Param('dataSource') dataSource: DataSource,
+    @Impersonation()
+    {
+      authenticatedUserSubscription,
+      userId,
+      userSettings
+    }: ImpersonationContext,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('startDateString') startDateString: string,
     @Param('symbol') symbol: string,
     @Query()
@@ -128,7 +137,7 @@ export class BenchmarksController {
       accounts,
       assetClasses,
       dataSource: filterByDataSource,
-      range,
+      range = DEFAULT_DATE_RANGE,
       symbol: filterBySymbol,
       tags,
       withExcludedAccounts
@@ -156,7 +165,8 @@ export class BenchmarksController {
       userId,
       userSettings,
       withExcludedAccounts,
-      dateRange: range
+      dateRange: range,
+      subscription: authenticatedUserSubscription
     });
   }
 }

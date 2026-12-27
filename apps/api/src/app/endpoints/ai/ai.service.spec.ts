@@ -1042,6 +1042,10 @@ describe('AiService', () => {
     it('Gives an activity for a row whose asset matches a holding with an encoded data source and checks the decoded data source', async () => {
       const encodedDataSource = encodeDataSource(DataSource.YAHOO);
 
+      if (!encodedDataSource) {
+        throw new Error('Expected encoded data source');
+      }
+
       const row = createActivityRow({
         accountName: null,
         isin: 'IE00BK5BQT80',

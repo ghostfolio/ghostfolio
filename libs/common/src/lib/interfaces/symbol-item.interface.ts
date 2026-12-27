@@ -4,7 +4,7 @@ import {
 } from '@ghostfolio/common/interfaces';
 
 export interface SymbolItem extends AssetProfileIdentifier {
-  currency: string;
+  currency?: string;
   historicalData: HistoricalDataItem[];
   marketPrice: number;
 }

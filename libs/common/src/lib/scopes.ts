@@ -18,6 +18,7 @@ export const scopes = {
   activityUpdate: 'activity:update',
   portfolioRead: 'portfolio:read',
   portfolioReadValues: 'portfolio:read:values',
+  scratchpadRead: 'scratchpad:read',
   watchlistCreate: 'watchlist:create',
   watchlistDelete: 'watchlist:delete',
   watchlistRead: 'watchlist:read'
@@ -33,6 +34,7 @@ export const SCOPES_OF_READ_ACCESS: readonly Scope[] = [
   scopes.activityRead,
   scopes.portfolioRead,
   scopes.portfolioReadValues,
+  scopes.scratchpadRead,
   scopes.watchlistRead
 ];
 
@@ -55,9 +57,15 @@ const SCOPES_OF_PUBLIC_ACCESS: readonly Scope[] = [
   scopes.portfolioRead
 ];
 
+/**
+ * Scopes which read data without the monetary values. The scratchpad is free
+ * text, which can contain monetary values, hence it is excluded as well.
+ */
 export const SCOPES_OF_READ_RESTRICTED_ACCESS: readonly Scope[] =
   SCOPES_OF_READ_ACCESS.filter((scope) => {
-    return scope !== scopes.portfolioReadValues;
+    return (
+      scope !== scopes.portfolioReadValues && scope !== scopes.scratchpadRead
+    );
   });
 
 /**
@@ -65,11 +73,14 @@ export const SCOPES_OF_READ_RESTRICTED_ACCESS: readonly Scope[] =
  * intersected with it, hence a scope which the type does not permit stays
  * ineffective even if it is stored. A type which cannot grant the restricted
  * write access drops the write scopes in addition, unless the access reads the
- * monetary values.
+ * monetary values. The scratchpad is private, hence only an access of the model
+ * context protocol can read it.
  */
 const SCOPES_OF_TYPE: Record<AccessType, readonly Scope[]> = {
   MCP: [...SCOPES_OF_READ_ACCESS, scopes.accountUpdate, scopes.activityCreate],
-  PRIVATE: Object.values(scopes),
+  PRIVATE: Object.values(scopes).filter((scope) => {
+    return scope !== scopes.scratchpadRead;
+  }),
   PUBLIC: SCOPES_OF_PUBLIC_ACCESS
 };
 

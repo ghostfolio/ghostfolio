@@ -109,7 +109,7 @@ export class GfAnalysisPageComponent implements OnInit {
   protected readonly performanceTimelineDataLabel = $localize`Net Performance`;
   protected readonly portfolioEvolutionDataLabel = $localize`Invested Capital`;
   protected precision = 2;
-  protected savingsRatePerMonth: number | undefined;
+  protected savingsRatePerMonth: number | null | undefined;
   protected streaks: PortfolioInvestmentsResponse['streaks'];
   protected top3: PortfolioPosition[];
   protected unitCurrentStreak: string;

@@ -4,8 +4,14 @@ import { UserService } from '@ghostfolio/api/services/user/user.service';
 
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { createHmac } from 'node:crypto';
 
-import { ValidateOAuthLoginParams } from './interfaces/interfaces';
+import {
+  ExchangeOAuthLoginCodeParams,
+  OAuthLoginCodePayload,
+  ValidateOAuthLoginParams
+} from './interfaces/interfaces';
+import { isValidOAuthState } from './oauth-state.helper';
 
 @Injectable()
 export class AuthService {
@@ -15,6 +21,34 @@ export class AuthService {
     private readonly propertyService: PropertyService,
     private readonly userService: UserService
   ) {}
+
+  /**
+   * Creates a short-lived login code for the redirect after an OAuth sign-in.
+   * The login code is no access token: only the browser with the state of the
+   * sign-in can exchange it for an access token.
+   */
+  public createOAuthLoginCode({ state, userId }: OAuthLoginCodePayload) {
+    return this.jwtService.sign(
+      { state, userId },
+      { expiresIn: '5 minutes', secret: this.getOAuthLoginCodeSecret() }
+    );
+  }
+
+  public exchangeOAuthLoginCode({ code, state }: ExchangeOAuthLoginCodeParams) {
+    const payload = this.jwtService.verify<OAuthLoginCodePayload>(code, {
+      secret: this.getOAuthLoginCodeSecret()
+    });
+
+    if (
+      !isValidOAuthState({ actualState: payload.state, expectedState: state })
+    ) {
+      throw new Error('Invalid OAuth state');
+    }
+
+    return this.jwtService.sign({
+      id: payload.userId
+    });
+  }
 
   public async validateAnonymousLogin(accessToken: string): Promise<string> {
     const hashedAccessToken = this.userService.createAccessToken({
@@ -61,14 +95,22 @@ export class AuthService {
         });
       }
 
-      return this.jwtService.sign({
-        id: user.id
-      });
+      return user.id;
     } catch (error) {
       throw new InternalServerErrorException(
         'validateOAuthLogin',
         error instanceof Error ? error.message : 'Unknown error'
       );
     }
+  }
+
+  /**
+   * Derives a separate secret for the login codes, so that the access token
+   * strategy never accepts a login code.
+   */
+  private getOAuthLoginCodeSecret() {
+    return createHmac('sha256', this.configurationService.get('JWT_SECRET_KEY'))
+      .update('oauth-login-code')
+      .digest('hex');
   }
 }

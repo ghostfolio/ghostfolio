@@ -185,7 +185,7 @@
                   >Other Markets</gf-value
                 >
               </div>
-              @if (markets?.[UNKNOWN_KEY]?.valueInPercentage > 0) {
+              @if ((markets?.[UNKNOWN_KEY]?.valueInPercentage ?? 0) > 0) {
                 <div class="col-md my-2">
                   <gf-value
                     i18n

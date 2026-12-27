@@ -167,8 +167,8 @@ export class GfAdminPlatformComponent implements OnInit {
 
         this.dataSource = new MatTableDataSource(platforms);
         this.dataSource.paginator = this.paginator();
-        this.dataSource.sort = this.sort();
         this.dataSource.sortingDataAccessor = getLowercase;
+        this.dataSource.sort = this.sort();
 
         this.dataService.updateInfo();
 
@@ -183,6 +183,7 @@ export class GfAdminPlatformComponent implements OnInit {
       GfCreateOrUpdatePlatformDialogComponent,
       CreateOrUpdatePlatformDialogParams
     >(GfCreateOrUpdatePlatformDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {} satisfies CreateOrUpdatePlatformDialogParams,
       height: this.deviceType() === 'mobile' ? '98dvh' : undefined,
       panelClass:
@@ -219,6 +220,7 @@ export class GfAdminPlatformComponent implements OnInit {
       GfCreateOrUpdatePlatformDialogComponent,
       CreateOrUpdatePlatformDialogParams
     >(GfCreateOrUpdatePlatformDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         platform: {
           id,

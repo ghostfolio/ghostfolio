@@ -180,11 +180,7 @@ module.exports = [
       '@typescript-eslint/prefer-promise-reject-errors': 'warn',
       '@typescript-eslint/require-await': 'warn',
       '@typescript-eslint/restrict-template-expressions': 'warn',
-      '@typescript-eslint/unbound-method': 'warn',
-
-      // The following rules are part of @typescript-eslint/stylistic-type-checked
-      // and can be remove once solved
-      '@typescript-eslint/prefer-nullish-coalescing': 'warn' // TODO: Requires strictNullChecks: true
+      '@typescript-eslint/unbound-method': 'warn'
     }
   })
 ];

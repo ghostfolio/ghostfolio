@@ -89,6 +89,14 @@ export const routes: Routes = [
       import('./pages/markets/markets-page.routes').then((m) => m.routes)
   },
   {
+    loadComponent: () =>
+      import('./pages/oauth-authorize/oauth-authorize-page.component').then(
+        (c) => c.GfOAuthAuthorizePageComponent
+      ),
+    path: internalRoutes.oauthAuthorize.path,
+    title: internalRoutes.oauthAuthorize.title
+  },
+  {
     path: publicRoutes.openStartup.path,
     loadChildren: () =>
       import('./pages/open/open-page.routes').then((m) => m.routes)

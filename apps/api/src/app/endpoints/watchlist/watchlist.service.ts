@@ -10,12 +10,15 @@ import {
   AssetProfileIdentifier,
   WatchlistResponse
 } from '@ghostfolio/common/interfaces';
+import { UserWithSettings } from '@ghostfolio/common/types';
 
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class WatchlistService {
+  private readonly logger = new Logger(WatchlistService.name);
+
   public constructor(
     private readonly benchmarkService: BenchmarkService,
     private readonly dataGatheringService: DataGatheringService,
@@ -55,11 +58,6 @@ export class WatchlistService {
       );
     }
 
-    await this.dataGatheringService.gatherSymbol({
-      dataSource,
-      symbol
-    });
-
     await this.prismaService.user.update({
       data: {
         watchlist: {
@@ -70,6 +68,18 @@ export class WatchlistService {
       },
       where: { id: userId }
     });
+
+    try {
+      await this.dataGatheringService.gatherSymbol({
+        dataSource,
+        symbol
+      });
+    } catch (error) {
+      this.logger.error(
+        `Could not gather the historical market data of ${symbol} (${dataSource})`,
+        error
+      );
+    }
   }
 
   public async deleteWatchlistItem({
@@ -90,9 +100,13 @@ export class WatchlistService {
   }
 
   @LogPerformance
-  public async getWatchlistItems(
-    userId: string
-  ): Promise<WatchlistResponse['watchlist']> {
+  public async getWatchlistItems({
+    subscription,
+    userId
+  }: {
+    subscription: UserWithSettings['subscription'];
+    userId: string;
+  }): Promise<WatchlistResponse['watchlist']> {
     const user = await this.prismaService.user.findUnique({
       select: {
         watchlist: {
@@ -102,12 +116,17 @@ export class WatchlistService {
       where: { id: userId }
     });
 
+    if (!user) {
+      return [];
+    }
+
     const [assetProfiles, quotes] = await Promise.all([
       this.symbolProfileService.getSymbolProfiles(user.watchlist),
       this.dataProviderService.getQuotes({
         items: user.watchlist.map(({ dataSource, symbol }) => {
           return { dataSource, symbol };
-        })
+        }),
+        subscriptionType: subscription?.type
       })
     ]);
 
@@ -125,12 +144,26 @@ export class WatchlistService {
           this.benchmarkService.getBenchmarkTrends({ dataSource, symbol })
         ]);
 
+        let marketPrice: number | undefined =
+          quotes[getAssetProfileIdentifier({ dataSource, symbol })]
+            ?.marketPrice;
+
+        if (!marketPrice) {
+          const latestMarketData = await this.marketDataService.getLatest({
+            dataSource,
+            symbol
+          });
+
+          marketPrice = latestMarketData?.marketPrice;
+        }
+
         const performancePercent =
-          this.benchmarkService.calculateChangeInPercentage(
-            allTimeHigh?.marketPrice,
-            quotes[getAssetProfileIdentifier({ dataSource, symbol })]
-              ?.marketPrice
-          );
+          allTimeHigh?.marketPrice && marketPrice
+            ? this.benchmarkService.calculateChangeInPercentage(
+                allTimeHigh.marketPrice,
+                marketPrice
+              )
+            : 0;
 
         return {
           dataSource,

@@ -551,11 +551,17 @@ describe('Helper', () => {
 
     it('Missing ratio', () => {
       expect(
-        isSplitRatio({ denominator: undefined, numerator: undefined })
+        isSplitRatio({
+          denominator: undefined as unknown as number,
+          numerator: undefined as unknown as number
+        })
       ).toEqual(false);
-      expect(isSplitRatio({ denominator: null, numerator: null })).toEqual(
-        false
-      );
+      expect(
+        isSplitRatio({
+          denominator: null as unknown as number,
+          numerator: null as unknown as number
+        })
+      ).toEqual(false);
     });
   });
 

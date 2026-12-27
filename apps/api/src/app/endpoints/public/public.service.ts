@@ -2,7 +2,6 @@ import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.servic
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { SubscriptionType } from '@ghostfolio/common/enums';
@@ -23,7 +22,6 @@ export class PublicService {
     private readonly accessService: AccessService,
     private readonly activitiesService: ActivitiesService,
     private readonly configurationService: ConfigurationService,
-    private readonly exchangeRateDataService: ExchangeRateDataService,
     private readonly portfolioService: PortfolioService,
     private readonly userService: UserService
   ) {}
@@ -51,8 +49,18 @@ export class PublicService {
       id: access.userId
     });
 
+    if (!user) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.NOT_FOUND),
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    const userCurrency =
+      user.settings?.settings.baseCurrency ?? DEFAULT_CURRENCY;
+
     if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
-      hasDetails = user?.subscription?.type === SubscriptionType.Premium;
+      hasDetails = user.subscription?.type === SubscriptionType.Premium;
     }
 
     const { filters } = (access.settings ?? {}) as AccessSettings;
@@ -83,11 +91,11 @@ export class PublicService {
     if (!this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
       const { activities } = await this.activitiesService.getActivities({
         filters,
+        userCurrency,
         sortColumn: 'date',
         sortDirection: 'desc',
         take: 10,
         types: [ActivityType.BUY, ActivityType.SELL],
-        userCurrency: user?.settings?.settings.baseCurrency ?? DEFAULT_CURRENCY,
         userId: user.id,
         withExcludedAccountsAndActivities: false
       });
@@ -133,7 +141,7 @@ export class PublicService {
       hasDetails,
       latestActivities,
       markets,
-      alias: access.alias,
+      alias: access.alias ?? undefined,
       holdings: [],
       performance: {
         '1d': {
@@ -152,20 +160,18 @@ export class PublicService {
     };
 
     const totalValue = getSum(
-      holdings.map(({ assetProfile, marketPrice, quantity }) => {
-        return new Big(
-          this.exchangeRateDataService.toCurrency(
-            quantity * marketPrice,
-            assetProfile.currency,
-            user?.settings?.settings.baseCurrency ?? DEFAULT_CURRENCY
-          )
-        );
+      holdings.map(({ valueInBaseCurrency }) => {
+        return new Big(valueInBaseCurrency ?? 0);
       })
     ).toNumber();
 
     for (const holding of holdings) {
+      const valueInPercentage =
+        totalValue > 0 ? (holding.valueInBaseCurrency ?? 0) / totalValue : 0;
+
       publicPortfolioResponse.holdings.push({
-        allocationInPercentage: holding.valueInBaseCurrency / totalValue,
+        valueInPercentage,
+        allocationInPercentage: valueInPercentage,
         assetProfile: {
           ...holding.assetProfile,
           assetClass:
@@ -201,8 +207,7 @@ export class PublicService {
         dateOfFirstActivity: holding.dateOfFirstActivity,
         markets: hasDetails ? holding.markets : undefined,
         netPerformancePercentWithCurrencyEffect:
-          holding.netPerformancePercentWithCurrencyEffect,
-        valueInPercentage: holding.valueInBaseCurrency / totalValue
+          holding.netPerformancePercentWithCurrencyEffect
       });
     }
 

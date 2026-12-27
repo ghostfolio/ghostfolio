@@ -92,24 +92,25 @@ export class RoiPortfolioCalculator extends PortfolioCalculator {
       if (index === 0) {
         // The invested capital of the date range starts with the value at
         // the start date
-        investedCapital = historicalDataItem.value;
+        investedCapital = historicalDataItem.value ?? 0;
         investedCapitalWithCurrencyEffect =
-          historicalDataItem.valueWithCurrencyEffect;
+          historicalDataItem.valueWithCurrencyEffect ?? 0;
       } else {
         // A positive net investment change of the portfolio increases the
         // invested capital. A negative change does not reduce it, so that a
         // sold holding keeps its share of the gain.
         const investmentChange =
-          historicalDataItem.totalInvestment -
-          historicalDataItems[index - 1].totalInvestment;
+          (historicalDataItem.totalInvestment ?? 0) -
+          (historicalDataItems[index - 1].totalInvestment ?? 0);
 
         if (investmentChange > 0) {
           investedCapital += investmentChange;
         }
 
         const investmentChangeWithCurrencyEffect =
-          historicalDataItem.totalInvestmentValueWithCurrencyEffect -
-          historicalDataItems[index - 1].totalInvestmentValueWithCurrencyEffect;
+          (historicalDataItem.totalInvestmentValueWithCurrencyEffect ?? 0) -
+          (historicalDataItems[index - 1]
+            .totalInvestmentValueWithCurrencyEffect ?? 0);
 
         if (investmentChangeWithCurrencyEffect > 0) {
           investedCapitalWithCurrencyEffect +=

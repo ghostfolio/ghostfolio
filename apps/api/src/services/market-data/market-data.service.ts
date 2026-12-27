@@ -74,16 +74,13 @@ export class MarketDataService {
   public async getRange({
     assetProfileIdentifiers,
     dateQuery,
-    skip,
     take
   }: {
     assetProfileIdentifiers: AssetProfileIdentifier[];
     dateQuery: DateQuery;
-    skip?: number;
     take?: number;
   }): Promise<MarketData[]> {
     return this.prismaService.marketData.findMany({
-      skip,
       take,
       orderBy: [
         {
@@ -93,26 +90,6 @@ export class MarketDataService {
           symbol: 'asc'
         }
       ],
-      where: {
-        date: dateQuery,
-        OR: assetProfileIdentifiers.map(({ dataSource, symbol }) => {
-          return {
-            dataSource,
-            symbol
-          };
-        })
-      }
-    });
-  }
-
-  public async getRangeCount({
-    assetProfileIdentifiers,
-    dateQuery
-  }: {
-    assetProfileIdentifiers: AssetProfileIdentifier[];
-    dateQuery: DateQuery;
-  }): Promise<number> {
-    return this.prismaService.marketData.count({
       where: {
         date: dateQuery,
         OR: assetProfileIdentifiers.map(({ dataSource, symbol }) => {
@@ -224,12 +201,14 @@ export class MarketDataService {
 
   /**
    * Upsert market data by imitating missing upsertMany functionality
-   * with $transaction
+   * with $transaction. Optionally delete market data in the same transaction.
    */
   public async updateMany({
-    data
+    data,
+    whereToDelete
   }: {
     data: Prisma.MarketDataUpdateInput[];
+    whereToDelete?: Prisma.MarketDataWhereInput;
   }): Promise<MarketData[]> {
     const upsertPromises = data.map(
       ({ dataSource, date, isCarriedForward, marketPrice, symbol, state }) => {
@@ -258,6 +237,15 @@ export class MarketDataService {
       }
     );
 
-    return this.prismaService.$transaction(upsertPromises);
+    if (!whereToDelete) {
+      return this.prismaService.$transaction(upsertPromises);
+    }
+
+    const [, ...marketData] = await this.prismaService.$transaction([
+      this.prismaService.marketData.deleteMany({ where: whereToDelete }),
+      ...upsertPromises
+    ]);
+
+    return marketData;
   }
 }

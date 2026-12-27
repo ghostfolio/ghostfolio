@@ -1,4 +1,5 @@
 import { CryptocurrencyService } from '@ghostfolio/api/services/cryptocurrency/cryptocurrency.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 
 import { YahooFinanceDataEnhancerService } from './yahoo-finance.service';
 
@@ -29,7 +30,7 @@ describe('YahooFinanceDataEnhancerService', () => {
   let yahooFinanceDataEnhancerService: YahooFinanceDataEnhancerService;
 
   beforeAll(async () => {
-    cryptocurrencyService = new CryptocurrencyService(null);
+    cryptocurrencyService = new CryptocurrencyService({} as PropertyService);
 
     yahooFinanceDataEnhancerService = new YahooFinanceDataEnhancerService(
       cryptocurrencyService

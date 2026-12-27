@@ -1,9 +1,17 @@
 import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
+import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import { parseDate } from '@ghostfolio/common/helper';
+import { UserWithSettings } from '@ghostfolio/common/types';
 
 import { DataSource } from '@prisma/client';
 
@@ -32,7 +40,14 @@ describe('BenchmarksService', () => {
     marketDataItems = jest.fn();
 
     benchmarksService = new BenchmarksService(
-      new BenchmarkService(null, null, null, null, null, null),
+      new BenchmarkService(
+        {} as DataProviderService,
+        {} as MarketDataService,
+        {} as PrismaService,
+        {} as PropertyService,
+        {} as RedisCacheService,
+        {} as SymbolProfileService
+      ),
       { getExchangeRatesByCurrency } as unknown as ExchangeRateDataService,
       { getRange, marketDataItems } as unknown as MarketDataService,
       { getPerformance } as unknown as PortfolioService,
@@ -42,18 +57,41 @@ describe('BenchmarksService', () => {
 
   describe('getMarketDataForUser', () => {
     const getMarketDataForUser = ({
-      endDate = parseDate('2010-07-19')
-    }: { endDate?: Date } = {}) => {
+      endDate = parseDate('2010-07-19'),
+      subscription
+    }: {
+      endDate?: Date;
+      subscription?: UserWithSettings['subscription'];
+    } = {}) => {
       return benchmarksService.getMarketDataForUser({
         endDate,
+        subscription,
         dataSource: DataSource.COINGECKO,
         dateRange: 'max',
-        startDate: parseDate('2009-01-02'),
+        startDate: parseRequiredDate('2009-01-02'),
         symbol: 'bitcoin',
         userId: 'user-id',
         userSettings: { baseCurrency: 'CHF' }
       });
     };
+
+    it('gets the current market price with the subscription of the user', async () => {
+      const subscription = {
+        type: SubscriptionType.Basic
+      } as UserWithSettings['subscription'];
+
+      marketDataItems.mockResolvedValue([]);
+
+      await getMarketDataForUser({ subscription });
+
+      expect(get).toHaveBeenCalledWith({
+        subscription,
+        dataGatheringItem: {
+          dataSource: DataSource.COINGECKO,
+          symbol: 'bitcoin'
+        }
+      });
+    });
 
     it('calculates the change since the baseline date', async () => {
       marketDataItems.mockResolvedValue([

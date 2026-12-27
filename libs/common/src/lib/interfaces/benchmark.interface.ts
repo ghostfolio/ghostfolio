@@ -8,7 +8,7 @@ export interface Benchmark {
   name: EnhancedAssetProfile['name'];
   performances: {
     allTimeHigh: {
-      date: Date;
+      date?: Date;
       performancePercent: number;
     };
   };

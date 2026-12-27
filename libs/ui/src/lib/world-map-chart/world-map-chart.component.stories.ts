@@ -1,7 +1,7 @@
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 
-import { moduleMetadata } from '@storybook/angular';
-import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular-vite';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 
 import { GfWorldMapChartComponent } from './world-map-chart.component';

@@ -5,6 +5,7 @@ import { TransformDataSourceInRequestInterceptor } from '@ghostfolio/api/interce
 import { TransformDataSourceInResponseInterceptor } from '@ghostfolio/api/interceptors/transform-data-source-in-response/transform-data-source-in-response.interceptor';
 import { ImportDataDto } from '@ghostfolio/api/services/import/import-data.dto';
 import { ImportService } from '@ghostfolio/api/services/import/import.service';
+import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { ImportResponse } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
@@ -17,6 +18,7 @@ import {
   Inject,
   Logger,
   Param,
+  ParseEnumPipe,
   Post,
   Query,
   UseGuards,
@@ -87,7 +89,8 @@ export class ImportController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
   public async gatherDividends(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<ImportResponse> {
     const maxActivitiesToImport = this.importService.getMaxActivitiesToImport({
@@ -97,7 +100,9 @@ export class ImportController {
     const activities = await this.importService.getDividends({
       dataSource,
       symbol,
-      userCurrency: this.request.user.settings.settings.baseCurrency,
+      subscription: this.request.user.subscription,
+      userCurrency:
+        this.request.user.settings.settings.baseCurrency ?? DEFAULT_CURRENCY,
       userId: this.request.user.id
     });
 

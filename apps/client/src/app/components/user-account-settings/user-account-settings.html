@@ -22,6 +22,9 @@
                 <gf-currency-selector
                   formControlName="baseCurrency"
                   [currencies]="currencies"
+                  [hasPermissionToAccessAdminControl]="
+                    hasPermissionToAccessAdminControl
+                  "
                 />
                 @if (hasImpersonationId) {
                   <mat-hint class="mt-1 text-body-secondary text-truncate" i18n
@@ -142,6 +145,12 @@
                     >Português (<ng-container i18n>Community</ng-container
                     >)</mat-option
                   >
+                  @if (user?.settings?.isExperimentalFeatures) {
+                    <mat-option value="sv"
+                      >Svenska (<ng-container i18n>Community</ng-container
+                      >)</mat-option
+                    >
+                  }
                   <mat-option value="tr"
                     >Türkçe (<ng-container i18n>Community</ng-container
                     >)</mat-option

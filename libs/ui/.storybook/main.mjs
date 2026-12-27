@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 
-/** @type {import('@storybook/angular').StorybookConfig} */
+/** @type {import('@storybook/angular-vite').StorybookConfig} */
 const config = {
   addons: [
     getAbsolutePath('@storybook/addon-docs'),
@@ -13,8 +13,11 @@ const config = {
     disableTelemetry: true
   },
   framework: {
-    name: getAbsolutePath('@storybook/angular'),
-    options: {}
+    name: getAbsolutePath('@storybook/angular-vite'),
+    options: {
+      compodoc: false,
+      inlineStylesExtension: 'scss'
+    }
   },
   staticDirs: [
     {
@@ -22,14 +25,20 @@ const config = {
       to: '/assets'
     }
   ],
-  stories: ['../**/*.stories.@(js|jsx|ts|tsx|mdx)']
+  stories: ['../**/*.stories.@(js|jsx|ts|tsx|mdx)'],
+  viteFinal: (viteConfig) => {
+    return {
+      ...viteConfig,
+      resolve: {
+        ...viteConfig.resolve,
+        // Needed by the dev server to resolve the paths of tsconfig.base.json
+        tsconfigPaths: true
+      }
+    };
+  }
 };
 
 export default config;
-
-// To customize your webpack configuration you can use the webpackFinal field.
-// Check https://storybook.js.org/docs/react/builders/webpack#extending-storybooks-webpack-config
-// and https://nx.dev/packages/storybook/documents/custom-builder-configs
 
 function getAbsolutePath(value) {
   return dirname(require.resolve(join(value, 'package.json')));

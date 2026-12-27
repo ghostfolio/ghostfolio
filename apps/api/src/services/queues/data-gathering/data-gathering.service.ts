@@ -88,9 +88,7 @@ export class DataGatheringService {
       }
     );
 
-    if (!assetProfileIdentifiers) {
-      assetProfileIdentifiers = await this.getActiveAssetProfileIdentifiers();
-    }
+    assetProfileIdentifiers ??= await this.getActiveAssetProfileIdentifiers();
 
     if (assetProfileIdentifiers.length <= 0) {
       return;
@@ -174,7 +172,7 @@ export class DataGatheringService {
             symbol,
             url,
             countries: countries ?? undefined,
-            currency: currency as string,
+            currency: currency ?? '',
             holdings: holdings ?? undefined,
             sectors: sectors ?? undefined
           },
@@ -413,7 +411,7 @@ export class DataGatheringService {
             jobId: `${getAssetProfileIdentifier({
               dataSource,
               symbol
-            })}-${format(date as Date, DATE_FORMAT, { in: utc })}`
+            })}-${date ? format(date, DATE_FORMAT, { in: utc }) : ''}`
           }
         };
       })
@@ -595,6 +593,9 @@ export class DataGatheringService {
       await this.prismaService.symbolProfile.findMany({
         orderBy: [{ symbol: 'asc' }],
         select: {
+          _count: {
+            select: { watchedBy: true }
+          },
           activities: {
             orderBy: [{ date: 'asc' }],
             select: { date: true },
@@ -616,7 +617,10 @@ export class DataGatheringService {
       .map((symbolProfile) => {
         let date = symbolProfile.activities?.[0]?.date ?? startDate;
 
-        if (benchmarkAssetProfileIdMap[symbolProfile.id]) {
+        if (
+          benchmarkAssetProfileIdMap[symbolProfile.id] ||
+          symbolProfile._count.watchedBy > 0
+        ) {
           date = this.getEarliestDate(startDate);
         }
 

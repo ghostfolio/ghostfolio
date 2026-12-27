@@ -6,6 +6,7 @@ import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfo
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
+  DEFAULT_CURRENCY,
   PORTFOLIO_SNAPSHOT_COMPUTATION_QUEUE_PRIORITY_LOW,
   PORTFOLIO_SNAPSHOT_PROCESS_JOB_NAME,
   PORTFOLIO_SNAPSHOT_PROCESS_JOB_OPTIONS
@@ -16,6 +17,7 @@ import {
   AttestationCredentialJSON
 } from '@ghostfolio/common/interfaces';
 import type { RequestWithUser } from '@ghostfolio/common/types';
+import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
 import {
   Inject,
@@ -146,17 +148,15 @@ export class WebAuthService {
         return isoBase64URL.fromBuffer(device.credentialId) === credentialId;
       });
 
-      if (!existingDevice) {
-        /**
-         * Add the returned device to the user's list of devices
-         */
-        existingDevice = await this.deviceService.createAuthDevice({
-          counter,
-          credentialId: Buffer.from(credentialId),
-          credentialPublicKey: Buffer.from(credentialPublicKey),
-          user: { connect: { id: user.id } }
-        });
-      }
+      /**
+       * Add the returned device to the user's list of devices if not present
+       */
+      existingDevice ??= await this.deviceService.createAuthDevice({
+        counter,
+        credentialId: Buffer.from(credentialId),
+        credentialPublicKey: Buffer.from(credentialPublicKey),
+        user: { connect: { id: user.id } }
+      });
 
       return {
         createdAt: existingDevice.createdAt.toISOString(),
@@ -258,9 +258,13 @@ export class WebAuthService {
 
   private async isPortfolioSnapshotExpired(portfolioSnapshotKey: string) {
     try {
-      const { expiration }: PortfolioSnapshotValue = JSON.parse(
-        await this.redisCacheService.get(portfolioSnapshotKey)
-      );
+      const value = await this.redisCacheService.get(portfolioSnapshotKey);
+
+      if (!value) {
+        return true;
+      }
+
+      const { expiration }: PortfolioSnapshotValue = JSON.parse(value);
 
       return isPast(new Date(expiration));
     } catch {
@@ -277,6 +281,10 @@ export class WebAuthService {
       }
 
       const userSettings = user.settings.settings;
+      const calculationType =
+        userSettings.performanceCalculationType ??
+        PerformanceCalculationType.ROAI;
+      const userCurrency = userSettings.baseCurrency ?? DEFAULT_CURRENCY;
 
       const filters = this.apiService.buildFiltersFromUserSettings({
         userSettings
@@ -284,18 +292,18 @@ export class WebAuthService {
 
       const portfolioSnapshotKey =
         this.redisCacheService.getPortfolioSnapshotKey({
+          calculationType,
           filters,
-          userId,
-          calculationType: userSettings.performanceCalculationType
+          userId
         });
 
       if (await this.isPortfolioSnapshotExpired(portfolioSnapshotKey)) {
         await this.portfolioSnapshotService.addJobToQueue({
           data: {
+            calculationType,
             filters,
-            userId,
-            calculationType: userSettings.performanceCalculationType,
-            userCurrency: userSettings.baseCurrency
+            userCurrency,
+            userId
           },
           name: PORTFOLIO_SNAPSHOT_PROCESS_JOB_NAME,
           opts: {

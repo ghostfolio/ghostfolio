@@ -1,4 +1,4 @@
-import { getTooltipOptions } from './chart-helper';
+import { getTooltipOptions, transformTickToAbbreviation } from './chart-helper';
 
 describe('getTooltipOptions', () => {
   const getLabel = ({
@@ -45,5 +45,55 @@ describe('getTooltipOptions', () => {
 
   it('formats the value with the locale without a unit', () => {
     expect(getLabel({ locale: 'de', y: 1234.5 })).toBe('Performance: 1.234,50');
+  });
+});
+
+describe('transformTickToAbbreviation', () => {
+  it('should return 0 for zero', () => {
+    expect(transformTickToAbbreviation({ locale: 'en-US', value: 0 })).toBe(
+      '0'
+    );
+  });
+
+  it('should format small values with two decimals', () => {
+    expect(transformTickToAbbreviation({ locale: 'de', value: 0.1 })).toBe(
+      '0,10'
+    );
+    expect(transformTickToAbbreviation({ locale: 'de', value: -999 })).toBe(
+      '-999,00'
+    );
+    expect(transformTickToAbbreviation({ locale: 'en-US', value: 0.1 })).toBe(
+      '0.10'
+    );
+  });
+
+  it('should abbreviate thousands', () => {
+    expect(transformTickToAbbreviation({ locale: 'de', value: 1500 })).toBe(
+      '1,5K'
+    );
+    expect(transformTickToAbbreviation({ locale: 'de', value: 250000 })).toBe(
+      '250K'
+    );
+    expect(transformTickToAbbreviation({ locale: 'de', value: 5000.5 })).toBe(
+      '5,0005K'
+    );
+    expect(transformTickToAbbreviation({ locale: 'en-US', value: 1500 })).toBe(
+      '1.5K'
+    );
+  });
+
+  it('should abbreviate millions', () => {
+    expect(transformTickToAbbreviation({ locale: 'de', value: 2500000 })).toBe(
+      '2,5M'
+    );
+    expect(
+      transformTickToAbbreviation({ locale: 'de', value: 1500000000 })
+    ).toBe('1500M');
+    expect(
+      transformTickToAbbreviation({ locale: 'en-US', value: 2500000 })
+    ).toBe('2.5M');
+    expect(
+      transformTickToAbbreviation({ locale: 'en-US', value: 1200500 })
+    ).toBe('1.2005M');
   });
 });

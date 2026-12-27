@@ -121,6 +121,14 @@ export class RedisCacheService {
     return this.cache.del(key);
   }
 
+  /**
+   * Removes a key and tells if it was there. Of several parallel calls, only
+   * one gets `true`.
+   */
+  public async removeIfExists(key: string) {
+    return this.client.delete(key);
+  }
+
   public async removePortfolioSnapshotsByUserId({
     userId
   }: {

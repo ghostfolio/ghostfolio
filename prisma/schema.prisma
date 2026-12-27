@@ -14,19 +14,20 @@ datasource db {
 }
 
 model Access {
-  alias         String?
-  createdAt     DateTime   @default(now())
-  expiresAt     DateTime
-  granteeUser   User?      @relation("accessGet", fields: [granteeUserId], onDelete: Cascade, references: [id])
-  granteeUserId String?
-  id            String     @id @default(uuid())
-  lastUsedAt    DateTime?
-  scopes        String[]   @default([])
-  settings      Json       @default("{}")
-  type          AccessType @default(PRIVATE)
-  updatedAt     DateTime   @updatedAt
-  userId        String
-  user          User       @relation("accessGive", fields: [userId], onDelete: Cascade, references: [id])
+  alias                 String?
+  createdAt             DateTime   @default(now())
+  expiresAt             DateTime
+  granteeUser           User?      @relation("accessGet", fields: [granteeUserId], onDelete: Cascade, references: [id])
+  granteeUserId         String?
+  id                    String     @id @default(uuid())
+  lastUsedAt            DateTime?
+  oauthRefreshTokenHash String?    @unique
+  scopes                String[]   @default([])
+  settings              Json       @default("{}")
+  type                  AccessType @default(PRIVATE)
+  updatedAt             DateTime   @updatedAt
+  userId                String
+  user                  User       @relation("accessGive", fields: [userId], onDelete: Cascade, references: [id])
 
   @@index([alias])
   @@index([granteeUserId])
@@ -222,6 +223,14 @@ model Property {
   value String
 }
 
+model Scratchpad {
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], onDelete: Cascade, references: [id])
+  userId    String   @id
+}
+
 model Settings {
   settings  Json?
   updatedAt DateTime @updatedAt
@@ -324,6 +333,7 @@ model User {
   id            String          @id @default(uuid())
   provider      Provider        @default(ANONYMOUS)
   role          Role            @default(USER)
+  scratchpad    Scratchpad?
   settings      Settings?
   subscriptions Subscription[]
   tags          Tag[]

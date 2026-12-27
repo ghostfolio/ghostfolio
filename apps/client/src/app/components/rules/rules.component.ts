@@ -1,6 +1,6 @@
 import { GfRuleComponent } from '@ghostfolio/client/components/rule/rule.component';
 import { UpdateUserSettingDto } from '@ghostfolio/common/dtos';
-import {
+import type {
   PortfolioReportRule,
   XRayRulesSettings
 } from '@ghostfolio/common/interfaces';

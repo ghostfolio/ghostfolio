@@ -1,6 +1,6 @@
 import { AccountWithPlatform } from '@ghostfolio/common/types';
 
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 
 import { holdings } from '../mocks/holdings';
 import { GfPortfolioFilterFormComponent } from './portfolio-filter-form.component';

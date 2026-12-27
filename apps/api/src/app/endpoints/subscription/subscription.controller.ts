@@ -1,4 +1,5 @@
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
+import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
@@ -8,11 +9,13 @@ import {
   DEFAULT_LANGUAGE_CODE,
   PROPERTY_COUPONS
 } from '@ghostfolio/common/config';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import {
   Coupon,
   CreateStripeCheckoutSessionResponse,
   RedeemCouponResponse
 } from '@ghostfolio/common/interfaces';
+import { permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
 import {
@@ -33,6 +36,9 @@ import { AuthGuard } from '@nestjs/passport';
 import { Request, Response } from 'express';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
+import { CreateStripeCheckoutSessionDto } from './create-stripe-checkout-session.dto';
+import { RedeemCouponDto } from './redeem-coupon.dto';
+
 @AllowDuringImpersonation()
 @Controller('subscription')
 export class SubscriptionController {
@@ -45,16 +51,24 @@ export class SubscriptionController {
     private readonly subscriptionService: SubscriptionService
   ) {}
 
+  @HasPermission(permissions.updateUserSettings)
   @Post('redeem-coupon')
   @HttpCode(StatusCodes.OK)
   @UseGuards(AuthGuard('jwt'), CustomThrottlerGuard, HasPermissionGuard)
   public async redeemCoupon(
-    @Body() { couponCode }: { couponCode: string }
+    @Body() { couponCode }: RedeemCouponDto
   ): Promise<RedeemCouponResponse> {
     if (!this.request.user) {
       throw new HttpException(
         getReasonPhrase(StatusCodes.FORBIDDEN),
         StatusCodes.FORBIDDEN
+      );
+    }
+
+    if (this.request.user.subscription?.type === SubscriptionType.Premium) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
       );
     }
 
@@ -104,13 +118,22 @@ export class SubscriptionController {
     @Req() request: Request,
     @Res() response: Response
   ) {
-    const userId = await this.subscriptionService.createSubscriptionViaStripe(
-      request.query.checkoutSessionId as string
-    );
+    const { checkoutSessionId } = request.query;
 
-    if (userId) {
-      this.logger.log(
-        `Subscription for user '${userId}' has been created via Stripe`
+    if (checkoutSessionId && typeof checkoutSessionId === 'string') {
+      const userId =
+        await this.subscriptionService.createSubscriptionViaStripe(
+          checkoutSessionId
+        );
+
+      if (userId) {
+        this.logger.log(
+          `Subscription for user '${userId}' has been created via Stripe`
+        );
+      }
+    } else {
+      this.logger.warn(
+        'Stripe callback has been called without a valid checkout session id'
       );
     }
 
@@ -121,10 +144,11 @@ export class SubscriptionController {
     );
   }
 
+  @HasPermission(permissions.updateUserSettings)
   @Post('stripe/checkout-session')
   @UseGuards(AuthGuard('jwt'), CustomThrottlerGuard, HasPermissionGuard)
   public async createStripeCheckoutSession(
-    @Body() { couponId, priceId }: { couponId?: string; priceId: string }
+    @Body() { couponId, priceId }: CreateStripeCheckoutSessionDto
   ): Promise<CreateStripeCheckoutSessionResponse> {
     try {
       return await this.subscriptionService.createStripeCheckoutSession({

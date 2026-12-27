@@ -25,6 +25,7 @@ import {
 } from '@ghostfolio/common/helper';
 import {
   DataProviderGhostfolioAssetProfileResponse,
+  DataProviderGhostfolioStatusResponse,
   DataProviderHistoricalResponse,
   DataProviderInfo,
   DividendsResponse,
@@ -80,7 +81,11 @@ export class GhostfolioService {
                 ];
               const dataSourceOrigin = DataSource.GHOSTFOLIO;
 
-              if (assetProfile) {
+              if (
+                assetProfile?.currency &&
+                assetProfile.dataSource &&
+                assetProfile.symbol
+              ) {
                 await this.prismaService.assetProfileResolution.upsert({
                   create: {
                     dataSourceOrigin,
@@ -314,8 +319,17 @@ export class GhostfolioService {
     }
   }
 
-  public async getStatus({ user }: { user: UserWithSettings }) {
+  public async getStatus({
+    user
+  }: {
+    user: UserWithSettings;
+  }): Promise<DataProviderGhostfolioStatusResponse> {
     const dailyRequestsMax = await this.getMaxDailyRequests();
+
+    // UserService omits the expiry date of an expired subscription
+    const expiresAt =
+      user.subscription?.expiresAt ??
+      (await this.getExpiryDateOfLastSubscription({ userId: user.id }));
 
     return {
       dailyRequestsMax,
@@ -326,7 +340,11 @@ export class GhostfolioService {
         user.dataProviderGhostfolioDailyRequests
       ),
       isWithinSetupPeriod: this.isWithinSetupPeriod({ user }),
-      subscription: user.subscription
+      subscription: user.subscription && {
+        ...user.subscription,
+        expiresAt,
+        offer: undefined
+      }
     };
   }
 
@@ -404,7 +422,9 @@ export class GhostfolioService {
           return currency ? true : false;
         })
         .sort(({ name: name1 }, { name: name2 }) => {
-          return name1?.toLowerCase().localeCompare(name2?.toLowerCase());
+          return (name1 ?? '')
+            .toLowerCase()
+            .localeCompare((name2 ?? '').toLowerCase());
         })
         .map((lookupItem) => {
           lookupItem.dataProviderInfo = this.getDataProviderInfo();
@@ -443,6 +463,20 @@ export class GhostfolioService {
       .map((dataSource) => {
         return this.dataProviderService.getDataProvider(DataSource[dataSource]);
       });
+  }
+
+  private async getExpiryDateOfLastSubscription({
+    userId
+  }: {
+    userId: string;
+  }) {
+    const subscription = await this.prismaService.subscription.findFirst({
+      orderBy: { expiresAt: 'desc' },
+      select: { expiresAt: true },
+      where: { userId }
+    });
+
+    return subscription?.expiresAt;
   }
 
   private async getMaxDailyRequests() {

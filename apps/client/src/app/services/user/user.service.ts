@@ -138,6 +138,12 @@ export class UserService extends ObservableStore<UserStoreState> {
           user.subscription.expiresAt = parseISO(user.subscription.expiresAt);
         }
 
+        if (user.subscription?.offer?.expiresAt) {
+          user.subscription.offer.expiresAt = parseISO(
+            user.subscription.offer.expiresAt
+          );
+        }
+
         if (user.subscription?.subscribedAt) {
           user.subscription.subscribedAt = parseISO(
             user.subscription.subscribedAt
@@ -162,7 +168,6 @@ export class UserService extends ObservableStore<UserStoreState> {
             GfSubscriptionInterstitialDialogComponent,
             SubscriptionInterstitialDialogParams
           >(GfSubscriptionInterstitialDialogComponent, {
-            autoFocus: false,
             data: {
               user
             },

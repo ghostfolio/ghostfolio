@@ -6,6 +6,24 @@ export interface AuthDeviceDialogParams {
   authDevice: AuthDeviceDto;
 }
 
+export interface ExchangeOAuthLoginCodeParams {
+  code: string;
+  state?: string;
+}
+
+export interface OAuthLoginCodePayload {
+  state: string;
+  userId: string;
+}
+
+/**
+ * Metadata which passport gives to a state store. The callback URL is
+ * absolute: passport resolves a relative callback URL with the request URL.
+ */
+export interface OAuthStateStoreMeta {
+  callbackURL: string;
+}
+
 export interface OidcContext {
   claims?: {
     sub?: string;

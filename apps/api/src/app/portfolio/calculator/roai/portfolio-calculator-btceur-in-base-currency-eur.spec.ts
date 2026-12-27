@@ -1,20 +1,16 @@
 import {
   activityDummyData,
   assetProfileDummyData,
+  createPortfolioCalculatorFactory,
   loadExportFile,
   userDummyData
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
-import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.service';
 import { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';
-import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { ExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
-import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
-import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
-import { parseDate } from '@ghostfolio/common/helper';
 import { Activity, ExportResponse } from '@ghostfolio/common/interfaces';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
@@ -62,12 +58,7 @@ jest.mock('@ghostfolio/api/services/redis-cache/redis-cache.service', () => {
 describe('PortfolioCalculator', () => {
   let exportResponse: ExportResponse;
 
-  let configurationService: ConfigurationService;
-  let currentRateService: CurrentRateService;
-  let exchangeRateDataService: ExchangeRateDataService;
   let portfolioCalculatorFactory: PortfolioCalculatorFactory;
-  let portfolioSnapshotService: PortfolioSnapshotService;
-  let redisCacheService: RedisCacheService;
 
   beforeAll(() => {
     exportResponse = loadExportFile(
@@ -79,33 +70,14 @@ describe('PortfolioCalculator', () => {
     PortfolioSnapshotServiceMock.reset();
     RedisCacheServiceMock.reset();
 
-    configurationService = new ConfigurationService();
-
-    currentRateService = new CurrentRateService(null, null, null);
-
-    exchangeRateDataService = new ExchangeRateDataService(
-      null,
-      null,
-      null,
-      null
-    );
-
-    portfolioSnapshotService = new PortfolioSnapshotService(null, null);
-
-    redisCacheService = new RedisCacheService(null, null);
-
-    portfolioCalculatorFactory = new PortfolioCalculatorFactory(
-      configurationService,
-      currentRateService,
-      exchangeRateDataService,
-      portfolioSnapshotService,
-      redisCacheService
-    );
+    portfolioCalculatorFactory = createPortfolioCalculatorFactory();
   });
 
   describe('get current positions', () => {
     it.only('with BTCUSD buy (in EUR)', async () => {
-      jest.useFakeTimers().setSystemTime(parseDate('2022-01-14').getTime());
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2022-01-14').getTime());
 
       const activities: Activity[] = exportResponse.activities.map(
         (activity) => ({
@@ -118,7 +90,7 @@ describe('PortfolioCalculator', () => {
             symbol: activity.symbol
           },
           ...activity,
-          date: parseDate(activity.date),
+          date: parseRequiredDate(activity.date),
           feeInAssetProfileCurrency: 4.46,
           feeInBaseCurrency: 3.94,
           unitPriceInAssetProfileCurrency: 44558.42

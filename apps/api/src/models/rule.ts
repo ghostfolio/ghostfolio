@@ -56,13 +56,13 @@ export abstract class Rule<T extends RuleSettings> implements RuleInterface<T> {
         value: objs.reduce(
           (previousValue, currentValue) =>
             previousValue +
-            this.exchangeRateDataService.toCurrency(
+            (this.exchangeRateDataService.toCurrency(
               new Big(currentValue.quantity)
                 .mul(currentValue.marketPrice ?? 0)
                 .toNumber(),
               currentValue.assetProfile.currency ?? baseCurrency,
               baseCurrency
-            ),
+            ) ?? 0),
           0
         )
       })

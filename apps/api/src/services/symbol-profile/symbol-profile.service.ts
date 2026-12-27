@@ -33,12 +33,6 @@ export class SymbolProfileService {
     return this.prismaService.symbolProfile.create({ data: assetProfile });
   }
 
-  public async delete({ dataSource, symbol }: AssetProfileIdentifier) {
-    return this.prismaService.symbolProfile.delete({
-      where: { dataSource_symbol: { dataSource, symbol } }
-    });
-  }
-
   public deleteAssetProfileOverrides({
     dataSource,
     symbol
@@ -345,10 +339,11 @@ export class SymbolProfileService {
     }
 
     return aHoldings.map((holding) => {
-      const { name, weight } = holding as Prisma.JsonObject;
+      const { allocationInPercentage, name, weight } =
+        holding as Prisma.JsonObject;
 
       return {
-        allocationInPercentage: weight as number,
+        allocationInPercentage: (weight ?? allocationInPercentage) as number,
         name: (name as string) ?? UNKNOWN_KEY,
         valueInBaseCurrency: undefined
       };

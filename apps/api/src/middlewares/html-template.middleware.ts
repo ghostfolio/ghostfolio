@@ -212,7 +212,9 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
     }
 
     const currentDate = format(new Date(), DATE_FORMAT);
-    const rootUrl = process.env.ROOT_URL || environment.rootUrl;
+    const rootUrl = process.env.ROOT_URL?.length
+      ? process.env.ROOT_URL
+      : environment.rootUrl;
 
     if (
       path.startsWith('/.well-known/') ||
@@ -365,7 +367,6 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
     if (filename === '/assets/LICENSE') {
       return true;
     } else if (
-      filename.includes('auth/ey') ||
       personalFinanceTools.some(({ alias, key }) => {
         return filename.endsWith(`-${alias ?? key}`);
       })

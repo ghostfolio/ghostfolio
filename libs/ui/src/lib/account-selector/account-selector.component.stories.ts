@@ -8,7 +8,7 @@ import {
   Meta,
   moduleMetadata,
   StoryObj
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 
 import { EntityLogoImageSourceService } from '../entity-logo/entity-logo-image-source.service';
 import { EntityLogoImageSourceServiceMock } from '../mocks/entity-logo-image-source.service.mock';

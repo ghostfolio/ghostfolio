@@ -143,7 +143,6 @@ export class GfAssetProfileDialogHostComponent implements OnDestroy, OnInit {
       AssetProfileDialogParams,
       AssetProfileIdentifier
     >(GfAssetProfileDialogComponent, {
-      autoFocus: false,
       data: {
         dataSource,
         symbol,
@@ -179,7 +178,6 @@ export class GfAssetProfileDialogHostComponent implements OnDestroy, OnInit {
       CreateAssetProfileDialogParams,
       AssetProfileIdentifier & { addAssetProfile: boolean }
     >(GfCreateAssetProfileDialogComponent, {
-      autoFocus: false,
       data: {
         deviceType: this.deviceType(),
         locale: user?.settings?.locale ?? DEFAULT_LOCALE

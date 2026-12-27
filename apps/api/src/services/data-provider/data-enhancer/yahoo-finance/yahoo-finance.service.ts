@@ -183,7 +183,15 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
       name = shortName?.slice(0, -7);
     }
 
-    return name || shortName || symbol;
+    if (name) {
+      return name;
+    }
+
+    if (shortName) {
+      return shortName;
+    }
+
+    return symbol;
   }
 
   public async getAssetProfile(
@@ -321,11 +329,11 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
     quoteType?: string;
     shortName?: string | null;
   }): {
-    assetClass: AssetClass;
-    assetSubClass: AssetSubClass;
+    assetClass: AssetClass | undefined;
+    assetSubClass: AssetSubClass | undefined;
   } {
-    let assetClass: AssetClass;
-    let assetSubClass: AssetSubClass;
+    let assetClass: AssetClass | undefined;
+    let assetSubClass: AssetSubClass | undefined;
 
     switch (quoteType?.toLowerCase()) {
       case 'cryptocurrency':

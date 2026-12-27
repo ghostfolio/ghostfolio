@@ -17,6 +17,7 @@
     >
       <mat-label i18n>Compare with...</mat-label>
       <mat-select
+        #benchmarkSelect
         name="benchmark"
         [disabled]="user()?.subscription?.type === 'Basic'"
         [value]="benchmark()?.id"
@@ -29,7 +30,10 @@
           }}</mat-option>
         }
         @if (hasPermissionToAccessAdminControl) {
-          <mat-option [routerLink]="routerLinkAdminControlMarketData">
+          <mat-option
+            [disabled]="!benchmarkSelect.panelOpen"
+            (onSelectionChange)="onManageBenchmarks($event)"
+          >
             <div class="align-items-center d-flex">
               <ion-icon
                 class="me-2 text-body-secondary"

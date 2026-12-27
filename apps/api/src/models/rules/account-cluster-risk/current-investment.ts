@@ -32,7 +32,7 @@ export class AccountClusterRiskCurrentInvestment extends Rule<Settings> {
 
   public evaluate(ruleSettings: Settings) {
     const accounts: {
-      [symbol: string]: Pick<Account, 'name'> & {
+      [symbol: string]: Partial<Pick<Account, 'name'>> & {
         investment: number;
       };
     } = {};
@@ -58,9 +58,7 @@ export class AccountClusterRiskCurrentInvestment extends Rule<Settings> {
     let totalInvestment = 0;
 
     for (const account of Object.values(accounts)) {
-      if (!maxAccount) {
-        maxAccount = account;
-      }
+      maxAccount ??= account;
 
       // Calculate total investment
       totalInvestment += account.investment;

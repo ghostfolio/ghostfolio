@@ -34,13 +34,6 @@ export class ApiKeyStrategy extends PassportStrategy(
         );
       }
 
-      if (await this.userService.isDailyRequestLimitExceeded({ user })) {
-        throw new HttpException(
-          getReasonPhrase(StatusCodes.TOO_MANY_REQUESTS),
-          StatusCodes.TOO_MANY_REQUESTS
-        );
-      }
-
       await this.userService.updateAnalytics({
         requestClient: RequestClient.SELF_HOSTING,
         userId: user.id
