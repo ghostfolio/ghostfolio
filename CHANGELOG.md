@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the style of the action buttons in the benchmark detail dialog on mobile
 - Improved the style of the action buttons in the holding detail dialog on mobile
 - Improved the get quotes functionality of the _Financial Modeling Prep_ service by setting the market state based on the timestamp of the quote
+- Improved the language localization for German (`de`)
 - Upgraded `papaparse` from version `5.7.0` to `5.7.2`
 
 ### Fixed
