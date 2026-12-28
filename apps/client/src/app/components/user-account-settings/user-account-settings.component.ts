@@ -279,6 +279,8 @@ export class GfUserAccountSettingsComponent implements OnInit {
               if (aValue) {
                 window.location.href = `../${aValue}/${internalRoutes.account.path}`;
               } else {
+                this.userService.clearLanguageCookie();
+
                 window.location.href = '../';
               }
             }

@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgraded `stripe` from version `23.3.0` to `23.4.0`
 
+### Fixed
+
+- Fixed the language redirect of the root path for logged-in users
+
 ## 3.110.1 - 2026-12-27
 
 ### Added

@@ -293,6 +293,8 @@ export const HEADER_KEY_SKIP_INTERCEPTOR = 'X-Skip-Interceptor';
 export const HTTP_RESPONSE_MESSAGE_IMPERSONATION_UNRESOLVED =
   'The impersonation identifier cannot be resolved';
 
+export const LANGUAGE_COOKIE_NAME = 'language';
+
 export const MAX_PLAN_MAIL_HREF = `mailto:hi@ghostfol.io?subject=${encodeURIComponent(
   'Ghostfolio Max'
 )}&body=${[

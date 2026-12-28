@@ -1,4 +1,5 @@
 import { environment } from '@ghostfolio/api/environments/environment';
+import { LANGUAGE_COOKIE_NAME } from '@ghostfolio/common/config';
 
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -53,7 +54,7 @@ describe('languageRedirectMiddleware', () => {
     expect(redirect).not.toHaveBeenCalled();
   });
 
-  it('redirects root path with 301 to the preferred language', () => {
+  it('redirects root path with 302 to the preferred language', () => {
     const request = {
       headers: { 'accept-language': 'de-DE,de;q=0.9' },
       method: 'GET',
@@ -63,7 +64,40 @@ describe('languageRedirectMiddleware', () => {
 
     languageRedirectMiddleware(request, response, next);
 
-    expect(redirect).toHaveBeenCalledWith(StatusCodes.MOVED_PERMANENTLY, '/de');
+    expect(redirect).toHaveBeenCalledWith(StatusCodes.MOVED_TEMPORARILY, '/de');
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('redirects root path to the language of the cookie', () => {
+    const request = {
+      cookies: { [LANGUAGE_COOKIE_NAME]: 'de' },
+      headers: { 'accept-language': 'en-US,en;q=0.9' },
+      method: 'GET',
+      path: '/',
+      url: '/?utm_source=ios'
+    } as unknown as Request;
+
+    languageRedirectMiddleware(request, response, next);
+
+    expect(redirect).toHaveBeenCalledWith(
+      StatusCodes.MOVED_TEMPORARILY,
+      '/de?utm_source=ios'
+    );
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('ignores an unsupported language of the cookie', () => {
+    const request = {
+      cookies: { [LANGUAGE_COOKIE_NAME]: '/example.com' },
+      headers: { 'accept-language': 'de-DE,de;q=0.9' },
+      method: 'GET',
+      path: '/',
+      url: '/'
+    } as unknown as Request;
+
+    languageRedirectMiddleware(request, response, next);
+
+    expect(redirect).toHaveBeenCalledWith(StatusCodes.MOVED_TEMPORARILY, '/de');
     expect(next).not.toHaveBeenCalled();
   });
 
