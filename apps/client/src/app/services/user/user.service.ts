@@ -97,7 +97,14 @@ export class UserService extends ObservableStore<UserStoreState> {
   }
 
   public reset() {
-    this.setState({ user: undefined }, UserStoreActions.RemoveUser);
+    // Skip the deep clone because it drops a property which is undefined, so
+    // that the user would remain in the state
+    this.setState(
+      { user: undefined },
+      UserStoreActions.RemoveUser,
+      true,
+      false
+    );
   }
 
   public signOut() {
