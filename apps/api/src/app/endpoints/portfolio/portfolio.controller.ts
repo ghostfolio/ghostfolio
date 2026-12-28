@@ -24,7 +24,7 @@ import {
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { isCashPosition } from '@ghostfolio/common/helper';
 import {
-  PortfolioDetails,
+  PortfolioDetailsResponse,
   PortfolioDividendsResponse,
   PortfolioHoldingResponse,
   PortfolioHoldingsResponse,
@@ -92,7 +92,7 @@ export class PortfolioController {
       tags: filterByTags,
       withMarkets
     }: GetDetailsDto
-  ): Promise<PortfolioDetails & { hasError: boolean }> {
+  ): Promise<PortfolioDetailsResponse> {
     let hasDetails = true;
     let hasError = false;
 
