@@ -1,3 +1,7 @@
+import {
+  getLanguageCodeFromHeader,
+  getSupportedLanguageCode
+} from '@ghostfolio/api/helper/language.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
@@ -8,6 +12,7 @@ import { createHmac } from 'node:crypto';
 
 import {
   ExchangeOAuthLoginCodeParams,
+  GetLanguageCodeParams,
   OAuthLoginCodePayload,
   ValidateOAuthLoginParams
 } from './interfaces/interfaces';
@@ -48,6 +53,22 @@ export class AuthService {
     return this.jwtService.sign({
       id: payload.userId
     });
+  }
+
+  /**
+   * Gets the language of the user or the preferred language of the browser if
+   * there is no user or the user has not set a language
+   */
+  public async getLanguageCode({
+    acceptLanguage,
+    userId
+  }: GetLanguageCodeParams) {
+    const user = userId ? await this.userService.user({ id: userId }) : null;
+    const language = user?.settings?.settings?.language;
+
+    return language
+      ? getSupportedLanguageCode(language)
+      : getLanguageCodeFromHeader(acceptLanguage);
   }
 
   public async validateAnonymousLogin(accessToken: string): Promise<string> {
