@@ -75,7 +75,11 @@ import type {
 } from './responses/data-provider-response.interface';
 import type { DeleteOrUpdateActivityResponse } from './responses/delete-or-update-activity-response.interface';
 import type { DividendsResponse } from './responses/dividends-response.interface';
-import type { ResponseError } from './responses/errors.interface';
+import type {
+  ResponseError,
+  ResponseErrorItem,
+  ResponseErrorReason
+} from './responses/errors.interface';
 import type { ExchangeRateResponse } from './responses/exchange-rate-response.interface';
 import type { ExportResponse } from './responses/export-response.interface';
 import type { GatherSymbolForDateResponse } from './responses/gather-symbol-for-date-response.interface';
@@ -219,6 +223,8 @@ export {
   RedeemCouponResponse,
   ReferralPartner,
   ResponseError,
+  ResponseErrorItem,
+  ResponseErrorReason,
   RuleSettings,
   ScraperConfiguration,
   ScratchpadResponse,
