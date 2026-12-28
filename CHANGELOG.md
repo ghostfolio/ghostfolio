@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints
 - Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`
 - Upgraded `stripe` from version `23.3.0` to `23.4.0`
 
