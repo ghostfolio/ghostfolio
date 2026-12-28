@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed the overview warning indicator to distinguish missing exchange rates (including liabilities) from delayed market data
+- Fixed the warning indicator in the overview if the exchange rate is missing
 
 ## 3.110.1 - 2026-12-27
 
