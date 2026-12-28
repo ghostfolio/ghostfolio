@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
 
+### Changed
+
+- Upgraded `stripe` from version `23.3.0` to `23.4.0`
+
 ### Fixed
 
 - Fixed the warning indicator in the overview if the exchange rate is missing
