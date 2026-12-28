@@ -91,7 +91,7 @@
       </trans-unit>
       <trans-unit id="1351814922314683865" datatype="html">
         <source>with</source>
-        <target state="translated">vele</target>
+        <target state="translated">ezzel:</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/subscription-interstitial-dialog/subscription-interstitial-dialog.html</context>
           <context context-type="linenumber">87</context>
@@ -5907,7 +5907,7 @@
       </trans-unit>
       <trans-unit id="3515552433025974482" datatype="html">
         <source>saying no to spreadsheets in <x id="INTERPOLATION" equiv-text="{{ currentYear }}"/></source>
-        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ currentYear }}" />-ben nemet mondasz a táblázatokra</target>
+        <target state="translated">a <x id="INTERPOLATION" equiv-text="{{ currentYear }}" />. évben nemet mondasz a táblázatokra</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/landing/landing-page.html</context>
           <context context-type="linenumber">213</context>
@@ -6167,7 +6167,7 @@
       </trans-unit>
       <trans-unit id="routes.resources" datatype="html">
         <source>resources</source>
-        <target state="translated">eroforrasok</target>
+        <target state="translated">forrasok</target>
         <note priority="1" from="description">kebab-case</note>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/common/src/lib/routes/routes.ts</context>
@@ -6232,7 +6232,7 @@
       </trans-unit>
       <trans-unit id="4649895231694574166" datatype="html">
         <source>The Open Source Alternative to</source>
-        <target state="translated">A nyílt forráskódú alternatíva a következő helyett</target>
+        <target state="translated">A nyílt forráskódú alternatíva a következő helyett:</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">99</context>
@@ -9197,7 +9197,7 @@
       </trans-unit>
       <trans-unit id="6806222370958348229" datatype="html">
         <source>with API access for</source>
-        <target state="translated">API-hozzáféréssel a következő időszakra:</target>
+        <target state="translated">API-hozzáféréssel ehhez:</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/pricing/pricing-page.html</context>
           <context context-type="linenumber">158</context>

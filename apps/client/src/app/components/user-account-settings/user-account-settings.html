@@ -117,12 +117,6 @@
                     >Italiano (<ng-container i18n>Community</ng-container
                     >)</mat-option
                   >
-                  @if (user?.settings?.isExperimentalFeatures) {
-                    <mat-option value="hu"
-                      >Magyar (<ng-container i18n>Community</ng-container
-                      >)</mat-option
-                    >
-                  }
                   <!--
                     @if (user?.settings?.isExperimentalFeatures) {
                       <mat-option value="ja"
@@ -136,6 +130,12 @@
                     <mat-option value="ko"
                       >Korean / 한국어 (<ng-container i18n
                         >Community</ng-container
+                      >)</mat-option
+                    >
+                  }
+                  @if (user?.settings?.isExperimentalFeatures) {
+                    <mat-option value="hu"
+                      >Magyar (<ng-container i18n>Community</ng-container
                       >)</mat-option
                     >
                   }
