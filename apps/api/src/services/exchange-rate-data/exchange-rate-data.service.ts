@@ -35,6 +35,9 @@ import { ExchangeRatesByCurrency } from './interfaces/exchange-rate-data.interfa
 export class ExchangeRateDataService {
   private readonly logger = new Logger(ExchangeRateDataService.name);
 
+  private currenciesPrepared = false;
+  private currencyPreparation?: Promise<void>;
+
   private currencies: string[] = [];
   private currencyPairs: DataGatheringItem[] = [];
   private derivedCurrencyFactors: { [currencyPair: string]: number } = {};
@@ -147,6 +150,31 @@ export class ExchangeRateDataService {
   }
 
   public async initialize() {
+    await this.ensureCurrenciesPrepared(true);
+    await this.loadCurrencies();
+  }
+
+  private async ensureCurrenciesPrepared(force = false) {
+    if (this.currencyPreparation) {
+      return this.currencyPreparation;
+    }
+
+    if (!force && this.currenciesPrepared) {
+      return;
+    }
+
+    this.currenciesPrepared = false;
+    this.currencyPreparation = this.initializeCurrencies();
+
+    try {
+      await this.currencyPreparation;
+      this.currenciesPrepared = true;
+    } finally {
+      this.currencyPreparation = undefined;
+    }
+  }
+
+  private async initializeCurrencies() {
     this.currencies = await this.prepareCurrencies();
     this.currencyPairs = [];
     this.derivedCurrencyFactors = {};
@@ -167,11 +195,11 @@ export class ExchangeRateDataService {
         symbol: `${currency1}${currency2}`
       });
     }
-
-    await this.loadCurrencies();
   }
 
   public async loadCurrencies() {
+    await this.ensureCurrenciesPrepared();
+
     const startOfUtcDateOfYesterday = getStartOfUtcDateOfYesterday();
 
     const dateStringOfYesterday = format(

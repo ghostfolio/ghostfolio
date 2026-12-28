@@ -5,6 +5,7 @@ import { MarketDataService } from '@ghostfolio/api/services/market-data/market-d
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
+import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 
 import { Logger } from '@nestjs/common';
 import { DataSource } from '@prisma/client';
@@ -46,6 +47,171 @@ describe('ExchangeRateDataService', () => {
   afterEach(() => {
     jest.useRealTimers();
     jest.restoreAllMocks();
+  });
+
+  describe('loadCurrencies', () => {
+    it('recovers after the initial currency preparation fails', async () => {
+      const findAccounts = jest
+        .fn()
+        .mockRejectedValueOnce(new Error('Database temporarily unavailable'))
+        .mockResolvedValue([{ currency: 'EUR' }]);
+
+      service = new ExchangeRateDataService(
+        dataProviderService,
+        marketDataService,
+        {
+          account: { findMany: findAccounts },
+          symbolProfile: {
+            findMany: jest.fn().mockResolvedValue([])
+          }
+        } as unknown as PrismaService,
+        {
+          getByKey: jest.fn().mockResolvedValue([])
+        } as unknown as PropertyService
+      );
+
+      jest.spyOn(dataProviderService, 'getHistorical').mockResolvedValue({});
+
+      jest
+        .spyOn(dataProviderService, 'getQuotes')
+        .mockImplementation(async ({ items }) => {
+          return Object.fromEntries(
+            items
+              .filter(({ symbol }) => symbol === 'USDEUR')
+              .map(({ dataSource, symbol }) => [
+                getAssetProfileIdentifier({ dataSource, symbol }),
+                { marketPrice: 0.8 }
+              ])
+          ) as Awaited<ReturnType<DataProviderService['getQuotes']>>;
+        });
+
+      await expect(service.initialize()).rejects.toThrow(
+        'Database temporarily unavailable'
+      );
+
+      expect(service.getCurrencyPairs()).toEqual([]);
+      expect(service.toCurrency(100, 'USD', 'EUR')).toBeUndefined();
+
+      await service.loadCurrencies();
+
+      expect(service.toCurrency(100, 'USD', 'EUR')).toBe(80);
+      expect(findAccounts).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('currency preparation lifecycle', () => {
+    let findAccounts: jest.Mock;
+
+    beforeEach(() => {
+      findAccounts = jest.fn().mockResolvedValue([{ currency: 'EUR' }]);
+
+      service = new ExchangeRateDataService(
+        dataProviderService,
+        marketDataService,
+        {
+          account: { findMany: findAccounts },
+          symbolProfile: {
+            findMany: jest.fn().mockResolvedValue([])
+          }
+        } as unknown as PrismaService,
+        {
+          getByKey: jest.fn().mockResolvedValue([])
+        } as unknown as PropertyService
+      );
+
+      jest.spyOn(dataProviderService, 'getHistorical').mockResolvedValue({});
+
+      jest.spyOn(dataProviderService, 'getQuotes').mockResolvedValue({});
+    });
+
+    it('does not prepare currencies again during a normal refresh', async () => {
+      await service.initialize();
+      await service.loadCurrencies();
+      await service.loadCurrencies();
+
+      expect(findAccounts).toHaveBeenCalledTimes(1);
+      expect(service.getCurrencyPairs()).toContainEqual({
+        dataSource: DataSource.YAHOO,
+        symbol: 'USDEUR'
+      });
+    });
+
+    it('retries currency preparation after repeated failures', async () => {
+      findAccounts
+        .mockRejectedValueOnce(new Error('First failure'))
+        .mockRejectedValueOnce(new Error('Second failure'));
+
+      await expect(service.initialize()).rejects.toThrow('First failure');
+      await expect(service.loadCurrencies()).rejects.toThrow('Second failure');
+
+      await service.loadCurrencies();
+
+      expect(findAccounts).toHaveBeenCalledTimes(3);
+      expect(service.getCurrencyPairs()).toContainEqual({
+        dataSource: DataSource.YAHOO,
+        symbol: 'USDEUR'
+      });
+    });
+
+    it('shares pending currency preparation with concurrent refreshes', async () => {
+      let resolveAccounts!: (accounts: { currency: string }[]) => void;
+
+      findAccounts.mockReturnValueOnce(
+        new Promise<{ currency: string }[]>((resolve) => {
+          resolveAccounts = resolve;
+        })
+      );
+
+      const initialization = service.initialize();
+      const firstRefresh = service.loadCurrencies();
+      const secondRefresh = service.loadCurrencies();
+
+      expect(findAccounts).toHaveBeenCalledTimes(1);
+      expect(dataProviderService.getQuotes).not.toHaveBeenCalled();
+
+      resolveAccounts([{ currency: 'EUR' }]);
+
+      await Promise.all([initialization, firstRefresh, secondRefresh]);
+
+      expect(findAccounts).toHaveBeenCalledTimes(1);
+      expect(service.getCurrencyPairs()).toContainEqual({
+        dataSource: DataSource.YAHOO,
+        symbol: 'USDEUR'
+      });
+    });
+
+    it('prepares currencies again when explicitly initialized', async () => {
+      await service.initialize();
+
+      findAccounts.mockResolvedValue([{ currency: 'CAD' }]);
+
+      await service.initialize();
+
+      expect(findAccounts).toHaveBeenCalledTimes(2);
+      expect(service.getCurrencyPairs()).toContainEqual({
+        dataSource: DataSource.YAHOO,
+        symbol: 'USDCAD'
+      });
+      expect(service.getCurrencyPairs()).not.toContainEqual({
+        dataSource: DataSource.YAHOO,
+        symbol: 'USDEUR'
+      });
+    });
+
+    it('retries loading rates without preparing currencies again', async () => {
+      jest
+        .spyOn(dataProviderService, 'getQuotes')
+        .mockRejectedValueOnce(new Error('Quotes temporarily unavailable'));
+
+      await expect(service.initialize()).rejects.toThrow(
+        'Quotes temporarily unavailable'
+      );
+
+      await service.loadCurrencies();
+
+      expect(findAccounts).toHaveBeenCalledTimes(1);
+      expect(dataProviderService.getQuotes).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('getExchangeRatesByCurrency', () => {
