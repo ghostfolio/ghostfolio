@@ -24,7 +24,7 @@ import {
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { isCashPosition } from '@ghostfolio/common/helper';
 import {
-  PortfolioDetails,
+  PortfolioDetailsResponse,
   PortfolioDividendsResponse,
   PortfolioHoldingResponse,
   PortfolioHoldingsResponse,
@@ -92,7 +92,7 @@ export class PortfolioController {
       tags: filterByTags,
       withMarkets
     }: GetDetailsDto
-  ): Promise<PortfolioDetails & { hasError: boolean }> {
+  ): Promise<PortfolioDetailsResponse> {
     let hasDetails = true;
     let hasError = false;
 
@@ -350,7 +350,11 @@ export class PortfolioController {
     return { dividends };
   }
 
-  @Get('holding/:dataSource/:symbol')
+  @Get([
+    'holdings/:dataSource/:symbol',
+    /** @deprecated */
+    'holding/:dataSource/:symbol'
+  ])
   @UseInterceptors(RedactValuesInResponseInterceptor)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
@@ -636,7 +640,11 @@ export class PortfolioController {
   }
 
   @HasPermission(permissions.updateActivity)
-  @Put('holding/:dataSource/:symbol/tags')
+  @Put([
+    'holdings/:dataSource/:symbol/tags',
+    /** @deprecated */
+    'holding/:dataSource/:symbol/tags'
+  ])
   @RequiresScope(scopes.activityUpdate)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async updateHoldingTags(
