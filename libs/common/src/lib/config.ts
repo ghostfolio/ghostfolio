@@ -55,7 +55,7 @@ export const ASSET_CLASS_MAPPING = new Map<AssetClass, AssetSubClass[]>([
 export const BULL_BOARD_COOKIE_NAME = 'bull_board_token';
 
 /**
- * WARNING: This route is mirrored in `apps/client/proxy.conf.json`.
+ * WARNING: This route is mirrored in `apps/client/proxy.conf.mjs`.
  * If you update this value, you must also update the proxy configuration.
  */
 export const BULL_BOARD_ROUTE = '/admin/queues';

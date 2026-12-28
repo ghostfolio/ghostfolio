@@ -124,5 +124,43 @@ Generate `localhost.cert` and `localhost.pem` files.
 
 ```
 openssl req -x509 -newkey rsa:2048 -nodes -keyout apps/client/localhost.pem -out apps/client/localhost.cert -days 365 \
-  -subj "/C=CH/ST=State/L=City/O=Organization/OU=Unit/CN=localhost"
+  -subj "/C=CH/ST=State/L=City/O=Organization/OU=Unit/CN=localhost" \
+  -addext "basicConstraints=critical,CA:FALSE" \
+  -addext "subjectAltName=DNS:localhost"
 ```
+
+The private key is public in this repository. Keep `CA:FALSE`, so that it cannot be used to sign certificates for other websites.
+
+### Trust Certificate (macOS)
+
+Trust the certificate for `localhost` only, for example to connect a client of the Model Context Protocol (MCP) to https://localhost:4200/mcp:
+
+```
+security add-trusted-cert -r trustRoot -p ssl -k ~/Library/Keychains/login.keychain-db apps/client/localhost.cert
+```
+
+Remove the trust before you replace `apps/client/localhost.cert`, because the command needs the trusted certificate:
+
+```
+security remove-trusted-cert apps/client/localhost.cert
+```
+
+### Trust Certificate (Node.js)
+
+Node.js does not use the certificates of the operating system by default. Set the following environment variable for an MCP client which runs on Node.js:
+
+```
+NODE_EXTRA_CA_CERTS=<INSERT_PATH_TO_REPOSITORY>/apps/client/localhost.cert
+```
+
+## Model Context Protocol (MCP)
+
+Add the following environment variables to the `.env` file to connect an MCP client to https://localhost:4200/mcp with OAuth 2.1:
+
+```
+ENABLE_FEATURE_MCP=true
+ENABLE_FEATURE_MCP_OAUTH=true
+ROOT_URL=https://localhost:4200
+```
+
+Restart the [server](#start-server) and make sure the [client](#start-client) is running, because it forwards the requests to the server. The [README](README.md#model-context-protocol-experimental) describes the remaining prerequisites and how to connect a client.
