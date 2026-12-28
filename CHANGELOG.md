@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`
+- Upgraded `ngx-skeleton-loader` from version `14.0.0` to `14.1.0`
 - Upgraded `stripe` from version `23.3.0` to `23.4.0`
 
 ### Fixed
