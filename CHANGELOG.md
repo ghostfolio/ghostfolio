@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgraded `stripe` from version `23.3.0` to `23.4.0`
 
+### Fixed
+
+- Fixed the flickering of the page if the language of the URL differs from the language in the user settings
+
 ## 3.110.1 - 2026-12-27
 
 ### Added

@@ -1,5 +1,6 @@
 import { SettingsStorageService } from '@ghostfolio/client/services/settings-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { internalRoutes, publicRoutes } from '@ghostfolio/common/routes/routes';
 import { DataService } from '@ghostfolio/ui/services';
 
@@ -9,8 +10,8 @@ import {
   Router,
   RouterStateSnapshot
 } from '@angular/router';
-import { EMPTY } from 'rxjs';
-import { catchError, finalize } from 'rxjs/operators';
+import { EMPTY, of } from 'rxjs';
+import { catchError, finalize, switchMap } from 'rxjs/operators';
 
 @Service()
 export class AuthGuard {
@@ -60,27 +61,35 @@ export class AuthGuard {
             resolve(true);
             return EMPTY;
           }),
+          switchMap((user) => {
+            const language = document.documentElement.lang;
+            const userLanguage = user?.settings?.language;
+
+            if (
+              !userLanguage ||
+              language === userLanguage ||
+              !hasPermission(user?.permissions, permissions.updateUserSettings)
+            ) {
+              return of(user);
+            }
+
+            // Persist the language of the URL and refetch the user before the
+            // page is rendered
+            return this.dataService.putUserSetting({ language }).pipe(
+              switchMap(() => {
+                return this.userService.get(true);
+              }),
+              catchError(() => {
+                return of(user);
+              })
+            );
+          }),
           finalize(() => {
             resolve(false);
           })
         )
         .subscribe((user) => {
-          const userLanguage = user?.settings?.language;
-
-          if (userLanguage && document.documentElement.lang !== userLanguage) {
-            this.dataService
-              .putUserSetting({ language: document.documentElement.lang })
-              .subscribe(() => {
-                this.userService.reset();
-
-                setTimeout(() => {
-                  window.location.reload();
-                }, 300);
-              });
-
-            resolve(true);
-            return;
-          } else if (
+          if (
             state.url.startsWith(`/${internalRoutes.home.path}`) &&
             user?.settings?.viewMode === 'ZEN'
           ) {
