@@ -47,18 +47,18 @@ export class GfPortfolioPerformanceComponent {
   public readonly showDetails = input<boolean>(false);
   public readonly unit = input.required<string | undefined>();
 
+  protected readonly errorTooltip = computed(() => {
+    return this.hasMissingExchangeRateError()
+      ? $localize`Some values could not be converted because exchange rates are missing.`
+      : $localize`Oops! A data provider is experiencing the hiccups.`;
+  });
+
   protected readonly hasMissingExchangeRateError = computed(() => {
     return (
       this.errors()?.some(({ reason }) => {
         return reason === 'MISSING_EXCHANGE_RATE';
       }) ?? false
     );
-  });
-
-  protected readonly errorTooltip = computed(() => {
-    return this.hasMissingExchangeRateError()
-      ? $localize`Some values could not be converted because exchange rates are missing.`
-      : $localize`Oops! A data provider is experiencing the hiccups.`;
   });
 
   private readonly value =
