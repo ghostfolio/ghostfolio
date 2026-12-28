@@ -11,6 +11,11 @@ export interface ExchangeOAuthLoginCodeParams {
   state?: string;
 }
 
+export interface GetLanguageCodeParams {
+  acceptLanguage?: string;
+  userId?: string;
+}
+
 export interface OAuthLoginCodePayload {
   state: string;
   userId: string;

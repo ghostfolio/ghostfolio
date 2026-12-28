@@ -12,6 +12,7 @@ describe('AuthService', () => {
 
   let authService: AuthService;
   let jwtService: JwtService;
+  let userService: { user: jest.Mock };
 
   beforeEach(() => {
     const configurationService = {
@@ -29,11 +30,13 @@ describe('AuthService', () => {
       signOptions: { expiresIn: '180 days' }
     });
 
+    userService = { user: jest.fn() };
+
     authService = new AuthService(
       configurationService,
       jwtService,
       {} as PropertyService,
-      {} as UserService
+      userService as unknown as UserService
     );
   });
 
@@ -73,6 +76,31 @@ describe('AuthService', () => {
       expect(() => {
         return jwtService.verify<{ id: string }>(code);
       }).toThrow();
+    });
+  });
+
+  describe('getLanguageCode', () => {
+    const acceptLanguage = 'fr-CH,fr;q=0.9';
+
+    it.each([
+      ['the language of the user', 'de', 'de'],
+      ['the preferred language if the user has no language', undefined, 'fr'],
+      ['the default language if the language is not supported', 'xx', 'en']
+    ])('returns %s', async (_, language, expectedLanguageCode) => {
+      userService.user.mockResolvedValue({
+        settings: { settings: { language } }
+      });
+
+      expect(
+        await authService.getLanguageCode({ acceptLanguage, userId })
+      ).toEqual(expectedLanguageCode);
+    });
+
+    it('returns the preferred language if the sign-in has failed', async () => {
+      expect(await authService.getLanguageCode({ acceptLanguage })).toEqual(
+        'fr'
+      );
+      expect(userService.user).not.toHaveBeenCalled();
     });
   });
 });

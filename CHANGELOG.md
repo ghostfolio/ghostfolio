@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the missing 200-Day trend in the benchmarks of the markets overview and in the watchlist
+- Fixed the language redirect after a social login
 
 ## 3.110.1 - 2026-12-27
 
