@@ -1,5 +1,9 @@
 import { environment } from '@ghostfolio/api/environments/environment';
 import { getLanguageCodeFromHeader } from '@ghostfolio/api/helper/language.helper';
+import {
+  LANGUAGE_COOKIE_NAME,
+  SUPPORTED_LANGUAGE_CODES
+} from '@ghostfolio/common/config';
 
 import { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -21,19 +25,18 @@ export function languageRedirectMiddleware(
     return next();
   }
 
-  const languageCode = getLanguageCodeFromHeader(
-    request.headers['accept-language']
-  );
+  const languageCodeFromCookie: unknown =
+    request.cookies?.[LANGUAGE_COOKIE_NAME];
 
-  if (isOAuthAuthorize) {
-    return response.redirect(
-      StatusCodes.MOVED_TEMPORARILY,
-      `/${languageCode}${request.url}`
-    );
-  }
+  const languageCode =
+    SUPPORTED_LANGUAGE_CODES.find((supportedLanguageCode) => {
+      return supportedLanguageCode === languageCodeFromCookie;
+    }) ?? getLanguageCodeFromHeader(request.headers['accept-language']);
 
+  // Redirect temporarily because the browser caches a permanent redirect, but
+  // the language of the user can change
   return response.redirect(
-    StatusCodes.MOVED_PERMANENTLY,
-    `/${languageCode}${request.url.slice(1)}`
+    StatusCodes.MOVED_TEMPORARILY,
+    `/${languageCode}${isRoot ? request.url.slice(1) : request.url}`
   );
 }

@@ -1,6 +1,9 @@
 import { KEY_SUBSCRIPTION_INTERSTITIAL_SHOWN } from '@ghostfolio/client/services/settings-storage.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
-import { BULL_BOARD_COOKIE_NAME } from '@ghostfolio/common/config';
+import {
+  BULL_BOARD_COOKIE_NAME,
+  LANGUAGE_COOKIE_NAME
+} from '@ghostfolio/common/config';
 import { Filter, User } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 
@@ -10,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ObservableStore } from '@codewithdan/observable-store';
 import { parseISO } from 'date-fns';
+import ms from 'ms';
 import { DeviceDetectorService } from 'ngx-device-detector';
 import { Observable, of } from 'rxjs';
 import { throwError } from 'rxjs';
@@ -36,6 +40,10 @@ export class UserService extends ObservableStore<UserStoreState> {
     super({ trackStateHistory: true });
 
     this.setState({ user: undefined }, UserStoreActions.Initialize);
+  }
+
+  public clearLanguageCookie() {
+    document.cookie = `${LANGUAGE_COOKIE_NAME}=; Max-Age=0; path=/`;
   }
 
   public get(force = false) {
@@ -152,6 +160,8 @@ export class UserService extends ObservableStore<UserStoreState> {
 
         this.setState({ user }, UserStoreActions.GetUser);
 
+        this.setLanguageCookie();
+
         if (
           hasPermission(
             user.permissions,
@@ -197,5 +207,18 @@ export class UserService extends ObservableStore<UserStoreState> {
     }
 
     return throwError(error ?? 'Server error');
+  }
+
+  /**
+   * Remembers the language of the current page for the redirect of the root
+   * path, where the server does not know the user
+   */
+  private setLanguageCookie() {
+    document.cookie = [
+      `${LANGUAGE_COOKIE_NAME}=${document.documentElement.lang}`,
+      `Max-Age=${ms('365 days') / 1000}`,
+      'path=/',
+      'SameSite=Lax'
+    ].join('; ');
   }
 }
