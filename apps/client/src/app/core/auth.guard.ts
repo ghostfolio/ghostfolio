@@ -84,8 +84,6 @@ export class AuthGuard {
             this.dataService
               .putUserSetting({ language: document.documentElement.lang })
               .subscribe(() => {
-                this.userService.reset();
-
                 setTimeout(() => {
                   window.location.reload();
                 }, 300);
