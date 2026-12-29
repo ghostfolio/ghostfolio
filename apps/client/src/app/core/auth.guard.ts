@@ -75,7 +75,7 @@ export class AuthGuard {
                 document.documentElement.lang
               )
             ) {
-              window.location.href = `/${userLanguage}${state.url}`;
+              window.location.replace(`/${userLanguage}${state.url}`);
 
               resolve(false);
               return;
