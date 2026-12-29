@@ -26,6 +26,10 @@
         "baseHref": "/fr/",
         "translation": "apps/client/src/locales/messages.fr.xlf"
       },
+      "hu": {
+        "baseHref": "/hu/",
+        "translation": "apps/client/src/locales/messages.hu.xlf"
+      },
       "it": {
         "baseHref": "/it/",
         "translation": "apps/client/src/locales/messages.it.xlf"
@@ -125,6 +129,10 @@
         "development-fr": {
           "baseHref": "/fr/",
           "localize": ["fr"]
+        },
+        "development-hu": {
+          "baseHref": "/hu/",
+          "localize": ["hu"]
         },
         "development-it": {
           "baseHref": "/it/",
@@ -237,7 +245,7 @@
       "executor": "@angular/build:dev-server",
       "options": {
         "buildTarget": "client:build",
-        "proxyConfig": "apps/client/proxy.conf.json",
+        "proxyConfig": "apps/client/proxy.conf.mjs",
         "ssl": true,
         "sslCert": "apps/client/localhost.cert",
         "sslKey": "apps/client/localhost.pem"
@@ -260,6 +268,9 @@
         },
         "development-fr": {
           "buildTarget": "client:build:development-fr"
+        },
+        "development-hu": {
+          "buildTarget": "client:build:development-hu"
         },
         "development-it": {
           "buildTarget": "client:build:development-it"
@@ -312,6 +323,7 @@
           "messages.de.xlf",
           "messages.es.xlf",
           "messages.fr.xlf",
+          "messages.hu.xlf",
           "messages.it.xlf",
           "messages.ja.xlf",
           "messages.ko.xlf",

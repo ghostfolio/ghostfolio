@@ -1,7 +1,7 @@
 import { transformToBig } from '@ghostfolio/common/class-transformer';
 import {
-  AssetProfileIdentifier,
-  HistoricalDataItem
+  HistoricalDataItem,
+  ResponseErrorItem
 } from '@ghostfolio/common/interfaces';
 import { PortfolioSnapshotHolding } from '@ghostfolio/common/models';
 
@@ -25,7 +25,7 @@ export class PortfolioSnapshot {
   @Type(() => Big)
   dividendYieldPercentWithCurrencyEffect: Big;
 
-  errors: AssetProfileIdentifier[];
+  errors: ResponseErrorItem[];
 
   hasErrors: boolean;
 

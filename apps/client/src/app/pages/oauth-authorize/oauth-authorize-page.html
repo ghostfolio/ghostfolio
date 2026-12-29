@@ -242,6 +242,7 @@
 
               @if (errorType() === 'experimental-features') {
                 <a
+                  class="gf-button-large"
                   color="primary"
                   mat-flat-button
                   [routerLink]="routerLinkAccount"
@@ -250,6 +251,7 @@
                 </a>
               } @else if (errorType() === 'subscription') {
                 <a
+                  class="gf-button-large"
                   color="primary"
                   mat-flat-button
                   [routerLink]="routerLinkPricing"
@@ -258,6 +260,7 @@
                 </a>
               } @else if (errorType() === 'unexpected') {
                 <button
+                  class="gf-button-large"
                   color="primary"
                   mat-flat-button
                   type="button"
@@ -302,6 +305,7 @@
                 </p>
                 <div class="d-flex justify-content-center mt-4">
                   <button
+                    class="gf-button-large"
                     color="primary"
                     mat-stroked-button
                     type="button"
@@ -330,6 +334,7 @@
                 application.
               </p>
               <button
+                class="gf-button-large"
                 color="primary"
                 mat-flat-button
                 type="button"

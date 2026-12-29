@@ -60,7 +60,7 @@ import {
   OAuthResponse,
   PlatformResponse,
   PlatformsResponse,
-  PortfolioDetails,
+  PortfolioDetailsResponse,
   PortfolioDividendsResponse,
   PortfolioHoldingResponse,
   PortfolioHoldingsResponse,
@@ -550,7 +550,7 @@ export class DataService {
   > {
     return this.http
       .get<PortfolioHoldingResponse>(
-        `/api/v1/portfolio/holding/${dataSource}/${encodeURIComponent(symbol)}`
+        `/api/v1/portfolio/holdings/${dataSource}/${encodeURIComponent(symbol)}`
       )
       .pipe(
         map((response) => {
@@ -659,7 +659,7 @@ export class DataService {
   }: {
     filters?: Filter[];
     withMarkets?: boolean;
-  } = {}): Observable<PortfolioDetails> {
+  } = {}): Observable<PortfolioDetailsResponse> {
     let params = this.buildFiltersAsQueryParams({ filters });
 
     if (withMarkets) {
@@ -1009,7 +1009,7 @@ export class DataService {
     tags
   }: { tags: Tag[] } & AssetProfileIdentifier) {
     return this.http.put<void>(
-      `/api/v1/portfolio/holding/${dataSource}/${encodeURIComponent(symbol)}/tags`,
+      `/api/v1/portfolio/holdings/${dataSource}/${encodeURIComponent(symbol)}/tags`,
       { tags }
     );
   }

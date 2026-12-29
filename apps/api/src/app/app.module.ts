@@ -14,6 +14,7 @@ import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import { PrismaModule } from '@ghostfolio/api/services/prisma/prisma.module';
 import { PropertyModule } from '@ghostfolio/api/services/property/property.module';
 import { DataGatheringQueueModule } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.module';
+import { PortfolioSnapshotProcessorModule } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot-processor.module';
 import { PortfolioSnapshotQueueModule } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.module';
 import { RedisCacheModule } from '@ghostfolio/api/services/redis-cache/redis-cache.module';
 import {
@@ -59,6 +60,7 @@ import { MarketDataModule } from './endpoints/market-data/market-data.module';
 import { McpModule } from './endpoints/mcp/mcp.module';
 import { OAuthModule } from './endpoints/oauth/oauth.module';
 import { PlatformsModule } from './endpoints/platforms/platforms.module';
+import { PortfolioModule } from './endpoints/portfolio/portfolio.module';
 import { PublicModule } from './endpoints/public/public.module';
 import { ScratchpadModule } from './endpoints/scratchpad/scratchpad.module';
 import { SitemapModule } from './endpoints/sitemap/sitemap.module';
@@ -67,7 +69,6 @@ import { SymbolsModule } from './endpoints/symbols/symbols.module';
 import { TagsModule } from './endpoints/tags/tags.module';
 import { UsersModule } from './endpoints/users/users.module';
 import { WatchlistModule } from './endpoints/watchlist/watchlist.module';
-import { PortfolioModule } from './portfolio/portfolio.module';
 
 @Module({
   controllers: [AppController],
@@ -128,6 +129,7 @@ import { PortfolioModule } from './portfolio/portfolio.module';
     OAuthModule,
     PlatformsModule,
     PortfolioModule,
+    PortfolioSnapshotProcessorModule,
     PortfolioSnapshotQueueModule,
     PrismaModule,
     PropertyModule,

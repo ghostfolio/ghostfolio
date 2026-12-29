@@ -1,5 +1,6 @@
 import { SettingsStorageService } from '@ghostfolio/client/services/settings-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { EXPERIMENTAL_LANGUAGE_CODES } from '@ghostfolio/common/config';
 import { internalRoutes, publicRoutes } from '@ghostfolio/common/routes/routes';
 import { DataService } from '@ghostfolio/ui/services';
 
@@ -68,6 +69,18 @@ export class AuthGuard {
           const userLanguage = user?.settings?.language;
 
           if (userLanguage && document.documentElement.lang !== userLanguage) {
+            if (
+              !user.settings.isExperimentalFeatures &&
+              EXPERIMENTAL_LANGUAGE_CODES.includes(
+                document.documentElement.lang
+              )
+            ) {
+              window.location.replace(`/${userLanguage}${state.url}`);
+
+              resolve(false);
+              return;
+            }
+
             this.dataService
               .putUserSetting({ language: document.documentElement.lang })
               .subscribe(() => {

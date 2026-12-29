@@ -55,7 +55,7 @@ export const ASSET_CLASS_MAPPING = new Map<AssetClass, AssetSubClass[]>([
 export const BULL_BOARD_COOKIE_NAME = 'bull_board_token';
 
 /**
- * WARNING: This route is mirrored in `apps/client/proxy.conf.json`.
+ * WARNING: This route is mirrored in `apps/client/proxy.conf.mjs`.
  * If you update this value, you must also update the proxy configuration.
  */
 export const BULL_BOARD_ROUTE = '/admin/queues';
@@ -209,6 +209,15 @@ export const DERIVED_CURRENCIES = [
 ];
 
 export const E_MAIL_LINE_BREAK = '%0D%0A';
+
+export const EXPERIMENTAL_LANGUAGE_CODES = [
+  'ar',
+  'ca',
+  'hu',
+  // 'ja',
+  'sv',
+  'uk'
+];
 
 /**
  * Keep equal to GATHER_HISTORICAL_MARKET_DATA_COOLDOWN_IN_MS: Bull removes the
@@ -413,6 +422,7 @@ export const SUPPORTED_LANGUAGE_CODES = [
   'en',
   'es',
   'fr',
+  'hu',
   'it',
   // 'ja',
   'ko',
