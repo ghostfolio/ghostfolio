@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the unrequested switch to an experimental language for logged-in users
 - Fixed the missing 200-Day trend in the benchmarks of the markets overview and in the watchlist
 - Fixed the warning indicator in the overview if the exchange rate is missing
 
