@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added a warning indicator to the net worth in the portfolio summary if the exchange rate is missing
 - Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
 
 ### Changed
@@ -20,7 +21,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed the summary net worth display to show a warning tooltip if exchange rates are missing
 - Fixed the missing 200-Day trend in the benchmarks of the markets overview and in the watchlist
 - Fixed the warning indicator in the overview if the exchange rate is missing
 
