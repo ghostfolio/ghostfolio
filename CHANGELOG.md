@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Set up the language localization for Hungarian (`hu`)
 - Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
 
 ### Changed
