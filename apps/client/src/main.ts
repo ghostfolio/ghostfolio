@@ -18,6 +18,10 @@ import {
   MAT_DATE_FORMATS,
   MatNativeDateModule
 } from '@angular/material/core';
+import {
+  MAT_DIALOG_DEFAULT_OPTIONS,
+  MatDialogConfig
+} from '@angular/material/dialog';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -105,6 +109,13 @@ import { environment } from './environments/environment';
       {
         provide: MAT_DATE_FORMATS,
         useValue: DateFormats
+      },
+      {
+        provide: MAT_DIALOG_DEFAULT_OPTIONS,
+        useValue: {
+          ...new MatDialogConfig(),
+          autoFocus: 'dialog'
+        } satisfies MatDialogConfig
       },
       {
         provide: MatPaginatorIntl,

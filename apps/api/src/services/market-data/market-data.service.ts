@@ -1,5 +1,5 @@
-import { DateQuery } from '@ghostfolio/api/app/portfolio/interfaces/date-query.interface';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
+import { DateQuery } from '@ghostfolio/api/services/portfolio/interfaces/date-query.interface';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { DEFAULT_PROCESSOR_GATHER_HISTORICAL_MARKET_DATA_TIMEOUT } from '@ghostfolio/common/config';
 import { resetHours } from '@ghostfolio/common/helper';
@@ -74,16 +74,13 @@ export class MarketDataService {
   public async getRange({
     assetProfileIdentifiers,
     dateQuery,
-    skip,
     take
   }: {
     assetProfileIdentifiers: AssetProfileIdentifier[];
     dateQuery: DateQuery;
-    skip?: number;
     take?: number;
   }): Promise<MarketData[]> {
     return this.prismaService.marketData.findMany({
-      skip,
       take,
       orderBy: [
         {
@@ -93,26 +90,6 @@ export class MarketDataService {
           symbol: 'asc'
         }
       ],
-      where: {
-        date: dateQuery,
-        OR: assetProfileIdentifiers.map(({ dataSource, symbol }) => {
-          return {
-            dataSource,
-            symbol
-          };
-        })
-      }
-    });
-  }
-
-  public async getRangeCount({
-    assetProfileIdentifiers,
-    dateQuery
-  }: {
-    assetProfileIdentifiers: AssetProfileIdentifier[];
-    dateQuery: DateQuery;
-  }): Promise<number> {
-    return this.prismaService.marketData.count({
       where: {
         date: dateQuery,
         OR: assetProfileIdentifiers.map(({ dataSource, symbol }) => {

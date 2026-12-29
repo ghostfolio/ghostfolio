@@ -421,10 +421,11 @@ export class UserService {
     }
 
     if (!(user.settings.settings as UserSettings).isExperimentalFeatures) {
-      // currentPermissions = without(
-      //   currentPermissions,
-      //   permissions.xyz
-      // );
+      currentPermissions = without(
+        currentPermissions,
+        permissions.readScratchpad,
+        permissions.updateScratchpad
+      );
     }
 
     if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
@@ -483,7 +484,8 @@ export class UserService {
           permissions.deleteAssetProfileSplitOfOwnAssetProfile,
           permissions.readAiPrompt,
           permissions.readMarketDataOfOwnAssetProfile,
-          permissions.updateMarketDataOfOwnAssetProfile
+          permissions.updateMarketDataOfOwnAssetProfile,
+          permissions.updateScratchpad
         );
 
         // Reset benchmark

@@ -74,6 +74,7 @@ export class GfRuleComponent {
       GfRuleSettingsDialogComponent,
       RuleSettingsDialogParams
     >(GfRuleSettingsDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         rule,
         categoryName: this.categoryName,

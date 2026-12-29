@@ -5,6 +5,117 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
+
+### Changed
+
+- Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints
+- Improved the language localization for German (`de`)
+- Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`
+- Upgraded `stripe` from version `23.3.0` to `23.4.0`
+
+### Fixed
+
+- Fixed the missing 200-Day trend in the benchmarks of the markets overview and in the watchlist
+- Fixed the warning indicator in the overview if the exchange rate is missing
+
+## 3.110.1 - 2026-12-27
+
+### Added
+
+- Added a confirmation dialog to the close holding button of the holding detail dialog
+
+### Changed
+
+- Improved the style of the action buttons in the benchmark detail dialog on mobile
+- Improved the style of the action buttons in the holding detail dialog on mobile
+- Improved the get quotes functionality of the _Financial Modeling Prep_ service by setting the market state based on the timestamp of the quote
+- Improved the language localization for German (`de`)
+- Upgraded `papaparse` from version `5.7.0` to `5.7.2`
+
+### Fixed
+
+- Fixed the visibility of the close holding button in the holding detail dialog
+- Fixed the parsing of text columns and dates with a time zone in the import of activities from CSV files
+- Fixed the value of the accounts if the exchange rate is missing
+- Fixed the buying power in the portfolio summary if the exchange rate is missing
+- Fixed the allocations on the public page if the exchange rate is missing
+- Fixed the status of the Ghostfolio data provider if the subscription has expired
+
+## 3.109.0 - 2026-12-25
+
+### Changed
+
+- Harmonized the default expiration date to one month in the create or update access dialog
+- Harmonized the default expiration date to one month on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Extended the user detail dialog in the users section of the admin control panel to include the date of the first activity and the number of holdings
+- Extended the _Storybook_ stories of the portfolio proportion chart component
+- Improved the performance of the portfolio snapshot calculation by loading the historical market data per asset profile
+- Improved the language localization for Spanish (`es`)
+- Improved the language localization for Swedish (`sv`)
+- Upgraded `prettier` from version `3.10.1` to `3.10.3`
+
+### Fixed
+
+- Fixed the portfolio totals and currency conversions if the exchange rate is missing
+- Fixed the values in base currency of the activities and the fees if the exchange rate is missing
+- Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
+
+## 3.108.0 - 2026-12-21
+
+### Added
+
+- Set up the language localization for Swedish (`sv`)
+- Added a confirmation message to the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Added a tool to get the scratchpad to the server of the Model Context Protocol (MCP) (experimental)
+
+### Changed
+
+- Improved the usability of the splits table in the asset profile dialog of the admin control panel by adding an actions menu and a confirmation dialog for the deletion (experimental)
+- Skipped the _EOD Historical Data_ and _Financial Modeling Prep_ services without an API key in the get quotes and get historical functionality of the data provider service
+- Improved the language localization for German (`de`)
+- Upgraded `@rekog/mcp-nest` from version `2.0.9` to `2.3.0`
+- Upgraded `Nx` from version `23.3.1` to `24.1.1`
+
+### Fixed
+
+- Fixed the values in base currency in the holding detail dialog if the exchange rate is missing
+- Fixed the missing localization of the portfolio proportion charts in the asset profile details dialog of the admin control panel
+- Fixed the cash balance update in the transfer between accounts and in the creation of an activity if the exchange rate is missing
+
+## 3.107.0 - 2026-12-19
+
+### Added
+
+- Added the note to the overview tab of the account detail dialog
+- Added a scratchpad to the user account page (experimental)
+
+### Changed
+
+- Localized the number formatting of the proportion of net worth and the markets on the allocations page
+- Localized the number formatting of the safe withdrawal rate selector on the _FIRE_ page (experimental)
+- Localized the number formatting of the y-axis labels in the benchmark comparator
+- Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Localized the number formatting in the tooltip of the world map chart component
+- Improved the usability of the dialogs by setting the initial focus to the dialog instead of the close button
+- Extended the _Storybook_ stories of the line chart component
+- Improved the language localization for Chinese (`zh`)
+- Improved the language localization for German (`de`)
+- Improved the language localization for Portuguese (`pt`)
+- Improved the language localization for Ukrainian (`uk`)
+- Upgraded `@internationalized/number` from version `3.6.9` to `3.6.10`
+- Upgraded `chart.js` from version `4.6.2` to `4.6.3`
+
+### Fixed
+
+- Fixed the gradient of the line chart component for negative values
+- Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
+- Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
+
 ## 3.106.0 - 2026-12-16
 
 ### Changed

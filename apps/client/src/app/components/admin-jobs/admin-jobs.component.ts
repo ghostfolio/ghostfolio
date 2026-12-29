@@ -6,7 +6,7 @@ import {
   QUEUE_JOB_STATUS_LIST
 } from '@ghostfolio/common/config';
 import { getDateWithTimeFormatString } from '@ghostfolio/common/helper';
-import { AdminJobs, User } from '@ghostfolio/common/interfaces';
+import { AdminJobsResponse, User } from '@ghostfolio/common/interfaces';
 import { NotificationService } from '@ghostfolio/ui/notifications';
 import { AdminService } from '@ghostfolio/ui/services';
 
@@ -82,7 +82,7 @@ export class GfAdminJobsComponent implements OnInit {
   protected readonly DATA_GATHERING_QUEUE_PRIORITY_MEDIUM =
     DATA_GATHERING_QUEUE_PRIORITY_MEDIUM;
 
-  protected dataSource = new MatTableDataSource<AdminJobs['jobs'][0]>();
+  protected dataSource = new MatTableDataSource<AdminJobsResponse['jobs'][0]>();
   protected defaultDateTimeFormat: string;
 
   protected readonly filterForm = new FormGroup({
@@ -182,13 +182,15 @@ export class GfAdminJobsComponent implements OnInit {
       });
   }
 
-  protected onViewData(aData: AdminJobs['jobs'][0]['data']) {
+  protected onViewData(aData: AdminJobsResponse['jobs'][0]['data']) {
     this.notificationService.alert({
       title: JSON.stringify(aData, null, '  ')
     });
   }
 
-  protected onViewStacktrace(aStacktrace: AdminJobs['jobs'][0]['stacktrace']) {
+  protected onViewStacktrace(
+    aStacktrace: AdminJobsResponse['jobs'][0]['stacktrace']
+  ) {
     this.notificationService.alert({
       title: JSON.stringify(aStacktrace, null, '  ')
     });

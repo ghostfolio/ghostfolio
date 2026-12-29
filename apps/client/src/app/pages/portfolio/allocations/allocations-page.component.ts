@@ -662,7 +662,6 @@ export class GfAllocationsPageComponent implements OnInit {
       AccountDetailDialogParams,
       AccountDetailDialogResult
     >(GfAccountDetailDialogComponent, {
-      autoFocus: false,
       data: {
         accountId: aAccountId,
         deviceType: this.deviceType(),

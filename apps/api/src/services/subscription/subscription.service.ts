@@ -40,7 +40,7 @@ export class SubscriptionService {
       this.stripe = new Stripe(
         this.configurationService.get('STRIPE_SECRET_KEY'),
         {
-          apiVersion: '2026-11-18.endive'
+          apiVersion: '2026-12-16.endive'
         }
       );
     }
@@ -55,6 +55,10 @@ export class SubscriptionService {
     priceId: string;
     user: UserWithSettings;
   }): Promise<CreateStripeCheckoutSessionResponse> {
+    if (user.subscription?.type === SubscriptionType.Premium) {
+      throw new BadRequestException('User has an active subscription');
+    }
+
     const subscriptionOffer = user.subscription?.offer;
 
     if (!priceId || subscriptionOffer?.priceId !== priceId) {

@@ -129,6 +129,39 @@ Find answers to commonly asked questions about self-hosting Ghostfolio in our [F
 | `OIDC_TOKEN_URL`           | `string` (optional)   |                                      | Manual override for the OIDC token endpoint (falls back to the discovery from the issuer)            |
 | `OIDC_USER_INFO_URL`       | `string` (optional)   |                                      | Manual override for the OIDC user info endpoint (falls back to the discovery from the issuer)        |
 
+#### Docker Secrets
+
+Instead of setting a secret directly, you can set `<VAR>_FILE` to the path of a file which contains it (e.g. `DATABASE_URL_FILE=/run/secrets/database_url`). The Ghostfolio container reads the file on startup. This is supported for `ACCESS_TOKEN_SALT`, `API_KEY_*`, `DATABASE_URL`, `DIRECT_URL`, `GOOGLE_SECRET`, `JWT_SECRET_KEY`, `OIDC_CLIENT_SECRET` and `REDIS_PASSWORD`. `<VAR>` and `<VAR>_FILE` are exclusive, so remove `<VAR>` from your `.env` file when you set `<VAR>_FILE`. The file of `DATABASE_URL_FILE` must contain the full connection URL, not only the password.
+
+The official _PostgreSQL_ image supports `POSTGRES_PASSWORD_FILE` out of the box. If you set `DATABASE_URL_FILE`, also set `POSTGRES_PASSWORD_FILE` for the `postgres` service and remove `POSTGRES_PASSWORD` from your `.env` file, because all services in `docker/docker-compose.yml` read this file. The official _Redis_ image does not support `_FILE`, so read the password from the secret in the `command` and the `healthcheck` of the `redis` service:
+
+```yaml
+services:
+  ghostfolio:
+    environment:
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+    secrets:
+      - redis_password
+
+  redis:
+    command:
+      - /bin/sh
+      - -c
+      - p="$$(cat /run/secrets/redis_password)" && exec redis-server --requirepass "$${p:?redis_password secret is empty or unreadable}"
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'redis-cli --pass "$$(cat /run/secrets/redis_password)" ping | grep PONG'
+        ]
+    secrets:
+      - redis_password
+
+secrets:
+  redis_password:
+    file: ./secrets/redis_password.txt
+```
+
 ### Run with Docker Compose
 
 #### Prerequisites
@@ -436,7 +469,7 @@ To change the identifier of the asset profile, send `dataSource` and `symbol` to
 
 ## Model Context Protocol (experimental)
 
-The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio, import activities into it and update the cash balances of your accounts.
+The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio and your scratchpad, import activities into your portfolio and update the cash balances of your accounts.
 
 ### Prerequisites
 
@@ -447,7 +480,7 @@ The _Model Context Protocol_ (MCP) server lets an AI client read your portfolio,
   - **OAuth 2.1:** Set `ENABLE_FEATURE_MCP_OAUTH` to `true`. `ROOT_URL` must use `https://` (except for local development on `http://localhost` or `http://127.0.0.1`).
   - **Static token:** Grant an access of the type _MCP_ in _My Ghostfolio_ under _Access_ and copy its token.
 
-An _MCP_ access with the _Restricted view_ permission reads the portfolio without the monetary values. Grant the _View_ permission to let the client also read the monetary values. Grant the _Restricted view and manage_ or the _View and manage_ permission to let the client also import activities and update the cash balances of your accounts.
+An _MCP_ access with the _Restricted view_ permission reads the portfolio without the monetary values. Grant the _View_ permission to let the client also read the monetary values and your scratchpad. Grant the _Restricted view and manage_ or the _View and manage_ permission to let the client also import activities and update the cash balances of your accounts.
 
 ### Connect a client
 

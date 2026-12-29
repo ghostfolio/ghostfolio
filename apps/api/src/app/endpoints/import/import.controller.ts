@@ -100,6 +100,7 @@ export class ImportController {
     const activities = await this.importService.getDividends({
       dataSource,
       symbol,
+      subscription: this.request.user.subscription,
       userCurrency:
         this.request.user.settings.settings.baseCurrency ?? DEFAULT_CURRENCY,
       userId: this.request.user.id

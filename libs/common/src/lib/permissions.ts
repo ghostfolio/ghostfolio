@@ -54,6 +54,7 @@ export const permissions = {
   readMarketDataOfOwnAssetProfile: 'readMarketDataOfOwnAssetProfile',
   readPlatforms: 'readPlatforms',
   readPlatformsWithAccountCount: 'readPlatformsWithAccountCount',
+  readScratchpad: 'readScratchpad',
   readTags: 'readTags',
   readWatchlist: 'readWatchlist',
   reportDataGlitch: 'reportDataGlitch',
@@ -68,6 +69,7 @@ export const permissions = {
   updateMarketDataOfOwnAssetProfile: 'updateMarketDataOfOwnAssetProfile',
   updateOwnAccessToken: 'updateOwnAccessToken',
   updatePlatform: 'updatePlatform',
+  updateScratchpad: 'updateScratchpad',
   updateTag: 'updateTag',
   updateUserSettings: 'updateUserSettings',
   updateViewMode: 'updateViewMode'
@@ -108,6 +110,7 @@ export function getPermissions(aRole: Role): string[] {
         permissions.readMarketDataOfOwnAssetProfile,
         permissions.readPlatforms,
         permissions.readPlatformsWithAccountCount,
+        permissions.readScratchpad,
         permissions.readTags,
         permissions.readWatchlist,
         permissions.updateAccount,
@@ -117,6 +120,7 @@ export function getPermissions(aRole: Role): string[] {
         permissions.updateMarketData,
         permissions.updateMarketDataOfOwnAssetProfile,
         permissions.updatePlatform,
+        permissions.updateScratchpad,
         permissions.updateTag,
         permissions.updateUserSettings,
         permissions.updateViewMode
@@ -154,12 +158,14 @@ export function getPermissions(aRole: Role): string[] {
         permissions.readAiPrompt,
         permissions.readMarketDataOfOwnAssetProfile,
         permissions.readPlatforms,
+        permissions.readScratchpad,
         permissions.readWatchlist,
         permissions.updateAccount,
         permissions.updateAccess,
         permissions.updateActivity,
         permissions.updateAuthDevice,
         permissions.updateMarketDataOfOwnAssetProfile,
+        permissions.updateScratchpad,
         permissions.updateUserSettings,
         permissions.updateViewMode
       ];

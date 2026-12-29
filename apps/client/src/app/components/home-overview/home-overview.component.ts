@@ -14,6 +14,7 @@ import {
   LineChartItem,
   PortfolioPerformance,
   PortfolioPosition,
+  ResponseErrorItem,
   User
 } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
@@ -57,7 +58,7 @@ import { DeviceDetectorService } from 'ngx-device-detector';
   templateUrl: './home-overview.html'
 })
 export class GfHomeOverviewComponent implements OnInit {
-  protected readonly errors = signal<AssetProfileIdentifier[]>([]);
+  protected readonly errors = signal<ResponseErrorItem[]>([]);
   protected readonly hasImpersonationId = signal(false);
   protected readonly historicalDataItems = signal<LineChartItem[] | null>(null);
   protected readonly holdings = signal<PortfolioPosition[] | undefined>(

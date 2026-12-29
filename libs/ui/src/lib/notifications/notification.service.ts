@@ -25,7 +25,6 @@ export class NotificationService {
     aParams.discardLabel ??= translate('CLOSE');
 
     const dialog = this.matDialog.open(GfAlertDialogComponent, {
-      autoFocus: false,
       maxWidth: this.dialogMaxWidth,
       width: this.dialogWidth
     });
@@ -49,7 +48,6 @@ export class NotificationService {
     aParams.discardLabel ??= translate('CANCEL');
 
     const dialog = this.matDialog.open(GfConfirmationDialogComponent, {
-      autoFocus: false,
       disableClose: aParams.disableClose ?? false,
       maxWidth: this.dialogMaxWidth,
       width: this.dialogWidth
@@ -77,7 +75,7 @@ export class NotificationService {
     aParams.discardLabel ??= translate('CANCEL');
 
     const dialog = this.matDialog.open(GfPromptDialogComponent, {
-      autoFocus: true,
+      autoFocus: 'first-tabbable',
       maxWidth: this.dialogMaxWidth,
       width: this.dialogWidth
     });

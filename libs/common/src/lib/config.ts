@@ -55,7 +55,7 @@ export const ASSET_CLASS_MAPPING = new Map<AssetClass, AssetSubClass[]>([
 export const BULL_BOARD_COOKIE_NAME = 'bull_board_token';
 
 /**
- * WARNING: This route is mirrored in `apps/client/proxy.conf.json`.
+ * WARNING: This route is mirrored in `apps/client/proxy.conf.mjs`.
  * If you update this value, you must also update the proxy configuration.
  */
 export const BULL_BOARD_ROUTE = '/admin/queues';
@@ -97,6 +97,7 @@ export const PORTFOLIO_SNAPSHOT_COMPUTATION_QUEUE_PRIORITY_LOW =
 
 export const STATISTICS_GATHERING_QUEUE = 'STATISTICS_GATHERING_QUEUE';
 
+export const DEFAULT_ACCESS_EXPIRATION_IN_MONTHS = 1;
 export const DEFAULT_CURRENCY = 'USD';
 export const DEFAULT_DATE_FORMAT_MONTH_YEAR = 'MMM yyyy';
 export const DEFAULT_DATE_RANGE: DateRange = 'max';
@@ -381,6 +382,8 @@ export const REPLACE_NAME_PARTS = [
   'Xtrackers (IE) Plc -'
 ];
 
+export const SCRATCHPAD_MAXIMUM_LENGTH = 10000;
+
 export const SEARCH_QUERY_MAXIMUM_LENGTH = 255;
 export const SEARCH_QUERY_MINIMUM_LENGTH = 2;
 
@@ -415,6 +418,7 @@ export const SUPPORTED_LANGUAGE_CODES = [
   'nl',
   'pl',
   'pt',
+  'sv',
   'tr',
   'uk',
   'zh'
