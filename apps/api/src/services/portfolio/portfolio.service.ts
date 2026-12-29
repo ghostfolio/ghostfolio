@@ -44,6 +44,7 @@ import {
   DATE_FORMAT,
   getAssetProfileIdentifier,
   getSum,
+  getUnknownWeight,
   isAccountExcluded,
   isDraftActivity,
   parseDate,
@@ -1775,6 +1776,8 @@ export class PortfolioService {
           position.markets.emergingMarkets * value;
         markets.otherMarkets.valueInBaseCurrency +=
           position.markets.otherMarkets * value;
+        markets[UNKNOWN_KEY].valueInBaseCurrency +=
+          position.markets[UNKNOWN_KEY] * value;
 
         marketsAdvanced.asiaPacific.valueInBaseCurrency +=
           position.marketsAdvanced.asiaPacific * value;
@@ -1788,6 +1791,8 @@ export class PortfolioService {
           position.marketsAdvanced.northAmerica * value;
         marketsAdvanced.otherMarkets.valueInBaseCurrency +=
           position.marketsAdvanced.otherMarkets * value;
+        marketsAdvanced[UNKNOWN_KEY].valueInBaseCurrency +=
+          position.marketsAdvanced[UNKNOWN_KEY] * value;
       } else {
         markets[UNKNOWN_KEY].valueInBaseCurrency += value;
         marketsAdvanced[UNKNOWN_KEY].valueInBaseCurrency += value;
@@ -2113,20 +2118,8 @@ export class PortfolioService {
       }
     }
 
-    markets[UNKNOWN_KEY] = new Big(1)
-      .minus(markets.developedMarkets)
-      .minus(markets.emergingMarkets)
-      .minus(markets.otherMarkets)
-      .toNumber();
-
-    marketsAdvanced[UNKNOWN_KEY] = new Big(1)
-      .minus(marketsAdvanced.asiaPacific)
-      .minus(marketsAdvanced.emergingMarkets)
-      .minus(marketsAdvanced.europe)
-      .minus(marketsAdvanced.japan)
-      .minus(marketsAdvanced.northAmerica)
-      .minus(marketsAdvanced.otherMarkets)
-      .toNumber();
+    markets[UNKNOWN_KEY] = getUnknownWeight(assetProfile.countries);
+    marketsAdvanced[UNKNOWN_KEY] = getUnknownWeight(assetProfile.countries);
 
     return { markets, marketsAdvanced };
   }

@@ -387,8 +387,14 @@ describe('PortfolioService', () => {
         {
           // Gold (GC=F)
           assetProfile: { countries: [] },
-          markets: { developedMarkets: 0, emergingMarkets: 0, otherMarkets: 0 },
+          markets: {
+            [UNKNOWN_KEY]: 1,
+            developedMarkets: 0,
+            emergingMarkets: 0,
+            otherMarkets: 0
+          },
           marketsAdvanced: {
+            [UNKNOWN_KEY]: 1,
             asiaPacific: 0,
             emergingMarkets: 0,
             europe: 0,
@@ -401,8 +407,14 @@ describe('PortfolioService', () => {
         {
           // MSFT
           assetProfile: { countries: [{ code: 'US', weight: 1 }] },
-          markets: { developedMarkets: 1, emergingMarkets: 0, otherMarkets: 0 },
+          markets: {
+            [UNKNOWN_KEY]: 0,
+            developedMarkets: 1,
+            emergingMarkets: 0,
+            otherMarkets: 0
+          },
           marketsAdvanced: {
+            [UNKNOWN_KEY]: 0,
             asiaPacific: 0,
             emergingMarkets: 0,
             europe: 0,
@@ -426,6 +438,42 @@ describe('PortfolioService', () => {
 
       expect(marketsAdvanced.northAmerica.valueInBaseCurrency).toBe(1000);
       expect(marketsAdvanced[UNKNOWN_KEY].valueInBaseCurrency).toBe(500);
+    });
+
+    it('should route the share of a holding without a known country to the unknown bucket', () => {
+      // Fund of which the data provider knows 90%
+      const assetProfile = {
+        countries: [
+          { code: 'US', weight: 0.6 },
+          { code: 'CN', weight: 0.3 }
+        ]
+      };
+
+      const { markets, marketsAdvanced } = getAggregatedMarkets([
+        {
+          assetProfile,
+          ...(
+            portfolioService as unknown as {
+              getMarkets: (aParams: { assetProfile: object }) => object;
+            }
+          ).getMarkets({ assetProfile }),
+          valueInBaseCurrency: 1000
+        }
+      ]);
+
+      expect(markets.developedMarkets.valueInBaseCurrency).toBeCloseTo(600);
+      expect(markets.emergingMarkets.valueInBaseCurrency).toBeCloseTo(300);
+      expect(markets[UNKNOWN_KEY].valueInBaseCurrency).toBeCloseTo(100);
+
+      expect(markets.developedMarkets.valueInPercentage).toBeCloseTo(0.6);
+      expect(markets.emergingMarkets.valueInPercentage).toBeCloseTo(0.3);
+      expect(markets[UNKNOWN_KEY].valueInPercentage).toBeCloseTo(0.1);
+
+      expect(marketsAdvanced.northAmerica.valueInBaseCurrency).toBeCloseTo(600);
+      expect(marketsAdvanced.emergingMarkets.valueInBaseCurrency).toBeCloseTo(
+        300
+      );
+      expect(marketsAdvanced[UNKNOWN_KEY].valueInBaseCurrency).toBeCloseTo(100);
     });
   });
 

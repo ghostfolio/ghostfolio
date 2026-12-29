@@ -12,6 +12,7 @@ import {
   getNumberFormatGroup,
   getStringOrNull,
   getStringOrUndefined,
+  getUnknownWeight,
   isAccountBalanceInFuture,
   isAccountExcluded,
   isCurrency,
@@ -361,6 +362,24 @@ describe('Helper', () => {
 
     it('Undefined', () => {
       expect(getStringOrUndefined(undefined)).toEqual(undefined);
+    });
+  });
+
+  describe('Get unknown weight', () => {
+    it('should return the remaining share', () => {
+      expect(getUnknownWeight([])).toEqual(1);
+      expect(getUnknownWeight([{ weight: 0.6 }, { weight: 0.28 }])).toBeCloseTo(
+        0.12
+      );
+    });
+
+    it('should ignore a negligible remainder', () => {
+      expect(getUnknownWeight([{ weight: 1 }])).toEqual(0);
+      expect(
+        getUnknownWeight([{ weight: 0.7 }, { weight: 0.2 }, { weight: 0.1 }])
+      ).toEqual(0);
+      expect(getUnknownWeight([{ weight: 0.99995 }])).toEqual(0);
+      expect(getUnknownWeight([{ weight: 1.0004 }])).toEqual(0);
     });
   });
 
