@@ -19,6 +19,7 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { formatDistanceToNow } from 'date-fns';
 import { addIcons } from 'ionicons';
 import {
+  alertCircleOutline,
   caretForwardOutline,
   ellipsisHorizontalCircleOutline,
   informationCircleOutline
@@ -67,6 +68,7 @@ export class GfPortfolioSummaryComponent implements OnChanges {
 
   public constructor() {
     addIcons({
+      alertCircleOutline,
       caretForwardOutline,
       ellipsisHorizontalCircleOutline,
       informationCircleOutline

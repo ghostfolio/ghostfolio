@@ -422,7 +422,19 @@
     <div class="col"><hr /></div>
   </div>
   <div class="d-flex py-1">
-    <div class="flex-grow-1 fw-bold text-truncate" i18n>Net Worth</div>
+    <div class="align-items-center d-flex flex-grow-1 fw-bold text-truncate">
+      <ng-container i18n>Net Worth</ng-container>
+      @if (!isLoading && summary?.hasMissingExchangeRates) {
+        <span
+          class="align-items-center d-flex ms-1 text-body-secondary"
+          i18n-matTooltip
+          matTooltip="Some values could not be converted because exchange rates are missing."
+          matTooltipPosition="above"
+        >
+          <ion-icon name="alert-circle-outline" />
+        </span>
+      }
+    </div>
     <div class="justify-content-end">
       <gf-value
         class="justify-content-end"

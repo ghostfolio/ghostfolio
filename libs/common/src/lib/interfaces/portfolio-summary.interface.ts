@@ -21,6 +21,7 @@ export interface PortfolioSummary extends PortfolioPerformance {
   fireWealth: FireWealth;
   grossPerformance: number;
   grossPerformanceWithCurrencyEffect: number;
+  hasMissingExchangeRates?: boolean;
   interestInBaseCurrency: number;
   liabilitiesInBaseCurrency: number;
   totalAssetsInBaseCurrency: number;
