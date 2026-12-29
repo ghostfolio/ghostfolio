@@ -20,10 +20,12 @@ import { DataProviderHistoricalResponse } from '@ghostfolio/common/interfaces';
 import { utc } from '@date-fns/utc';
 import { Injectable, Logger } from '@nestjs/common';
 import {
+  addDays,
   eachDayOfInterval,
   format,
   isBefore,
   isToday,
+  startOfDay,
   subDays
 } from 'date-fns';
 import { isNumber } from 'lodash-es';
@@ -71,6 +73,7 @@ export class ExchangeRateDataService {
       return {};
     }
 
+    const firstDay = startOfDay(startDate);
     const exchangeRatesByCurrency: {
       [currency: string]: { [dateString: string]: number };
     } = {};
@@ -78,9 +81,10 @@ export class ExchangeRateDataService {
     for (const currency of currencies) {
       exchangeRatesByCurrency[`${currency}${targetCurrency}`] =
         await this.getExchangeRates({
-          startDate,
           currencyFrom: currency,
-          currencyTo: targetCurrency
+          currencyTo: targetCurrency,
+          endDate,
+          startDate: firstDay
         });
 
       const dateStrings = Object.keys(
@@ -106,8 +110,8 @@ export class ExchangeRateDataService {
       // using the latest available rate
       for (
         let date = endDate;
-        !isBefore(date, startDate);
-        date = subDays(resetHours(date), 1)
+        !isBefore(date, firstDay);
+        date = subDays(date, 1)
       ) {
         const dateString = format(date, DATE_FORMAT);
 
@@ -410,12 +414,12 @@ export class ExchangeRateDataService {
   private async getExchangeRates({
     currencyFrom,
     currencyTo,
-    endDate = new Date(),
+    endDate,
     startDate
   }: {
     currencyFrom: string;
     currencyTo: string;
-    endDate?: Date;
+    endDate: Date;
     startDate: Date;
   }) {
     const dates = eachDayOfInterval({ end: endDate, start: startDate });
@@ -442,6 +446,11 @@ export class ExchangeRateDataService {
 
     const dataSource = this.dataProviderService.getDataSourceForExchangeRates();
     const symbol = `${currencyFrom}${currencyTo}`;
+    // Callers pass inclusive calendar days. MarketData stores each day at UTC midnight.
+    const dateQuery = {
+      gte: resetHours(startDate),
+      lt: resetHours(addDays(endDate, 1))
+    };
 
     const marketData = await this.marketDataService.getRange({
       assetProfileIdentifiers: [
@@ -450,12 +459,12 @@ export class ExchangeRateDataService {
           symbol
         }
       ],
-      dateQuery: { gte: startDate, lt: endDate }
+      dateQuery
     });
 
     if (marketData?.length > 0) {
       for (const { date, marketPrice } of marketData) {
-        factors[format(date, DATE_FORMAT)] = marketPrice;
+        factors[format(date, DATE_FORMAT, { in: utc })] = marketPrice;
       }
     } else {
       // Calculate indirectly via base currency
@@ -480,12 +489,13 @@ export class ExchangeRateDataService {
                 symbol: `${DEFAULT_CURRENCY}${currencyFrom}`
               }
             ],
-            dateQuery: { gte: startDate, lt: endDate }
+            dateQuery
           });
 
           for (const { date, marketPrice } of marketData) {
-            marketPriceBaseCurrencyFromCurrency[format(date, DATE_FORMAT)] =
-              marketPrice;
+            marketPriceBaseCurrencyFromCurrency[
+              format(date, DATE_FORMAT, { in: utc })
+            ] = marketPrice;
           }
         }
       } catch {}
@@ -503,15 +513,13 @@ export class ExchangeRateDataService {
                 symbol: `${DEFAULT_CURRENCY}${currencyTo}`
               }
             ],
-            dateQuery: {
-              gte: startDate,
-              lt: endDate
-            }
+            dateQuery
           });
 
           for (const { date, marketPrice } of marketData) {
-            marketPriceBaseCurrencyToCurrency[format(date, DATE_FORMAT)] =
-              marketPrice;
+            marketPriceBaseCurrencyToCurrency[
+              format(date, DATE_FORMAT, { in: utc })
+            ] = marketPrice;
           }
         }
       } catch {}

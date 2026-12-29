@@ -49,6 +49,21 @@ describe('ExchangeRateDataService', () => {
   });
 
   describe('getExchangeRatesByCurrency', () => {
+    it('stops at the requested end date even when today is later', async () => {
+      jest.useFakeTimers().setSystemTime(parseRequiredDate('2025-06-12'));
+
+      const result = await service.getExchangeRatesByCurrency({
+        currencies: ['USD'],
+        endDate: parseRequiredDate('2025-06-09'),
+        startDate: parseRequiredDate('2025-06-08'),
+        targetCurrency: 'USD'
+      });
+
+      expect(result).toEqual({
+        USDUSD: { '2025-06-08': 1, '2025-06-09': 1 }
+      });
+    });
+
     it('returns an empty object without backfilling 1 when no exchange rates exist for a currency pair', async () => {
       jest
         .useFakeTimers()
@@ -73,7 +88,7 @@ describe('ExchangeRateDataService', () => {
         {
           createdAt: parseRequiredDate('2025-06-09'),
           dataSource: DataSource.YAHOO,
-          date: parseRequiredDate('2025-06-09'),
+          date: new Date('2025-06-09'),
           id: '1',
           isCarriedForward: false,
           marketPrice: 16200,
