@@ -10,13 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added a warning indicator to the net worth in the portfolio summary if the exchange rate is missing
+- Set up the language localization for Hungarian (`hu`)
 - Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
 
 ### Changed
 
+- Harmonized the style of various buttons
 - Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints
 - Improved the language localization for German (`de`)
 - Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`
+- Upgraded `ngx-skeleton-loader` from version `14.0.0` to `14.1.0`
 - Upgraded `stripe` from version `23.3.0` to `23.4.0`
 
 ### Fixed

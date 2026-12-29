@@ -412,6 +412,7 @@ export const SUPPORTED_LANGUAGE_CODES = [
   'en',
   'es',
   'fr',
+  'hu',
   'it',
   // 'ja',
   'ko',
