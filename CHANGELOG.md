@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- Moved the _Return on Investment_ (ROI) performance calculation type from experimental to general availability
+
 ### Fixed
 
 - Fixed the redaction of the values in the dividend timeline in a restricted view
