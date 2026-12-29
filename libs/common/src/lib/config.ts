@@ -210,6 +210,14 @@ export const DERIVED_CURRENCIES = [
 
 export const E_MAIL_LINE_BREAK = '%0D%0A';
 
+export const EXPERIMENTAL_LANGUAGE_CODES = [
+  'ca',
+  'hu',
+  // 'ja',
+  'sv',
+  'uk'
+];
+
 /**
  * Keep equal to GATHER_HISTORICAL_MARKET_DATA_COOLDOWN_IN_MS: Bull removes the
  * completed jobs of all job names by age, so the lower value applies to both.
