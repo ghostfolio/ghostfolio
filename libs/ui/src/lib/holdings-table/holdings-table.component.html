@@ -179,6 +179,84 @@
       </td>
     </ng-container>
 
+    <ng-container matColumnDef="performance1DayPercent">
+      <th
+        *matHeaderCellDef
+        class="justify-content-end px-1"
+        i18n-matTooltip
+        mat-header-cell
+        mat-sort-header="performance1DayPercent"
+        matTooltip="Change in price compared to the previous trading day"
+        matTooltipPosition="above"
+      >
+        <span class="d-none d-sm-block" i18n>1 Day</span>
+        <span class="d-block d-sm-none" i18n-title title="1 Day">1d</span>
+      </th>
+      <td *matCellDef="let element" class="px-1" mat-cell>
+        <div class="d-flex justify-content-end">
+          <gf-value
+            [colorizeSign]="true"
+            [isLoading]="isLoading()"
+            [isPercent]="true"
+            [locale]="locale()"
+            [value]="element.performance1DayPercent ?? null"
+          />
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="performance7DaysPercent">
+      <th
+        *matHeaderCellDef
+        class="justify-content-end px-1"
+        i18n-matTooltip
+        mat-header-cell
+        mat-sort-header="performance7DaysPercent"
+        matTooltip="Change in price compared to 7 days ago"
+        matTooltipPosition="above"
+      >
+        <span class="d-none d-sm-block" i18n>7 Days</span>
+        <span class="d-block d-sm-none" i18n-title title="7 Days">7d</span>
+      </th>
+      <td *matCellDef="let element" class="px-1" mat-cell>
+        <div class="d-flex justify-content-end">
+          <gf-value
+            [colorizeSign]="true"
+            [isLoading]="isLoading()"
+            [isPercent]="true"
+            [locale]="locale()"
+            [value]="element.performance7DaysPercent ?? null"
+          />
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="performance30DaysPercent">
+      <th
+        *matHeaderCellDef
+        class="justify-content-end px-1"
+        i18n-matTooltip
+        mat-header-cell
+        mat-sort-header="performance30DaysPercent"
+        matTooltip="Change in price compared to 30 days ago"
+        matTooltipPosition="above"
+      >
+        <span class="d-none d-sm-block" i18n>30 Days</span>
+        <span class="d-block d-sm-none" i18n-title title="30 Days">30d</span>
+      </th>
+      <td *matCellDef="let element" class="px-1" mat-cell>
+        <div class="d-flex justify-content-end">
+          <gf-value
+            [colorizeSign]="true"
+            [isLoading]="isLoading()"
+            [isPercent]="true"
+            [locale]="locale()"
+            [value]="element.performance30DaysPercent ?? null"
+          />
+        </div>
+      </td>
+    </ng-container>
+
     <ng-container
       matColumnDef="performanceInPercentage"
       [stickyEnd]="mode() === 'default'"

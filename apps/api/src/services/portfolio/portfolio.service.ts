@@ -24,6 +24,7 @@ import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.s
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
@@ -96,6 +97,7 @@ import {
 } from '@prisma/client';
 import { Big } from 'big.js';
 import {
+  addDays,
   differenceInDays,
   endOfDay,
   format,
@@ -106,13 +108,15 @@ import {
   min,
   parseISO,
   set,
-  startOfDay
+  startOfDay,
+  subDays
 } from 'date-fns';
 import { groupBy, uniq } from 'lodash-es';
 
 import { PortfolioCalculator } from './calculator/portfolio-calculator';
 import { PortfolioCalculatorFactory } from './calculator/portfolio-calculator.factory';
 import { CurrentRateService } from './current-rate.service';
+import { DateQuery } from './interfaces/date-query.interface';
 import { RulesService } from './rules.service';
 
 const Fuse = require('fuse.js');
@@ -138,6 +142,7 @@ export class PortfolioService {
     private readonly i18nService: I18nService,
     @Inject(REQUEST) private readonly request: RequestWithUser,
     private readonly rulesService: RulesService,
+    private readonly marketDataService: MarketDataService,
     private readonly symbolProfileService: SymbolProfileService,
     private readonly userService: UserService
   ) {}
@@ -731,6 +736,22 @@ export class PortfolioService {
       portfolioItemsNow[getAssetProfileIdentifier(position)] = position;
     }
 
+    const [marketData1DayAgo, marketData7DaysAgo, marketData30DaysAgo] =
+      await Promise.all([
+        this.getMarketDataForReferenceDaysAgo({
+          assetProfileIdentifiers,
+          days: 1
+        }),
+        this.getMarketDataForReferenceDaysAgo({
+          assetProfileIdentifiers,
+          days: 7
+        }),
+        this.getMarketDataForReferenceDaysAgo({
+          assetProfileIdentifiers,
+          days: 30
+        })
+      ]);
+
     for (const {
       activitiesCount,
       dataSource,
@@ -784,11 +805,40 @@ export class PortfolioService {
         }));
       }
 
+      const assetProfileIdentifier = getAssetProfileIdentifier({
+        dataSource,
+        symbol
+      });
+
+      const performance1DayPercent = this.getPerformanceSinceReferenceDay({
+        marketDataReferenceDay: marketData1DayAgo[assetProfileIdentifier],
+        marketPrice
+      });
+
+      const performance7DaysPercent = this.getPerformanceSinceReferenceDay({
+        marketDataReferenceDay: marketData7DaysAgo[assetProfileIdentifier],
+        marketPrice
+      });
+
+      const performance30DaysPercent = this.getPerformanceSinceReferenceDay({
+        marketDataReferenceDay: marketData30DaysAgo[assetProfileIdentifier],
+        marketPrice
+      });
+
       holdings.push({
         activitiesCount,
         markets,
         marketsAdvanced,
         marketPrice,
+        ...(performance1DayPercent !== undefined
+          ? { performance1DayPercent }
+          : {}),
+        ...(performance7DaysPercent !== undefined
+          ? { performance7DaysPercent }
+          : {}),
+        ...(performance30DaysPercent !== undefined
+          ? { performance30DaysPercent }
+          : {}),
         tags,
         allocationInPercentage: filteredValueInBaseCurrency.eq(0)
           ? 0
@@ -2802,6 +2852,60 @@ export class PortfolioService {
       activity.tags?.some(({ id }) => {
         return id === TAG_ID_EXCLUDE_FROM_ANALYSIS;
       }) === true
+    );
+  }
+  private async getMarketDataForReferenceDaysAgo({
+    assetProfileIdentifiers,
+    days
+  }: {
+    assetProfileIdentifiers: AssetProfileIdentifier[];
+    days: number;
+  }): Promise<{ [assetProfileIdentifier: string]: number }> {
+    const referenceDate = subDays(resetHours(new Date()), days);
+
+    const dateQuery: DateQuery = {
+      gte: subDays(referenceDate, 5),
+      lt: addDays(referenceDate, 1)
+    };
+
+    const marketDataMap: { [assetProfileIdentifier: string]: number } = {};
+
+    for (const { dataSource, symbol } of assetProfileIdentifiers) {
+      const marketData = await this.marketDataService.getRange({
+        dateQuery,
+        assetProfileIdentifiers: [{ dataSource, symbol }]
+      });
+
+      // Nearest available trading day on or before the reference date
+      const referencePrice = [...marketData]
+        .reverse()
+        .find(({ marketPrice }) => {
+          return marketPrice > 0;
+        })?.marketPrice;
+
+      if (referencePrice) {
+        marketDataMap[getAssetProfileIdentifier({ dataSource, symbol })] =
+          referencePrice;
+      }
+    }
+
+    return marketDataMap;
+  }
+
+  private getPerformanceSinceReferenceDay({
+    marketDataReferenceDay,
+    marketPrice
+  }: {
+    marketDataReferenceDay?: number;
+    marketPrice: number;
+  }): number | undefined {
+    if (!marketDataReferenceDay || !marketPrice) {
+      return undefined;
+    }
+
+    return this.benchmarkService.calculateChangeInPercentage(
+      marketDataReferenceDay,
+      marketPrice
     );
   }
 }

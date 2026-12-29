@@ -24,6 +24,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule, SortDirection } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 
 import { GfEntityLogoComponent } from '../entity-logo/entity-logo.component';
@@ -40,6 +41,7 @@ import { HoldingsTableItem } from './interfaces/interfaces';
     MatPaginatorModule,
     MatSortModule,
     MatTableModule,
+    MatTooltipModule,
     NgxSkeletonLoaderModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -52,6 +54,9 @@ export class GfHoldingsTableComponent {
   public readonly hasPermissionToShowQuantities = input(true);
   public readonly hasPermissionToShowValues = input(true);
   public readonly holdings = input.required<HoldingsTableItem[] | undefined>();
+  public readonly hidePerformance1DayColumn = input(false);
+  public readonly hidePerformance30DaysColumn = input(false);
+  public readonly hidePerformance7DaysColumn = input(false);
 
   public readonly locale = input(getLocale(), {
     transform: (value?: string) => {
@@ -88,6 +93,18 @@ export class GfHoldingsTableComponent {
 
     if (this.hasPermissionToShowValues()) {
       columns.push('performance');
+    }
+
+    if (!this.hidePerformance1DayColumn()) {
+      columns.push('performance1DayPercent');
+    }
+
+    if (!this.hidePerformance7DaysColumn()) {
+      columns.push('performance7DaysPercent');
+    }
+
+    if (!this.hidePerformance30DaysColumn()) {
+      columns.push('performance30DaysPercent');
     }
 
     columns.push('performanceInPercentage');

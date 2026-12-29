@@ -37,6 +37,15 @@
       }
       <div [class.d-none]="holdingsViewMode !== 'TABLE'">
         <gf-holdings-table
+          [hidePerformance1DayColumn]="
+            user()?.settings?.hidePerformance1DayColumn === true
+          "
+          [hidePerformance30DaysColumn]="
+            user()?.settings?.hidePerformance30DaysColumn === true
+          "
+          [hidePerformance7DaysColumn]="
+            user()?.settings?.hidePerformance7DaysColumn === true
+          "
           [holdings]="holdings"
           [locale]="locale()"
           (holdingClicked)="onHoldingClicked($event)"

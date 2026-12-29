@@ -63,6 +63,7 @@ describe('PortfolioService', () => {
   let currentRateService: CurrentRateService;
   let dataProviderService: DataProviderService;
   let exchangeRateDataService: ExchangeRateDataService;
+  let marketDataService: MarketDataService;
   let portfolioCalculatorFactory: PortfolioCalculatorFactory;
   let portfolioService: PortfolioService;
   let symbolProfileService: SymbolProfileService;
@@ -116,10 +117,12 @@ describe('PortfolioService', () => {
       {} as TagService
     );
 
+    marketDataService = new MarketDataService({} as PrismaService);
+
     currentRateService = new CurrentRateService(
       activitiesService,
       dataProviderService,
-      {} as MarketDataService
+      marketDataService
     );
 
     portfolioCalculatorFactory = new PortfolioCalculatorFactory(
@@ -169,6 +172,7 @@ describe('PortfolioService', () => {
         }
       } as RequestWithUser,
       new RulesService(),
+      marketDataService,
       symbolProfileService,
       userService
     );
