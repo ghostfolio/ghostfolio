@@ -35,6 +35,7 @@
     <div class="align-items-center col d-flex justify-content-center">
       @if (hasPermissionToCreateUser) {
         <a
+          class="gf-button-large"
           color="primary"
           i18n
           mat-flat-button
@@ -46,7 +47,13 @@
         @if (hasPermissionToCreateUser) {
           <div class="mx-3 text-body-secondary" i18n>or</div>
         }
-        <a i18n mat-stroked-button [routerLink]="routerLinkDemo">Live Demo</a>
+        <a
+          class="gf-button-large"
+          i18n
+          mat-stroked-button
+          [routerLink]="routerLinkDemo"
+          >Live Demo</a
+        >
       }
     </div>
   </div>
@@ -340,6 +347,7 @@
         </p>
         <div class="align-items-center d-flex justify-content-center py-2">
           <a
+            class="gf-button-large"
             color="primary"
             i18n
             mat-flat-button
@@ -348,7 +356,11 @@
           >
           @if (hasPermissionForDemo) {
             <div class="mx-3 text-body-secondary" i18n>or</div>
-            <a i18n mat-stroked-button [routerLink]="routerLinkDemo"
+            <a
+              class="gf-button-large"
+              i18n
+              mat-stroked-button
+              [routerLink]="routerLinkDemo"
               >Live Demo</a
             >
           }
