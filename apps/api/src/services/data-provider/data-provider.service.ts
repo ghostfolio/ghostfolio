@@ -357,9 +357,19 @@ export class DataProviderService implements OnModuleInit {
         } catch {}
 
         if (!assetProfile?.name) {
-          throw new ImportValidationError(
-            `${activityPath}.symbol ("${symbol}") cannot be resolved by the data source ("${maskedDataSource}")`
-          );
+          const assetProfileOfUser = await this.getAssetProfileOfUser({
+            dataSource,
+            symbol,
+            userId
+          });
+
+          if (!assetProfileOfUser?.name) {
+            throw new ImportValidationError(
+              `${activityPath}.symbol ("${symbol}") cannot be resolved by the data source ("${maskedDataSource}")`
+            );
+          }
+
+          assetProfile = assetProfileOfUser;
         }
 
         assetProfiles[assetProfileIdentifier] = assetProfile;
