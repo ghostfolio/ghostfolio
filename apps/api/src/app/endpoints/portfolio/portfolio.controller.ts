@@ -6,7 +6,10 @@ import {
   nullifyValuesInObject,
   nullifyValuesInObjects
 } from '@ghostfolio/api/helper/object.helper';
-import { convertValuesToPercentages } from '@ghostfolio/api/helper/portfolio.helper';
+import {
+  convertInvestmentsToPercentages,
+  convertValuesToPercentages
+} from '@ghostfolio/api/helper/portfolio.helper';
 import { PerformanceLoggingInterceptor } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { RedactValuesInResponseInterceptor } from '@ghostfolio/api/interceptors/redact-values-in-response/redact-values-in-response.interceptor';
 import { TransformDataSourceInRequestInterceptor } from '@ghostfolio/api/interceptors/transform-data-source-in-request/transform-data-source-in-request.interceptor';
@@ -327,15 +330,7 @@ export class PortfolioController {
       !hasScope(impersonationScopes, scopes.portfolioReadValues) ||
       isRestrictedView(this.request.user)
     ) {
-      const maxDividend = dividends.reduce(
-        (investment, item) => Math.max(investment, item.investment),
-        1
-      );
-
-      dividends = dividends.map((item) => ({
-        date: item.date,
-        investment: item.investment / maxDividend
-      }));
+      dividends = convertInvestmentsToPercentages(dividends);
     }
 
     if (
@@ -457,15 +452,7 @@ export class PortfolioController {
       !hasScope(impersonationScopes, scopes.portfolioReadValues) ||
       isRestrictedView(this.request.user)
     ) {
-      const maxInvestment = investments.reduce(
-        (investment, item) => Math.max(investment, item.investment),
-        1
-      );
-
-      investments = investments.map((item) => ({
-        date: item.date,
-        investment: item.investment / maxInvestment
-      }));
+      investments = convertInvestmentsToPercentages(investments);
 
       streaks = nullifyValuesInObject(streaks, [
         'currentStreak',
