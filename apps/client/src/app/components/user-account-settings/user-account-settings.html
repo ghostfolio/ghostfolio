@@ -34,37 +34,35 @@
               </mat-form-field>
             </div>
           </div>
-          @if (user?.settings?.isExperimentalFeatures) {
-            <div class="align-items-sm-baseline g-0 mb-3 mb-sm-2 row">
-              <div class="col-sm-6 mb-1 mb-sm-0 pe-sm-1">
-                <ng-container i18n>Performance Calculation</ng-container>
-              </div>
-              <div class="col-sm-6 ps-sm-1">
-                <mat-form-field appearance="outline" class="w-100 without-hint">
-                  <mat-select
-                    name="performanceCalculationType"
-                    [disabled]="
-                      hasImpersonationId || !hasPermissionToUpdateUserSettings
-                    "
-                    [value]="user.settings.performanceCalculationType"
-                    (selectionChange)="
-                      onChangeUserSetting(
-                        'performanceCalculationType',
-                        $event.value
-                      )
-                    "
-                  >
-                    <mat-option value="ROAI"
-                      >Return on Average Investment (ROAI)</mat-option
-                    >
-                    <mat-option value="ROI"
-                      >Return on Investment (ROI)</mat-option
-                    >
-                  </mat-select>
-                </mat-form-field>
-              </div>
+          <div class="align-items-sm-baseline g-0 mb-3 mb-sm-2 row">
+            <div class="col-sm-6 mb-1 mb-sm-0 pe-sm-1">
+              <ng-container i18n>Performance Calculation</ng-container>
             </div>
-          }
+            <div class="col-sm-6 ps-sm-1">
+              <mat-form-field appearance="outline" class="w-100 without-hint">
+                <mat-select
+                  name="performanceCalculationType"
+                  [disabled]="
+                    hasImpersonationId || !hasPermissionToUpdateUserSettings
+                  "
+                  [value]="user.settings.performanceCalculationType"
+                  (selectionChange)="
+                    onChangeUserSetting(
+                      'performanceCalculationType',
+                      $event.value
+                    )
+                  "
+                >
+                  <mat-option value="ROAI"
+                    >Return on Average Investment (ROAI)</mat-option
+                  >
+                  <mat-option value="ROI"
+                    >Return on Investment (ROI)</mat-option
+                  >
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
           <div class="align-items-sm-baseline g-0 mb-3 mb-sm-2 row">
             <div class="col-sm-6 mb-1 mb-sm-0 pe-sm-1">
               <div i18n>Language</div>
