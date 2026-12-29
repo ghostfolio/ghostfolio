@@ -126,13 +126,10 @@
                       >
                     }
                   -->
-                  @if (user?.settings?.isExperimentalFeatures) {
-                    <mat-option value="ko"
-                      >Korean / 한국어 (<ng-container i18n
-                        >Community</ng-container
-                      >)</mat-option
-                    >
-                  }
+                  <mat-option value="ko"
+                    >Korean / 한국어 (<ng-container i18n>Community</ng-container
+                    >)</mat-option
+                  >
                   @if (isLanguageAvailable('hu')) {
                     <mat-option value="hu"
                       >Magyar (<ng-container i18n>Community</ng-container
