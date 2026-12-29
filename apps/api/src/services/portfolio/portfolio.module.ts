@@ -20,7 +20,7 @@ import { PortfolioService } from './portfolio.service';
 import { RulesService } from './rules.service';
 
 @Module({
-  exports: [PortfolioService],
+  exports: [PortfolioCalculatorFactory, PortfolioService],
   imports: [
     AccountBalanceModule,
     AccountModule,
