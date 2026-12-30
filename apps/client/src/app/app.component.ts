@@ -272,10 +272,6 @@ export class GfAppComponent implements OnInit {
     }
   }
 
-  public onCreateAccount() {
-    this.userService.signOut();
-  }
-
   public onSignOut() {
     this.userService.signOut();
 

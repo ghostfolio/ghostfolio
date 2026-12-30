@@ -9,9 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed an issue where closed holdings were missing in the holding selector of the filter form in the assistant
+- Fixed the missing reset of the user on logout (e.g. after an expired session or the creation of an account from the _Live Demo_)
+- Fixed the localization of the month in the tooltip of the dividend and investment timeline
 - Fixed the redaction of the values in the dividend timeline in a restricted view
 - Fixed the redaction of the values in the investment timeline in a restricted view
+- Fixed the date shift of the splits in the asset profile dialog of the admin control panel for users in a time zone behind UTC (experimental)
+- Fixed the missing validation of dates in the future in the endpoint to add a split of an asset profile (experimental)
 
 ## 3.111.0 - 2026-12-29
 

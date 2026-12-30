@@ -14,6 +14,7 @@ import {
   getCountryName,
   getCurrencyFromSymbol,
   getDateFormatString,
+  getLocalDateFromUtcDate,
   getStringOrNull,
   getStringOrUndefined,
   isCurrency,
@@ -295,6 +296,7 @@ export class GfAssetProfileDialogComponent implements OnInit {
   protected isLoading = true;
   protected readonly isUUID = isUUID;
   protected marketDataItems: MarketData[] = [];
+  protected readonly maxDateOfSplit = getLocalDateFromUtcDate(new Date());
 
   protected readonly modeValues = [
     {
