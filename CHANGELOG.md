@@ -7,13 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- Improved the logging by using a consistent length for the timestamp
+
+### Fixed
+
+- Fixed the missing reset of the user on logout (e.g. after an expired session or the creation of an account from the _Live Demo_)
+- Fixed the localization of the month in the tooltip of the dividend and investment timeline
+- Fixed the redaction of the values in the dividend timeline in a restricted view
+- Fixed the redaction of the values in the investment timeline in a restricted view
+- Fixed the date shift of the splits in the asset profile dialog of the admin control panel for users in a time zone behind UTC (experimental)
+- Fixed the missing validation of dates in the future in the endpoint to add a split of an asset profile (experimental)
+
+## 3.111.0 - 2026-12-29
+
 ### Added
 
+- Added a warning indicator to the net worth in the portfolio summary if the exchange rate is missing
+- Set up the language localization for Hungarian (`hu`)
 - Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
 
 ### Changed
 
-- Improved the logging by using a consistent length for the timestamp
+- Harmonized the style of various buttons
+- Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints
+- Improved the language localization for German (`de`)
+- Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`
+- Upgraded `ngx-skeleton-loader` from version `14.0.0` to `14.1.0`
+- Upgraded `stripe` from version `23.3.0` to `23.4.0`
+
+### Fixed
+
+- Fixed the unrequested switch to an experimental language for logged-in users
+- Fixed the missing 200-Day trend in the benchmarks of the markets overview and in the watchlist
+- Fixed the warning indicator in the overview if the exchange rate is missing
 
 ## 3.110.1 - 2026-12-27
 

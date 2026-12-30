@@ -21,6 +21,7 @@ import {
   getMonth,
   getYear,
   isAfter,
+  isBefore,
   isMatch,
   isValid,
   parse,
@@ -32,6 +33,7 @@ import {
   de,
   es,
   fr,
+  hu,
   it,
   ja,
   ko,
@@ -67,7 +69,6 @@ import {
 import { BenchmarkTrend, ColorScheme } from './types';
 
 export const DATE_FORMAT = 'yyyy-MM-dd';
-export const DATE_FORMAT_MONTHLY = 'MMMM yyyy';
 export const DATE_FORMAT_YEARLY = 'yyyy';
 
 // Settings which describe the person looking at the screen rather than the
@@ -422,6 +423,8 @@ export function getDateFnsLocale(aLanguageCode?: string) {
     return es;
   } else if (aLanguageCode === 'fr') {
     return fr;
+  } else if (aLanguageCode === 'hu') {
+    return hu;
   } else if (aLanguageCode === 'it') {
     return it;
   } else if (aLanguageCode === 'ja') {
@@ -802,6 +805,20 @@ export function isValidGranteeOfAccess({
 
 export function isValidSearchQuery(aQuery: string) {
   return aQuery?.trim().length >= SEARCH_QUERY_MINIMUM_LENGTH;
+}
+
+/**
+ * Validates the date of a stock split. A split adjusts the activities as soon
+ * as it is stored, while the data providers adjust the market data only once
+ * the split is effective. A date after the current UTC date is therefore not
+ * valid.
+ */
+export function isValidSplitDate(aDate: string) {
+  const date = parseISO(aDate);
+
+  return (
+    isValid(date) && isBefore(resetHours(date), getStartOfUtcDateOfTomorrow())
+  );
 }
 
 export function parseDate(date: string): Date | undefined {

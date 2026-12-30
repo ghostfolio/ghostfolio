@@ -14,9 +14,9 @@ import {
   BULL_BOARD_ROUTE,
   DEFAULT_HOST,
   DEFAULT_PORT,
+  LANGUAGE_CODES_SUPPORTED,
   MCP_ENDPOINT,
-  STORYBOOK_PATH,
-  SUPPORTED_LANGUAGE_CODES
+  STORYBOOK_PATH
 } from '@ghostfolio/common/config';
 
 import {
@@ -93,7 +93,7 @@ async function bootstrap() {
       `${BULL_BOARD_ROUTE.substring(1)}{/*wildcard}`,
       '.well-known{/*wildcard}',
       'sitemap.xml',
-      ...SUPPORTED_LANGUAGE_CODES.map((languageCode) => {
+      ...LANGUAGE_CODES_SUPPORTED.map((languageCode) => {
         // Exclude language-specific routes with an optional wildcard
         return `/${languageCode}{/*wildcard}`;
       })

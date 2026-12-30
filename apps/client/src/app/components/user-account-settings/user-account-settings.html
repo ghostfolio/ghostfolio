@@ -94,7 +94,7 @@
                   <mat-option [value]="null" />
                   <mat-option value="de">Deutsch</mat-option>
                   <mat-option value="en">English</mat-option>
-                  @if (user?.settings?.isExperimentalFeatures) {
+                  @if (isLanguageAvailable('ca')) {
                     <mat-option value="ca"
                       >Català (<ng-container i18n>Community</ng-container
                       >)</mat-option
@@ -118,7 +118,7 @@
                     >)</mat-option
                   >
                   <!--
-                    @if (user?.settings?.isExperimentalFeatures) {
+                    @if (isLanguageAvailable('ja')) {
                       <mat-option value="ja"
                         >Japanese / 日本語 (<ng-container i18n
                           >Community</ng-container
@@ -126,10 +126,13 @@
                       >
                     }
                   -->
-                  @if (user?.settings?.isExperimentalFeatures) {
-                    <mat-option value="ko"
-                      >Korean / 한국어 (<ng-container i18n
-                        >Community</ng-container
+                  <mat-option value="ko"
+                    >Korean / 한국어 (<ng-container i18n>Community</ng-container
+                    >)</mat-option
+                  >
+                  @if (isLanguageAvailable('hu')) {
+                    <mat-option value="hu"
+                      >Magyar (<ng-container i18n>Community</ng-container
                       >)</mat-option
                     >
                   }
@@ -145,7 +148,7 @@
                     >Português (<ng-container i18n>Community</ng-container
                     >)</mat-option
                   >
-                  @if (user?.settings?.isExperimentalFeatures) {
+                  @if (isLanguageAvailable('sv')) {
                     <mat-option value="sv"
                       >Svenska (<ng-container i18n>Community</ng-container
                       >)</mat-option
@@ -155,7 +158,7 @@
                     >Türkçe (<ng-container i18n>Community</ng-container
                     >)</mat-option
                   >
-                  @if (user?.settings?.isExperimentalFeatures) {
+                  @if (isLanguageAvailable('uk')) {
                     <mat-option value="uk"
                       >Ukrainian / Українська (<ng-container i18n
                         >Community</ng-container

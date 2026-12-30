@@ -4,9 +4,12 @@
       @if ((errors()?.length ?? 0) > 0 && !isLoading()) {
         <ion-icon
           class="pe-auto"
-          i18n-title
-          name="time-outline"
-          title="Oops! A data provider is experiencing the hiccups."
+          [name]="
+            hasMissingExchangeRateError()
+              ? 'alert-circle-outline'
+              : 'time-outline'
+          "
+          [title]="errorTooltip()"
           (click)="onShowErrors()"
         />
       }

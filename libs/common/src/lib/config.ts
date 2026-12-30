@@ -55,7 +55,7 @@ export const ASSET_CLASS_MAPPING = new Map<AssetClass, AssetSubClass[]>([
 export const BULL_BOARD_COOKIE_NAME = 'bull_board_token';
 
 /**
- * WARNING: This route is mirrored in `apps/client/proxy.conf.json`.
+ * WARNING: This route is mirrored in `apps/client/proxy.conf.mjs`.
  * If you update this value, you must also update the proxy configuration.
  */
 export const BULL_BOARD_ROUTE = '/admin/queues';
@@ -274,6 +274,33 @@ export const INVESTMENT_ACTIVITY_TYPES = [
   Type.SELL
 ] as Type[];
 
+export const LANGUAGE_CODES_EXPERIMENTAL = [
+  'ca',
+  'hu',
+  // 'ja',
+  'sv',
+  'uk'
+] as const;
+
+export const LANGUAGE_CODES_COMMUNITY = [
+  ...LANGUAGE_CODES_EXPERIMENTAL,
+  'es',
+  'fr',
+  'it',
+  'ko',
+  'nl',
+  'pl',
+  'pt',
+  'tr',
+  'zh'
+] as const;
+
+export const LANGUAGE_CODES_SUPPORTED = [
+  'de',
+  'en',
+  ...LANGUAGE_CODES_COMMUNITY
+] as const;
+
 export const NON_INVESTMENT_ACTIVITY_TYPES = Object.values(Type).filter(
   (type) => {
     return !INVESTMENT_ACTIVITY_TYPES.includes(type);
@@ -405,24 +432,6 @@ export const SECTORS = [
 export const STORYBOOK_PATH = '/development/storybook';
 
 export const SUBSCRIPTION_RENEWAL_OFFER_PERIOD = ms('7 days');
-
-export const SUPPORTED_LANGUAGE_CODES = [
-  'ca',
-  'de',
-  'en',
-  'es',
-  'fr',
-  'it',
-  // 'ja',
-  'ko',
-  'nl',
-  'pl',
-  'pt',
-  'sv',
-  'tr',
-  'uk',
-  'zh'
-] as const;
 
 export const SYMBOL_MAXIMUM_LENGTH = 255;
 
