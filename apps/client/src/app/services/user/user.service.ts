@@ -1,3 +1,4 @@
+import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
 import { KEY_SUBSCRIPTION_INTERSTITIAL_SHOWN } from '@ghostfolio/client/services/settings-storage.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
 import { BULL_BOARD_COOKIE_NAME } from '@ghostfolio/common/config';
@@ -30,6 +31,9 @@ export class UserService extends ObservableStore<UserStoreState> {
   private readonly deviceDetectorService = inject(DeviceDetectorService);
   private readonly dialog = inject(MatDialog);
   private readonly http = inject(HttpClient);
+  private readonly impersonationStorageService = inject(
+    ImpersonationStorageService
+  );
   private readonly webAuthnService = inject(WebAuthnService);
 
   public constructor() {
@@ -111,6 +115,8 @@ export class UserService extends ObservableStore<UserStoreState> {
     window.sessionStorage.clear();
 
     this.clearBullBoardCookie();
+
+    this.impersonationStorageService.removeId();
 
     this.reset();
 
