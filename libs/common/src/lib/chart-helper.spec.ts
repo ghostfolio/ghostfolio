@@ -1,4 +1,5 @@
 import { getTooltipOptions, transformTickToAbbreviation } from './chart-helper';
+import { GroupBy } from './types';
 
 describe('getTooltipOptions', () => {
   const getLabel = ({
@@ -45,6 +46,36 @@ describe('getTooltipOptions', () => {
 
   it('formats the value with the locale without a unit', () => {
     expect(getLabel({ locale: 'de', y: 1234.5 })).toBe('Performance: 1.234,50');
+  });
+
+  const getTitle = ({
+    groupBy,
+    locale
+  }: {
+    groupBy: GroupBy;
+    locale: string;
+  }) => {
+    const { callbacks } = getTooltipOptions({
+      groupBy,
+      locale,
+      colorScheme: 'LIGHT'
+    });
+
+    return (callbacks?.title as (contexts: unknown[]) => string)([
+      { parsed: { x: new Date(2026, 11, 1).getTime(), y: 0 } }
+    ]);
+  };
+
+  it('formats the title with the locale if grouped by month', () => {
+    expect(getTitle({ groupBy: 'month', locale: 'en-US' })).toBe(
+      'December 2026'
+    );
+    expect(getTitle({ groupBy: 'month', locale: 'de' })).toBe('Dezember 2026');
+    expect(getTitle({ groupBy: 'month', locale: 'fr' })).toBe('décembre 2026');
+  });
+
+  it('formats the title as year if grouped by year', () => {
+    expect(getTitle({ groupBy: 'year', locale: 'de' })).toBe('2026');
   });
 });
 
