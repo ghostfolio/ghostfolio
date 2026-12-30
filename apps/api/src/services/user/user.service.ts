@@ -68,6 +68,25 @@ export class UserService {
     private readonly throttlerStorage: ThrottlerStorage
   ) {}
 
+  /**
+   * Clears the given challenge in a single statement, so that only one of
+   * multiple concurrent requests can use it
+   */
+  public async consumeAuthChallenge({
+    authChallenge,
+    userId
+  }: {
+    authChallenge: string;
+    userId: string;
+  }): Promise<boolean> {
+    const { count } = await this.prismaService.user.updateMany({
+      data: { authChallenge: null },
+      where: { authChallenge, id: userId }
+    });
+
+    return count === 1;
+  }
+
   public async count(args?: Prisma.UserCountArgs) {
     return this.prismaService.user.count(args);
   }

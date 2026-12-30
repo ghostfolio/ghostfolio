@@ -28,6 +28,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { User } from '@prisma/client';
 import {
   generateAuthenticationOptions,
   GenerateAuthenticationOptionsOpts,
@@ -101,11 +102,7 @@ export class WebAuthService {
     credential: AttestationCredentialJSON
   ): Promise<AuthDeviceDto> {
     const user = this.request.user;
-    const expectedChallenge = user.authChallenge;
-
-    if (!expectedChallenge) {
-      throw new Error('Missing authentication challenge');
-    }
+    const expectedChallenge = await this.consumeAuthChallenge(user);
 
     let verification: VerifiedRegistrationResponse;
 
@@ -209,6 +206,7 @@ export class WebAuthService {
     }
 
     const user = await this.userService.user({ id: device.userId });
+    const expectedChallenge = await this.consumeAuthChallenge(user);
 
     let verification: VerifiedAuthenticationResponse;
 
@@ -219,7 +217,7 @@ export class WebAuthService {
           id: isoBase64URL.fromBuffer(device.credentialId),
           publicKey: device.credentialPublicKey
         },
-        expectedChallenge: `${user?.authChallenge}`,
+        expectedChallenge,
         expectedOrigin: this.expectedOrigin,
         expectedRPID: this.rpID,
         requireUserVerification: false,
@@ -254,6 +252,28 @@ export class WebAuthService {
     }
 
     throw new Error();
+  }
+
+  /**
+   * Returns the challenge of the user and invalidates it before the
+   * verification, so that a response cannot be used more than once
+   */
+  private async consumeAuthChallenge(
+    user: Pick<User, 'authChallenge' | 'id'> | null
+  ) {
+    const authChallenge = user?.authChallenge;
+
+    if (
+      !authChallenge ||
+      !(await this.userService.consumeAuthChallenge({
+        authChallenge,
+        userId: user.id
+      }))
+    ) {
+      throw new Error('Missing authentication challenge');
+    }
+
+    return authChallenge;
   }
 
   private async isPortfolioSnapshotExpired(portfolioSnapshotKey: string) {
