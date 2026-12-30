@@ -41,6 +41,9 @@ export class ScratchpadService {
         map((state) => {
           return state?.user?.id;
         }),
+        filter((userId) => {
+          return !!userId;
+        }),
         distinctUntilChanged(),
         tap(() => {
           this.reset();

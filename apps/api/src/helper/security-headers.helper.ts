@@ -1,10 +1,10 @@
-import { SUPPORTED_LANGUAGE_CODES } from '@ghostfolio/common/config';
+import { LANGUAGE_CODES_SUPPORTED } from '@ghostfolio/common/config';
 
 import { NextFunction, Request, Response } from 'express';
 import { HelmetOptions } from 'helmet';
 
 const OAUTH_AUTHORIZE_ROUTE_PATTERN = new RegExp(
-  `^/(?:(?:${SUPPORTED_LANGUAGE_CODES.join('|')})/)?oauth/authorize/?$`
+  `^/(?:(?:${LANGUAGE_CODES_SUPPORTED.join('|')})/)?oauth/authorize/?$`
 );
 
 export function getHelmetOptions({

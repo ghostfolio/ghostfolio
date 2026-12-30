@@ -210,14 +210,6 @@ export const DERIVED_CURRENCIES = [
 
 export const E_MAIL_LINE_BREAK = '%0D%0A';
 
-export const EXPERIMENTAL_LANGUAGE_CODES = [
-  'ca',
-  'hu',
-  // 'ja',
-  'sv',
-  'uk'
-];
-
 /**
  * Keep equal to GATHER_HISTORICAL_MARKET_DATA_COOLDOWN_IN_MS: Bull removes the
  * completed jobs of all job names by age, so the lower value applies to both.
@@ -281,6 +273,33 @@ export const INVESTMENT_ACTIVITY_TYPES = [
   Type.DIVIDEND,
   Type.SELL
 ] as Type[];
+
+export const LANGUAGE_CODES_EXPERIMENTAL = [
+  'ca',
+  'hu',
+  // 'ja',
+  'sv',
+  'uk'
+] as const;
+
+export const LANGUAGE_CODES_COMMUNITY = [
+  ...LANGUAGE_CODES_EXPERIMENTAL,
+  'es',
+  'fr',
+  'it',
+  'ko',
+  'nl',
+  'pl',
+  'pt',
+  'tr',
+  'zh'
+] as const;
+
+export const LANGUAGE_CODES_SUPPORTED = [
+  'de',
+  'en',
+  ...LANGUAGE_CODES_COMMUNITY
+] as const;
 
 export const NON_INVESTMENT_ACTIVITY_TYPES = Object.values(Type).filter(
   (type) => {
@@ -413,25 +432,6 @@ export const SECTORS = [
 export const STORYBOOK_PATH = '/development/storybook';
 
 export const SUBSCRIPTION_RENEWAL_OFFER_PERIOD = ms('7 days');
-
-export const SUPPORTED_LANGUAGE_CODES = [
-  'ca',
-  'de',
-  'en',
-  'es',
-  'fr',
-  'hu',
-  'it',
-  // 'ja',
-  'ko',
-  'nl',
-  'pl',
-  'pt',
-  'sv',
-  'tr',
-  'uk',
-  'zh'
-] as const;
 
 export const SYMBOL_MAXIMUM_LENGTH = 255;
 
