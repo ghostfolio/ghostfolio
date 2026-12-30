@@ -21,7 +21,7 @@ import {
   UpdatePropertyResponse
 } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
-import type { DateRange, PropertyKey } from '@ghostfolio/common/types';
+import type { PropertyKey } from '@ghostfolio/common/types';
 
 import { utc } from '@date-fns/utc';
 import {
@@ -44,6 +44,7 @@ import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 import { pick } from 'lodash-es';
 
 import { AdminService } from './admin.service';
+import { GatherSymbolDto } from './gather-symbol.dto';
 import { PropertyKeyPipe } from './pipes/property-key.pipe';
 
 @AllowDuringImpersonation()
@@ -167,12 +168,12 @@ export class AdminController {
     @Param('dataSource', new ParseEnumPipe(DataSource))
     dataSource: DataSource,
     @Param('symbol') symbol: string,
-    @Query('range') dateRange: DateRange
+    @Query() { range }: GatherSymbolDto
   ): Promise<void> {
     let date: Date | undefined;
 
-    if (dateRange) {
-      const { startDate } = getIntervalFromDateRange({ dateRange });
+    if (range) {
+      const { startDate } = getIntervalFromDateRange({ dateRange: range });
       date = startDate;
     }
 
