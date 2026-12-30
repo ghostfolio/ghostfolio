@@ -2,8 +2,8 @@ import { environment } from '@ghostfolio/api/environments/environment';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import {
   DEFAULT_LANGUAGE_CODE,
-  STORYBOOK_PATH,
-  SUPPORTED_LANGUAGE_CODES
+  LANGUAGE_CODES_SUPPORTED,
+  STORYBOOK_PATH
 } from '@ghostfolio/common/config';
 import { DATE_FORMAT, interpolate } from '@ghostfolio/common/helper';
 import { personalFinanceTools } from '@ghostfolio/common/personal-finance-tools';
@@ -173,7 +173,7 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
       return;
     }
 
-    this.indexHtmlMap = SUPPORTED_LANGUAGE_CODES.reduce((map, languageCode) => {
+    this.indexHtmlMap = LANGUAGE_CODES_SUPPORTED.reduce((map, languageCode) => {
       const indexHtmlPath = join(
         __dirname,
         '..',
@@ -205,7 +205,7 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
     let languageCode = path.substr(1, 2);
 
     if (
-      !(SUPPORTED_LANGUAGE_CODES as readonly string[]).includes(languageCode) ||
+      !(LANGUAGE_CODES_SUPPORTED as readonly string[]).includes(languageCode) ||
       !this.indexHtmlMap[languageCode]
     ) {
       languageCode = DEFAULT_LANGUAGE_CODE;

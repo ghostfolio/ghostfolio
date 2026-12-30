@@ -295,6 +295,12 @@ export const LANGUAGE_CODES_COMMUNITY = [
   'zh'
 ] as const;
 
+export const LANGUAGE_CODES_SUPPORTED = [
+  'de',
+  'en',
+  ...LANGUAGE_CODES_COMMUNITY
+] as const;
+
 export const NON_INVESTMENT_ACTIVITY_TYPES = Object.values(Type).filter(
   (type) => {
     return !INVESTMENT_ACTIVITY_TYPES.includes(type);
@@ -426,12 +432,6 @@ export const SECTORS = [
 export const STORYBOOK_PATH = '/development/storybook';
 
 export const SUBSCRIPTION_RENEWAL_OFFER_PERIOD = ms('7 days');
-
-export const SUPPORTED_LANGUAGE_CODES = [
-  'de',
-  'en',
-  ...LANGUAGE_CODES_COMMUNITY
-] as const;
 
 export const SYMBOL_MAXIMUM_LENGTH = 255;
 
