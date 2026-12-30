@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the localization of the month in the tooltip of the dividend and investment timeline
 - Fixed the redaction of the values in the dividend timeline in a restricted view
 - Fixed the redaction of the values in the investment timeline in a restricted view
-- Fixed the localization of the month in the tooltip of the dividend and investment timeline
 
 ## 3.111.0 - 2026-12-29
 
