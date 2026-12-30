@@ -278,6 +278,7 @@ export const LANGUAGE_CODES_EXPERIMENTAL = [
   'ca',
   'hu',
   // 'ja',
+  // 'ru',
   'sv',
   'uk'
 ] as const;
