@@ -296,8 +296,6 @@ export class GfAssetProfileDialogComponent implements OnInit {
   protected isLoading = true;
   protected readonly isUUID = isUUID;
   protected marketDataItems: MarketData[] = [];
-
-  // A split is effective from the start of a UTC date
   protected readonly maxDateOfSplit = getLocalDateFromUtcDate(new Date());
 
   protected readonly modeValues = [
