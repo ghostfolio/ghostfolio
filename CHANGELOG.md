@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Improved the logging by using a consistent length for the timestamp
+- Improved the logging by using a consistent timestamp format (`yyyy-MM-dd HH:mm:ss`)
 
 ### Fixed
 
