@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed an issue where closed holdings were missing in the holding selector of the filter form in the assistant
 - Fixed the redaction of the values in the dividend timeline in a restricted view
 - Fixed the redaction of the values in the investment timeline in a restricted view
 
