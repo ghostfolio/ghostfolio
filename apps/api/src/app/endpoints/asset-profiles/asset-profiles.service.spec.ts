@@ -14,7 +14,13 @@ import { EnhancedAssetProfile } from '@ghostfolio/common/interfaces';
 
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AssetProfileSplit, DataSource, Prisma } from '@prisma/client';
+import {
+  AssetProfileSplit,
+  DataSource,
+  MarketData,
+  MarketDataState,
+  Prisma
+} from '@prisma/client';
 import { StatusCodes } from 'http-status-codes';
 
 import { AssetProfilesService } from './asset-profiles.service';
@@ -33,6 +39,7 @@ describe('AssetProfilesService', () => {
   let getAssetProfiles: jest.Mock;
   let getBenchmarkAssetProfiles: jest.Mock;
   let getByKey: jest.Mock;
+  let getQuotes: jest.Mock;
   let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
   let transaction: jest.Mock;
@@ -51,6 +58,7 @@ describe('AssetProfilesService', () => {
     getAssetProfiles = jest.fn().mockResolvedValue({});
     getBenchmarkAssetProfiles = jest.fn().mockResolvedValue([]);
     getByKey = jest.fn().mockResolvedValue([]);
+    getQuotes = jest.fn().mockResolvedValue({});
     getSymbolProfiles = jest.fn().mockResolvedValue([]);
     getUserIdsBySymbolProfileId = jest.fn().mockResolvedValue([]);
     transaction = jest.fn().mockResolvedValue([]);
@@ -66,6 +74,7 @@ describe('AssetProfilesService', () => {
       { gatherSymbol } as unknown as DataGatheringService,
       {
         getAssetProfiles,
+        getQuotes,
         getDataProvider: jest.fn().mockReturnValue({
           getDataProviderInfo: jest.fn()
         })
@@ -251,6 +260,98 @@ describe('AssetProfilesService', () => {
 
       expect(findMany).toHaveBeenCalledTimes(1);
       expect(assetProfiles[0].isUsedByUsersWithSubscription).toBe(false);
+    });
+  });
+
+  describe('getMarketDataWithQuote', () => {
+    const assetProfileIdentifier = {
+      dataSource: DataSource.FINANCIAL_MODELING_PREP,
+      symbol: 'ANT'
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-12-21T15:05:00.000Z'));
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('adds the quote as the market data item of today', async () => {
+      const marketData = [
+        createMarketData({ date: '2026-12-18', marketPrice: 155.07 }),
+        createMarketData({
+          date: '2026-12-20',
+          isCarriedForward: true,
+          marketPrice: 155.07
+        })
+      ];
+
+      getQuotes.mockResolvedValue({
+        [getAssetProfileIdentifier(assetProfileIdentifier)]: {
+          marketPrice: 140.16
+        }
+      });
+
+      await expect(
+        assetProfilesService.getMarketDataWithQuote({
+          ...assetProfileIdentifier,
+          marketData
+        })
+      ).resolves.toEqual([
+        ...marketData,
+        {
+          ...assetProfileIdentifier,
+          date: new Date('2026-12-21T00:00:00.000Z'),
+          isCarriedForward: false,
+          marketPrice: 140.16,
+          state: 'INTRADAY'
+        }
+      ]);
+      expect(getQuotes).toHaveBeenCalledWith({
+        items: [assetProfileIdentifier]
+      });
+    });
+
+    it('keeps the stored market data item of today', async () => {
+      const marketData = [
+        createMarketData({
+          date: '2026-12-21',
+          marketPrice: 141.5,
+          state: 'INTRADAY'
+        })
+      ];
+
+      await expect(
+        assetProfilesService.getMarketDataWithQuote({
+          ...assetProfileIdentifier,
+          marketData
+        })
+      ).resolves.toEqual(marketData);
+      expect(getQuotes).not.toHaveBeenCalled();
+    });
+
+    it('keeps the empty state without stored market data', async () => {
+      await expect(
+        assetProfilesService.getMarketDataWithQuote({
+          ...assetProfileIdentifier,
+          marketData: []
+        })
+      ).resolves.toEqual([]);
+      expect(getQuotes).not.toHaveBeenCalled();
+    });
+
+    it('keeps the stored market data without a quote', async () => {
+      const marketData = [
+        createMarketData({ date: '2026-12-18', marketPrice: 155.07 })
+      ];
+
+      await expect(
+        assetProfilesService.getMarketDataWithQuote({
+          ...assetProfileIdentifier,
+          marketData
+        })
+      ).resolves.toEqual(marketData);
     });
   });
 
@@ -542,6 +643,29 @@ describe('AssetProfilesService', () => {
     });
   });
 });
+
+function createMarketData({
+  date,
+  marketPrice,
+  isCarriedForward = false,
+  state = 'CLOSE'
+}: {
+  date: string;
+  isCarriedForward?: boolean;
+  marketPrice: number;
+  state?: MarketDataState;
+}): MarketData {
+  return {
+    isCarriedForward,
+    marketPrice,
+    state,
+    createdAt: new Date(date),
+    dataSource: DataSource.FINANCIAL_MODELING_PREP,
+    date: new Date(date),
+    id: `market-data-id-${date}`,
+    symbol: 'ANT'
+  };
+}
 
 function createSymbolProfile({
   activitiesCount,
