@@ -2,8 +2,6 @@ import type { AccessSettings } from './access-settings.interface';
 import type { Access } from './access.interface';
 import type { AccountBalance } from './account-balance.interface';
 import type { Activity, ActivityError } from './activities.interface';
-import type { AdminData } from './admin-data.interface';
-import type { AdminJobs } from './admin-jobs.interface';
 import type { AdminMarketDataDetails } from './admin-market-data-details.interface';
 import type { AdminUser } from './admin-user.interface';
 import type { AiActivityRow } from './ai-activity-row.interface';
@@ -52,6 +50,8 @@ import type { AccountResponse } from './responses/account-response.interface';
 import type { AccountsResponse } from './responses/accounts-response.interface';
 import type { ActivitiesResponse } from './responses/activities-response.interface';
 import type { ActivityResponse } from './responses/activity-response.interface';
+import type { AdminJobsResponse } from './responses/admin-jobs-response.interface';
+import type { AdminResponse } from './responses/admin-response.interface';
 import type { AdminUserResponse } from './responses/admin-user-response.interface';
 import type { AdminUsersResponse } from './responses/admin-users-response.interface';
 import type { AiActivitiesResponse } from './responses/ai-activities-response.interface';
@@ -75,9 +75,14 @@ import type {
 } from './responses/data-provider-response.interface';
 import type { DeleteOrUpdateActivityResponse } from './responses/delete-or-update-activity-response.interface';
 import type { DividendsResponse } from './responses/dividends-response.interface';
-import type { ResponseError } from './responses/errors.interface';
+import type {
+  ResponseError,
+  ResponseErrorItem,
+  ResponseErrorReason
+} from './responses/errors.interface';
 import type { ExchangeRateResponse } from './responses/exchange-rate-response.interface';
 import type { ExportResponse } from './responses/export-response.interface';
+import type { GatherSymbolForDateResponse } from './responses/gather-symbol-for-date-response.interface';
 import type { HistoricalResponse } from './responses/historical-response.interface';
 import type { ImportResponse } from './responses/import-response.interface';
 import type { InfoResponse } from './responses/info-response.interface';
@@ -87,16 +92,21 @@ import type { MarketDataOfMarketsResponse } from './responses/market-data-of-mar
 import type { OAuthResponse } from './responses/oauth-response.interface';
 import type { PlatformResponse } from './responses/platform-response.interface';
 import type { PlatformsResponse } from './responses/platforms-response.interface';
+import type { PortfolioDetailsResponse } from './responses/portfolio-details-response.interface';
 import type { PortfolioDividendsResponse } from './responses/portfolio-dividends-response.interface';
 import type { PortfolioHoldingResponse } from './responses/portfolio-holding-response.interface';
 import type { PortfolioHoldingsResponse } from './responses/portfolio-holdings-response.interface';
-import type { PortfolioInvestmentsResponse } from './responses/portfolio-investments.interface';
+import type { PortfolioInvestmentsResponse } from './responses/portfolio-investments-response.interface';
 import type { PortfolioPerformanceResponse } from './responses/portfolio-performance-response.interface';
-import type { PortfolioReportResponse } from './responses/portfolio-report.interface';
+import type { PortfolioReportResponse } from './responses/portfolio-report-response.interface';
 import type { PublicPortfolioResponse } from './responses/public-portfolio-response.interface';
 import type { QuotesResponse } from './responses/quotes-response.interface';
 import type { RedeemCouponResponse } from './responses/redeem-coupon-response.interface';
+import type { ScratchpadResponse } from './responses/scratchpad-response.interface';
 import type { SymbolResponse } from './responses/symbol-response.interface';
+import type { SyncDemoUserAccountResponse } from './responses/sync-demo-user-account-response.interface';
+import type { TestMarketDataResponse } from './responses/test-market-data-response.interface';
+import type { UpdatePropertyResponse } from './responses/update-property-response.interface';
 import type { WatchlistResponse } from './responses/watchlist-response.interface';
 import type { RuleSettings } from './rule-settings.interface';
 import type { ScraperConfiguration } from './scraper-configuration.interface';
@@ -130,9 +140,9 @@ export {
   Activity,
   ActivityError,
   ActivityResponse,
-  AdminData,
-  AdminJobs,
+  AdminJobsResponse,
   AdminMarketDataDetails,
+  AdminResponse,
   AdminUser,
   AdminUserResponse,
   AdminUsersResponse,
@@ -172,6 +182,7 @@ export {
   FilterGroup,
   FireCalculationCompleteEvent,
   FireWealth,
+  GatherSymbolForDateResponse,
   HistoricalDataItem,
   HistoricalResponse,
   Holding,
@@ -195,6 +206,7 @@ export {
   PlatformsResponse,
   PortfolioChart,
   PortfolioDetails,
+  PortfolioDetailsResponse,
   PortfolioDividendsResponse,
   PortfolioHoldingResponse,
   PortfolioHoldingsResponse,
@@ -213,13 +225,19 @@ export {
   RedeemCouponResponse,
   ReferralPartner,
   ResponseError,
+  ResponseErrorItem,
+  ResponseErrorReason,
   RuleSettings,
   ScraperConfiguration,
+  ScratchpadResponse,
   Statistics,
   SubscriptionOffer,
   SymbolItem,
   SymbolResponse,
+  SyncDemoUserAccountResponse,
   SystemMessage,
+  TestMarketDataResponse,
+  UpdatePropertyResponse,
   User,
   UserItem,
   UserSettings,

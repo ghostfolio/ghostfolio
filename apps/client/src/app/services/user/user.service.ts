@@ -168,7 +168,6 @@ export class UserService extends ObservableStore<UserStoreState> {
             GfSubscriptionInterstitialDialogComponent,
             SubscriptionInterstitialDialogParams
           >(GfSubscriptionInterstitialDialogComponent, {
-            autoFocus: false,
             data: {
               user
             },

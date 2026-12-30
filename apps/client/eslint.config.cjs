@@ -35,7 +35,7 @@ module.exports = [
     }
   },
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    files: ['**/*.ts', '**/*.tsx'],
     // Override or add rules here
     rules: {},
     languageOptions: {
@@ -43,11 +43,6 @@ module.exports = [
         project: ['apps/client/tsconfig.*?.json']
       }
     }
-  },
-  {
-    files: ['**/*.ts', '**/*.tsx'],
-    // Override or add rules here
-    rules: {}
   },
   {
     files: ['**/*.js', '**/*.jsx'],

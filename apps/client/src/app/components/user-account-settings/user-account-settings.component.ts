@@ -8,7 +8,8 @@ import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
 import {
   DEFAULT_LANGUAGE_CODE,
-  E_MAIL_LINE_BREAK
+  E_MAIL_LINE_BREAK,
+  EXPERIMENTAL_LANGUAGE_CODES
 } from '@ghostfolio/common/config';
 import { ConfirmationDialogType } from '@ghostfolio/common/enums';
 import { downloadAsFile } from '@ghostfolio/common/helper';
@@ -112,12 +113,14 @@ export class GfUserAccountSettingsComponent implements OnInit {
     'en-US',
     'es',
     'fr',
+    'hu',
     'it',
     // 'ja',
     'ko',
     'nl',
     'pl',
     'pt',
+    'sv',
     'tr',
     'uk',
     'zh'
@@ -259,6 +262,13 @@ export class GfUserAccountSettingsComponent implements OnInit {
 
   protected isCommunityLanguage() {
     return !['de', 'en'].includes(this.language);
+  }
+
+  protected isLanguageAvailable(aLanguageCode: string) {
+    return (
+      !EXPERIMENTAL_LANGUAGE_CODES.includes(aLanguageCode) ||
+      this.user?.settings?.isExperimentalFeatures
+    );
   }
 
   protected onChangeUserSetting(aKey: string, aValue: string) {

@@ -4,6 +4,7 @@ import { OAuthReturnUrlService } from '@ghostfolio/client/services/oauth-return-
 import { TokenStorageService } from '@ghostfolio/client/services/token-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
+import { DEFAULT_ACCESS_EXPIRATION_IN_MONTHS } from '@ghostfolio/common/config';
 import {
   OAuthAuthorizeConsentDto,
   OAuthAuthorizePreviewDto
@@ -51,16 +52,19 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
-import { addDays, endOfDay, isValid, startOfDay } from 'date-fns';
+import { addDays, addMonths, endOfDay, isValid, startOfDay } from 'date-fns';
 import { StatusCodes } from 'http-status-codes';
 import { addIcons } from 'ionicons';
 import {
   alertCircleOutline,
   calendarClearOutline,
+  checkmarkCircleOutline,
+  closeCircleOutline,
   shieldCheckmarkOutline,
   warningOutline
 } from 'ionicons/icons';
-import { EMPTY } from 'rxjs';
+import ms from 'ms';
+import { EMPTY, timer } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 type OAuthErrorType =
@@ -73,8 +77,10 @@ type OAuthErrorType =
   | 'unexpected';
 
 type OAuthViewState =
+  | 'authorized'
   | 'blocked'
   | 'consent'
+  | 'denied'
   | 'error'
   | 'loading'
   | 'preview-redirect-error'
@@ -83,11 +89,12 @@ type OAuthViewState =
 interface PreviewRedirectError {
   errorCode: string | null;
   errorDescription: string | null;
+  hasAuthorizationCode: boolean;
   redirectHost: string;
   redirectUrl: string;
 }
 
-const DEFAULT_EXPIRY_DAYS = 30;
+const CONFIRMATION_DELAY_MS = ms('2 seconds');
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -169,12 +176,17 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
 
     this.consentForm = this.formBuilder.group({
       accessLevel: ['READ_RESTRICTED' as AccessLevel, Validators.required],
-      expiresAt: [addDays(this.today, DEFAULT_EXPIRY_DAYS), Validators.required]
+      expiresAt: [
+        addMonths(this.today, DEFAULT_ACCESS_EXPIRATION_IN_MONTHS),
+        Validators.required
+      ]
     });
 
     addIcons({
       alertCircleOutline,
       calendarClearOutline,
+      checkmarkCircleOutline,
+      closeCircleOutline,
       shieldCheckmarkOutline,
       warningOutline
     });
@@ -478,6 +490,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         redirectUrl,
         errorCode: parsed.searchParams.get('error'),
         errorDescription: parsed.searchParams.get('error_description'),
+        hasAuthorizationCode: parsed.searchParams.has('code'),
         redirectHost: parsed.host
       };
     } catch {
@@ -485,9 +498,43 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         redirectUrl,
         errorCode: null,
         errorDescription: null,
+        hasAuthorizationCode: false,
         redirectHost: redirectUrl
       };
     }
+  }
+
+  /**
+   * Replaces the consent form if the browser is still on this page after the
+   * redirect, e.g. because the callback of the client opens a native application
+   */
+  private showConfirmationAfterRedirect({
+    isApproved,
+    redirectUrl
+  }: {
+    isApproved: boolean;
+    redirectUrl: string;
+  }) {
+    timer(CONFIRMATION_DELAY_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!isApproved) {
+          this.viewState.set('denied');
+
+          return;
+        }
+
+        const redirectError = this.parsePreviewRedirectError(redirectUrl);
+
+        if (redirectError.errorCode && !redirectError.hasAuthorizationCode) {
+          this.previewRedirectError.set(redirectError);
+          this.viewState.set('preview-redirect-error');
+
+          return;
+        }
+
+        this.viewState.set('authorized');
+      });
   }
 
   private submitConsent(dto: OAuthAuthorizeConsentDto) {
@@ -506,6 +553,11 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
       )
       .subscribe(({ redirectUrl }) => {
         this.redirectTo(redirectUrl);
+
+        this.showConfirmationAfterRedirect({
+          redirectUrl,
+          isApproved: dto.approved
+        });
       });
   }
 }

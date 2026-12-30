@@ -1,11 +1,11 @@
 import { AssetProfileChangedEvent } from '@ghostfolio/api/events/asset-profile-changed.event';
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
-import { WHERE_ACCOUNT_NOT_EXCLUDED } from '@ghostfolio/api/helper/account.helper';
 import {
   getTagsWithDraftTag,
   isActivityInFuture,
   isDraftTagToBeAssigned,
-  WHERE_ACTIVITY_NOT_DRAFT
+  WHERE_ACTIVITY_NOT_DRAFT,
+  WHERE_ACTIVITY_NOT_EXCLUDED
 } from '@ghostfolio/api/helper/activity.helper';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
@@ -27,8 +27,7 @@ import {
   GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
   GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
   NON_INVESTMENT_ACTIVITY_TYPES,
-  TAG_ID_DRAFT,
-  TAG_ID_EXCLUDE_FROM_ANALYSIS
+  TAG_ID_DRAFT
 } from '@ghostfolio/common/config';
 import {
   canDeleteAssetProfile,
@@ -312,6 +311,29 @@ export class ActivitiesService {
       type: orderInput.type
     });
 
+    let accountBalanceUpdate:
+      | Awaited<ReturnType<AccountService['calculateAccountBalanceUpdate']>>
+      | undefined;
+
+    if (accountId && updateAccountBalance === true) {
+      let amount = new Big(data.unitPrice).mul(data.quantity);
+
+      if (['BUY', 'FEE'].includes(data.type)) {
+        amount = amount.mul(-1);
+      }
+
+      amount = amount.minus(data.fee);
+
+      accountBalanceUpdate =
+        await this.accountService.calculateAccountBalanceUpdate({
+          accountId,
+          userId,
+          amount: amount.toNumber(),
+          currency: orderInput.currency ?? assetProfileCurrency,
+          date: data.date as Date
+        });
+    }
+
     const activity = await this.prismaService.order.create({
       data: {
         ...orderData,
@@ -323,20 +345,12 @@ export class ActivitiesService {
       include: { SymbolProfile: true }
     });
 
-    if (accountId && updateAccountBalance === true) {
-      let amount = new Big(data.unitPrice).mul(data.quantity);
-
-      if (['BUY', 'FEE'].includes(data.type)) {
-        amount = amount.mul(-1);
-      }
-
-      amount = amount.minus(data.fee);
-
+    if (accountId && accountBalanceUpdate?.amountInCurrencyOfAccount) {
       await this.accountService.updateAccountBalance({
         accountId,
         userId,
-        amount: amount.toNumber(),
-        currency: activity.currency ?? activity.SymbolProfile.currency,
+        amount: accountBalanceUpdate.amountInCurrencyOfAccount,
+        currency: accountBalanceUpdate.currencyOfAccount,
         date: data.date as Date
       });
     }
@@ -580,7 +594,9 @@ export class ActivitiesService {
             type: ActivityType.BUY,
             value: balanceItem.value - currentBalance,
             valueInBaseCurrency:
-              balanceItem.valueInBaseCurrency - currentBalanceInBaseCurrency
+              balanceItem.valueInBaseCurrency !== undefined
+                ? balanceItem.valueInBaseCurrency - currentBalanceInBaseCurrency
+                : undefined
           });
         } else if (currentBalance > balanceItem.value) {
           // SELL
@@ -590,12 +606,14 @@ export class ActivitiesService {
             type: ActivityType.SELL,
             value: currentBalance - balanceItem.value,
             valueInBaseCurrency:
-              currentBalanceInBaseCurrency - balanceItem.valueInBaseCurrency
+              balanceItem.valueInBaseCurrency !== undefined
+                ? currentBalanceInBaseCurrency - balanceItem.valueInBaseCurrency
+                : undefined
           });
         }
 
         currentBalance = balanceItem.value;
-        currentBalanceInBaseCurrency = balanceItem.valueInBaseCurrency;
+        currentBalanceInBaseCurrency = balanceItem.valueInBaseCurrency ?? 0;
       }
     }
 
@@ -754,10 +772,10 @@ export class ActivitiesService {
         const value = new Big(order.quantity).mul(order.unitPrice).toNumber();
 
         const [
-          feeInAssetProfileCurrency = 0,
-          feeInBaseCurrency = 0,
-          unitPriceInAssetProfileCurrency = 0,
-          valueInBaseCurrency = 0
+          feeInAssetProfileCurrency,
+          feeInBaseCurrency,
+          unitPriceInAssetProfileCurrency,
+          valueInBaseCurrency
         ] = await Promise.all([
           this.exchangeRateDataService.toCurrencyAtDate(
             order.fee,
@@ -1240,13 +1258,7 @@ export class ActivitiesService {
     }
 
     if (withExcludedAccountsAndActivities === false) {
-      where.OR = [{ account: null }, { account: WHERE_ACCOUNT_NOT_EXCLUDED }];
-
-      where.tags = {
-        none: {
-          id: TAG_ID_EXCLUDE_FROM_ANALYSIS
-        }
-      };
+      andConditions.push(WHERE_ACTIVITY_NOT_EXCLUDED);
     }
 
     return where;

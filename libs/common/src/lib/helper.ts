@@ -33,12 +33,14 @@ import {
   de,
   es,
   fr,
+  hu,
   it,
   ja,
   ko,
   nl,
   pl,
   pt,
+  sv,
   tr,
   uk,
   zhCN
@@ -422,6 +424,8 @@ export function getDateFnsLocale(aLanguageCode?: string) {
     return es;
   } else if (aLanguageCode === 'fr') {
     return fr;
+  } else if (aLanguageCode === 'hu') {
+    return hu;
   } else if (aLanguageCode === 'it') {
     return it;
   } else if (aLanguageCode === 'ja') {
@@ -434,6 +438,8 @@ export function getDateFnsLocale(aLanguageCode?: string) {
     return pl;
   } else if (aLanguageCode === 'pt') {
     return pt;
+  } else if (aLanguageCode === 'sv') {
+    return sv;
   } else if (aLanguageCode === 'tr') {
     return tr;
   } else if (aLanguageCode === 'uk') {

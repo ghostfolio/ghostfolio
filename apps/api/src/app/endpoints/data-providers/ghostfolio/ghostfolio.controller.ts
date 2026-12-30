@@ -30,6 +30,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { isISIN } from 'class-validator';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 
+import { ActiveSubscriptionGuard } from './active-subscription.guard';
 import { GetDividendsDto } from './get-dividends.dto';
 import { GetHistoricalDto } from './get-historical.dto';
 import { GetLookupDto } from './get-lookup.dto';
@@ -45,7 +46,7 @@ export class GhostfolioController {
 
   @Get('asset-profile/:symbol')
   @HasPermission(permissions.enableDataProviderGhostfolio)
-  @UseGuards(AuthGuard('api-key'), HasPermissionGuard)
+  @UseGuards(AuthGuard('api-key'), ActiveSubscriptionGuard, HasPermissionGuard)
   public async getAssetProfile(
     @Param('symbol') symbol: string
   ): Promise<DataProviderGhostfolioAssetProfileResponse> {
@@ -78,7 +79,7 @@ export class GhostfolioController {
 
   @Get('dividends/:symbol')
   @HasPermission(permissions.enableDataProviderGhostfolio)
-  @UseGuards(AuthGuard('api-key'), HasPermissionGuard)
+  @UseGuards(AuthGuard('api-key'), ActiveSubscriptionGuard, HasPermissionGuard)
   @Version('2')
   public async getDividends(
     @Param('symbol') symbol: string,
@@ -119,7 +120,7 @@ export class GhostfolioController {
 
   @Get('historical/:symbol')
   @HasPermission(permissions.enableDataProviderGhostfolio)
-  @UseGuards(AuthGuard('api-key'), HasPermissionGuard)
+  @UseGuards(AuthGuard('api-key'), ActiveSubscriptionGuard, HasPermissionGuard)
   @Version('2')
   public async getHistorical(
     @Param('symbol') symbol: string,
@@ -160,7 +161,7 @@ export class GhostfolioController {
 
   @Get('lookup')
   @HasPermission(permissions.enableDataProviderGhostfolio)
-  @UseGuards(AuthGuard('api-key'), HasPermissionGuard)
+  @UseGuards(AuthGuard('api-key'), ActiveSubscriptionGuard, HasPermissionGuard)
   @Version('2')
   public async lookupSymbol(
     @Query() { includeIndices, query = '' }: GetLookupDto
@@ -190,7 +191,7 @@ export class GhostfolioController {
 
   @Get('markets')
   @HasPermission(permissions.enableDataProviderGhostfolio)
-  @UseGuards(AuthGuard('api-key'), HasPermissionGuard)
+  @UseGuards(AuthGuard('api-key'), ActiveSubscriptionGuard, HasPermissionGuard)
   public async getMarketDataOfMarkets(
     @Query('includeHistoricalData', new ParseIntPipe({ optional: true }))
     includeHistoricalData = 0
@@ -218,7 +219,7 @@ export class GhostfolioController {
 
   @Get('quotes')
   @HasPermission(permissions.enableDataProviderGhostfolio)
-  @UseGuards(AuthGuard('api-key'), HasPermissionGuard)
+  @UseGuards(AuthGuard('api-key'), ActiveSubscriptionGuard, HasPermissionGuard)
   @Version('2')
   public async getQuotes(
     @Query() { symbols }: GetQuotesDto
@@ -244,8 +245,7 @@ export class GhostfolioController {
   }
 
   @Get('status')
-  @HasPermission(permissions.enableDataProviderGhostfolio)
-  @UseGuards(AuthGuard('api-key'), HasPermissionGuard)
+  @UseGuards(AuthGuard('api-key'))
   @Version('2')
   public async getStatus(): Promise<DataProviderGhostfolioStatusResponse> {
     return this.ghostfolioService.getStatus({ user: this.request.user });

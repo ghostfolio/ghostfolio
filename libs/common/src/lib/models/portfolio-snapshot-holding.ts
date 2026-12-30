@@ -68,6 +68,8 @@ export class PortfolioSnapshotHolding {
   @Type(() => Big)
   grossPerformanceWithCurrencyEffect: Big | null;
 
+  hasMissingExchangeRate?: boolean;
+
   @Transform(transformToBig, { toClassOnly: true })
   @Type(() => Big)
   investment: Big;

@@ -1,4 +1,3 @@
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
@@ -7,6 +6,7 @@ import { DataProviderService } from '@ghostfolio/api/services/data-provider/data
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PlatformService } from '@ghostfolio/api/services/platform/platform.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
@@ -15,6 +15,7 @@ import {
   CreateAssetProfileWithMarketDataDto,
   CreateOrderDto
 } from '@ghostfolio/common/dtos';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 import {
   Activity,
@@ -35,6 +36,7 @@ describe('ImportService', () => {
   let createActivity: jest.Mock;
   let gatherSymbols: jest.Mock;
   let importService: ImportService;
+  let toCurrencyAtDate: jest.Mock;
   let updateManyMarketData: jest.Mock;
 
   beforeEach(() => {
@@ -47,6 +49,7 @@ describe('ImportService', () => {
     addSymbolProfile = jest.fn();
     createActivity = jest.fn();
     gatherSymbols = jest.fn();
+    toCurrencyAtDate = jest.fn().mockResolvedValue(0);
     updateManyMarketData = jest.fn();
 
     const validateActivities = jest.fn(
@@ -92,7 +95,7 @@ describe('ImportService', () => {
         getDataSourceForImport: jest.fn().mockReturnValue(DataSource.MANUAL)
       } as unknown as DataProviderService,
       {
-        toCurrencyAtDate: jest.fn().mockResolvedValue(0)
+        toCurrencyAtDate
       } as unknown as ExchangeRateDataService,
       { updateMany: updateManyMarketData } as unknown as MarketDataService,
       {} as PlatformService,
@@ -127,7 +130,8 @@ describe('ImportService', () => {
                 resolve({});
               }, 10);
             });
-          })
+          }),
+          isPremiumRequired: jest.fn().mockReturnValue(false)
         } as unknown as DataProviderService,
         {} as ExchangeRateDataService,
         {} as MarketDataService,
@@ -150,11 +154,53 @@ describe('ImportService', () => {
       await expect(
         service.getDividends({
           dataSource: DataSource.YAHOO,
+          subscription: undefined,
           symbol: 'AAPL',
           userCurrency: 'USD',
           userId: 'user-id'
         })
       ).resolves.toEqual([]);
+    });
+
+    it('returns no dividends without a request to the data provider if Premium is required', async () => {
+      const getDividends = jest.fn();
+      const getHolding = jest.fn();
+      const isPremiumRequired = jest.fn().mockReturnValue(true);
+      const subscription = {
+        type: SubscriptionType.Basic
+      } as UserWithSettings['subscription'];
+
+      const service = new ImportService(
+        {} as AccountService,
+        {} as ActivitiesService,
+        {} as ApiService,
+        {} as ConfigurationService,
+        {} as DataGatheringService,
+        { getDividends, isPremiumRequired } as unknown as DataProviderService,
+        {} as ExchangeRateDataService,
+        {} as MarketDataService,
+        {} as PlatformService,
+        { getHolding } as unknown as PortfolioService,
+        {} as SymbolProfileService,
+        {} as TagService
+      );
+
+      await expect(
+        service.getDividends({
+          subscription,
+          dataSource: DataSource.FINANCIAL_MODELING_PREP,
+          symbol: 'AAPL',
+          userCurrency: 'USD',
+          userId: 'user-id'
+        })
+      ).resolves.toEqual([]);
+
+      expect(isPremiumRequired).toHaveBeenCalledWith({
+        subscription,
+        dataSource: DataSource.FINANCIAL_MODELING_PREP
+      });
+      expect(getDividends).not.toHaveBeenCalled();
+      expect(getHolding).not.toHaveBeenCalled();
     });
   });
 
@@ -512,6 +558,25 @@ describe('ImportService', () => {
         { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
         { dataSource: DataSource.YAHOO, symbol: 'AAPL' }
       ]);
+    });
+
+    it('keeps valueInBaseCurrency undefined when exchange rate conversion fails', async () => {
+      toCurrencyAtDate.mockResolvedValueOnce(undefined);
+
+      const activities = await importActivities({
+        activitiesDto: [
+          createActivityDto({
+            dataSource: DataSource.YAHOO,
+            date: '2025-06-08',
+            symbol: 'NVDA',
+            type: 'BUY'
+          })
+        ],
+        isDryRun: true
+      });
+
+      expect(activities).toHaveLength(1);
+      expect(activities[0].valueInBaseCurrency).toBeUndefined();
     });
   });
 

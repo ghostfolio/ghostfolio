@@ -22,6 +22,10 @@
         "baseHref": "/fr/",
         "translation": "apps/client/src/locales/messages.fr.xlf"
       },
+      "hu": {
+        "baseHref": "/hu/",
+        "translation": "apps/client/src/locales/messages.hu.xlf"
+      },
       "it": {
         "baseHref": "/it/",
         "translation": "apps/client/src/locales/messages.it.xlf"
@@ -45,6 +49,10 @@
       "pt": {
         "baseHref": "/pt/",
         "translation": "apps/client/src/locales/messages.pt.xlf"
+      },
+      "sv": {
+        "baseHref": "/sv/",
+        "translation": "apps/client/src/locales/messages.sv.xlf"
       },
       "tr": {
         "baseHref": "/tr/",
@@ -114,6 +122,10 @@
           "baseHref": "/fr/",
           "localize": ["fr"]
         },
+        "development-hu": {
+          "baseHref": "/hu/",
+          "localize": ["hu"]
+        },
         "development-it": {
           "baseHref": "/it/",
           "localize": ["it"]
@@ -137,6 +149,10 @@
         "development-pt": {
           "baseHref": "/pt/",
           "localize": ["pt"]
+        },
+        "development-sv": {
+          "baseHref": "/sv/",
+          "localize": ["sv"]
         },
         "development-tr": {
           "baseHref": "/tr/",
@@ -221,7 +237,7 @@
       "executor": "@angular/build:dev-server",
       "options": {
         "buildTarget": "client:build",
-        "proxyConfig": "apps/client/proxy.conf.json",
+        "proxyConfig": "apps/client/proxy.conf.mjs",
         "ssl": true,
         "sslCert": "apps/client/localhost.cert",
         "sslKey": "apps/client/localhost.pem"
@@ -242,6 +258,9 @@
         "development-fr": {
           "buildTarget": "client:build:development-fr"
         },
+        "development-hu": {
+          "buildTarget": "client:build:development-hu"
+        },
         "development-it": {
           "buildTarget": "client:build:development-it"
         },
@@ -260,6 +279,9 @@
         "development-pt": {
           "buildTarget": "client:build:development-pt"
         },
+        "development-sv": {
+          "buildTarget": "client:build:development-sv"
+        },
         "development-tr": {
           "buildTarget": "client:build:development-tr"
         },
@@ -273,7 +295,10 @@
           "buildTarget": "client:build:production"
         }
       },
-      "continuous": true
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      }
     },
     "extract-i18n": {
       "executor": "ng-extract-i18n-merge:ng-extract-i18n-merge",
@@ -286,12 +311,14 @@
           "messages.de.xlf",
           "messages.es.xlf",
           "messages.fr.xlf",
+          "messages.hu.xlf",
           "messages.it.xlf",
           "messages.ja.xlf",
           "messages.ko.xlf",
           "messages.nl.xlf",
           "messages.pl.xlf",
           "messages.pt.xlf",
+          "messages.sv.xlf",
           "messages.tr.xlf",
           "messages.uk.xlf",
           "messages.zh.xlf"
@@ -299,19 +326,23 @@
         "trim": true
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["apps/client/**/*.ts"]
-      }
-    },
     "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "apps/client/jest.config.ts",
-        "tsConfig": "apps/client/tsconfig.spec.json"
-      },
-      "outputs": ["{workspaceRoot}/coverage/apps/client"]
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        {
+          "env": "TEST_TZ"
+        },
+        {
+          "externalDependencies": [
+            "jest",
+            "@nx/jest",
+            "ts-jest",
+            "jest-preset-angular"
+          ]
+        }
+      ]
     },
     "typecheck": {
       "executor": "nx:run-commands",

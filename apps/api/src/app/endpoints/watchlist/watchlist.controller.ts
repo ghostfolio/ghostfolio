@@ -79,9 +79,12 @@ export class WatchlistController {
   @RequiresScope(scopes.watchlistRead)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
   public async getWatchlistItems(
-    @Impersonation() { userId }: ImpersonationContext
+    @Impersonation() { userId, userSubscription }: ImpersonationContext
   ): Promise<WatchlistResponse> {
-    const watchlist = await this.watchlistService.getWatchlistItems(userId);
+    const watchlist = await this.watchlistService.getWatchlistItems({
+      userId,
+      subscription: userSubscription
+    });
 
     return {
       watchlist

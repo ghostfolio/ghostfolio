@@ -1,8 +1,4 @@
-import {
-  getCountryName,
-  getLocale,
-  getNumberFormatGroup
-} from '@ghostfolio/common/helper';
+import { getCountryName, getLocale } from '@ghostfolio/common/helper';
 
 import {
   ChangeDetectionStrategy,
@@ -82,8 +78,7 @@ export class GfWorldMapChartComponent implements OnChanges, OnDestroy {
         applyData: 'value',
         data: {
           value: {
-            format: this.format,
-            thousandSeparator: getNumberFormatGroup(this.locale)
+            format: this.format
           }
         },
         values: this.countries
@@ -91,6 +86,16 @@ export class GfWorldMapChartComponent implements OnChanges, OnDestroy {
       hideFlag: true,
       minZoom: 1.06,
       maxZoom: 1.06,
+      onGetTooltip: (
+        _tooltipDiv: HTMLElement,
+        countryCode: string,
+        countryValues?: { value: number }
+      ) => {
+        return this.getTooltipContent({
+          countryCode,
+          value: countryValues?.value
+        });
+      },
       targetElementID: 'svgMap'
     });
 
@@ -114,5 +119,42 @@ export class GfWorldMapChartComponent implements OnChanges, OnDestroy {
     this.svgMapElement?.tooltip?.remove();
 
     this.svgMapElement = null;
+  }
+
+  private getTooltipContent({
+    countryCode,
+    value
+  }: {
+    countryCode: string;
+    value?: number;
+  }) {
+    if (value === undefined) {
+      return null;
+    }
+
+    const formattedValue = value.toLocaleString(this.locale, {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    });
+
+    const valueContent = `<span>${formattedValue}</span>`;
+
+    const tooltipContent = document.createElement('div');
+
+    tooltipContent.classList.add('svgMap-tooltip-content-container');
+
+    tooltipContent.innerHTML = `
+      <div class="svgMap-tooltip-title">${getCountryName({ code: countryCode })}</div>
+      <div class="svgMap-tooltip-content">
+        <table>
+          <tr>
+            <td></td>
+            <td>${this.format ? this.format.replace('{0}', valueContent) : valueContent}</td>
+          </tr>
+        </table>
+      </div>
+    `;
+
+    return tooltipContent;
   }
 }

@@ -81,7 +81,8 @@ export class SymbolsController {
   ): Promise<SymbolResponse> {
     const result = await this.symbolService.get({
       includeHistoricalData,
-      dataGatheringItem: { dataSource, symbol }
+      dataGatheringItem: { dataSource, symbol },
+      subscription: this.request.user.subscription
     });
 
     if (!result || isEmpty(result)) {
@@ -114,7 +115,8 @@ export class SymbolsController {
     const result = await this.symbolService.getForDate({
       dataSource,
       date,
-      symbol
+      symbol,
+      subscription: this.request.user.subscription
     });
 
     if (!result || isEmpty(result)) {

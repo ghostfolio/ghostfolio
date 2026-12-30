@@ -102,6 +102,7 @@ import {
   calendarClearOutline,
   codeSlashOutline,
   createOutline,
+  ellipsisHorizontal,
   ellipsisVertical,
   gitCompareOutline,
   readerOutline,
@@ -341,6 +342,7 @@ export class GfAssetProfileDialogComponent implements OnInit {
       calendarClearOutline,
       codeSlashOutline,
       createOutline,
+      ellipsisHorizontal,
       ellipsisVertical,
       gitCompareOutline,
       readerOutline,
@@ -603,16 +605,22 @@ export class GfAssetProfileDialogComponent implements OnInit {
   }
 
   protected onDeleteSplit(aId: string) {
-    this.adminService
-      .deleteAssetProfileSplit({
-        dataSource: this.data.dataSource,
-        id: aId,
-        symbol: this.data.symbol
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.initialize();
-      });
+    this.notificationService.confirm({
+      confirmFn: () => {
+        this.adminService
+          .deleteAssetProfileSplit({
+            dataSource: this.data.dataSource,
+            id: aId,
+            symbol: this.data.symbol
+          })
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            this.initialize();
+          });
+      },
+      confirmType: ConfirmationDialogType.Warn,
+      title: $localize`Do you really want to delete this split?`
+    });
   }
 
   protected onMarketDataChanged(withRefresh: boolean = false) {
@@ -828,7 +836,7 @@ export class GfAssetProfileDialogComponent implements OnInit {
         scraperConfiguration: {
           defaultMarketPrice:
             this.assetProfileForm.controls.scraperConfiguration.controls
-              .defaultMarketPrice?.value,
+              .defaultMarketPrice?.value ?? undefined,
           headers: JSON.parse(
             this.assetProfileForm.controls.scraperConfiguration.controls.headers
               .value ?? '{}'
@@ -837,13 +845,15 @@ export class GfAssetProfileDialogComponent implements OnInit {
             this.assetProfileForm.controls.scraperConfiguration.controls.locale
               ?.value
           ),
-          mode: this.assetProfileForm.controls.scraperConfiguration.controls
-            .mode?.value,
+          mode:
+            this.assetProfileForm.controls.scraperConfiguration.controls.mode
+              ?.value ?? undefined,
           selector:
             this.assetProfileForm.controls.scraperConfiguration.controls
-              .selector.value,
-          url: this.assetProfileForm.controls.scraperConfiguration.controls.url
-            .value
+              .selector.value ?? '',
+          url:
+            this.assetProfileForm.controls.scraperConfiguration.controls.url
+              .value ?? ''
         },
         symbol: this.data.symbol
       })

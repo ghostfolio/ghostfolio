@@ -308,7 +308,6 @@ export class GfAppComponent implements OnInit {
         this.user = user;
 
         const dialogRef = this.dialog.open(GfHoldingDetailDialogComponent, {
-          autoFocus: false,
           data: {
             dataSource,
             symbol,
