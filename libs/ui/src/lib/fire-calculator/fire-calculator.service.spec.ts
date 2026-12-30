@@ -1,18 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
-
 import { FireCalculatorService } from './fire-calculator.service';
 
 describe('FireCalculatorService', () => {
   let fireCalculatorService: FireCalculatorService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [FireCalculatorService]
-    }).compile();
-
-    fireCalculatorService = module.get<FireCalculatorService>(
-      FireCalculatorService
-    );
+  beforeEach(() => {
+    fireCalculatorService = new FireCalculatorService();
   });
 
   describe('Test periods to retire', () => {

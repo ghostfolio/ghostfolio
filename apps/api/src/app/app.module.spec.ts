@@ -17,7 +17,7 @@ import {
   PATH_METADATA,
   VERSION_METADATA
 } from '@nestjs/common/constants';
-import { VersionValue } from '@nestjs/common/interfaces';
+import { VersionValue } from '@nestjs/common/interfaces/index';
 import { MetadataScanner } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
