@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Set up the language localization for Russian (`ru`)
 
+### Changed
+
+- Upgraded `@nestjs/throttler` from version `6.5.0` to `6.8.0`
+
 ### Fixed
 
 - Fixed the error message in the _Live Demo_ if the language of the URL differs from the language in the user settings
