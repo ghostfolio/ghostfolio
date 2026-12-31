@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Set up the language localization for Russian (`ru`)
 
+### Changed
+
+- Improved the language localization for Russian (`ru`)
+
 ### Fixed
 
 - Fixed the missing reset of the user on logout (e.g. after an expired session or the creation of an account from the _Live Demo_)
