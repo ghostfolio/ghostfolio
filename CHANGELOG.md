@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Improved the language localization for Russian (`ru`)
+- Upgraded `nestjs` from version `11.2.6` to `12.7.6`
 
 ## 3.112.0 - 2026-12-31
 
