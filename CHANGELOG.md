@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the error message in the _Live Demo_ if the language of the URL differs from the language in the user settings
 - Fixed the missing reset of the user on logout (e.g. after an expired session or the creation of an account from the _Live Demo_)
 - Fixed the missing reset of the impersonation mode on logout (e.g. after an expired session)
 - Fixed the localization of the month in the tooltip of the dividend and investment timeline

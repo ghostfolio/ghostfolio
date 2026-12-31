@@ -1,6 +1,7 @@
 import { SettingsStorageService } from '@ghostfolio/client/services/settings-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { LANGUAGE_CODES_EXPERIMENTAL } from '@ghostfolio/common/config';
+import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { internalRoutes, publicRoutes } from '@ghostfolio/common/routes/routes';
 import { DataService } from '@ghostfolio/ui/services';
 
@@ -81,13 +82,17 @@ export class AuthGuard {
               return;
             }
 
-            this.dataService
-              .putUserSetting({ language: document.documentElement.lang })
-              .subscribe(() => {
-                setTimeout(() => {
-                  window.location.reload();
-                }, 300);
-              });
+            if (
+              hasPermission(user.permissions, permissions.updateUserSettings)
+            ) {
+              this.dataService
+                .putUserSetting({ language: document.documentElement.lang })
+                .subscribe(() => {
+                  setTimeout(() => {
+                    window.location.reload();
+                  }, 300);
+                });
+            }
 
             resolve(true);
             return;
