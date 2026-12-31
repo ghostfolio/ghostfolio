@@ -9,6 +9,8 @@ export default {
 
   globals: {},
   transform: {
+    // NestJS contains only ES modules from version 12
+    'node_modules/@nestjs/.+\\.js$': '<rootDir>/jest-esm-transformer.js',
     '^.+\\.[tj]s$': [
       'ts-jest',
       {
@@ -19,5 +21,6 @@ export default {
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../../coverage/apps/api',
   testEnvironment: 'node',
-  preset: '../../jest.preset.js'
+  preset: '../../jest.preset.js',
+  transformIgnorePatterns: ['node_modules/(?!(@nestjs|envalid|lodash-es)/)']
 };

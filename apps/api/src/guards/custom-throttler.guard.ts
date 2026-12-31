@@ -3,7 +3,7 @@ import { ThrottlerException, ThrottlerGuard } from '@nestjs/throttler';
 
 @Injectable()
 export class CustomThrottlerGuard extends ThrottlerGuard {
-  private readonly logger = new Logger(CustomThrottlerGuard.name);
+  protected override readonly logger = new Logger(CustomThrottlerGuard.name);
 
   public override async canActivate(
     context: ExecutionContext

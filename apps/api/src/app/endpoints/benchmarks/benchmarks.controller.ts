@@ -9,6 +9,7 @@ import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import { DEFAULT_DATE_RANGE } from '@ghostfolio/common/config';
+import { isValidDateAfter1970 } from '@ghostfolio/common/helper';
 import type {
   AssetProfileIdentifier,
   BenchmarkMarketDataDetailsResponse,
@@ -143,9 +144,18 @@ export class BenchmarksController {
       withExcludedAccounts
     }: GetBenchmarkMarketDataDto
   ): Promise<BenchmarkMarketDataDetailsResponse> {
+    const parsedStartDate = new Date(startDateString);
+
+    if (!isValidDateAfter1970(parsedStartDate)) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
     const { endDate, startDate } = getIntervalFromDateRange({
       dateRange: range,
-      startDate: new Date(startDateString)
+      startDate: parsedStartDate
     });
 
     const filters = this.apiService.buildFiltersFromQueryParams({
