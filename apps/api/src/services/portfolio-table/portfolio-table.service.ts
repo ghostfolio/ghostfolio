@@ -1,4 +1,3 @@
-import { WatchlistService } from '@ghostfolio/api/app/endpoints/watchlist/watchlist.service';
 import { transformDataSourceInResponse } from '@ghostfolio/api/helper/data-source.helper';
 import { TableColumnDefinition } from '@ghostfolio/api/helper/interfaces/table-column-definition.interface';
 import { getMarkdownTable } from '@ghostfolio/api/helper/markdown-table.helper';
@@ -6,6 +5,7 @@ import { ActivitiesService } from '@ghostfolio/api/services/activities/activitie
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
+import { WatchlistService } from '@ghostfolio/api/services/watchlist/watchlist.service';
 import {
   DATE_FORMAT,
   isAccountExcluded,
