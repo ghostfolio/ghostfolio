@@ -33,6 +33,7 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { DataSource, SymbolProfile } from '@prisma/client';
+import { isValid } from 'date-fns';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
 import { BenchmarksService } from './benchmarks.service';
@@ -143,9 +144,18 @@ export class BenchmarksController {
       withExcludedAccounts
     }: GetBenchmarkMarketDataDto
   ): Promise<BenchmarkMarketDataDetailsResponse> {
+    const parsedStartDate = new Date(startDateString);
+
+    if (!isValid(parsedStartDate)) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
     const { endDate, startDate } = getIntervalFromDateRange({
       dateRange: range,
-      startDate: new Date(startDateString)
+      startDate: parsedStartDate
     });
 
     const filters = this.apiService.buildFiltersFromQueryParams({

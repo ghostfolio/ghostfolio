@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the missing reset of the user on logout (e.g. after an expired session or the creation of an account from the _Live Demo_)
 - Fixed the missing reset of the impersonation mode on logout (e.g. after an expired session)
 - Fixed the localization of the month in the tooltip of the dividend and investment timeline
+- Fixed the validation of the start date in the endpoint to get the market data of a benchmark
 - Fixed the redaction of the values in the dividend timeline in a restricted view
 - Fixed the redaction of the values in the investment timeline in a restricted view
 - Fixed the date shift of the splits in the asset profile dialog of the admin control panel for users in a time zone behind UTC (experimental)
