@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgraded `@nestjs/throttler` from version `6.5.0` to `6.8.0`
 
+### Changed
+
+- Improved the logging by using a consistent timestamp format (`yyyy-MM-dd HH:mm:ss`)
+
 ### Fixed
 
 - Fixed the error message in the _Live Demo_ if the language of the URL differs from the language in the user settings

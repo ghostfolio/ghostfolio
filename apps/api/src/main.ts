@@ -8,6 +8,7 @@ import { languageRedirectMiddleware } from '@ghostfolio/api/middlewares/language
 import { createMcpAuthorizationMiddleware } from '@ghostfolio/api/middlewares/mcp-authorization.middleware';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { ImpersonationService } from '@ghostfolio/api/services/impersonation/impersonation.service';
+import { ConsoleLoggerService } from '@ghostfolio/api/services/logger/console-logger.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
   BULL_BOARD_ROUTE,
@@ -49,6 +50,8 @@ process.on('warning', ({ name, stack }) => {
 });
 
 async function bootstrap() {
+  Logger.overrideLogger(new ConsoleLoggerService());
+
   // Respect HTTP_PROXY / HTTPS_PROXY / NO_PROXY for outbound HTTP requests
   setGlobalDispatcher(new EnvHttpProxyAgent());
 
