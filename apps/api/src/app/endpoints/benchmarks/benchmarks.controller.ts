@@ -9,6 +9,7 @@ import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import { DEFAULT_DATE_RANGE } from '@ghostfolio/common/config';
+import { isValidDateAfter1970 } from '@ghostfolio/common/helper';
 import type {
   AssetProfileIdentifier,
   BenchmarkMarketDataDetailsResponse,
@@ -33,7 +34,6 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { DataSource, SymbolProfile } from '@prisma/client';
-import { isValid } from 'date-fns';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
 import { BenchmarksService } from './benchmarks.service';
@@ -146,7 +146,7 @@ export class BenchmarksController {
   ): Promise<BenchmarkMarketDataDetailsResponse> {
     const parsedStartDate = new Date(startDateString);
 
-    if (!isValid(parsedStartDate)) {
+    if (!isValidDateAfter1970(parsedStartDate)) {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
         StatusCodes.BAD_REQUEST
