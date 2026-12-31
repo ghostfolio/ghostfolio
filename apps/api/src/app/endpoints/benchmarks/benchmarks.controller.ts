@@ -144,7 +144,9 @@ export class BenchmarksController {
       withExcludedAccounts
     }: GetBenchmarkMarketDataDto
   ): Promise<BenchmarkMarketDataDetailsResponse> {
-    if (!isValidDateAfter1970(startDateString)) {
+    const parsedStartDate = new Date(startDateString);
+
+    if (!isValidDateAfter1970(parsedStartDate)) {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
         StatusCodes.BAD_REQUEST
@@ -153,7 +155,7 @@ export class BenchmarksController {
 
     const { endDate, startDate } = getIntervalFromDateRange({
       dateRange: range,
-      startDate: new Date(startDateString)
+      startDate: parsedStartDate
     });
 
     const filters = this.apiService.buildFiltersFromQueryParams({
