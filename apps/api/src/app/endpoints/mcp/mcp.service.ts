@@ -1,3 +1,4 @@
+import { ScratchpadService } from '@ghostfolio/api/app/endpoints/scratchpad/scratchpad.service';
 import { CallerFacingError } from '@ghostfolio/api/errors/caller-facing.error';
 import {
   transformDataSourceInRequest,
@@ -15,6 +16,7 @@ import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import { DEFAULT_LANGUAGE_CODE } from '@ghostfolio/common/config';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
+import { UserWithSettings } from '@ghostfolio/common/types';
 
 import { HttpException, Injectable } from '@nestjs/common';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
@@ -38,6 +40,7 @@ export class McpService {
     private readonly configurationService: ConfigurationService,
     private readonly importService: ImportService,
     private readonly portfolioTableService: PortfolioTableService,
+    private readonly scratchpadService: ScratchpadService,
     private readonly symbolProfileService: SymbolProfileService,
     private readonly symbolService: SymbolService,
     private readonly userService: UserService
@@ -186,8 +189,26 @@ export class McpService {
     return this.getTextResult(table);
   }
 
-  public async getWatchlist({ userId }: { userId: string }) {
+  public async getScratchpad({ userId }: { userId: string }) {
+    const user = await this.getUserWithPermission({
+      userId,
+      permission: permissions.readScratchpad
+    });
+
+    const { content } = await this.scratchpadService.getScratchpad({ user });
+
+    return this.getTextResult(content || 'No scratchpad content is available.');
+  }
+
+  public async getWatchlist({
+    subscription,
+    userId
+  }: {
+    subscription: UserWithSettings['subscription'];
+    userId: string;
+  }) {
     const table = await this.portfolioTableService.getWatchlistTable({
+      subscription,
       userId
     });
 
@@ -333,7 +354,7 @@ export class McpService {
   /**
    * Gives the user of the access, if the role of the user has the permission.
    * The scope of the access is evaluated separately by the ScopeGuard, hence a
-   * tool which changes data has to call this.
+   * tool which changes data or reads the scratchpad has to call this.
    */
   private async getUserWithPermission({
     permission,

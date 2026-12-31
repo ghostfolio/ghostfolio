@@ -2,7 +2,7 @@ import { getTooltipOptions } from '@ghostfolio/common/chart-helper';
 import { UNKNOWN_KEY } from '@ghostfolio/common/config';
 import { getLocale, getSum, getTextColor } from '@ghostfolio/common/helper';
 import { PortfolioPosition } from '@ghostfolio/common/interfaces';
-import { ColorScheme } from '@ghostfolio/common/types';
+import type { ColorScheme } from '@ghostfolio/common/types';
 import { DataSource } from '@ghostfolio/prisma/enums';
 
 import {
@@ -329,16 +329,16 @@ export class GfPortfolioProportionChartComponent
       labels = labelSubCategory.concat(labels);
     }
 
-    if (datasets[0]?.data?.length === 0 || datasets[0]?.data?.[0] === 0) {
-      labels = [''];
-      datasets[0].backgroundColor = [this.colorMap[UNKNOWN_KEY]];
-      datasets[0].data[0] = Number.MAX_SAFE_INTEGER;
-    }
+    for (const dataset of datasets) {
+      const hasValue = dataset.data.some((value) => {
+        return value !== 0;
+      });
 
-    if (datasets[1]?.data?.length === 0 || datasets[1]?.data?.[1] === 0) {
-      labels = [''];
-      datasets[1].backgroundColor = [this.colorMap[UNKNOWN_KEY]];
-      datasets[1].data[1] = Number.MAX_SAFE_INTEGER;
+      if (!hasValue) {
+        labels = [''];
+        dataset.backgroundColor = [this.colorMap[UNKNOWN_KEY]];
+        dataset.data = [Number.MAX_SAFE_INTEGER];
+      }
     }
 
     const data: ChartData<'doughnut'> = {
@@ -483,12 +483,18 @@ export class GfPortfolioProportionChartComponent
             sum += item;
           }
 
-          const percentage = (context.parsed * 100) / sum;
+          const percentage = ((context.parsed * 100) / sum).toLocaleString(
+            this.locale,
+            {
+              maximumFractionDigits: 2,
+              minimumFractionDigits: 2
+            }
+          );
 
           if ((context.raw as number) === Number.MAX_SAFE_INTEGER) {
             return $localize`No data available`;
           } else if (this.isInPercentage) {
-            return [`${name ?? symbol}`, `${percentage.toFixed(2)}%`];
+            return [`${name ?? symbol}`, `${percentage}%`];
           } else {
             const value = context.raw as number;
 
@@ -498,7 +504,7 @@ export class GfPortfolioProportionChartComponent
                 maximumFractionDigits: 2,
                 minimumFractionDigits: 2,
                 useGrouping: true
-              })} ${this.baseCurrency ?? ''} (${percentage.toFixed(2)}%)`
+              })} ${this.baseCurrency ?? ''} (${percentage}%)`
             ];
           }
         },

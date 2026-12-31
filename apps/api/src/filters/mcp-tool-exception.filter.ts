@@ -1,5 +1,5 @@
-import { PortfolioSnapshotComputationError } from '@ghostfolio/api/app/portfolio/errors/portfolio-snapshot-computation.error';
 import { CallerFacingError } from '@ghostfolio/api/errors/caller-facing.error';
+import { PortfolioSnapshotComputationError } from '@ghostfolio/api/services/portfolio/errors/portfolio-snapshot-computation.error';
 
 import {
   Catch,

@@ -53,7 +53,7 @@ export class EodHistoricalDataService
   }
 
   public canHandle() {
-    return true;
+    return !!this.configurationService.get('API_KEY_EOD_HISTORICAL_DATA');
   }
 
   public async getAssetProfile({
@@ -258,7 +258,7 @@ export class EodHistoricalDataService
           );
         }
 
-        if (!currency) {
+        if (!currency?.length) {
           currency = symbolProfiles.find(({ symbol }) => {
             return symbol === code;
           })?.currency;

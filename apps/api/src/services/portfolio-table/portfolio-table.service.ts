@@ -1,11 +1,11 @@
 import { WatchlistService } from '@ghostfolio/api/app/endpoints/watchlist/watchlist.service';
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { transformDataSourceInResponse } from '@ghostfolio/api/helper/data-source.helper';
 import { TableColumnDefinition } from '@ghostfolio/api/helper/interfaces/table-column-definition.interface';
 import { getMarkdownTable } from '@ghostfolio/api/helper/markdown-table.helper';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import {
   DATE_FORMAT,
   isAccountExcluded,
@@ -17,7 +17,11 @@ import {
   PortfolioPerformance,
   WatchlistResponse
 } from '@ghostfolio/common/interfaces';
-import { AccountWithValue, DateRange } from '@ghostfolio/common/types';
+import {
+  AccountWithValue,
+  DateRange,
+  UserWithSettings
+} from '@ghostfolio/common/types';
 
 import { Injectable } from '@nestjs/common';
 import {
@@ -69,7 +73,9 @@ function getAmount(value: number) {
 }
 
 function getPercentage(value: number) {
-  return `${(value * 100).toFixed(3)}%`;
+  const percentage = (value * 100).toFixed(3);
+
+  return `${Number.parseFloat(percentage) === 0 ? (0).toFixed(3) : percentage}%`;
 }
 
 /**
@@ -140,7 +146,9 @@ export class PortfolioTableService {
       {
         align: 'right',
         getValue: ({ valueInBaseCurrency }) => {
-          return getAmount(valueInBaseCurrency);
+          return valueInBaseCurrency === undefined
+            ? ''
+            : getAmount(valueInBaseCurrency);
         },
         name: 'Value in Base Currency'
       }
@@ -219,7 +227,9 @@ export class PortfolioTableService {
     {
       align: 'right',
       getValue: ({ valueInBaseCurrency }) => {
-        return getAmount(valueInBaseCurrency);
+        return valueInBaseCurrency === undefined
+          ? ''
+          : getAmount(valueInBaseCurrency);
       },
       name: 'Value in Base Currency'
     }
@@ -331,14 +341,10 @@ export class PortfolioTableService {
           netPerformancePercentage,
           netPerformancePercentageWithCurrencyEffect
         }) => {
-          const currencyPerformancePercentage = getPercentage(
+          return getPercentage(
             netPerformancePercentageWithCurrencyEffect -
               netPerformancePercentage
           );
-
-          return Number.parseFloat(currencyPerformancePercentage) === 0
-            ? getPercentage(0)
-            : currencyPerformancePercentage;
         },
         name: 'Currency Performance in Percentage'
       },
@@ -659,27 +665,33 @@ export class PortfolioTableService {
       return b.allocationInPercentage - a.allocationInPercentage;
     });
 
-    return [
-      '## Holdings',
-      '',
-      await getMarkdownTable({
-        columnDefinitions: this.getColumnDefinitions({
-          withValues,
-          columnDefinitions:
-            PortfolioTableService.HOLDINGS_TABLE_COLUMN_DEFINITIONS,
-          valueColumnDefinitions:
-            PortfolioTableService.HOLDINGS_TABLE_VALUE_COLUMN_DEFINITIONS
-        }).filter(({ name }) => {
-          return withDataSource || name !== DATA_SOURCE_COLUMN_NAME;
-        }),
-        context: {
-          assetClassTranslations,
-          assetSubClassTranslations,
-          configurationService: this.configurationService
-        },
-        rows: sortedHoldings
-      })
-    ].join('\n');
+    const holdingsSection = ['## Holdings', ''];
+
+    if (holdings.length > 0) {
+      holdingsSection.push(
+        await getMarkdownTable({
+          columnDefinitions: this.getColumnDefinitions({
+            withValues,
+            columnDefinitions:
+              PortfolioTableService.HOLDINGS_TABLE_COLUMN_DEFINITIONS,
+            valueColumnDefinitions:
+              PortfolioTableService.HOLDINGS_TABLE_VALUE_COLUMN_DEFINITIONS
+          }).filter(({ name }) => {
+            return withDataSource || name !== DATA_SOURCE_COLUMN_NAME;
+          }),
+          context: {
+            assetClassTranslations,
+            assetSubClassTranslations,
+            configurationService: this.configurationService
+          },
+          rows: sortedHoldings
+        })
+      );
+    } else {
+      holdingsSection.push('No holdings');
+    }
+
+    return holdingsSection.join('\n');
   }
 
   public async getPerformanceTable({
@@ -728,8 +740,17 @@ export class PortfolioTableService {
     return performanceSection.join('\n');
   }
 
-  public async getWatchlistTable({ userId }: { userId: string }) {
-    const watchlist = await this.watchlistService.getWatchlistItems(userId);
+  public async getWatchlistTable({
+    subscription,
+    userId
+  }: {
+    subscription: UserWithSettings['subscription'];
+    userId: string;
+  }) {
+    const watchlist = await this.watchlistService.getWatchlistItems({
+      subscription,
+      userId
+    });
 
     const watchlistSection = ['## Watchlist', ''];
 

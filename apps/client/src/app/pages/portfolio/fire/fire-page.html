@@ -121,7 +121,13 @@
             >
               @for (rate of safeWithdrawalRateOptions; track rate) {
                 <option [value]="rate">
-                  {{ rate * 100 | number: '1.1-1' }} %
+                  {{
+                    (rate * 100).toLocaleString(user?.settings?.locale, {
+                      maximumFractionDigits: 1,
+                      minimumFractionDigits: 1
+                    })
+                  }}
+                  %
                 </option>
               }</select
             >.

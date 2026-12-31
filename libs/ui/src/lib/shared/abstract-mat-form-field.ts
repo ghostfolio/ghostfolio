@@ -22,6 +22,8 @@ import { Subject } from 'rxjs';
 export abstract class AbstractMatFormField<T>
   implements ControlValueAccessor, DoCheck, MatFormFieldControl<T>, OnDestroy
 {
+  private static nextId = 0;
+
   @HostBinding()
   public id = `${this.controlType}-${AbstractMatFormField.nextId++}`;
 
@@ -36,8 +38,6 @@ export abstract class AbstractMatFormField<T>
 
   protected onChange?: (value: T) => void;
   protected onTouched?: () => void;
-
-  private static nextId = 0;
 
   protected constructor(
     protected _elementRef: ElementRef<HTMLElement>,

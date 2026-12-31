@@ -43,6 +43,14 @@ export const internalRoutes = {
         path: 'membership',
         routerLink: ['/account', 'membership'],
         title: $localize`Membership`
+      },
+      scratchpad: {
+        excludeFromAssistant: (aUser: User) => {
+          return hasPermission(aUser?.permissions, permissions.readScratchpad);
+        },
+        path: 'scratchpad',
+        routerLink: ['/account', 'scratchpad'],
+        title: $localize`Scratchpad`
       }
     },
     title: $localize`Settings`

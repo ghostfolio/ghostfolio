@@ -272,10 +272,6 @@ export class GfAppComponent implements OnInit {
     }
   }
 
-  public onCreateAccount() {
-    this.userService.signOut();
-  }
-
   public onSignOut() {
     this.userService.signOut();
 
@@ -308,7 +304,6 @@ export class GfAppComponent implements OnInit {
         this.user = user;
 
         const dialogRef = this.dialog.open(GfHoldingDetailDialogComponent, {
-          autoFocus: false,
           data: {
             dataSource,
             symbol,

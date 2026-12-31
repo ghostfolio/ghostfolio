@@ -347,7 +347,7 @@ describe('Impersonation service', () => {
         access: {
           ...accessOfMcp,
           expiresAt: subDays(new Date(), 1)
-        } as unknown as Access,
+        },
         impersonatedUser
       }).service.resolve({ impersonationId: accessId, types: ['MCP'] });
 
@@ -360,7 +360,7 @@ describe('Impersonation service', () => {
         access: {
           ...accessOfMcp,
           expiresAt: subDays(new Date(), 1)
-        } as unknown as Access,
+        },
         impersonatedUser
       });
 
@@ -461,7 +461,7 @@ describe('Impersonation service', () => {
         access: {
           ...expiringAccess,
           expiresAt: addDays(new Date(), 1)
-        } as unknown as Access
+        }
       });
 
       const { isActive } = await service.resolve({
@@ -478,7 +478,7 @@ describe('Impersonation service', () => {
         access: {
           ...expiringAccess,
           expiresAt: subDays(new Date(), 1)
-        } as unknown as Access
+        }
       });
 
       const { isActive, scopes: scopesOfContext } = await service.resolve({
@@ -498,7 +498,7 @@ describe('Impersonation service', () => {
         access: {
           ...expiringAccess,
           expiresAt: subDays(new Date(), 1)
-        } as unknown as Access
+        }
       });
 
       const { isActive } = await service.resolve({

@@ -13,10 +13,10 @@ import { permissions } from '@ghostfolio/common/permissions';
 import {
   Controller,
   Get,
-  HttpException,
   HttpStatus,
   Logger,
   Param,
+  ParseEnumPipe,
   Res,
   UseGuards,
   UseInterceptors
@@ -105,16 +105,10 @@ export class HealthController {
   @Get('data-provider/:dataSource')
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async getHealthOfDataProvider(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Res() response: Response
   ): Promise<Response<DataProviderHealthResponse>> {
-    if (!DataSource[dataSource]) {
-      throw new HttpException(
-        getReasonPhrase(StatusCodes.NOT_FOUND),
-        StatusCodes.NOT_FOUND
-      );
-    }
-
     const hasResponse =
       await this.healthService.hasResponseFromDataProvider(dataSource);
 

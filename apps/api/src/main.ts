@@ -13,9 +13,9 @@ import {
   BULL_BOARD_ROUTE,
   DEFAULT_HOST,
   DEFAULT_PORT,
+  LANGUAGE_CODES_SUPPORTED,
   MCP_ENDPOINT,
-  STORYBOOK_PATH,
-  SUPPORTED_LANGUAGE_CODES
+  STORYBOOK_PATH
 } from '@ghostfolio/common/config';
 
 import {
@@ -90,7 +90,7 @@ async function bootstrap() {
       `${BULL_BOARD_ROUTE.substring(1)}{/*wildcard}`,
       '.well-known{/*wildcard}',
       'sitemap.xml',
-      ...SUPPORTED_LANGUAGE_CODES.map((languageCode) => {
+      ...LANGUAGE_CODES_SUPPORTED.map((languageCode) => {
         // Exclude language-specific routes with an optional wildcard
         return `/${languageCode}{/*wildcard}`;
       })
@@ -150,8 +150,13 @@ async function bootstrap() {
     );
   }
 
-  const HOST = configService.get<string>('HOST') || DEFAULT_HOST;
-  const PORT = configService.get<number>('PORT') || DEFAULT_PORT;
+  const configuredHost = configService.get<string>('HOST');
+  const configuredPort = configService.get<number>('PORT');
+  const HOST = configuredHost?.length ? configuredHost : DEFAULT_HOST;
+  const PORT =
+    configuredPort !== undefined && Number(configuredPort) > 0
+      ? configuredPort
+      : DEFAULT_PORT;
 
   if (configurationService.get('ENABLE_FEATURE_MCP')) {
     if (!process.env.ROOT_URL) {

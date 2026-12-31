@@ -80,3 +80,42 @@ export const InPercentage: Story = {
     keys: ['name']
   }
 };
+
+const holdings = {
+  AAPL: {
+    assetClassLabel: 'Equity',
+    assetSubClassLabel: 'Stock',
+    name: 'Apple Inc',
+    value: 5000
+  },
+  USD: {
+    assetClassLabel: 'Liquidity',
+    assetSubClassLabel: 'Cash',
+    name: 'USD',
+    value: 0
+  },
+  VTI: {
+    assetClassLabel: 'Equity',
+    assetSubClassLabel: 'ETF',
+    name: 'Vanguard Total Stock Market Index Fund ETF Shares',
+    value: 15000
+  }
+};
+
+export const Empty: Story = {
+  args: {
+    baseCurrency: 'USD',
+    data: {},
+    keys: ['name'],
+    locale: 'en-US'
+  }
+};
+
+export const WithTwoLevelsAndZeroValue: Story = {
+  args: {
+    baseCurrency: 'USD',
+    data: holdings,
+    keys: ['assetClassLabel', 'assetSubClassLabel'],
+    locale: 'en-US'
+  }
+};

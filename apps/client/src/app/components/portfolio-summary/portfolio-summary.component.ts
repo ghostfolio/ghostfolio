@@ -1,6 +1,6 @@
 import { NUMERICAL_PRECISION_THRESHOLD_6_FIGURES } from '@ghostfolio/common/config';
 import { getDateFnsLocale, getLocale } from '@ghostfolio/common/helper';
-import { PortfolioSummary, User } from '@ghostfolio/common/interfaces';
+import type { PortfolioSummary, User } from '@ghostfolio/common/interfaces';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 import { translate } from '@ghostfolio/ui/i18n';
 import { NotificationService } from '@ghostfolio/ui/notifications';
@@ -19,6 +19,7 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { formatDistanceToNow } from 'date-fns';
 import { addIcons } from 'ionicons';
 import {
+  alertCircleOutline,
   caretForwardOutline,
   ellipsisHorizontalCircleOutline,
   informationCircleOutline
@@ -67,6 +68,7 @@ export class GfPortfolioSummaryComponent implements OnChanges {
 
   public constructor() {
     addIcons({
+      alertCircleOutline,
       caretForwardOutline,
       ellipsisHorizontalCircleOutline,
       informationCircleOutline

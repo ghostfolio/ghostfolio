@@ -98,7 +98,7 @@ export class AccessesController {
     try {
       const access = await this.accessService.createAccess({
         type,
-        alias: data.alias || undefined,
+        alias: data.alias?.length ? data.alias : undefined,
         expiresAt: new Date(data.expiresAt),
         granteeUser: data.granteeUserId
           ? { connect: { id: data.granteeUserId } }
@@ -224,7 +224,7 @@ export class AccessesController {
     try {
       const access = await this.accessService.updateAccess({
         data: {
-          alias: data.alias || null,
+          alias: data.alias?.length ? data.alias : null,
           expiresAt: new Date(data.expiresAt),
           granteeUser: data.granteeUserId
             ? { connect: { id: data.granteeUserId } }

@@ -16,8 +16,8 @@ import { format } from 'date-fns';
 
 import {
   DATE_FORMAT,
-  DATE_FORMAT_MONTHLY,
   DATE_FORMAT_YEARLY,
+  formatMonthAndYear,
   getBackgroundColor,
   getDateFormatString,
   getLocale,
@@ -27,13 +27,15 @@ import { ColorScheme, GroupBy } from './types';
 
 export function formatGroupedDate({
   date,
-  groupBy
+  groupBy,
+  locale
 }: {
   date: number;
   groupBy: GroupBy;
+  locale?: string;
 }) {
   if (groupBy === 'month') {
-    return format(date, DATE_FORMAT_MONTHLY);
+    return formatMonthAndYear({ locale, date: new Date(date) });
   } else if (groupBy === 'year') {
     return format(date, DATE_FORMAT_YEARLY);
   }
@@ -141,7 +143,7 @@ export function getTooltipOptions<T extends ChartType>({
         const xPoint = (contexts[0].parsed as Point).x;
 
         if (groupBy && xPoint !== null) {
-          return formatGroupedDate({ groupBy, date: xPoint });
+          return formatGroupedDate({ groupBy, locale, date: xPoint });
         }
 
         return contexts[0].label;
@@ -267,14 +269,30 @@ export function getZeroLineAnnotation(
   };
 }
 
-export function transformTickToAbbreviation(value: number) {
+export function transformTickToAbbreviation({
+  locale = getLocale(),
+  value
+}: {
+  locale?: string;
+  value: number;
+}) {
   if (value === 0) {
     return '0';
   } else if (value >= -999 && value <= 999) {
-    return value.toFixed(2);
-  } else if (value >= -999999 && value <= 999999) {
-    return `${value / 1000}K`;
-  } else {
-    return `${value / 1000000}M`;
+    return new Intl.NumberFormat(locale, {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    }).format(value);
   }
+
+  const numberFormat = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 9,
+    useGrouping: false
+  });
+
+  if (value >= -999999 && value <= 999999) {
+    return `${numberFormat.format(value / 1000)}K`;
+  }
+
+  return `${numberFormat.format(value / 1000000)}M`;
 }

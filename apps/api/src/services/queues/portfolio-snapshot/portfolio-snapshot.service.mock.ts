@@ -1,4 +1,4 @@
-import { PortfolioSnapshotValue } from '@ghostfolio/api/app/portfolio/interfaces/snapshot-value.interface';
+import { PortfolioSnapshotValue } from '@ghostfolio/api/services/portfolio/interfaces/snapshot-value.interface';
 import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
 
 import type { Job, JobId, JobOptions } from 'bull';

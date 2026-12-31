@@ -1,6 +1,24 @@
-import { PortfolioDetails } from '@ghostfolio/common/interfaces';
+import {
+  InvestmentItem,
+  PortfolioDetails
+} from '@ghostfolio/common/interfaces';
 
 import { Type as ActivityType } from '@prisma/client';
+
+export function convertInvestmentsToPercentages(
+  investments: InvestmentItem[]
+): InvestmentItem[] {
+  const maxInvestment = investments.reduce((max, { investment }) => {
+    return Math.max(max, Math.abs(investment));
+  }, 0);
+
+  return investments.map(({ date, investment }) => {
+    return {
+      date,
+      investment: maxInvestment ? investment / maxInvestment : 0
+    };
+  });
+}
 
 export function convertValuesToPercentages({
   accounts,

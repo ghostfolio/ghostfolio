@@ -51,9 +51,12 @@ export class GfProductPageComponent {
       'Italiano',
       // 'Japanese (日本語)',
       'Korean (한국어)',
+      // 'Magyar',
       'Nederlands',
       'Polski',
       'Português',
+      // 'Russian (Русский)',
+      // 'Svenska',
       'Türkçe'
       // 'Ukrainian (Українська)'
     ],

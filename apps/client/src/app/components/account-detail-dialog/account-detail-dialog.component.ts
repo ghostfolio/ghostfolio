@@ -92,11 +92,12 @@ export class GfAccountDetailDialogComponent implements OnInit {
   protected activitiesCount: number;
   protected balance: number;
   protected balancePrecision = 2;
+  protected comment: string | null;
   protected currency: string | null;
   protected dataSource: MatTableDataSource<Activity>;
   protected dividendInBaseCurrency: number;
   protected dividendInBaseCurrencyPrecision = 2;
-  protected equity: number | null;
+  protected equity: number | null | undefined;
   protected equityPrecision = 2;
   protected hasPermissionToDeleteAccountBalance: boolean;
   protected historicalDataItems: LineChartItem[];
@@ -119,7 +120,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
   protected tags: Tag[];
   protected totalItems: number;
   protected user: User;
-  protected valueInBaseCurrency: number;
+  protected valueInBaseCurrency: number | undefined;
 
   protected readonly data = inject<AccountDetailDialogParams>(MAT_DIALOG_DATA);
 
@@ -258,6 +259,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
         ({
           activitiesCount,
           balance,
+          comment,
           currency,
           dividendInBaseCurrency,
           interestInBaseCurrency,
@@ -277,6 +279,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
             this.balancePrecision = 0;
           }
 
+          this.comment = comment;
           this.currency = currency;
           this.dividendInBaseCurrency = dividendInBaseCurrency;
 
@@ -298,7 +301,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
               this.equityPrecision = 0;
             }
           } else {
-            this.equity = null;
+            this.equity = value === undefined ? undefined : null;
           }
 
           this.interestInBaseCurrency = interestInBaseCurrency;
@@ -419,14 +422,16 @@ export class GfAccountDetailDialogComponent implements OnInit {
               return isNumber(item.value);
             });
         } else {
-          this.historicalDataItems = this.accountBalances.map(
-            ({ date, valueInBaseCurrency }) => {
+          this.historicalDataItems = this.accountBalances
+            .map(({ date, valueInBaseCurrency }) => {
               return {
                 date: format(date, DATE_FORMAT),
                 value: valueInBaseCurrency
               };
-            }
-          );
+            })
+            .filter((item): item is LineChartItem => {
+              return isNumber(item.value);
+            });
         }
 
         this.isLoadingChart = false;

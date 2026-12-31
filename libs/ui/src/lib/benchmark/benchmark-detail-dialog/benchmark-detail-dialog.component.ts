@@ -35,7 +35,7 @@ import { filter } from 'rxjs/operators';
 
 import { GfLineChartComponent } from '../../line-chart/line-chart.component';
 import { GfValueComponent } from '../../value/value.component';
-import {
+import type {
   BenchmarkDetailDialogParams,
   BenchmarkDetailDialogResult
 } from './interfaces/interfaces';

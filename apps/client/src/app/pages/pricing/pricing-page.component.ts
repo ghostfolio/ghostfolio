@@ -1,5 +1,6 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { MAX_PLAN_MAIL_HREF } from '@ghostfolio/common/config';
+import { getDateFormatString } from '@ghostfolio/common/helper';
 import { User } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { publicRoutes } from '@ghostfolio/common/routes/routes';
@@ -8,6 +9,7 @@ import { NotificationService } from '@ghostfolio/ui/notifications';
 import { GfPremiumIndicatorComponent } from '@ghostfolio/ui/premium-indicator';
 import { DataService } from '@ghostfolio/ui/services';
 
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -37,6 +39,7 @@ import { catchError } from 'rxjs/operators';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page' },
   imports: [
+    DatePipe,
     GfPremiumIndicatorComponent,
     IonIcon,
     MatButtonModule,
@@ -52,6 +55,7 @@ import { catchError } from 'rxjs/operators';
 export class GfPricingPageComponent implements OnInit {
   protected baseCurrency: string;
   protected coupon: number | undefined;
+  protected defaultDateFormat: string;
   protected durationExtension: StringValue | undefined;
   protected hasPermissionToCreateUser: boolean;
   protected hasPermissionToUpdateUserSettings: boolean;
@@ -66,6 +70,7 @@ export class GfPricingPageComponent implements OnInit {
 
   protected label: string | undefined;
   protected readonly maxPlanMailHref = MAX_PLAN_MAIL_HREF;
+  protected offerExpiresAt: Date | undefined;
   protected price: number | undefined;
   protected priceMax: number | undefined;
 
@@ -125,6 +130,10 @@ export class GfPricingPageComponent implements OnInit {
         if (state?.user) {
           this.user = state.user;
 
+          this.defaultDateFormat = getDateFormatString(
+            this.user.settings.locale
+          );
+
           this.hasPermissionToUpdateUserSettings = hasPermission(
             this.user.permissions,
             permissions.updateUserSettings
@@ -135,6 +144,7 @@ export class GfPricingPageComponent implements OnInit {
           this.durationExtension =
             this.user?.subscription?.offer?.durationExtension;
           this.label = this.user?.subscription?.offer?.label;
+          this.offerExpiresAt = this.user?.subscription?.offer?.expiresAt;
           this.price = this.user?.subscription?.offer?.price;
           this.priceId = this.user?.subscription?.offer?.priceId;
         }
@@ -154,6 +164,9 @@ export class GfPricingPageComponent implements OnInit {
           this.notificationService.alert({
             title: error.message
           });
+
+          // Reload the user to get the current offer
+          this.userService.get(true).subscribe();
 
           return EMPTY;
         }),

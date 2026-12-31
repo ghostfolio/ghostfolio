@@ -225,7 +225,7 @@ describe('GhostfolioMcpController', () => {
     ]);
   });
 
-  it('Lists every tool for an access with the permission "Restricted view and manage"', () => {
+  it('Lists every tool but the scratchpad for an access with the permission "Restricted view and manage"', () => {
     expect(
       getNamesOfListedTools({
         impersonationOfBearerToken: {
@@ -266,6 +266,7 @@ describe('GhostfolioMcpController', () => {
       'get-activities',
       'get-performance',
       'get-portfolio',
+      'get-scratchpad',
       'get-watchlist'
     ]);
   });
@@ -286,6 +287,7 @@ describe('GhostfolioMcpController', () => {
       'get-activities',
       'get-performance',
       'get-portfolio',
+      'get-scratchpad',
       'get-watchlist',
       'import-activities',
       'search-asset-profiles',
@@ -336,6 +338,12 @@ describe('GhostfolioMcpController', () => {
         }
       })
     ).toEqual([]);
+  });
+
+  it('Requires the scope to read the scratchpad for the tool to get the scratchpad', () => {
+    expect(
+      getMetadataOfMethod<Scope[]>(REQUIRES_SCOPE_KEY, 'getScratchpad')
+    ).toEqual([scopes.scratchpadRead]);
   });
 
   it('Requires the scope to create an activity for the tool to import activities', () => {

@@ -3,8 +3,9 @@ import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import {
   DEFAULT_LANGUAGE_CODE,
+  LANGUAGE_CODES_SUPPORTED,
   PROPERTY_STRIPE_CONFIG,
-  SUPPORTED_LANGUAGE_CODES
+  SUBSCRIPTION_RENEWAL_OFFER_PERIOD
 } from '@ghostfolio/common/config';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { parseDate } from '@ghostfolio/common/helper';
@@ -17,9 +18,10 @@ import {
   UserWithSettings
 } from '@ghostfolio/common/types';
 
+import { utc } from '@date-fns/utc';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Prisma, Subscription } from '@prisma/client';
-import { addMilliseconds, isBefore } from 'date-fns';
+import { addHours, addMilliseconds, endOfDay, isBefore } from 'date-fns';
 import ms, { StringValue } from 'ms';
 import Stripe from 'stripe';
 
@@ -38,7 +40,7 @@ export class SubscriptionService {
       this.stripe = new Stripe(
         this.configurationService.get('STRIPE_SECRET_KEY'),
         {
-          apiVersion: '2026-10-28.endive'
+          apiVersion: '2026-12-16.endive'
         }
       );
     }
@@ -53,6 +55,10 @@ export class SubscriptionService {
     priceId: string;
     user: UserWithSettings;
   }): Promise<CreateStripeCheckoutSessionResponse> {
+    if (user.subscription?.type === SubscriptionType.Premium) {
+      throw new BadRequestException('User has an active subscription');
+    }
+
     const subscriptionOffer = user.subscription?.offer;
 
     if (!priceId || subscriptionOffer?.priceId !== priceId) {
@@ -203,7 +209,20 @@ export class SubscriptionService {
         return new Date(a.createdAt) < new Date(b.createdAt) ? a : b;
       });
 
-      let offerKey: SubscriptionOfferKey = price ? 'renewal' : 'default';
+      // The renewal offer is valid until the end of the day in the last time
+      // zone (UTC-12), so that the day is complete in each time zone
+      const renewalOfferExpiresAt = addHours(
+        endOfDay(
+          addMilliseconds(expiresAt, SUBSCRIPTION_RENEWAL_OFFER_PERIOD),
+          { in: utc }
+        ),
+        12
+      );
+
+      let offerKey: SubscriptionOfferKey =
+        price && isBefore(new Date(), renewalOfferExpiresAt)
+          ? 'renewal'
+          : 'default';
 
       if (createdAt && isBefore(createdAt, parseDate('2023-01-01')!)) {
         offerKey = 'renewal-early-bird-2023';
@@ -216,6 +235,10 @@ export class SubscriptionService {
       const offer = await this.getSubscriptionOffer({
         key: offerKey
       });
+
+      if (offer?.couponId && offerKey === 'renewal') {
+        offer.expiresAt = renewalOfferExpiresAt;
+      }
 
       return {
         offer,
@@ -262,12 +285,12 @@ export class SubscriptionService {
   ): Stripe.Checkout.SessionCreateParams.Locale {
     const unsupportedLanguageCodes: Record<
       Exclude<
-        (typeof SUPPORTED_LANGUAGE_CODES)[number],
+        (typeof LANGUAGE_CODES_SUPPORTED)[number],
         // Extract keeps only the Stripe locales that Ghostfolio supports.
         // This also removes OtherString, which matches every string.
         Extract<
           Stripe.Checkout.SessionCreateParams.Locale,
-          (typeof SUPPORTED_LANGUAGE_CODES)[number]
+          (typeof LANGUAGE_CODES_SUPPORTED)[number]
         >
       >,
       true
@@ -278,7 +301,7 @@ export class SubscriptionService {
 
     if (
       languageCode &&
-      (SUPPORTED_LANGUAGE_CODES as readonly string[]).includes(languageCode) &&
+      (LANGUAGE_CODES_SUPPORTED as readonly string[]).includes(languageCode) &&
       !(languageCode in unsupportedLanguageCodes)
     ) {
       return languageCode as Stripe.Checkout.SessionCreateParams.Locale;

@@ -183,7 +183,15 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
       name = shortName?.slice(0, -7);
     }
 
-    return name || shortName || symbol;
+    if (name) {
+      return name;
+    }
+
+    if (shortName) {
+      return shortName;
+    }
+
+    return symbol;
   }
 
   public async getAssetProfile(

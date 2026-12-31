@@ -1,10 +1,12 @@
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
+import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { OAuthCallbackGuard } from '@ghostfolio/api/guards/oauth-callback.guard';
 import { DEFAULT_LANGUAGE_CODE } from '@ghostfolio/common/config';
 import { AuthDeviceDto } from '@ghostfolio/common/dtos';
 import { OAuthResponse } from '@ghostfolio/common/interfaces';
+import { permissions } from '@ghostfolio/common/permissions';
 
 import {
   Body,
@@ -131,11 +133,13 @@ export class AuthController {
   }
 
   @Get('webauthn/generate-registration-options')
+  @HasPermission(permissions.updateAuthDevice)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async generateRegistrationOptions(): Promise<PublicKeyCredentialCreationOptionsJSON> {
     return this.webAuthService.generateRegistrationOptions();
   }
 
+  @HasPermission(permissions.updateAuthDevice)
   @Post('webauthn/verify-attestation')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async verifyAttestation(
