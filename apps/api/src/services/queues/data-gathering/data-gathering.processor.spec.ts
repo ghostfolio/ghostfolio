@@ -85,6 +85,25 @@ describe('DataGatheringProcessor', () => {
     jest.useRealTimers();
   });
 
+  it.each([undefined, null, '', 'invalid'])(
+    'rejects malformed historical date %s without retry or writes',
+    async (date) => {
+      const job = {
+        id: 'MSFT-invalid',
+        discard: jest.fn(),
+        data: { dataSource: 'YAHOO', symbol: 'MSFT', date }
+      } as unknown as Job<DataGatheringItem>;
+
+      await expect(
+        dataGatheringProcessor.gatherHistoricalMarketData(job)
+      ).rejects.toThrow('Invalid historical gathering date');
+      expect(job.discard).toHaveBeenCalledTimes(1);
+      expect(dataProviderService.getHistoricalRaw).not.toHaveBeenCalled();
+      expect(marketDataService.updateMany).not.toHaveBeenCalled();
+      expect(marketDataService.replaceForSymbol).not.toHaveBeenCalled();
+    }
+  );
+
   it('writes an all-real series without carried forward market prices', async () => {
     mockHistoricalData({
       dataSource: 'COINGECKO',
