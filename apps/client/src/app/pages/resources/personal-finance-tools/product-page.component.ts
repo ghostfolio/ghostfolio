@@ -56,6 +56,7 @@ export class GfProductPageComponent {
       'Nederlands',
       'Polski',
       'Português',
+      // 'Russian (Русский)',
       // 'Svenska',
       'Türkçe'
       // 'Ukrainian (Українська)'

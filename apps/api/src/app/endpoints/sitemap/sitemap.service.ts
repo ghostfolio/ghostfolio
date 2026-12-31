@@ -1,6 +1,6 @@
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
-import { SUPPORTED_LANGUAGE_CODES } from '@ghostfolio/common/config';
+import { LANGUAGE_CODES_SUPPORTED } from '@ghostfolio/common/config';
 import { personalFinanceTools } from '@ghostfolio/common/personal-finance-tools';
 import { PublicRoute } from '@ghostfolio/common/routes/interfaces/public-route.interface';
 import { publicRoutes } from '@ghostfolio/common/routes/routes';
@@ -143,7 +143,7 @@ export class SitemapService {
   public getPersonalFinanceTools({ currentDate }: { currentDate: string }) {
     const rootUrl = this.configurationService.get('ROOT_URL');
 
-    return SUPPORTED_LANGUAGE_CODES.flatMap((languageCode) => {
+    return LANGUAGE_CODES_SUPPORTED.flatMap((languageCode) => {
       const [resourcesPath, personalFinanceToolsPath, productPath] =
         this.i18nService.getLocalizedRouterLink({
           languageCode,
@@ -174,7 +174,7 @@ export class SitemapService {
   public getPublicRoutes({ currentDate }: { currentDate: string }) {
     const rootUrl = this.configurationService.get('ROOT_URL');
 
-    return SUPPORTED_LANGUAGE_CODES.flatMap((languageCode) => {
+    return LANGUAGE_CODES_SUPPORTED.flatMap((languageCode) => {
       const params = {
         currentDate,
         languageCode,

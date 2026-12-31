@@ -1,9 +1,9 @@
 import {
   DEFAULT_LANGUAGE_CODE,
-  SUPPORTED_LANGUAGE_CODES
+  LANGUAGE_CODES_SUPPORTED
 } from '@ghostfolio/common/config';
 
-type SupportedLanguageCode = (typeof SUPPORTED_LANGUAGE_CODES)[number];
+type SupportedLanguageCode = (typeof LANGUAGE_CODES_SUPPORTED)[number];
 
 export function getLanguageCodeFromHeader(
   acceptLanguage?: string
@@ -18,7 +18,7 @@ export function getSupportedLanguageCode(
     ?.split('-')[0]
     .toLowerCase() as SupportedLanguageCode;
 
-  return SUPPORTED_LANGUAGE_CODES.includes(languageCodeToUse)
+  return LANGUAGE_CODES_SUPPORTED.includes(languageCodeToUse)
     ? languageCodeToUse
     : DEFAULT_LANGUAGE_CODE;
 }

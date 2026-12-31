@@ -5,10 +5,7 @@
         <div class="align-items-center d-flex h-100 justify-content-center">
           @if (canCreateAccount) {
             <a class="text-center" [routerLink]="routerLinkRegister">
-              <div
-                class="cursor-pointer d-inline-block info-message"
-                (click)="onCreateAccount()"
-              >
+              <div class="cursor-pointer d-inline-block info-message">
                 <span i18n>You are using the Live Demo.</span>
                 <span class="a ms-2 p-1" i18n>Create Account</span>
               </div>
