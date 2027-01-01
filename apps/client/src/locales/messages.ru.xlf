@@ -8999,7 +8999,7 @@
       </trans-unit>
       <trans-unit id="9187466252216812080" datatype="html">
         <source>Ghostfolio is a privacy-first, open source dashboard for your personal finances. Break down your asset allocation, know your net worth and make solid, data-driven investment decisions.</source>
-        <target state="translated">Ghostfolio — приватная панель с открытым кодом для ваших личных финансов. Разбирайте распределение активов, знайте свой капитал и принимайте взвешенные инвестиционные решения на основе данных.</target>
+        <target state="translated">Ghostfolio — панель с открытым кодом для ваших личных финансов, в которой приватность на первом месте. Разбирайте распределение активов, знайте свой капитал и принимайте взвешенные инвестиционные решения на основе данных.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/landing/landing-page.html</context>
           <context context-type="linenumber">10</context>
