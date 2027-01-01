@@ -228,5 +228,11 @@
   },
   "engines": {
     "node": ">=22.24.0"
+  },
+  "overrides": {
+    "follow-redirects@1": "1.16.3",
+    "node-forge@1": "1.4.5",
+    "cross-spawn@6": "6.0.10",
+    "cross-spawn@7": "7.1.2"
   }
 }
