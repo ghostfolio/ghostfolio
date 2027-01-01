@@ -751,7 +751,7 @@
       </trans-unit>
       <trans-unit id="1723183824711107064" datatype="html">
         <source>Sign up anonymously*</source>
-        <target state="translated">Зарегистрироваться анонимно*</target>
+        <target state="translated">Зарегистрируйтесь анонимно*</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/landing/landing-page.html</context>
           <context context-type="linenumber">300</context>
