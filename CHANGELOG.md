@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the language localization for Russian (`ru`)
 - Upgraded `yahoo-finance2` from version `4.0.6` to `4.1.0`
 
+### Fixed
+
+- Fixed the missing accessible name of the close button in dialogs
+
 ## 3.112.0 - 2026-12-31
 
 ### Added
