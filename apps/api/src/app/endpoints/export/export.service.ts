@@ -75,10 +75,10 @@ export class ExportService {
       };
     }
 
-    const isFilteredExport =
+    const isFilteredByActivity =
       (activityIds?.length ?? 0) > 0 ||
       (activityTypes?.length ?? 0) > 0 ||
-      (filters?.length ?? 0) > 0 ||
+      Boolean(filters?.some(({ type }) => type !== 'ACCOUNT')) ||
       Boolean(endDate) ||
       Boolean(startDate);
 
@@ -96,7 +96,7 @@ export class ExportService {
       })
     )
       .filter(({ id }) => {
-        return isFilteredExport
+        return isFilteredByActivity
           ? activities.some(({ accountId }) => {
               return accountId === id;
             })
