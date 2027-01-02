@@ -132,55 +132,38 @@ export class MarketDataService {
     dataSource,
     symbol
   }: AssetProfileIdentifier & { data: Prisma.MarketDataUpdateInput[] }) {
-    await this.prismaService.$transaction(
-      async (prisma) => {
-        if (data.length > 0) {
-          let minTime = Infinity;
-          let maxTime = -Infinity;
+    if (data.length <= 0) {
+      return;
+    }
 
-          for (const { date } of data) {
-            const time = (date as Date).getTime();
+    let minTime = Infinity;
+    let maxTime = -Infinity;
 
-            if (time < minTime) {
-              minTime = time;
-            }
+    for (const { date } of data) {
+      const time = (date as Date).getTime();
 
-            if (time > maxTime) {
-              maxTime = time;
-            }
-          }
+      if (time < minTime) {
+        minTime = time;
+      }
 
-          const minDate = new Date(minTime);
-          const maxDate = new Date(maxTime);
+      if (time > maxTime) {
+        maxTime = time;
+      }
+    }
 
-          await prisma.marketData.deleteMany({
-            where: {
-              dataSource,
-              symbol,
-              date: {
-                gte: minDate,
-                lte: maxDate
-              }
-            }
-          });
-
-          await prisma.marketData.createMany({
-            data: data.map(
-              ({ date, isCarriedForward, marketPrice, state }) => ({
-                dataSource,
-                symbol,
-                date: date as Date,
-                isCarriedForward: isCarriedForward as boolean,
-                marketPrice: marketPrice as number,
-                state: state as MarketDataState
-              })
-            ),
-            skipDuplicates: true
-          });
+    await this.updateMany({
+      data: data.map((marketData) => {
+        return { ...marketData, dataSource, symbol };
+      }),
+      whereToDelete: {
+        dataSource,
+        symbol,
+        date: {
+          gte: new Date(minTime),
+          lte: new Date(maxTime)
         }
-      },
-      { timeout: DEFAULT_PROCESSOR_GATHER_HISTORICAL_MARKET_DATA_TIMEOUT }
-    );
+      }
+    });
   }
 
   public updateAssetProfileIdentifier(
@@ -210,42 +193,60 @@ export class MarketDataService {
     data: Prisma.MarketDataUpdateInput[];
     whereToDelete?: Prisma.MarketDataWhereInput;
   }): Promise<MarketData[]> {
-    const upsertPromises = data.map(
-      ({ dataSource, date, isCarriedForward, marketPrice, symbol, state }) => {
-        return this.prismaService.marketData.upsert({
-          create: {
-            dataSource: dataSource as DataSource,
-            date: date as Date,
-            isCarriedForward: isCarriedForward as boolean,
-            marketPrice: marketPrice as number,
-            state: state as MarketDataState,
-            symbol: symbol as string
-          },
-          update: {
-            isCarriedForward: (isCarriedForward ?? false) as boolean,
-            marketPrice: marketPrice as number,
-            state: state as MarketDataState
-          },
-          where: {
-            dataSource_symbol_date: {
-              dataSource: dataSource as DataSource,
-              date: date as Date,
-              symbol: symbol as string
-            }
-          }
-        });
-      }
-    );
-
-    if (!whereToDelete) {
-      return this.prismaService.$transaction(upsertPromises);
+    if (data.length <= 0 && !whereToDelete) {
+      return [];
     }
 
-    const [, ...marketData] = await this.prismaService.$transaction([
-      this.prismaService.marketData.deleteMany({ where: whereToDelete }),
-      ...upsertPromises
-    ]);
+    return this.prismaService.$transaction(
+      async (prisma) => {
+        const marketData: MarketData[] = [];
 
-    return marketData;
+        if (whereToDelete) {
+          await prisma.marketData.deleteMany({ where: whereToDelete });
+        }
+
+        // Upsert the items one by one, because Prisma keeps the query plan of
+        // each different batch in memory
+        for (const {
+          dataSource,
+          date,
+          isCarriedForward,
+          marketPrice,
+          state,
+          symbol
+        } of data) {
+          marketData.push(
+            await prisma.marketData.upsert({
+              create: {
+                dataSource: dataSource as DataSource,
+                date: date as Date,
+                isCarriedForward: isCarriedForward as boolean,
+                marketPrice: marketPrice as number,
+                state: state as MarketDataState,
+                symbol: symbol as string
+              },
+              update: {
+                isCarriedForward: (isCarriedForward ?? false) as boolean,
+                marketPrice: marketPrice as number,
+                state: state as MarketDataState
+              },
+              where: {
+                dataSource_symbol_date: {
+                  dataSource: dataSource as DataSource,
+                  date: date as Date,
+                  symbol: symbol as string
+                }
+              }
+            })
+          );
+        }
+
+        return marketData;
+      },
+      {
+        maxWait: DEFAULT_PROCESSOR_GATHER_HISTORICAL_MARKET_DATA_TIMEOUT,
+        timeout: DEFAULT_PROCESSOR_GATHER_HISTORICAL_MARKET_DATA_TIMEOUT
+      }
+    );
   }
 }

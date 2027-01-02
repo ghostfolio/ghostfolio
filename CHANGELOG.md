@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Harmonized the style of various buttons
+- Reduced the memory usage of the historical market data gathering
 - Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints
 - Improved the language localization for German (`de`)
 - Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`

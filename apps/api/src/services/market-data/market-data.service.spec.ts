@@ -9,7 +9,6 @@ describe('MarketDataService', () => {
   let prismaService: {
     $transaction: jest.Mock;
     marketData: {
-      createMany: jest.Mock;
       deleteMany: jest.Mock;
       upsert: jest.Mock;
     };
@@ -17,9 +16,10 @@ describe('MarketDataService', () => {
 
   beforeEach(() => {
     prismaService = {
-      $transaction: jest.fn(),
+      $transaction: jest.fn().mockImplementation((callback) => {
+        return callback(prismaService);
+      }),
       marketData: {
-        createMany: jest.fn(),
         deleteMany: jest.fn(),
         upsert: jest.fn().mockResolvedValue({})
       }
@@ -30,10 +30,6 @@ describe('MarketDataService', () => {
 
   describe('updateMany', () => {
     it('does not drop isCarriedForward', async () => {
-      prismaService.$transaction.mockImplementation((promises) => {
-        return Promise.all(promises);
-      });
-
       await marketDataService.updateMany({
         data: [
           {
@@ -56,10 +52,6 @@ describe('MarketDataService', () => {
     });
 
     it('resets isCarriedForward if it is omitted by the caller', async () => {
-      prismaService.$transaction.mockImplementation((promises) => {
-        return Promise.all(promises);
-      });
-
       await marketDataService.updateMany({
         data: [
           {
@@ -78,6 +70,14 @@ describe('MarketDataService', () => {
         })
       );
     });
+
+    it('does not start a transaction without any items', async () => {
+      await expect(marketDataService.updateMany({ data: [] })).resolves.toEqual(
+        []
+      );
+
+      expect(prismaService.$transaction).not.toHaveBeenCalled();
+    });
   });
 
   describe('updateMany with market data to delete', () => {
@@ -92,9 +92,6 @@ describe('MarketDataService', () => {
     ];
 
     beforeEach(() => {
-      prismaService.$transaction.mockImplementation((promises) => {
-        return Promise.all(promises);
-      });
       prismaService.marketData.deleteMany.mockResolvedValue({ count: 1 });
       prismaService.marketData.upsert.mockResolvedValue({ marketPrice: 100 });
     });
@@ -111,10 +108,14 @@ describe('MarketDataService', () => {
       ).resolves.toEqual([{ marketPrice: 100 }]);
 
       expect(prismaService.$transaction).toHaveBeenCalledTimes(1);
-      expect(prismaService.$transaction.mock.calls[0][0]).toHaveLength(2);
       expect(prismaService.marketData.deleteMany).toHaveBeenCalledWith({
         where: whereToDelete
       });
+      expect(
+        prismaService.marketData.deleteMany.mock.invocationCallOrder[0]
+      ).toBeLessThan(
+        prismaService.marketData.upsert.mock.invocationCallOrder[0]
+      );
     });
 
     it('does not delete anything by default', async () => {
@@ -127,11 +128,7 @@ describe('MarketDataService', () => {
   });
 
   describe('replaceForSymbol', () => {
-    it('does not drop isCarriedForward', async () => {
-      prismaService.$transaction.mockImplementation((callback) => {
-        return callback(prismaService);
-      });
-
+    it('deletes the date range and does not drop isCarriedForward', async () => {
       await marketDataService.replaceForSymbol({
         data: [
           {
@@ -155,12 +152,18 @@ describe('MarketDataService', () => {
         symbol: 'AAPL'
       });
 
-      const { data } = prismaService.marketData.createMany.mock.calls[0][0];
-
-      expect(data).toEqual([
-        expect.objectContaining({ isCarriedForward: false }),
-        expect.objectContaining({ isCarriedForward: true })
-      ]);
+      expect(prismaService.marketData.deleteMany).toHaveBeenCalledWith({
+        where: {
+          dataSource: 'YAHOO',
+          date: { gte: parseDate('2026-08-21'), lte: parseDate('2026-08-22') },
+          symbol: 'AAPL'
+        }
+      });
+      expect(
+        prismaService.marketData.upsert.mock.calls.map(([{ create }]) => {
+          return create.isCarriedForward;
+        })
+      ).toEqual([false, true]);
     });
   });
 });
