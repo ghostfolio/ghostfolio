@@ -29,8 +29,6 @@ import Stripe from 'stripe';
 
 @Injectable()
 export class SubscriptionService {
-  private static readonly REDEEM_COUPON_MAX_ATTEMPTS = 3;
-
   private readonly logger = new Logger(SubscriptionService.name);
 
   private stripe: Stripe;
@@ -297,69 +295,56 @@ export class SubscriptionService {
     couponCode: string;
     userId: string;
   }) {
-    for (let attempt = 1; ; attempt++) {
-      try {
-        const redeemedCoupon = await this.prismaService.$transaction(
-          async (prismaClient) => {
-            const property = await prismaClient.property.findUnique({
-              where: { key: PROPERTY_COUPONS }
-            });
+    const redeemedCoupon = await this.prismaService.$transaction(
+      async (prismaClient) => {
+        // Lock the property with an update that changes nothing, so that a
+        // concurrent request waits and then reads the current coupons
+        const [property] = await prismaClient.property.updateManyAndReturn({
+          data: { key: PROPERTY_COUPONS },
+          where: { key: PROPERTY_COUPONS }
+        });
 
-            const coupons: Coupon[] = JSON.parse(property?.value ?? '[]');
+        const coupons: Coupon[] = JSON.parse(property?.value ?? '[]');
 
-            const coupon = coupons.find(({ code }) => {
-              return code === couponCode;
-            });
+        const coupon = coupons.find(({ code }) => {
+          return code === couponCode;
+        });
 
-            if (!coupon) {
-              return undefined;
-            }
+        if (!coupon) {
+          return undefined;
+        }
 
-            await this.createSubscription({
-              prismaClient,
-              userId,
-              duration: coupon.duration,
-              price: 0
-            });
+        await this.createSubscription({
+          prismaClient,
+          userId,
+          duration: coupon.duration,
+          price: 0
+        });
 
-            // Destroy coupon
-            await prismaClient.property.update({
-              data: {
-                value: JSON.stringify(
-                  coupons.filter(({ code }) => {
-                    return code !== couponCode;
-                  })
-                )
-              },
-              where: { key: PROPERTY_COUPONS }
-            });
-
-            return coupon;
+        // Destroy coupon
+        await prismaClient.property.update({
+          data: {
+            value: JSON.stringify(
+              coupons.filter(({ code }) => {
+                return code !== couponCode;
+              })
+            )
           },
-          { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
-        );
+          where: { key: PROPERTY_COUPONS }
+        });
 
-        if (redeemedCoupon) {
-          // Invalidate the cache after the commit, so that a concurrent request
-          // cannot cache the previous coupons again
-          this.propertyService.invalidateCache();
-        }
+        return coupon;
+      },
+      { maxWait: ms('10 seconds') }
+    );
 
-        return redeemedCoupon;
-      } catch (error) {
-        // All coupons are stored in one property, so a concurrent change of any
-        // coupon causes a write conflict
-        if (
-          attempt < SubscriptionService.REDEEM_COUPON_MAX_ATTEMPTS &&
-          error instanceof Prisma.PrismaClientKnownRequestError &&
-          error.code === 'P2034'
-        ) {
-          continue;
-        }
-
-        throw error;
-      }
+    if (redeemedCoupon) {
+      // Invalidate the cache after the commit, so that a concurrent request
+      // cannot cache the previous coupons again
+      this.propertyService.invalidateCache();
     }
+
+    return redeemedCoupon;
   }
 
   private getStripeLocale(
