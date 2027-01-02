@@ -914,6 +914,8 @@ export class AssetProfilesService {
               throw new ConflictException(conflictMessage);
             }
 
+            // Not a conflict, because the client then offers to merge the asset
+            // profiles, which requires an existing target asset profile
             throw new BadRequestException(
               `Market data for ${newAssetProfileIdentifier.symbol} (${newAssetProfileIdentifier.dataSource}) exists already`
             );
