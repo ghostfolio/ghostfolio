@@ -132,5 +132,41 @@ describe('PublicService', () => {
       expect(response.holdings[0].allocationInPercentage).toBe(0.3);
       expect(response.holdings[1].allocationInPercentage).toBe(0.7);
     });
+
+    it('gives allocations which add up to 1 if a holding has no market price', async () => {
+      const publicService = createPublicService([
+        createPublicHolding({
+          marketPrice: 150,
+          quantity: 10,
+          valueInBaseCurrency: 1500
+        }),
+        createPublicHolding({
+          marketPrice: 1,
+          quantity: 10,
+          valueInBaseCurrency: 500
+        })
+      ]);
+
+      const { holdings } = await publicService.getPublicPortfolio('access-1');
+
+      expect(
+        holdings.map(({ allocationInPercentage, valueInPercentage }) => {
+          return [allocationInPercentage, valueInPercentage];
+        })
+      ).toEqual([
+        [0.75, 0.75],
+        [0.25, 0.25]
+      ]);
+    });
+
+    it('gives an allocation of 0 if the holdings have no value', async () => {
+      const publicService = createPublicService([
+        createPublicHolding({ valueInBaseCurrency: 0 })
+      ]);
+
+      const { holdings } = await publicService.getPublicPortfolio('access-1');
+
+      expect(holdings[0].allocationInPercentage).toBe(0);
+    });
   });
 });
