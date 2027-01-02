@@ -4,12 +4,14 @@ import { PropertyService } from '@ghostfolio/api/services/property/property.serv
 import {
   DEFAULT_LANGUAGE_CODE,
   LANGUAGE_CODES_SUPPORTED,
+  PROPERTY_COUPONS,
   PROPERTY_STRIPE_CONFIG,
   SUBSCRIPTION_RENEWAL_OFFER_PERIOD
 } from '@ghostfolio/common/config';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { parseDate } from '@ghostfolio/common/helper';
 import {
+  Coupon,
   CreateStripeCheckoutSessionResponse,
   SubscriptionOffer
 } from '@ghostfolio/common/interfaces';
@@ -115,12 +117,14 @@ export class SubscriptionService {
     duration = '1 year',
     durationExtension,
     price,
+    prismaClient = this.prismaService,
     stripeCheckoutSessionId,
     userId
   }: {
     duration?: StringValue;
     durationExtension?: StringValue;
     price: number;
+    prismaClient?: Prisma.TransactionClient;
     stripeCheckoutSessionId?: string;
     userId: string;
   }) {
@@ -130,7 +134,7 @@ export class SubscriptionService {
       expiresAt = addMilliseconds(expiresAt, ms(durationExtension));
     }
 
-    await this.prismaService.subscription.create({
+    await prismaClient.subscription.create({
       data: {
         expiresAt,
         price,
@@ -278,6 +282,69 @@ export class SubscriptionService {
       ...offers[key],
       isRenewal: key.startsWith('renewal')
     };
+  }
+
+  /**
+   * Creates the subscription and destroys the coupon in one transaction.
+   * Returns undefined if the coupon cannot be redeemed.
+   */
+  public async redeemCoupon({
+    couponCode,
+    userId
+  }: {
+    couponCode: string;
+    userId: string;
+  }) {
+    try {
+      return await this.prismaService.$transaction(
+        async (prismaClient) => {
+          const property = await prismaClient.property.findUnique({
+            where: { key: PROPERTY_COUPONS }
+          });
+
+          const coupons: Coupon[] = JSON.parse(property?.value ?? '[]');
+
+          const coupon = coupons.find(({ code }) => {
+            return code === couponCode;
+          });
+
+          if (!coupon) {
+            return undefined;
+          }
+
+          await this.createSubscription({
+            prismaClient,
+            userId,
+            duration: coupon.duration,
+            price: 0
+          });
+
+          // Destroy coupon
+          await this.propertyService.put({
+            prismaClient,
+            key: PROPERTY_COUPONS,
+            value: JSON.stringify(
+              coupons.filter(({ code }) => {
+                return code !== couponCode;
+              })
+            )
+          });
+
+          return coupon;
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
+      );
+    } catch (error) {
+      // The coupons have been changed by a concurrent request
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2034'
+      ) {
+        return undefined;
+      }
+
+      throw error;
+    }
   }
 
   private getStripeLocale(

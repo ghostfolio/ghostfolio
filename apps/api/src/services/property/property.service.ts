@@ -6,7 +6,7 @@ import {
 import { PropertyKey } from '@ghostfolio/common/types';
 
 import { Injectable } from '@nestjs/common';
-import { Property } from '@prisma/client';
+import { Prisma, Property } from '@prisma/client';
 import { addMilliseconds, isBefore } from 'date-fns';
 import ms from 'ms';
 
@@ -67,8 +67,16 @@ export class PropertyService {
     );
   }
 
-  public async put({ key, value }: { key: PropertyKey; value: string }) {
-    const property = await this.prismaService.property.upsert({
+  public async put({
+    key,
+    prismaClient = this.prismaService,
+    value
+  }: {
+    key: PropertyKey;
+    prismaClient?: Prisma.TransactionClient;
+    value: string;
+  }) {
+    const property = await prismaClient.property.upsert({
       create: { key, value },
       update: { value },
       where: { key }
@@ -77,29 +85,6 @@ export class PropertyService {
     this.invalidateCache();
 
     return property;
-  }
-
-  /**
-   * Replaces the value only if it is still the current value, and returns
-   * whether it has been replaced
-   */
-  public async replace({
-    currentValue,
-    key,
-    value
-  }: {
-    currentValue: string;
-    key: PropertyKey;
-    value: string;
-  }) {
-    const { count } = await this.prismaService.property.updateMany({
-      data: { value },
-      where: { key, value: currentValue }
-    });
-
-    this.invalidateCache();
-
-    return count > 0;
   }
 
   /**
