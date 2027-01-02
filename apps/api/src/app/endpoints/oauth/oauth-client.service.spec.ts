@@ -162,8 +162,8 @@ describe('OAuthClientService', () => {
       });
     });
 
-    it.each(['client_secret_basic', 'private_key_jwt'])(
-      'throws invalid_client_metadata for token_endpoint_auth_method %s',
+    it.each(['client_secret_basic', 'client_secret_post', 'private_key_jwt'])(
+      'throws invalid_client_metadata for token_endpoint_auth_method %s when token_endpoint_auth_methods_supported is omitted',
       async (tokenEndpointAuthMethod) => {
         jest
           .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
@@ -177,6 +177,116 @@ describe('OAuthClientService', () => {
         });
       }
     );
+
+    it('accepts metadata when token_endpoint_auth_methods_supported includes none alongside private_key_jwt', async () => {
+      jest
+        .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+        .mockResolvedValueOnce({
+          ...validMetadataResponse,
+          token_endpoint_auth_method: 'private_key_jwt',
+          token_endpoint_auth_methods_supported: ['none', 'private_key_jwt']
+        });
+
+      const client = await service.getClient(clientId);
+
+      expect(client).toEqual({
+        client_id: clientId,
+        client_name: 'Example MCP Client',
+        grant_types: ['authorization_code'],
+        redirect_uris: validMetadataResponse.redirect_uris,
+        response_types: ['code']
+      });
+    });
+
+    it('accepts metadata when token_endpoint_auth_methods_supported includes none and token_endpoint_auth_method is omitted', async () => {
+      jest
+        .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+        .mockResolvedValueOnce({
+          ...validMetadataResponse,
+          token_endpoint_auth_methods_supported: ['none']
+        });
+
+      const client = await service.getClient(clientId);
+
+      expect(client.client_id).toBe(clientId);
+    });
+
+    it('rejects token_endpoint_auth_methods_supported that does not include none', async () => {
+      jest
+        .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+        .mockResolvedValueOnce({
+          ...validMetadataResponse,
+          token_endpoint_auth_method: 'private_key_jwt',
+          token_endpoint_auth_methods_supported: ['private_key_jwt']
+        });
+
+      await expect(service.getClient(clientId)).rejects.toMatchObject({
+        code: OAuthErrorCode.InvalidClientMetadata
+      });
+    });
+
+    it.each(['client_secret_basic', 'client_secret_jwt', 'client_secret_post'])(
+      'rejects token_endpoint_auth_methods_supported containing shared-secret method %s',
+      async (secretMethod) => {
+        jest
+          .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+          .mockResolvedValueOnce({
+            ...validMetadataResponse,
+            token_endpoint_auth_method: 'none',
+            token_endpoint_auth_methods_supported: ['none', secretMethod]
+          });
+
+        await expect(service.getClient(clientId)).rejects.toMatchObject({
+          code: OAuthErrorCode.InvalidClientMetadata
+        });
+      }
+    );
+
+    it('rejects token_endpoint_auth_method not listed in token_endpoint_auth_methods_supported', async () => {
+      jest
+        .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+        .mockResolvedValueOnce({
+          ...validMetadataResponse,
+          token_endpoint_auth_method: 'private_key_jwt',
+          token_endpoint_auth_methods_supported: ['none']
+        });
+
+      await expect(service.getClient(clientId)).rejects.toMatchObject({
+        code: OAuthErrorCode.InvalidClientMetadata
+      });
+    });
+
+    it.each([[], 'none', [123]])(
+      'rejects malformed token_endpoint_auth_methods_supported %p',
+      async (invalidMethods) => {
+        jest
+          .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+          .mockResolvedValueOnce({
+            ...validMetadataResponse,
+            token_endpoint_auth_methods_supported: invalidMethods
+          });
+
+        await expect(service.getClient(clientId)).rejects.toMatchObject({
+          code: OAuthErrorCode.InvalidClientMetadata
+        });
+      }
+    );
+
+    it.each([
+      { client_secret: 'super-secret' },
+      { client_secret_expires_at: 0 }
+    ])('rejects forbidden client_secret metadata %p', async (secretField) => {
+      jest
+        .spyOn(ssrfGuardHelper, 'fetchJsonWithSsrfGuard')
+        .mockResolvedValueOnce({
+          ...validMetadataResponse,
+          ...secretField
+        });
+
+      await expect(service.getClient(clientId)).rejects.toMatchObject({
+        code: OAuthErrorCode.InvalidClientMetadata
+      });
+    });
 
     it('propagates timeout errors from fetchJsonWithSsrfGuard as OAuthError', async () => {
       jest
