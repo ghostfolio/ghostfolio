@@ -32,7 +32,7 @@ export class AdminService {
       await Promise.all([
         this.prismaService.order.count(),
         this.dataProviderService.getDataSources(),
-        this.propertyService.get(),
+        this.propertyService.get({ skipCache: true }),
         this.userService.countUsersWithAnalytics()
       ]);
 
