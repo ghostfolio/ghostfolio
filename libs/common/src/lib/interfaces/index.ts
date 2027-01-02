@@ -59,11 +59,13 @@ import type { AiPromptResponse } from './responses/ai-prompt-response.interface'
 import type { AiServiceHealthResponse } from './responses/ai-service-health-response.interface';
 import type { ApiKeyResponse } from './responses/api-key-response.interface';
 import type { AssetProfileResponse } from './responses/asset-profile-response.interface';
+import type { AssetProfileSplitResponse } from './responses/asset-profile-split-response.interface';
 import type { AssetProfilesResponse } from './responses/asset-profiles-response.interface';
 import type { AssetResponse } from './responses/asset-response.interface';
 import type { BenchmarkMarketDataDetailsResponse } from './responses/benchmark-market-data-details-response.interface';
 import type { BenchmarkResponse } from './responses/benchmark-response.interface';
 import type { CreateActivityResponse } from './responses/create-activity-response.interface';
+import type { CreateDeleteOrUpdateAccountResponse } from './responses/create-delete-or-update-account-response.interface';
 import type { CreateStripeCheckoutSessionResponse } from './responses/create-stripe-checkout-session-response.interface';
 import type { DataEnhancerHealthResponse } from './responses/data-enhancer-health-response.interface';
 import type { DataProviderGhostfolioAssetProfileResponse } from './responses/data-provider-ghostfolio-asset-profile-response.interface';
@@ -89,6 +91,7 @@ import type { InfoResponse } from './responses/info-response.interface';
 import type { LivenessHealthResponse } from './responses/liveness-health-response.interface';
 import type { LookupResponse } from './responses/lookup-response.interface';
 import type { MarketDataOfMarketsResponse } from './responses/market-data-of-markets-response.interface';
+import type { MarketDataResponse } from './responses/market-data-response.interface';
 import type { OAuthResponse } from './responses/oauth-response.interface';
 import type { PlatformResponse } from './responses/platform-response.interface';
 import type { PlatformsResponse } from './responses/platforms-response.interface';
@@ -105,6 +108,7 @@ import type { RedeemCouponResponse } from './responses/redeem-coupon-response.in
 import type { ScratchpadResponse } from './responses/scratchpad-response.interface';
 import type { SymbolResponse } from './responses/symbol-response.interface';
 import type { SyncDemoUserAccountResponse } from './responses/sync-demo-user-account-response.interface';
+import type { TagResponse } from './responses/tag-response.interface';
 import type { TestMarketDataResponse } from './responses/test-market-data-response.interface';
 import type { UpdatePropertyResponse } from './responses/update-property-response.interface';
 import type { WatchlistResponse } from './responses/watchlist-response.interface';
@@ -156,6 +160,7 @@ export {
   AssetProfileIdentifier,
   AssetProfileItem,
   AssetProfileResponse,
+  AssetProfileSplitResponse,
   AssetProfilesResponse,
   AssetResponse,
   AttestationCredentialJSON,
@@ -165,6 +170,7 @@ export {
   BenchmarkResponse,
   Coupon,
   CreateActivityResponse,
+  CreateDeleteOrUpdateAccountResponse,
   CreateStripeCheckoutSessionResponse,
   DataEnhancerHealthResponse,
   DataProviderGhostfolioAssetProfileResponse,
@@ -197,6 +203,7 @@ export {
   LookupResponse,
   MarketData,
   MarketDataOfMarketsResponse,
+  MarketDataResponse,
   NullableLineChartItem,
   OAuthAuthorizeConsentResponse,
   OAuthAuthorizePreviewDetails,
@@ -236,6 +243,7 @@ export {
   SymbolResponse,
   SyncDemoUserAccountResponse,
   SystemMessage,
+  TagResponse,
   TestMarketDataResponse,
   UpdatePropertyResponse,
   User,

@@ -1,13 +1,3 @@
-import type { MarketData } from '@ghostfolio/prisma/browser';
+import type { MarketDataResponse } from './market-data-response.interface';
 
-export interface GatherSymbolForDateResponse extends Pick<
-  MarketData,
-  | 'createdAt'
-  | 'dataSource'
-  | 'date'
-  | 'id'
-  | 'isCarriedForward'
-  | 'marketPrice'
-  | 'state'
-  | 'symbol'
-> {}
+export interface GatherSymbolForDateResponse extends MarketDataResponse {}

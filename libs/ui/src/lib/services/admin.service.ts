@@ -15,6 +15,7 @@ import {
   AdminUserResponse,
   AdminUsersResponse,
   AssetProfileIdentifier,
+  AssetProfileSplitResponse,
   DataProviderGhostfolioStatusResponse,
   DataProviderHistoricalResponse,
   EnhancedAssetProfile,
@@ -22,7 +23,6 @@ import {
   TestMarketDataResponse
 } from '@ghostfolio/common/interfaces';
 import { DateRange } from '@ghostfolio/common/types';
-import type { AssetProfileSplit } from '@ghostfolio/prisma/browser';
 import { GF_ENVIRONMENT } from '@ghostfolio/ui/environment';
 
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
@@ -235,7 +235,7 @@ export class AdminService {
     split,
     symbol
   }: AssetProfileIdentifier & { split: CreateAssetProfileSplitDto }) {
-    return this.http.post<AssetProfileSplit>(
+    return this.http.post<AssetProfileSplitResponse>(
       `/api/v1/asset-profiles/${dataSource}/${encodeURIComponent(symbol)}/splits`,
       split
     );

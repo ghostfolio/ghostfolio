@@ -4,6 +4,7 @@ import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard'
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
 import { CreateTagDto, UpdateTagDto } from '@ghostfolio/common/dtos';
 import { isSystemTag } from '@ghostfolio/common/helper';
+import { TagResponse } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
@@ -21,8 +22,8 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
-import { Tag } from '@prisma/client';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
+import { pick } from 'lodash-es';
 
 @AllowDuringImpersonation()
 @Controller('tags')
@@ -34,7 +35,7 @@ export class TagsController {
 
   @Post()
   @UseGuards(AuthGuard('jwt'))
-  public async createTag(@Body() data: CreateTagDto): Promise<Tag> {
+  public async createTag(@Body() data: CreateTagDto): Promise<TagResponse> {
     const canCreateOwnTag = hasPermission(
       this.request.user.permissions,
       permissions.createOwnTag
@@ -61,13 +62,15 @@ export class TagsController {
       }
     }
 
-    return this.tagService.createTag(data);
+    const tag = await this.tagService.createTag(data);
+
+    return pick(tag, ['id', 'name', 'userId']);
   }
 
   @Delete(':id')
   @HasPermission(permissions.deleteTag)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async deleteTag(@Param('id') id: string) {
+  public async deleteTag(@Param('id') id: string): Promise<TagResponse> {
     const originalTag = await this.tagService.getTag({
       id
     });
@@ -79,7 +82,9 @@ export class TagsController {
       );
     }
 
-    return this.tagService.deleteTag({ id });
+    const tag = await this.tagService.deleteTag({ id });
+
+    return pick(tag, ['id', 'name', 'userId']);
   }
 
   @Get()
@@ -92,7 +97,10 @@ export class TagsController {
   @HasPermission(permissions.updateTag)
   @Put(':id')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
-  public async updateTag(@Param('id') id: string, @Body() data: UpdateTagDto) {
+  public async updateTag(
+    @Param('id') id: string,
+    @Body() data: UpdateTagDto
+  ): Promise<TagResponse> {
     const originalTag = await this.tagService.getTag({
       id
     });
@@ -104,7 +112,7 @@ export class TagsController {
       );
     }
 
-    return this.tagService.updateTag({
+    const tag = await this.tagService.updateTag({
       data: {
         ...data
       },
@@ -112,5 +120,7 @@ export class TagsController {
         id
       }
     });
+
+    return pick(tag, ['id', 'name', 'userId']);
   }
 }
