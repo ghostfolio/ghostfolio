@@ -5,6 +5,7 @@ import { MarketDataService } from '@ghostfolio/api/services/market-data/market-d
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
+import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 
 import { Logger } from '@nestjs/common';
 import { DataSource } from '@prisma/client';
@@ -46,6 +47,75 @@ describe('ExchangeRateDataService', () => {
   afterEach(() => {
     jest.useRealTimers();
     jest.restoreAllMocks();
+  });
+
+  describe('loadCurrencies', () => {
+    const pair = { dataSource: DataSource.YAHOO, symbol: 'USDIDR' };
+    const key = getAssetProfileIdentifier(pair);
+
+    beforeEach(() => {
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2025-06-10').getTime());
+      service.getCurrencyPairs().push(pair);
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    });
+
+    it('uses historical rates when quotes fail and recovers on refresh', async () => {
+      jest.spyOn(dataProviderService, 'getHistorical').mockResolvedValue({
+        [key]: { '2025-06-09': { marketPrice: 16000 } }
+      });
+      const quotes = jest
+        .spyOn(dataProviderService, 'getQuotes')
+        .mockRejectedValueOnce(new Error('Provider unavailable'))
+        .mockResolvedValueOnce({
+          [key]: {
+            currency: 'IDR',
+            dataSource: DataSource.YAHOO,
+            marketPrice: 16200,
+            marketState: 'open'
+          }
+        });
+
+      await service.loadCurrencies();
+      expect(service.toCurrency(1, 'USD', 'IDR')).toBe(16000);
+      expect(service.toCurrency(16000, 'IDR', 'USD')).toBe(1);
+
+      await service.loadCurrencies();
+      expect(service.toCurrency(1, 'USD', 'IDR')).toBe(16200);
+      expect(quotes).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([0, -1, NaN, Infinity])(
+      'does not replace a historical rate with invalid quote %s',
+      async (marketPrice) => {
+        jest.spyOn(dataProviderService, 'getHistorical').mockResolvedValue({
+          [key]: { '2025-06-09': { marketPrice: 16000 } }
+        });
+        jest.spyOn(dataProviderService, 'getQuotes').mockResolvedValue({
+          [key]: {
+            currency: 'IDR',
+            dataSource: DataSource.YAHOO,
+            marketPrice,
+            marketState: 'open'
+          }
+        });
+
+        await service.loadCurrencies();
+        expect(service.toCurrency(1, 'USD', 'IDR')).toBe(16000);
+      }
+    );
+
+    it('propagates quote errors when no historical rate is available', async () => {
+      jest.spyOn(dataProviderService, 'getHistorical').mockResolvedValue({});
+      jest
+        .spyOn(dataProviderService, 'getQuotes')
+        .mockRejectedValue(new Error('Provider unavailable'));
+
+      await expect(service.loadCurrencies()).rejects.toThrow(
+        'Provider unavailable'
+      );
+    });
   });
 
   describe('getExchangeRatesByCurrency', () => {
