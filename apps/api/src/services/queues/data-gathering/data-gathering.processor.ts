@@ -1,7 +1,10 @@
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { AssetProfileDelistedError } from '@ghostfolio/api/services/data-provider/errors/asset-profile-delisted.error';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
-import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import {
+  HistoricalMarketData,
+  MarketDataService
+} from '@ghostfolio/api/services/market-data/market-data.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import {
   DATA_GATHERING_QUEUE,
@@ -20,7 +23,6 @@ import { AssetProfileIdentifier } from '@ghostfolio/common/interfaces';
 import { utc } from '@date-fns/utc';
 import { Process, Processor } from '@nestjs/bull';
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import { Job } from 'bull';
 import { addDays, format, isBefore, parseISO } from 'date-fns';
 
@@ -117,7 +119,7 @@ export class DataGatheringProcessor {
         symbol
       });
 
-      const data: Prisma.MarketDataUpdateInput[] = [];
+      const data: HistoricalMarketData[] = [];
       const startOfUtcDateOfToday = getStartOfUtcDate(new Date());
       let lastMarketPrice: number | undefined;
 
@@ -152,7 +154,7 @@ export class DataGatheringProcessor {
           symbol
         });
       } else {
-        await this.marketDataService.updateMany({ data });
+        await this.marketDataService.upsertHistoricalData({ data });
       }
 
       this.logger.log(

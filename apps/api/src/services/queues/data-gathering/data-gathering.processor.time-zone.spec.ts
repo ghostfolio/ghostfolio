@@ -13,7 +13,11 @@ import { DataGatheringService } from './data-gathering.service';
 describe('DataGatheringProcessor in a time zone behind UTC', () => {
   let dataGatheringProcessor: DataGatheringProcessor;
   let dataProviderService: { getHistoricalRaw: jest.Mock };
-  let marketDataService: { replaceForSymbol: jest.Mock; updateMany: jest.Mock };
+  let marketDataService: {
+    replaceForSymbol: jest.Mock;
+    updateMany: jest.Mock;
+    upsertHistoricalData: jest.Mock;
+  };
 
   beforeAll(() => {
     // 2026-08-23 21:30 in New York, but already 2026-08-24 in UTC
@@ -32,7 +36,8 @@ describe('DataGatheringProcessor in a time zone behind UTC', () => {
     };
     marketDataService = {
       replaceForSymbol: jest.fn(),
-      updateMany: jest.fn()
+      updateMany: jest.fn(),
+      upsertHistoricalData: jest.fn()
     };
 
     dataGatheringProcessor = new DataGatheringProcessor(
@@ -57,7 +62,7 @@ describe('DataGatheringProcessor in a time zone behind UTC', () => {
       }
     } as unknown as Job<DataGatheringItem>);
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(
       data.map(({ date, marketPrice }) => {
