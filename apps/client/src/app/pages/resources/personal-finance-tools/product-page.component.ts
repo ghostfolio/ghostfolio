@@ -57,8 +57,8 @@ export class GfProductPageComponent {
       'Português',
       // 'Russian (Русский)',
       // 'Svenska',
-      'Türkçe'
-      // 'Ukrainian (Українська)'
+      'Türkçe',
+      'Ukrainian (Українська)'
     ],
     name: 'Ghostfolio',
     origin: this.getResolvedCountry('CH'),
