@@ -1439,7 +1439,7 @@
       </trans-unit>
       <trans-unit id="2315631726271602419" datatype="html">
         <source>Let’s dive deeper into the detailed Ghostfolio vs <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> comparison table below to gain a thorough understanding of how Ghostfolio positions itself relative to <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/>. We will explore various aspects such as features, data privacy, pricing, and more, allowing you to make a well-informed choice for your personal requirements.</source>
-        <target state="translated">Давайте подробно разберём таблицу сравнения Ghostfolio и <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/> ниже, чтобы понять, чем Ghostfolio отличается от <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/>. Мы рассмотрим возможности, конфиденциальность данных, цены и другие аспекты, чтобы вы могли сделать осознанный выбор под свои задачи.</target>
+        <target state="translated">Ниже — подробная таблица сравнения Ghostfolio и <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/>: она поможет разобраться, чем Ghostfolio отличается от <x id="INTERPOLATION" equiv-text="{{ product2().name }}"/>. Мы сравним возможности, конфиденциальность данных, цены и другое, чтобы вы могли сделать осознанный выбор под свои задачи.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">45</context>
