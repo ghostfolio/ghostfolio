@@ -3,15 +3,10 @@ import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorat
 import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { SubscriptionService } from '@ghostfolio/api/services/subscription/subscription.service';
-import {
-  DEFAULT_LANGUAGE_CODE,
-  PROPERTY_COUPONS
-} from '@ghostfolio/common/config';
+import { DEFAULT_LANGUAGE_CODE } from '@ghostfolio/common/config';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import {
-  Coupon,
   CreateStripeCheckoutSessionResponse,
   RedeemCouponResponse
 } from '@ghostfolio/common/interfaces';
@@ -46,7 +41,6 @@ export class SubscriptionController {
 
   public constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly propertyService: PropertyService,
     @Inject(REQUEST) private readonly request: RequestWithUser,
     private readonly subscriptionService: SubscriptionService
   ) {}
@@ -72,36 +66,17 @@ export class SubscriptionController {
       );
     }
 
-    let coupons =
-      (await this.propertyService.getByKey<Coupon[]>(PROPERTY_COUPONS, {
-        skipCache: true
-      })) ?? [];
-
-    const coupon = coupons.find((currentCoupon) => {
-      return currentCoupon.code === couponCode;
+    const coupon = await this.subscriptionService.redeemCoupon({
+      couponCode,
+      userId: this.request.user.id
     });
 
-    if (coupon === undefined) {
+    if (!coupon) {
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
         StatusCodes.BAD_REQUEST
       );
     }
-
-    await this.subscriptionService.createSubscription({
-      duration: coupon.duration,
-      price: 0,
-      userId: this.request.user.id
-    });
-
-    // Destroy coupon
-    coupons = coupons.filter((currentCoupon) => {
-      return currentCoupon.code !== couponCode;
-    });
-    await this.propertyService.put({
-      key: PROPERTY_COUPONS,
-      value: JSON.stringify(coupons)
-    });
 
     this.logger.log(
       `Subscription for user '${this.request.user.id}' has been created with a coupon for ${coupon.duration}`

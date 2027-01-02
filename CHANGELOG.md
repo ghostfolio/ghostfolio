@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the validation of `token_endpoint_auth_methods_supported` in OAuth 2.1 client metadata documents for the server of the Model Context Protocol (MCP) (experimental)
 - Fixed the status code of the endpoint to patch an asset profile if the asset profile does not exist
 - Fixed the invalidation of existing sessions when generating a new _Security Token_
+- Fixed a race condition in the coupon system
 
 ## 3.112.0 - 2026-12-31
 

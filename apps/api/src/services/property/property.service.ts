@@ -61,6 +61,11 @@ export class PropertyService {
     return properties[aKey] as TValue;
   }
 
+  public invalidateCache() {
+    this.cachedProperties = undefined;
+    this.cachedPropertiesExpiresAt = undefined;
+  }
+
   public async isUserSignupEnabled() {
     return (
       (await this.getByKey<boolean>(PROPERTY_IS_USER_SIGNUP_ENABLED)) ?? true
@@ -112,10 +117,5 @@ export class PropertyService {
     );
 
     return this.cachedProperties;
-  }
-
-  private invalidateCache() {
-    this.cachedProperties = undefined;
-    this.cachedPropertiesExpiresAt = undefined;
   }
 }
