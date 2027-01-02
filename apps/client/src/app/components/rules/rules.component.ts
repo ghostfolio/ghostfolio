@@ -8,7 +8,7 @@ import type {
 import {
   ChangeDetectionStrategy,
   Component,
-  Input,
+  input,
   output
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,12 +22,12 @@ import { MatCardModule } from '@angular/material/card';
   templateUrl: './rules.component.html'
 })
 export class GfRulesComponent {
-  @Input() categoryName: string;
-  @Input() hasPermissionToUpdateUserSettings: boolean;
-  @Input() isLoading: boolean;
-  @Input() locale?: string;
-  @Input() rules: PortfolioReportRule[];
-  @Input() settings?: XRayRulesSettings;
+  public readonly categoryName = input<string>();
+  public readonly hasPermissionToUpdateUserSettings = input.required<boolean>();
+  public readonly isLoading = input.required<boolean>();
+  public readonly locale = input<string>();
+  public readonly rules = input.required<PortfolioReportRule[]>();
+  public readonly settings = input<XRayRulesSettings>();
 
   public readonly rulesUpdated = output<UpdateUserSettingDto>();
 

@@ -1,18 +1,18 @@
 <div class="container p-0">
   <div class="g-0 row">
     <div class="col">
-      @if (isLoading) {
+      @if (isLoading()) {
         <gf-rule [isLoading]="true" />
-      } @else if (rules) {
-        @for (rule of rules; track rule.key) {
+      } @else if (rules()) {
+        @for (rule of rules(); track rule.key) {
           <gf-rule
-            [categoryName]="categoryName"
+            [categoryName]="categoryName()"
             [hasPermissionToUpdateUserSettings]="
-              hasPermissionToUpdateUserSettings
+              hasPermissionToUpdateUserSettings()
             "
-            [locale]="locale"
+            [locale]="locale()"
             [rule]="rule"
-            [settings]="settings?.[rule.key]"
+            [settings]="settings()?.[rule.key]"
             (ruleUpdated)="onRuleUpdated($event)"
           />
         }

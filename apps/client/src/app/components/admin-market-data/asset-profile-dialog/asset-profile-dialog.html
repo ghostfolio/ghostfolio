@@ -334,7 +334,6 @@
             }
           </div>
           <form
-            #assetProfileFormElement
             [class.d-none]="!canEditAssetProfile"
             [formGroup]="assetProfileForm"
             (keyup.enter)="assetProfileForm.valid && onSubmitAssetProfileForm()"

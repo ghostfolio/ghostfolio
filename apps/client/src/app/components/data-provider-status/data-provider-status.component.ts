@@ -6,7 +6,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  Input,
+  input,
   OnInit
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,7 +22,7 @@ import { DataProviderStatus } from './interfaces/interfaces';
   templateUrl: './data-provider-status.component.html'
 })
 export class GfDataProviderStatusComponent implements OnInit {
-  @Input() dataSource: DataSource;
+  public readonly dataSource = input.required<DataSource>();
 
   public status$: Observable<DataProviderStatus>;
 
@@ -33,7 +33,7 @@ export class GfDataProviderStatusComponent implements OnInit {
 
   public ngOnInit() {
     this.status$ = this.dataService
-      .fetchDataProviderHealth(this.dataSource)
+      .fetchDataProviderHealth(this.dataSource())
       .pipe(
         map(() => {
           return { isHealthy: true };

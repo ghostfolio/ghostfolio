@@ -31,7 +31,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
-  ViewChild
+  viewChild
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -75,7 +75,7 @@ import { catchError, filter, of } from 'rxjs';
   templateUrl: './admin-settings.component.html'
 })
 export class GfAdminSettingsComponent implements OnInit {
-  @ViewChild(MatSort) sort: MatSort;
+  public readonly sort = viewChild(MatSort);
 
   public dataSource = new MatTableDataSource<DataProviderInfo>();
   public defaultDateFormat: string;
@@ -190,7 +190,7 @@ export class GfAdminSettingsComponent implements OnInit {
 
         this.dataSource = new MatTableDataSource(filteredProviders);
         this.dataSource.sortingDataAccessor = get;
-        this.dataSource.sort = this.sort;
+        this.dataSource.sort = this.sort() ?? null;
 
         const ghostfolioApiKey = settings[
           PROPERTY_API_KEY_GHOSTFOLIO

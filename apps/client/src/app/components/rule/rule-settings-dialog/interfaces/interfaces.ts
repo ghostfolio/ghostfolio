@@ -4,8 +4,8 @@ import {
 } from '@ghostfolio/common/interfaces';
 
 export interface RuleSettingsDialogParams {
-  categoryName: string;
+  categoryName?: string;
   locale?: string;
   rule: PortfolioReportRule;
-  settings: XRayRulesSettings['AccountClusterRiskCurrentInvestment'];
+  settings?: XRayRulesSettings['AccountClusterRiskCurrentInvestment'];
 }
