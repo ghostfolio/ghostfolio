@@ -83,6 +83,18 @@ export class UpdateUserSettingDto {
 
   @IsBoolean()
   @IsOptional()
+  hidePerformance1DayColumn?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  hidePerformance30DaysColumn?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  hidePerformance7DaysColumn?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
   isExperimentalFeatures?: boolean;
 
   @IsBoolean()

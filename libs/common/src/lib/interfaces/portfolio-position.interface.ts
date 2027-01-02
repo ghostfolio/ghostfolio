@@ -34,6 +34,9 @@ export interface PortfolioPosition {
   marketPrice: number;
   markets?: { [key in Market]: number };
   marketsAdvanced?: { [key in MarketAdvanced]: number };
+  performance1DayPercent?: number;
+  performance7DaysPercent?: number;
+  performance30DaysPercent?: number;
   netPerformance: number;
   netPerformancePercent: number;
   netPerformancePercentWithCurrencyEffect: number;

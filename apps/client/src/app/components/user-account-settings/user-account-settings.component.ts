@@ -42,6 +42,10 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import {
+  MatCheckboxChange,
+  MatCheckboxModule
+} from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -68,6 +72,7 @@ import { catchError } from 'rxjs/operators';
     IonIcon,
     MatButtonModule,
     MatCardModule,
+    MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -274,6 +279,43 @@ export class GfUserAccountSettingsComponent implements OnInit {
         aLanguageCode
       ) || this.user?.settings?.isExperimentalFeatures
     );
+  }
+
+  protected onHidePerformance1DayColumnChange(aEvent: MatCheckboxChange) {
+    this.onChangeBooleanUserSetting(
+      'hidePerformance1DayColumn',
+      !aEvent.checked
+    );
+  }
+
+  protected onHidePerformance7DaysColumnChange(aEvent: MatCheckboxChange) {
+    this.onChangeBooleanUserSetting(
+      'hidePerformance7DaysColumn',
+      !aEvent.checked
+    );
+  }
+
+  protected onHidePerformance30DaysColumnChange(aEvent: MatCheckboxChange) {
+    this.onChangeBooleanUserSetting(
+      'hidePerformance30DaysColumn',
+      !aEvent.checked
+    );
+  }
+
+  private onChangeBooleanUserSetting(aKey: string, aValue: boolean) {
+    this.dataService
+      .putUserSetting({ [aKey]: aValue })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.userService
+          .get(true)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((user) => {
+            this.user = user;
+
+            this.changeDetectorRef.markForCheck();
+          });
+      });
   }
 
   protected onChangeUserSetting(aKey: string, aValue: string) {

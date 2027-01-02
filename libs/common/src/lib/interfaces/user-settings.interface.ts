@@ -21,6 +21,9 @@ export interface UserSettings {
   'filters.symbol'?: string;
   'filters.tags'?: string[];
   holdingsViewMode?: HoldingsViewMode;
+  hidePerformance1DayColumn?: boolean;
+  hidePerformance30DaysColumn?: boolean;
+  hidePerformance7DaysColumn?: boolean;
   isExperimentalFeatures?: boolean;
   isGhostfolioAiEnabled?: boolean;
   isRestrictedView?: boolean;

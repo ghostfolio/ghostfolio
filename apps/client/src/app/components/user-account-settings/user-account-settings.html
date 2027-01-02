@@ -250,6 +250,42 @@
       </div>
       <div class="align-items-baseline g-0 mt-4 py-1 row">
         <div class="col col-sm-6 pe-1">
+          <div i18n>Columns</div>
+          <div class="hint-text text-body-secondary" i18n>
+            Show or hide additional columns in the holdings table
+          </div>
+        </div>
+        <div class="col-auto col-sm-6 ps-1">
+          <div class="d-flex flex-column">
+            <mat-checkbox
+              color="primary"
+              i18n
+              [checked]="user?.settings?.hidePerformance1DayColumn !== true"
+              [disabled]="!hasPermissionToUpdateUserSettings"
+              (change)="onHidePerformance1DayColumnChange($event)"
+              >1 Day</mat-checkbox
+            >
+            <mat-checkbox
+              color="primary"
+              i18n
+              [checked]="user?.settings?.hidePerformance7DaysColumn !== true"
+              [disabled]="!hasPermissionToUpdateUserSettings"
+              (change)="onHidePerformance7DaysColumnChange($event)"
+              >7 Days</mat-checkbox
+            >
+            <mat-checkbox
+              color="primary"
+              i18n
+              [checked]="user?.settings?.hidePerformance30DaysColumn !== true"
+              [disabled]="!hasPermissionToUpdateUserSettings"
+              (change)="onHidePerformance30DaysColumnChange($event)"
+              >30 Days</mat-checkbox
+            >
+          </div>
+        </div>
+      </div>
+      <div class="align-items-baseline g-0 mt-4 py-1 row">
+        <div class="col col-sm-6 pe-1">
           <div i18n>Presenter View</div>
           <div class="hint-text text-body-secondary" i18n>
             Protection for sensitive information like absolute performances and
