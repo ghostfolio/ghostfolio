@@ -4,7 +4,6 @@ import { Impersonation } from '@ghostfolio/api/decorators/impersonation.decorato
 import { CustomThrottlerGuard } from '@ghostfolio/api/guards/custom-throttler.guard';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
 import { ImpersonationGuard } from '@ghostfolio/api/guards/impersonation.guard';
-import { decodeDataSource } from '@ghostfolio/api/helper/data-source.helper';
 import { RedactValuesInResponseInterceptor } from '@ghostfolio/api/interceptors/redact-values-in-response/redact-values-in-response.interceptor';
 import { TransformDataSourceInResponseInterceptor } from '@ghostfolio/api/interceptors/transform-data-source-in-response/transform-data-source-in-response.interceptor';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
@@ -24,8 +23,7 @@ import { isUserSettingOfAuthenticatedUser } from '@ghostfolio/common/helper';
 import {
   AccessTokenResponse,
   User,
-  UserItem,
-  UserSettings
+  UserItem
 } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import type {
@@ -52,7 +50,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { Throttle } from '@nestjs/throttler';
 import { User as UserModel } from '@prisma/client';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
-import { merge, size } from 'lodash-es';
+import { size } from 'lodash-es';
 
 @AllowDuringImpersonation()
 @Controller('user')
@@ -191,34 +189,10 @@ export class UserController {
       );
     }
 
-    const emitPortfolioChangedEvent = 'baseCurrency' in data;
-
-    const userSettings: UserSettings = merge(
-      {},
-      this.request.user.settings.settings as UserSettings,
-      data
-    );
-
-    if (userSettings['filters.dataSource']) {
-      userSettings['filters.dataSource'] = decodeDataSource(
-        userSettings['filters.dataSource']
-      );
-    }
-
-    for (const key in userSettings) {
-      if (userSettings[key] === false || userSettings[key] === null) {
-        delete userSettings[key];
-      }
-    }
-
-    if (!userSettings.isExperimentalFeatures) {
-      delete userSettings.isGhostfolioAiEnabled;
-      delete userSettings.performanceCalculationType;
-    }
-
     return this.userService.updateUserSetting({
-      emitPortfolioChangedEvent,
-      userSettings,
+      data,
+      emitPortfolioChangedEvent: 'baseCurrency' in data,
+      subscriptionType: this.request.user.subscription?.type,
       userId: this.request.user.id
     });
   }
