@@ -57,6 +57,8 @@ import {
 export class GfLineChartComponent
   implements AfterViewInit, OnChanges, OnDestroy
 {
+  @Input() aspectRatio = 16 / 9;
+  @Input() sentimentBands = false;
   @Input() benchmarkDataItems: NullableLineChartItem[] = [];
   @Input() benchmarkLabel = '';
   @Input() colorScheme?: ColorScheme;
@@ -201,7 +203,7 @@ export class GfLineChartComponent
           data,
           options: {
             animations: this.isAnimated ? animations : undefined,
-            aspectRatio: 16 / 9,
+            aspectRatio: this.aspectRatio,
             elements: {
               point: {
                 hoverBackgroundColor: getBackgroundColor(this.colorScheme),
@@ -265,7 +267,38 @@ export class GfLineChartComponent
             spanGaps: true
           },
           plugins: [
-            getVerticalHoverLinePlugin(this.chartCanvas, this.colorScheme)
+            getVerticalHoverLinePlugin(this.chartCanvas, this.colorScheme),
+            ...(this.sentimentBands
+              ? [
+                  {
+                    id: 'sentimentBands',
+                    beforeDraw(chart: Chart<'line'>) {
+                      const { chartArea, ctx, scales } = chart;
+                      if (!chartArea || !scales.y) return;
+                      ctx.save();
+                      for (const [low, high, color] of [
+                        [0, 25, '#d94e48'],
+                        [25, 45, '#ed943e'],
+                        [45, 55, '#dfbf42'],
+                        [55, 75, '#a1bd50'],
+                        [75, 100, '#3fa269']
+                      ] as const) {
+                        const top = scales.y.getPixelForValue(high);
+                        const bottom = scales.y.getPixelForValue(low);
+                        ctx.globalAlpha = 0.08;
+                        ctx.fillStyle = color;
+                        ctx.fillRect(
+                          chartArea.left,
+                          top,
+                          chartArea.width,
+                          bottom - top
+                        );
+                      }
+                      ctx.restore();
+                    }
+                  }
+                ]
+              : [])
           ],
           type: 'line'
         });

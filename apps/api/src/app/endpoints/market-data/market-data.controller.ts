@@ -1,7 +1,9 @@
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
 import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorator';
 import { HasPermissionGuard } from '@ghostfolio/api/guards/has-permission.guard';
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { CnnMarketSentimentService } from '@ghostfolio/api/services/market-sentiment/cnn-market-sentiment.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
 import { UpdateBulkMarketDataDto } from '@ghostfolio/common/dtos';
@@ -10,7 +12,10 @@ import {
   getStartOfUtcDate,
   isCurrency
 } from '@ghostfolio/common/helper';
-import { MarketDataOfMarketsResponse } from '@ghostfolio/common/interfaces';
+import {
+  MarketDataOfMarketsResponse,
+  SymbolItem
+} from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
@@ -41,7 +46,9 @@ export class MarketDataController {
     private readonly marketDataService: MarketDataService,
     @Inject(REQUEST) private readonly request: RequestWithUser,
     private readonly symbolProfileService: SymbolProfileService,
-    private readonly symbolService: SymbolService
+    private readonly symbolService: SymbolService,
+    private readonly configurationService: ConfigurationService,
+    private readonly cnnMarketSentimentService: CnnMarketSentimentService
   ) {}
 
   @Get('markets')
@@ -49,11 +56,51 @@ export class MarketDataController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async getMarketDataOfMarkets(
     @Query('includeHistoricalData', new ParseIntPipe({ optional: true }))
-    includeHistoricalData = 0
+    includeHistoricalData = 0,
+    @Query('includeMarketSentiment') includeMarketSentiment?: string
   ): Promise<MarketDataOfMarketsResponse> {
-    return this.symbolService.getMarketDataOfMarkets({
-      includeHistoricalData
-    });
+    if (includeMarketSentiment !== 'true') {
+      return this.symbolService.getMarketDataOfMarkets({
+        includeHistoricalData
+      });
+    }
+
+    const result: MarketDataOfMarketsResponse = {
+      fearAndGreedIndex: {
+        CRYPTOCURRENCIES: {} as SymbolItem,
+        STOCKS: {} as SymbolItem
+      },
+      sentiment: null
+    };
+
+    if (
+      this.configurationService.getFearAndGreedMode() !== 'CNN' ||
+      this.request.user.settings?.settings?.viewMode === 'ZEN'
+    ) {
+      return result;
+    }
+
+    const sentiment = await this.cnnMarketSentimentService.get();
+
+    if (sentiment) {
+      const days = Math.min(365, Math.max(0, includeHistoricalData));
+      const day = 86_400_000;
+      const end = Math.floor(Date.now() / day) * day;
+      const start = end - (days - 1) * day;
+
+      result.sentiment = {
+        ...sentiment,
+        historicalData:
+          days > 0
+            ? sentiment.historicalData.filter(({ date }) => {
+                const timestamp = Date.parse(date);
+                return timestamp >= start && timestamp <= end;
+              })
+            : []
+      };
+    }
+
+    return result;
   }
 
   @Post(':dataSource/:symbol')

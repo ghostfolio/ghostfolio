@@ -55,7 +55,11 @@ export class FetchService implements OnModuleInit {
     );
   }
 
-  public async fetch(input: RequestInfo | URL, init?: RequestInit) {
+  public async fetch(
+    input: RequestInfo | URL,
+    init?: RequestInit,
+    { allowWebFetch = true }: { allowWebFetch?: boolean } = {}
+  ) {
     const method = (
       init?.method ??
       (input instanceof Request ? input.method : undefined) ??
@@ -67,7 +71,7 @@ export class FetchService implements OnModuleInit {
 
     this.logger.debug(`${method} ${urlRedacted}`);
 
-    if (method === 'GET') {
+    if (method === 'GET' && allowWebFetch) {
       const webFetchRoute = this.getMatchingWebFetchRoute(url);
 
       if (webFetchRoute) {

@@ -1,7 +1,31 @@
 :host {
   display: block;
 
-  gf-line-chart {
+  .legacy-sentiment gf-line-chart {
     aspect-ratio: 16 / 9;
+  }
+
+  .sentiment-layout {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  }
+
+  .sentiment-summary-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sentiment-history {
+    min-width: 0;
+
+    gf-line-chart {
+      aspect-ratio: 3 / 1;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .sentiment-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }

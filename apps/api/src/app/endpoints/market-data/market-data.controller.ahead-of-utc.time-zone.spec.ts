@@ -2,13 +2,22 @@
  * @jest-environment <rootDir>/jest-environment-tz.js
  * @jest-environment-options {"timeZone": "Europe/Zurich"}
  */
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { CnnMarketSentimentService } from '@ghostfolio/api/services/market-sentiment/cnn-market-sentiment.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
 import { permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
 import { MarketDataController } from './market-data.controller';
+
+jest.mock(
+  '@ghostfolio/api/services/market-sentiment/cnn-market-sentiment.service',
+  () => ({
+    CnnMarketSentimentService: class {}
+  })
+);
 
 describe('MarketDataController in a time zone ahead of UTC', () => {
   let marketDataController: MarketDataController;
@@ -30,7 +39,13 @@ describe('MarketDataController in a time zone ahead of UTC', () => {
       {
         getSymbolProfiles: jest.fn().mockResolvedValue([{}])
       } as unknown as SymbolProfileService,
-      {} as SymbolService
+      {} as SymbolService,
+      {
+        getFearAndGreedMode: jest.fn().mockReturnValue('OFF')
+      } as unknown as ConfigurationService,
+      {
+        get: jest.fn().mockResolvedValue(undefined)
+      } as unknown as CnnMarketSentimentService
     );
   });
 

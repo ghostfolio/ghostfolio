@@ -4,6 +4,7 @@ import { ConfigurationModule } from '@ghostfolio/api/services/configuration/conf
 import { DataProviderModule } from '@ghostfolio/api/services/data-provider/data-provider.module';
 import { ExchangeRateDataModule } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.module';
 import { MarketDataModule } from '@ghostfolio/api/services/market-data/market-data.module';
+import { MarketSentimentModule } from '@ghostfolio/api/services/market-sentiment/market-sentiment.module';
 import { PlatformModule } from '@ghostfolio/api/services/platform/platform.module';
 import { PropertyModule } from '@ghostfolio/api/services/property/property.module';
 import { DataGatheringQueueModule } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.module';
@@ -31,6 +32,7 @@ import { InfoService } from './info.service';
       signOptions: { expiresIn: '30 days' }
     }),
     MarketDataModule,
+    MarketSentimentModule,
     PlatformModule,
     PropertyModule,
     RedisCacheModule,

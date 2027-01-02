@@ -1,10 +1,97 @@
 <div class="container">
   <h1 class="d-none d-sm-block h3 mb-4 text-center" i18n>Markets</h1>
-  @if (
-    hasPermissionToAccessFearAndGreedIndex ||
-    hasPermissionToReadMarketDataOfMarkets
-  ) {
-    <div class="mb-4 row">
+  @if (sentimentVisible()) {
+    <div class="mb-5 row">
+      <div class="col-md-10 offset-md-1">
+        @if (sentiment(); as data) {
+          <div
+            class="sentiment-layout align-items-center"
+            [class.sentiment-summary-only]="
+              !hasPermissionToReadMarketDataOfMarkets
+            "
+          >
+            <div class="text-center">
+              <gf-fear-and-greed-gauge
+                [locale]="user?.settings?.locale ?? DEFAULT_LOCALE"
+                [score]="data.score"
+              />
+              <small class="text-body-secondary" i18n="@@marketSentimentTitle"
+                >Fear &amp; Greed Index</small
+              >
+            </div>
+            @if (hasPermissionToReadMarketDataOfMarkets) {
+              <div class="sentiment-history">
+                <gf-line-chart
+                  [aspectRatio]="3"
+                  [colorScheme]="user?.settings?.colorScheme"
+                  [historicalDataItems]="data.historicalData"
+                  [label]="sentimentLabel"
+                  [locale]="user?.settings?.locale ?? DEFAULT_LOCALE"
+                  [sentimentBands]="true"
+                  [showXAxis]="false"
+                  [showYAxis]="true"
+                  [yMax]="100"
+                  [yMaxLabel]="greedLabel"
+                  [yMin]="0"
+                  [yMinLabel]="fearLabel"
+                />
+                <div class="text-body-secondary text-center">
+                  <small i18n>Last {{ numberOfDays }} Days</small>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="text-body-secondary text-center mt-2">
+            <small>
+              <ng-container i18n="@@marketSentimentLastUpdated"
+                >Last updated</ng-container
+              >:
+              {{ formatSentimentTimestamp(data.updatedAt) }}
+              ·
+              <ng-container i18n="@@marketSentimentSource">Source</ng-container
+              >:
+              @if (data.source === 'FEAR_GREED_FLOW') {
+                <a
+                  href="https://feargreedflow.com/data"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  >FearGreedFlow</a
+                >
+              } @else if (!data.source || data.source === 'CNN') {
+                <a
+                  href="https://www.cnn.com/markets/fear-and-greed"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  >CNN</a
+                >
+              }
+              @if (data.stale) {
+                ·
+                <span i18n="@@marketSentimentStale">Data may be outdated</span>
+              }
+            </small>
+          </div>
+        } @else if (sentimentLoading()) {
+          <div
+            class="text-body-secondary text-center"
+            i18n="@@marketSentimentLoading"
+          >
+            Loading...
+          </div>
+        } @else {
+          <div
+            class="text-body-secondary text-center"
+            i18n="@@marketSentimentUnavailable"
+          >
+            Fear &amp; Greed Index unavailable
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (legacyVisible()) {
+    <div class="legacy-sentiment mb-4 row">
       <div class="col-md-10 offset-md-1">
         @if (hasPermissionToReadMarketDataOfMarkets) {
           @if (user?.settings?.isExperimentalFeatures) {

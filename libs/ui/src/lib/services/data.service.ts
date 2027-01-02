@@ -55,6 +55,7 @@ import {
   InfoItem,
   LookupResponse,
   MarketDataOfMarketsResponse,
+  MarketSentimentResponse,
   OAuthAuthorizeConsentResponse,
   OAuthAuthorizePreviewResponse,
   OAuthResponse,
@@ -619,6 +620,32 @@ export class DataService {
           return data;
         })
       );
+  }
+
+  public fetchMarketSentiment({
+    includeHistoricalData = 365
+  }: {
+    includeHistoricalData?: number;
+  } = {}): Observable<MarketSentimentResponse> {
+    const params = new HttpParams()
+      .set('includeMarketSentiment', 'true')
+      .set('includeHistoricalData', includeHistoricalData);
+
+    return this.http
+      .get<MarketDataOfMarketsResponse>('/api/v1/market-data/markets', {
+        params
+      })
+      .pipe(map(({ sentiment }) => ({ sentiment: sentiment ?? null })));
+  }
+
+  public fetchMarketSentimentSummary(): Observable<MarketSentimentResponse> {
+    const params = new HttpParams().set('includeMarketSentiment', 'true');
+
+    return this.http.get<InfoItem>('/api/v1/info', { params }).pipe(
+      map(({ sentiment }) => ({
+        sentiment: sentiment ? { ...sentiment, historicalData: [] } : null
+      }))
+    );
   }
 
   public fetchMarketDataOfMarkets({

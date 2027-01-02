@@ -3,6 +3,7 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { CnnMarketSentimentService } from '@ghostfolio/api/services/market-sentiment/cnn-market-sentiment.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { SubscriptionService } from '@ghostfolio/api/services/subscription/subscription.service';
@@ -34,6 +35,7 @@ export class InfoService {
 
   public constructor(
     private readonly benchmarkService: BenchmarkService,
+    private readonly cnnMarketSentimentService: CnnMarketSentimentService,
     private readonly configurationService: ConfigurationService,
     private readonly dataProviderService: DataProviderService,
     private readonly exchangeRateDataService: ExchangeRateDataService,
@@ -45,7 +47,9 @@ export class InfoService {
     private readonly userService: UserService
   ) {}
 
-  public async get(): Promise<InfoItem> {
+  public async get({
+    includeMarketSentiment = false
+  }: { includeMarketSentiment?: boolean } = {}): Promise<InfoItem> {
     const info: Partial<InfoItem> = {};
     let isReadOnlyMode: boolean | undefined;
     let latestFearAndGreedStocksMarketDataPromise:
@@ -65,6 +69,8 @@ export class InfoService {
       globalPermissions.push(permissions.enableAuthToken);
     }
 
+    const fearAndGreedMode = this.configurationService.getFearAndGreedMode();
+
     if (this.configurationService.get('ENABLE_FEATURE_FEAR_AND_GREED_INDEX')) {
       latestFearAndGreedStocksMarketDataPromise =
         this.marketDataService.getLatest({
@@ -72,7 +78,9 @@ export class InfoService {
             this.dataProviderService.getDataSourceForFearAndGreedIndexStocks(),
           symbol: ghostfolioFearAndGreedIndexSymbolStocks
         });
+    }
 
+    if (fearAndGreedMode !== 'OFF') {
       globalPermissions.push(permissions.enableFearAndGreedIndex);
     }
 
@@ -125,6 +133,22 @@ export class InfoService {
       globalPermissions.push(permissions.createUserAccount);
     }
 
+    if (includeMarketSentiment) {
+      const sentiment =
+        fearAndGreedMode === 'CNN'
+          ? await this.cnnMarketSentimentService.get()
+          : undefined;
+
+      info.sentiment = sentiment
+        ? {
+            score: sentiment.score,
+            source: sentiment.source,
+            stale: sentiment.stale,
+            updatedAt: sentiment.updatedAt
+          }
+        : null;
+    }
+
     return {
       ...info,
       benchmarks,
@@ -136,6 +160,7 @@ export class InfoService {
       subscriptionOfferMax,
       baseCurrency: DEFAULT_CURRENCY,
       currencies: this.exchangeRateDataService.getCurrencies(),
+      fearAndGreedMode,
       fearAndGreedStocksMarketPrice:
         latestFearAndGreedStocksMarketData?.marketPrice
     };
