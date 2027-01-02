@@ -275,6 +275,7 @@ export const INVESTMENT_ACTIVITY_TYPES = [
 ] as Type[];
 
 export const LANGUAGE_CODES_EXPERIMENTAL = [
+  'ar',
   'ca',
   'hu',
   // 'ja',
