@@ -35,7 +35,7 @@
       </trans-unit>
       <trans-unit id="104509087727626192" datatype="html">
         <source>Currency Performance</source>
-        <target state="translated">Доходность с учётом валюты</target>
+        <target state="translated">Валютная доходность</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">218</context>
@@ -567,7 +567,7 @@
       </trans-unit>
       <trans-unit id="1533391340482659699" datatype="html">
         <source>from ATH</source>
-        <target state="translated">от исторического максимума</target>
+        <target state="translated">от ATH</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">130</context>
@@ -671,7 +671,7 @@
       </trans-unit>
       <trans-unit id="1605678350626749943" datatype="html">
         <source>Absolute Asset Performance</source>
-        <target state="translated">Абсолютная доходность актива</target>
+        <target state="translated">Абсолютная доходность активов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">157</context>
@@ -703,7 +703,7 @@
       </trans-unit>
       <trans-unit id="1640609344969975994" datatype="html">
         <source>To</source>
-        <target state="translated">Кому</target>
+        <target state="translated">На счёт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts</context>
           <context context-type="linenumber">54</context>
@@ -879,7 +879,7 @@
       </trans-unit>
       <trans-unit id="1859131936150262113" datatype="html">
         <source>Inactive</source>
-        <target state="translated">Неактивен</target>
+        <target state="translated">Неактивные</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.html</context>
           <context context-type="linenumber">95</context>
@@ -999,7 +999,7 @@
       </trans-unit>
       <trans-unit id="1983771552391474467" datatype="html">
         <source>Equity</source>
-        <target state="translated">Акции</target>
+        <target state="translated">Стоимость позиций</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/account-detail-dialog/account-detail-dialog.html</context>
           <context context-type="linenumber">71</context>
@@ -4507,7 +4507,7 @@
       </trans-unit>
       <trans-unit id="5203279511751768967" datatype="html">
         <source>From</source>
-        <target state="new">From</target>
+        <target state="translated">Со счёта</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts</context>
           <context context-type="linenumber">53</context>
