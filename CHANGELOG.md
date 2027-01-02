@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Improved the language localization for Chinese (`zh`)
 - Improved the language localization for Russian (`ru`)
 - Upgraded `@rekog/mcp-nest` from version `2.3.0` to `2.4.0`
 - Upgraded `@simplewebauthn/browser` and `@simplewebauthn/server` from version `14.0` to `14.2`

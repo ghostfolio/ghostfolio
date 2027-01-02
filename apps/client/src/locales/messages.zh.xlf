@@ -1593,7 +1593,7 @@
       </trans-unit>
       <trans-unit id="771948502740043086" datatype="html">
         <source>Could not save scratchpad</source>
-        <target state="new">Could not save scratchpad</target>
+        <target state="translated">无法保存速记本</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">26</context>
@@ -1833,7 +1833,7 @@
       </trans-unit>
       <trans-unit id="7688524604816022346" datatype="html">
         <source>Do you really want to close this holding?</source>
-        <target state="new">Do you really want to close this holding?</target>
+        <target state="translated">您确定要关闭此持仓吗？</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.component.ts</context>
           <context context-type="linenumber">686</context>
@@ -2785,7 +2785,7 @@
       </trans-unit>
       <trans-unit id="5783826618265318685" datatype="html">
         <source>Could not load scratchpad</source>
-        <target state="new">Could not load scratchpad</target>
+        <target state="translated">无法加载速记本</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">24</context>
@@ -2881,7 +2881,7 @@
       </trans-unit>
       <trans-unit id="6781110430541609790" datatype="html">
         <source>Authorization granted</source>
-        <target state="new">Authorization granted</target>
+        <target state="translated">授权成功</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">12</context>
@@ -3113,7 +3113,7 @@
       </trans-unit>
       <trans-unit id="1571586885867250615" datatype="html">
         <source>Write down your investment strategy, ideas and TODOs...</source>
-        <target state="new">Write down your investment strategy, ideas and TODOs...</target>
+        <target state="translated">写下您的投资策略、想法和待办事项...</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.component.ts</context>
           <context context-type="linenumber">44</context>
@@ -3289,7 +3289,7 @@
       </trans-unit>
       <trans-unit id="1873777457365506514" datatype="html">
         <source>Incomplete portfolio data</source>
-        <target state="new">Incomplete portfolio data</target>
+        <target state="translated">投资组合数据不完整</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
           <context context-type="linenumber">141</context>
@@ -4457,7 +4457,7 @@
       </trans-unit>
       <trans-unit id="12253252641275724" datatype="html">
         <source>Continue in the application. If it does not open within a few moments, start the connection again from there.</source>
-        <target state="new">Continue in the application. If it does not open within a few moments, start the connection again from there.</target>
+        <target state="translated">请在应用程序中继续。如果它未能在片刻内打开，请从该处重新发起连接。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">14</context>
@@ -5810,7 +5810,7 @@
       </trans-unit>
       <trans-unit id="464749780222721589" datatype="html">
         <source>Expired</source>
-        <target state="new">Expired</target>
+        <target state="translated">已过期</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-settings/admin-settings.component.html</context>
           <context context-type="linenumber">127</context>
@@ -6082,7 +6082,7 @@
       </trans-unit>
       <trans-unit id="621548508221523404" datatype="html">
         <source>Some values could not be converted because exchange rates are missing.</source>
-        <target state="new">Some values could not be converted because exchange rates are missing.</target>
+        <target state="translated">由于缺少汇率，部分数值无法转换。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
           <context context-type="linenumber">52</context>
@@ -7531,7 +7531,7 @@
       </trans-unit>
       <trans-unit id="7855011374247116623" datatype="html">
         <source>You can return to the application.</source>
-        <target state="new">You can return to the application.</target>
+        <target state="translated">您可以返回应用程序。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">181</context>
@@ -7899,7 +7899,7 @@
       </trans-unit>
       <trans-unit id="3199274544172469553" datatype="html">
         <source>Authorization denied</source>
-        <target state="new">Authorization denied</target>
+        <target state="translated">授权被拒绝</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">179</context>
@@ -8539,7 +8539,7 @@
       </trans-unit>
       <trans-unit id="155954478738350660" datatype="html">
         <source>Scratchpad</source>
-        <target state="new">Scratchpad</target>
+        <target state="translated">速记本</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-scratchpad/user-account-scratchpad.html</context>
           <context context-type="linenumber">4</context>
@@ -8697,7 +8697,7 @@
       </trans-unit>
       <trans-unit id="8506456769353213391" datatype="html">
         <source>Do you really want to delete this split?</source>
-        <target state="new">Do you really want to delete this split?</target>
+        <target state="translated">您确定要删除此拆股吗？</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts</context>
           <context context-type="linenumber">618</context>
@@ -9234,7 +9234,7 @@
       </trans-unit>
       <trans-unit id="5200395964084802130" datatype="html">
         <source>Missing exchange rates for</source>
-        <target state="new">Missing exchange rates for</target>
+        <target state="translated">缺少以下货币的汇率</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
           <context context-type="linenumber">138</context>
