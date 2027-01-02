@@ -5,8 +5,6 @@ import type {
 } from '@ghostfolio/common/types';
 import { RequestClient } from '@ghostfolio/prisma/enums';
 
-import '@angular/localize/init';
-
 const locales = {
   ACCOUNT: $localize`Account`,
   'Asia-Pacific': $localize`Asia-Pacific`,
