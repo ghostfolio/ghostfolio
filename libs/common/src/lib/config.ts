@@ -279,8 +279,7 @@ export const LANGUAGE_CODES_EXPERIMENTAL = [
   'hu',
   // 'ja',
   // 'ru',
-  'sv',
-  'uk'
+  'sv'
 ] as const;
 
 export const LANGUAGE_CODES_COMMUNITY = [
@@ -293,6 +292,7 @@ export const LANGUAGE_CODES_COMMUNITY = [
   'pl',
   'pt',
   'tr',
+  'uk',
   'zh'
 ] as const;
 
