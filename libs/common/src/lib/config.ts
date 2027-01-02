@@ -277,6 +277,7 @@ export const INVESTMENT_ACTIVITY_TYPES = [
 export const LANGUAGE_CODES_EXPERIMENTAL = [
   'ca',
   'hu',
+  'id',
   // 'ja',
   // 'ru',
   'sv',

@@ -115,6 +115,7 @@ export class GfUserAccountSettingsComponent implements OnInit {
     'es',
     'fr',
     'hu',
+    'id',
     'it',
     // 'ja',
     'ko',

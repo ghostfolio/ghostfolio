@@ -94,6 +94,13 @@
                   <mat-option [value]="null" />
                   <mat-option value="de">Deutsch</mat-option>
                   <mat-option value="en">English</mat-option>
+                  @if (isLanguageAvailable('id')) {
+                    <mat-option value="id"
+                      >Bahasa Indonesia (<ng-container i18n
+                        >Community</ng-container
+                      >)</mat-option
+                    >
+                  }
                   @if (isLanguageAvailable('ca')) {
                     <mat-option value="ca"
                       >Català (<ng-container i18n>Community</ng-container
