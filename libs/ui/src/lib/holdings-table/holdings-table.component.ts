@@ -4,6 +4,7 @@ import {
   getHoldingName,
   getLocale,
   getLowercase,
+  getQuantityPrecision,
   isCashPosition
 } from '@ghostfolio/common/helper';
 import { AssetProfileIdentifier } from '@ghostfolio/common/interfaces';
@@ -95,6 +96,7 @@ export class GfHoldingsTableComponent {
   });
 
   protected readonly getHoldingName = getHoldingName;
+  protected readonly getQuantityPrecision = getQuantityPrecision;
   protected readonly isCashPosition = isCashPosition;
 
   protected readonly isLoading = computed(() => {

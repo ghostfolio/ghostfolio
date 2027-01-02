@@ -104,6 +104,12 @@
             [isCurrency]="true"
             [isLoading]="isLoading()"
             [locale]="locale()"
+            [precision]="
+              getQuantityPrecision({
+                assetSubClass: element.assetProfile.assetSubClass,
+                quantity: element.quantity
+              })
+            "
             [value]="element.quantity"
           />
         </div>
