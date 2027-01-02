@@ -218,6 +218,7 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
 
     if (
       path.startsWith('/.well-known/') ||
+      path === '/api' ||
       path.startsWith('/api/') ||
       path.startsWith(STORYBOOK_PATH) ||
       this.isFileRequest(path) ||
