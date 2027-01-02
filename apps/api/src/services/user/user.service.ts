@@ -730,15 +730,18 @@ export class UserService {
       userId
     });
 
-    await this.prismaService.authDevice.deleteMany({ where: { userId } });
-
-    await this.prismaService.user.update({
-      data: {
-        accessToken: hashedAccessToken,
-        accessTokenRotatedAt: new Date()
-      },
-      where: { id: userId }
-    });
+    // Delete the passkeys last to include a passkey which an old session
+    // registers in the meantime
+    await this.prismaService.$transaction([
+      this.prismaService.user.update({
+        data: {
+          accessToken: hashedAccessToken,
+          accessTokenRotatedAt: new Date()
+        },
+        where: { id: userId }
+      }),
+      this.prismaService.authDevice.deleteMany({ where: { userId } })
+    ]);
 
     return { accessToken };
   }
