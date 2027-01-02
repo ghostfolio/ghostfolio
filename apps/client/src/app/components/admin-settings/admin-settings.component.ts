@@ -75,8 +75,6 @@ import { catchError, filter, of } from 'rxjs';
   templateUrl: './admin-settings.component.html'
 })
 export class GfAdminSettingsComponent implements OnInit {
-  public readonly sort = viewChild(MatSort);
-
   public dataSource = new MatTableDataSource<DataProviderInfo>();
   public defaultDateFormat: string;
   public displayedColumns = [
@@ -104,6 +102,8 @@ export class GfAdminSettingsComponent implements OnInit {
   public user: User;
 
   protected readonly DEFAULT_LOCALE = DEFAULT_LOCALE;
+
+  private readonly sort = viewChild.required(MatSort);
 
   public constructor(
     private adminService: AdminService,
@@ -190,7 +190,7 @@ export class GfAdminSettingsComponent implements OnInit {
 
         this.dataSource = new MatTableDataSource(filteredProviders);
         this.dataSource.sortingDataAccessor = get;
-        this.dataSource.sort = this.sort() ?? null;
+        this.dataSource.sort = this.sort();
 
         const ghostfolioApiKey = settings[
           PROPERTY_API_KEY_GHOSTFOLIO
