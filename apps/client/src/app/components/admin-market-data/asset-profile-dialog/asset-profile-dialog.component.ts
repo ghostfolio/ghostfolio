@@ -61,11 +61,9 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
-  ElementRef,
   inject,
   Inject,
-  OnInit,
-  ViewChild
+  OnInit
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -152,9 +150,6 @@ export class GfAssetProfileDialogComponent implements OnInit {
     new Date(),
     DATE_FORMAT
   )};123.45`;
-
-  @ViewChild('assetProfileFormElement')
-  public readonly assetProfileFormElement: ElementRef<HTMLFormElement>;
 
   protected assetClassLabel: string;
   protected assetSubClassLabel: string;

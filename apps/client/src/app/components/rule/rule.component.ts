@@ -10,7 +10,7 @@ import {
   Component,
   computed,
   DestroyRef,
-  Input,
+  input,
   output
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -41,12 +41,13 @@ import { GfRuleSettingsDialogComponent } from './rule-settings-dialog/rule-setti
   templateUrl: './rule.component.html'
 })
 export class GfRuleComponent {
-  @Input() categoryName: string;
-  @Input() hasPermissionToUpdateUserSettings: boolean;
-  @Input() isLoading: boolean;
-  @Input() locale?: string;
-  @Input() rule: PortfolioReportRule;
-  @Input() settings: XRayRulesSettings['AccountClusterRiskCurrentInvestment'];
+  public readonly categoryName = input<string>();
+  public readonly hasPermissionToUpdateUserSettings = input(false);
+  public readonly isLoading = input(false);
+  public readonly locale = input<string>();
+  public readonly rule = input<PortfolioReportRule>();
+  public readonly settings =
+    input<XRayRulesSettings['AccountClusterRiskCurrentInvestment']>();
 
   public readonly ruleUpdated = output<UpdateUserSettingDto>();
 
@@ -77,9 +78,9 @@ export class GfRuleComponent {
       autoFocus: 'first-tabbable',
       data: {
         rule,
-        categoryName: this.categoryName,
-        locale: this.locale,
-        settings: this.settings
+        categoryName: this.categoryName(),
+        locale: this.locale(),
+        settings: this.settings()
       },
       width: this.deviceType() === 'mobile' ? '100vw' : '50rem'
     });
