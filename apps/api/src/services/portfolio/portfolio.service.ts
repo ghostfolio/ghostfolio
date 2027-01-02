@@ -45,6 +45,7 @@ import {
   getAssetProfileIdentifier,
   getSum,
   isAccountExcluded,
+  isCashPosition,
   isDraftActivity,
   parseDate,
   resetHours,
@@ -1765,6 +1766,14 @@ export class PortfolioService {
       const value = position.valueInBaseCurrency ?? 0;
 
       if (
+        isCashPosition(position.assetProfile) ||
+        position.assetProfile.assetSubClass === AssetSubClass.CRYPTOCURRENCY
+      ) {
+        // Cash and cryptocurrencies do not belong to any specific market
+        continue;
+      }
+
+      if (
         position.assetProfile.countries.length > 0 &&
         position.markets &&
         position.marketsAdvanced
@@ -1800,6 +1809,8 @@ export class PortfolioService {
       })
     ).toNumber();
 
+    // The total can be zero when the portfolio only holds cash and / or
+    // cryptocurrencies, which are not assigned to any market
     for (const market of Object.values(markets)) {
       market.valueInPercentage =
         marketsTotalInBaseCurrency === 0
