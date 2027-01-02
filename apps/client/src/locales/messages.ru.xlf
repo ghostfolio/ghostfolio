@@ -2295,7 +2295,7 @@
       </trans-unit>
       <trans-unit id="317298331587354132" datatype="html">
         <source>One-time fee, annual account fees</source>
-        <target state="translated">Разовая комиссия, ежегодная плата за счёт</target>
+        <target state="translated">Разовая комиссия, годовое обслуживание счёта</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">33</context>
