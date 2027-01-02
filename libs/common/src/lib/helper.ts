@@ -602,6 +602,18 @@ export function getTextColor(aColorScheme?: ColorScheme) {
   return `${r}, ${g}, ${b}`;
 }
 
+/**
+ * Returns the share which the given weights do not cover, for example the part
+ * of a fund without a known country. A negligible remainder is ignored.
+ */
+export function getUnknownWeight(aItems: { weight: number }[]) {
+  const unknownWeight = aItems.reduce((remainder, { weight }) => {
+    return remainder - weight;
+  }, 1);
+
+  return unknownWeight > 0.0001 ? unknownWeight : 0;
+}
+
 export function getUtc(aDateString: string) {
   const [yearString, monthString, dayString] = aDateString.split('-');
 

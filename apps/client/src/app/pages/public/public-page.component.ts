@@ -4,6 +4,7 @@ import {
   getAssetProfileIdentifier,
   getCountryName,
   getHoldingName,
+  getUnknownWeight,
   isCashPosition
 } from '@ghostfolio/common/helper';
 import {
@@ -224,11 +225,14 @@ export class GfPublicPageComponent implements OnInit {
               };
             }
           }
-        } else {
-          this.continents[UNKNOWN_KEY].value += value;
-
-          this.countries[UNKNOWN_KEY].value += value;
         }
+
+        const valueOfUnknownCountries =
+          getUnknownWeight(position.assetProfile.countries) * value;
+
+        this.continents[UNKNOWN_KEY].value += valueOfUnknownCountries;
+
+        this.countries[UNKNOWN_KEY].value += valueOfUnknownCountries;
 
         if (position.assetProfile.sectors.length > 0) {
           for (const sector of position.assetProfile.sectors) {
@@ -243,9 +247,10 @@ export class GfPublicPageComponent implements OnInit {
               };
             }
           }
-        } else {
-          this.sectors[UNKNOWN_KEY].value += value;
         }
+
+        this.sectors[UNKNOWN_KEY].value +=
+          getUnknownWeight(position.assetProfile.sectors) * value;
       }
 
       const symbol = position.assetProfile.symbol;
