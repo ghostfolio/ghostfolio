@@ -56,7 +56,7 @@ import {
 import { Big } from 'big.js';
 import { isISIN } from 'class-validator';
 import { isSameSecond, parseISO, subDays } from 'date-fns';
-import { omit, uniqBy } from 'lodash-es';
+import { omit, uniq, uniqBy } from 'lodash-es';
 import { randomUUID } from 'node:crypto';
 
 import { ImportValidationError } from './errors/import-validation.error';
@@ -426,11 +426,23 @@ export class ImportService {
       );
 
       for (const tag of tagsDto) {
-        const existingTagOfUser = existingTagsOfUser.find(({ id }) => {
-          return id === tag.id;
-        });
+        // Check if there is any existing tag with the same ID, otherwise fall
+        // back to a tag of the user with the same name
+        const existingTagOfUser =
+          existingTagsOfUser.find(({ id }) => {
+            return id === tag.id;
+          }) ??
+          existingTagsOfUser.find(({ name, userId }) => {
+            return name === tag.name && userId === user.id;
+          });
 
-        if (!existingTagOfUser) {
+        if (existingTagOfUser) {
+          // Store the new to old tag ID mappings for creating accounts and
+          // updating activities
+          if (tag.id && existingTagOfUser.id !== tag.id) {
+            tagIdMapping[tag.id] = existingTagOfUser.id;
+          }
+        } else {
           if (!canCreateOwnTag) {
             throw new ImportValidationError(
               `Insufficient permissions to create custom tag ("${tag.name}")`
@@ -462,6 +474,14 @@ export class ImportService {
               isUsed: false,
               name: newTag.name,
               userId: newTag.userId
+            });
+          } else if (tag.id) {
+            // Preview the tag which is created in a real run
+            existingTagsOfUser.push({
+              id: tag.id,
+              isUsed: false,
+              name: tag.name,
+              userId: user.id
             });
           }
         }
@@ -565,13 +585,13 @@ export class ImportService {
           delete account.id;
         }
 
-        const tagIds = (accountWithBalances.tags ?? [])
-          .map((tagId) => {
+        const tagIds = uniq(
+          (accountWithBalances.tags ?? []).map((tagId) => {
             return tagIdMapping[tagId] ?? tagId;
           })
-          .filter((tagId) => {
-            return existingTagIds.has(tagId);
-          });
+        ).filter((tagId) => {
+          return existingTagIds.has(tagId);
+        });
 
         // Map the legacy isExcluded attribute of old export files to
         // the "Exclude from Analysis" tag
@@ -788,12 +808,10 @@ export class ImportService {
         activity.accountId = accountIdMapping[activity.accountId];
       }
 
-      if (!isDryRun) {
-        // If a new tag is created, then update the tag ID in all activities
-        activity.tags = (activity.tags ?? []).map((tagId) => {
-          return tagIdMapping[tagId] ?? tagId;
-        });
-      }
+      // If a tag is created or reused, then update the tag ID in all activities
+      activity.tags = (activity.tags ?? []).map((tagId) => {
+        return tagIdMapping[tagId] ?? tagId;
+      });
     }
 
     const assetProfiles = await this.dataProviderService.validateActivities({

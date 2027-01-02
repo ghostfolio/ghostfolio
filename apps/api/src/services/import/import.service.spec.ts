@@ -12,8 +12,10 @@ import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/sy
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
 import { NON_INVESTMENT_ACTIVITY_TYPES } from '@ghostfolio/common/config';
 import {
+  CreateAccountWithBalancesDto,
   CreateAssetProfileWithMarketDataDto,
-  CreateOrderDto
+  CreateOrderDto,
+  CreateTagDto
 } from '@ghostfolio/common/dtos';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
@@ -21,11 +23,14 @@ import {
   Activity,
   AssetProfileIdentifier
 } from '@ghostfolio/common/interfaces';
+import { permissions } from '@ghostfolio/common/permissions';
 import { UserWithSettings } from '@ghostfolio/common/types';
 
-import { DataSource, SymbolProfile } from '@prisma/client';
+import { HttpException } from '@nestjs/common';
+import { DataSource, Prisma, SymbolProfile, Tag } from '@prisma/client';
 import { isUUID } from 'class-validator';
 import { parseISO } from 'date-fns';
+import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 
 import { ImportService } from './import.service';
 
@@ -33,9 +38,12 @@ const CUSTOM_ASSET_PROFILE_SYMBOL = '1ad7d4a2-6b2d-4e0f-9b1f-2c0f8d3e5a7b';
 
 describe('ImportService', () => {
   let addSymbolProfile: jest.Mock;
+  let createAccount: jest.Mock;
   let createActivity: jest.Mock;
+  let createTag: jest.Mock;
   let gatherSymbols: jest.Mock;
   let importService: ImportService;
+  let tags: Tag[];
   let toCurrencyAtDate: jest.Mock;
   let updateManyMarketData: jest.Mock;
 
@@ -47,8 +55,31 @@ describe('ImportService', () => {
     };
 
     addSymbolProfile = jest.fn();
+    createAccount = jest.fn();
     createActivity = jest.fn();
+
+    createTag = jest.fn(({ id, name }: Prisma.TagCreateInput) => {
+      // Mimic the unique constraint of the database
+      if (
+        tags.some((tag) => {
+          return tag.name === name && tag.userId === 'user-id';
+        })
+      ) {
+        throw new HttpException(
+          getReasonPhrase(StatusCodes.CONFLICT),
+          StatusCodes.CONFLICT
+        );
+      }
+
+      const tag: Tag = { name, id: id ?? 'new-tag-id', userId: 'user-id' };
+
+      tags.push(tag);
+
+      return tag;
+    });
+
     gatherSymbols = jest.fn();
+    tags = [];
     toCurrencyAtDate = jest.fn().mockResolvedValue(0);
     updateManyMarketData = jest.fn();
 
@@ -77,6 +108,7 @@ describe('ImportService', () => {
 
     importService = new ImportService(
       {
+        createAccount,
         accounts: jest.fn().mockResolvedValue([])
       } as unknown as AccountService,
       {
@@ -98,7 +130,9 @@ describe('ImportService', () => {
         toCurrencyAtDate
       } as unknown as ExchangeRateDataService,
       { updateMany: updateManyMarketData } as unknown as MarketDataService,
-      {} as PlatformService,
+      {
+        getPlatforms: jest.fn().mockResolvedValue([])
+      } as unknown as PlatformService,
       {} as PortfolioService,
       {
         add: addSymbolProfile,
@@ -106,7 +140,19 @@ describe('ImportService', () => {
         getSymbolProfiles: jest.fn().mockResolvedValue([])
       } as unknown as SymbolProfileService,
       {
-        getTagsForUser: jest.fn().mockResolvedValue([])
+        createTag,
+        getTag: jest.fn(({ id }: Prisma.TagWhereUniqueInput) => {
+          return (
+            tags.find((tag) => {
+              return tag.id === id;
+            }) ?? null
+          );
+        }),
+        getTagsForUser: jest.fn((userId: string) => {
+          return tags.filter((tag) => {
+            return tag.userId === userId || tag.userId === null;
+          });
+        })
       } as unknown as TagService
     );
   });
@@ -578,27 +624,197 @@ describe('ImportService', () => {
       expect(activities).toHaveLength(1);
       expect(activities[0].valueInBaseCurrency).toBeUndefined();
     });
+
+    it('reuses the tag of the user with the same name instead of creating a duplicate', async () => {
+      tags = [{ id: 'existing-tag-id', name: 'Holiday', userId: 'user-id' }];
+
+      mockCreatedAssetProfiles([
+        { dataSource: DataSource.YAHOO, symbol: 'AAPL' }
+      ]);
+
+      await importActivities({
+        accountsWithBalancesDto: [createAccountDto({ tags: ['old-tag-id'] })],
+        activitiesDto: [
+          createActivityDto({
+            dataSource: DataSource.YAHOO,
+            date: '2024-01-01T00:00:00.000Z',
+            symbol: 'AAPL',
+            tags: ['old-tag-id'],
+            type: 'BUY'
+          })
+        ],
+        tagsDto: [{ id: 'old-tag-id', name: 'Holiday' }]
+      });
+
+      expect(createTag).not.toHaveBeenCalled();
+      expect(createAccount.mock.calls[0][0].tagIds).toEqual([
+        'existing-tag-id'
+      ]);
+      expect(createActivity.mock.calls[0][0].tags).toEqual([
+        { id: 'existing-tag-id' }
+      ]);
+    });
+
+    it('shows the tag of the user with the same name in a dry run', async () => {
+      tags = [{ id: 'existing-tag-id', name: 'Holiday', userId: 'user-id' }];
+
+      const activities = await importActivities({
+        activitiesDto: [
+          createActivityDto({
+            dataSource: DataSource.YAHOO,
+            date: '2024-01-01T00:00:00.000Z',
+            symbol: 'AAPL',
+            tags: ['old-tag-id'],
+            type: 'BUY'
+          })
+        ],
+        isDryRun: true,
+        tagsDto: [{ id: 'old-tag-id', name: 'Holiday' }]
+      });
+
+      expect(activities[0].tags).toEqual([
+        { id: 'existing-tag-id', name: 'Holiday' }
+      ]);
+    });
+
+    it('creates a tag only once if the import contains the same name more than once', async () => {
+      mockCreatedAssetProfiles([
+        { dataSource: DataSource.YAHOO, symbol: 'AAPL' }
+      ]);
+
+      await importActivities({
+        accountsWithBalancesDto: [
+          createAccountDto({ tags: ['tag-id-1', 'tag-id-2'] })
+        ],
+        activitiesDto: [
+          createActivityDto({
+            dataSource: DataSource.YAHOO,
+            date: '2024-01-01T00:00:00.000Z',
+            symbol: 'AAPL',
+            tags: ['tag-id-1', 'tag-id-2'],
+            type: 'BUY'
+          })
+        ],
+        tagsDto: [
+          { id: 'tag-id-1', name: 'Holiday' },
+          { id: 'tag-id-2', name: 'Holiday' }
+        ]
+      });
+
+      expect(createTag).toHaveBeenCalledTimes(1);
+      expect(createAccount.mock.calls[0][0].tagIds).toEqual(['tag-id-1']);
+      expect(createActivity.mock.calls[0][0].tags).toEqual([
+        { id: 'tag-id-1' }
+      ]);
+    });
+
+    it('creates a tag with the same name as a tag without an owner', async () => {
+      tags = [{ id: 'shared-tag-id', name: 'Holiday', userId: null }];
+
+      mockCreatedAssetProfiles([
+        { dataSource: DataSource.YAHOO, symbol: 'AAPL' }
+      ]);
+
+      await importActivities({
+        activitiesDto: [
+          createActivityDto({
+            dataSource: DataSource.YAHOO,
+            date: '2024-01-01T00:00:00.000Z',
+            symbol: 'AAPL',
+            tags: ['old-tag-id'],
+            type: 'BUY'
+          })
+        ],
+        tagsDto: [{ id: 'old-tag-id', name: 'Holiday' }]
+      });
+
+      expect(createTag).toHaveBeenCalledTimes(1);
+      expect(createActivity.mock.calls[0][0].tags).toEqual([
+        { id: 'old-tag-id' }
+      ]);
+    });
+
+    it('creates a tag with a new ID if the ID belongs to a tag of a different user', async () => {
+      tags = [
+        { id: 'old-tag-id', name: 'Holiday', userId: 'different-user-id' }
+      ];
+
+      mockCreatedAssetProfiles([
+        { dataSource: DataSource.YAHOO, symbol: 'AAPL' }
+      ]);
+
+      await importActivities({
+        activitiesDto: [
+          createActivityDto({
+            dataSource: DataSource.YAHOO,
+            date: '2024-01-01T00:00:00.000Z',
+            symbol: 'AAPL',
+            tags: ['old-tag-id'],
+            type: 'BUY'
+          })
+        ],
+        tagsDto: [{ id: 'old-tag-id', name: 'Holiday' }]
+      });
+
+      expect(createTag).toHaveBeenCalledTimes(1);
+      expect(createActivity.mock.calls[0][0].tags).toEqual([
+        { id: 'new-tag-id' }
+      ]);
+    });
+
+    it('reuses the tag with the same name if the user is not allowed to create tags', async () => {
+      tags = [{ id: 'existing-tag-id', name: 'Holiday', userId: 'user-id' }];
+
+      mockCreatedAssetProfiles([
+        { dataSource: DataSource.YAHOO, symbol: 'AAPL' }
+      ]);
+
+      await importActivities({
+        activitiesDto: [
+          createActivityDto({
+            dataSource: DataSource.YAHOO,
+            date: '2024-01-01T00:00:00.000Z',
+            symbol: 'AAPL',
+            tags: ['old-tag-id'],
+            type: 'BUY'
+          })
+        ],
+        permissionsOfUser: [],
+        tagsDto: [{ id: 'old-tag-id', name: 'Holiday' }]
+      });
+
+      expect(createTag).not.toHaveBeenCalled();
+      expect(createActivity.mock.calls[0][0].tags).toEqual([
+        { id: 'existing-tag-id' }
+      ]);
+    });
   });
 
   function importActivities({
+    accountsWithBalancesDto = [],
     activitiesDto,
     assetProfilesWithMarketDataDto = [],
-    isDryRun
+    isDryRun,
+    permissionsOfUser = [permissions.createOwnTag],
+    tagsDto = []
   }: {
+    accountsWithBalancesDto?: CreateAccountWithBalancesDto[];
     activitiesDto: CreateOrderDto[];
     assetProfilesWithMarketDataDto?: CreateAssetProfileWithMarketDataDto[];
     isDryRun?: boolean;
+    permissionsOfUser?: string[];
+    tagsDto?: CreateTagDto[];
   }) {
     return importService.import({
+      accountsWithBalancesDto,
       activitiesDto,
       assetProfilesWithMarketDataDto,
       isDryRun,
-      accountsWithBalancesDto: [],
+      tagsDto,
       platformsDto: [],
-      tagsDto: [],
       user: {
         id: 'user-id',
-        permissions: [],
+        permissions: permissionsOfUser,
         settings: { settings: { baseCurrency: 'USD' } }
       } as unknown as UserWithSettings
     });
@@ -618,16 +834,31 @@ describe('ImportService', () => {
   }
 });
 
+function createAccountDto({
+  tags
+}: Pick<CreateAccountWithBalancesDto, 'tags'>): CreateAccountWithBalancesDto {
+  return {
+    tags,
+    balance: 0,
+    currency: 'USD',
+    id: 'account-id',
+    name: 'Savings',
+    platformId: null
+  };
+}
+
 function createActivityDto({
   dataSource,
   date,
   symbol,
+  tags,
   type
-}: Pick<CreateOrderDto, 'dataSource' | 'date' | 'symbol' | 'type'>) {
+}: Pick<CreateOrderDto, 'dataSource' | 'date' | 'symbol' | 'tags' | 'type'>) {
   return {
     dataSource,
     date,
     symbol,
+    tags,
     type,
     currency: 'USD',
     fee: 0,
