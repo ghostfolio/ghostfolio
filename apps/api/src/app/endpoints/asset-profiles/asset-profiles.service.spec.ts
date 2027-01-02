@@ -74,7 +74,8 @@ describe('AssetProfilesService', () => {
       {} as ExchangeRateDataService,
       {
         deleteMany,
-        getLatest: jest.fn().mockResolvedValue(undefined)
+        getLatest: jest.fn().mockResolvedValue(undefined),
+        updateAssetProfileIdentifier: jest.fn()
       } as unknown as MarketDataService,
       {
         $transaction: transaction,
@@ -91,7 +92,8 @@ describe('AssetProfilesService', () => {
       { getByKey } as unknown as PropertyService,
       {
         getSymbolProfiles,
-        add: addSymbolProfile
+        add: addSymbolProfile,
+        updateAssetProfileIdentifier: jest.fn()
       } as unknown as SymbolProfileService
     );
   });
@@ -420,6 +422,39 @@ describe('AssetProfilesService', () => {
         { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
       ]);
     });
+
+    it.each([
+      {
+        message:
+          'An asset profile for AAPL (FINANCIAL_MODELING_PREP) exists already',
+        modelName: 'SymbolProfile',
+        status: StatusCodes.CONFLICT
+      },
+      {
+        message:
+          'Market data for AAPL (FINANCIAL_MODELING_PREP) exists already',
+        modelName: 'MarketData',
+        status: StatusCodes.BAD_REQUEST
+      }
+    ])(
+      'throws a $status when the rename violates the unique constraint of $modelName',
+      async ({ message, modelName, status }) => {
+        transaction.mockRejectedValue(
+          new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+            clientVersion: 'test',
+            code: 'P2002',
+            meta: { modelName }
+          })
+        );
+
+        await expect(
+          assetProfilesService.patchAssetProfileData(
+            { dataSource: DataSource.YAHOO, symbol: 'AAPL' },
+            { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }
+          )
+        ).rejects.toMatchObject({ message, status });
+      }
+    );
   });
 
   describe('updateAssetProfile', () => {
