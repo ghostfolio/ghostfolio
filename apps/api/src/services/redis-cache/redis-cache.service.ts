@@ -85,6 +85,7 @@ export class RedisCacheService {
 
     const testKey = `__health_check__${randomUUID().replace(/-/g, '')}`;
     const testValue = Date.now().toString();
+    let timeout: ReturnType<typeof setTimeout> | undefined;
 
     try {
       await Promise.race([
@@ -97,12 +98,12 @@ export class RedisCacheService {
             throw new Error('Redis health check failed: value mismatch');
           }
         })(),
-        new Promise((_, reject) =>
-          setTimeout(
+        new Promise((_, reject) => {
+          timeout = setTimeout(
             () => reject(new Error('Redis health check failed: timeout')),
             HEALTH_CHECK_TIMEOUT
-          )
-        )
+          );
+        })
       ]);
 
       return true;
@@ -111,6 +112,10 @@ export class RedisCacheService {
 
       return false;
     } finally {
+      if (timeout !== undefined) {
+        clearTimeout(timeout);
+      }
+
       try {
         await this.remove(testKey);
       } catch {}
