@@ -1,6 +1,11 @@
 @if (deviceType === 'mobile') {
   <div class="d-flex justify-content-center" mat-dialog-actions>
-    <button mat-icon-button (click)="onClickCloseButton()">
+    <button
+      aria-label="Close"
+      i18n-aria-label
+      mat-icon-button
+      (click)="onClickCloseButton()"
+    >
       <ion-icon
         class="d-block mat-icon text-body-secondary"
         name="close-outline"

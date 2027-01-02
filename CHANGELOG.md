@@ -10,7 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Improved the language localization for Russian (`ru`)
+- Upgraded `chart.js` from version `4.6.3` to `4.6.4`
 - Upgraded `nestjs` from version `11.2.6` to `12.7.6`
+- Upgraded `yahoo-finance2` from version `4.0.6` to `4.1.0`
+
+### Fixed
+
+- Fixed the missing accessible name of the close button in dialogs
+- Fixed the validation of `token_endpoint_auth_methods_supported` in OAuth 2.1 client metadata documents for the server of the Model Context Protocol (MCP) (experimental)
 
 ## 3.112.0 - 2026-12-31
 
