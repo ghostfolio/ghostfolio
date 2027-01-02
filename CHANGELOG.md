@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the missing accessible name of the close button in dialogs
+- Fixed the plural forms in the language localization (e.g. for Ukrainian)
 - Fixed the validation of `token_endpoint_auth_methods_supported` in OAuth 2.1 client metadata documents for the server of the Model Context Protocol (MCP) (experimental)
 - Fixed the status code of the endpoint to patch an asset profile if the asset profile does not exist
 - Fixed the invalidation of existing sessions when generating a new _Security Token_
