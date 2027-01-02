@@ -64,7 +64,7 @@ import {
 } from 'ionicons/icons';
 import ms, { StringValue } from 'ms';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
-import { catchError, finalize, of, switchMap } from 'rxjs';
+import { catchError, finalize, map, of, switchMap } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -222,13 +222,13 @@ export class GfAdminOverviewComponent implements OnInit {
 
     const hasCopiedCouponCode = this.clipboard.copy(newCoupon.code);
 
-    const coupons = [...this.couponsDataSource.data, newCoupon];
-
     this.saveCoupons({
-      coupons,
       snackBarMessage: hasCopiedCouponCode
         ? '✅ ' + $localize`${newCoupon.code} has been copied to the clipboard`
-        : '✅ ' + $localize`Coupon ${newCoupon.code} has been created`
+        : '✅ ' + $localize`Coupon ${newCoupon.code} has been created`,
+      updateFn: (coupons) => {
+        return [...coupons, newCoupon];
+      }
     });
   }
 
@@ -239,11 +239,13 @@ export class GfAdminOverviewComponent implements OnInit {
   protected onDeleteCoupon(aCouponCode: string) {
     this.notificationService.confirm({
       confirmFn: () => {
-        const coupons = this.couponsDataSource.data.filter(({ code }) => {
-          return code !== aCouponCode;
+        this.saveCoupons({
+          updateFn: (coupons) => {
+            return coupons.filter(({ code }) => {
+              return code !== aCouponCode;
+            });
+          }
         });
-
-        this.saveCoupons({ coupons });
       },
       confirmType: ConfirmationDialogType.Warn,
       title: $localize`Do you really want to delete this coupon?`
@@ -406,25 +408,40 @@ export class GfAdminOverviewComponent implements OnInit {
   }
 
   private saveCoupons({
-    coupons,
-    snackBarMessage
+    snackBarMessage,
+    updateFn
   }: {
-    coupons: Coupon[];
     snackBarMessage?: string;
+    updateFn: (coupons: Coupon[]) => Coupon[];
   }) {
     this.isSavingCoupons.set(true);
 
-    this.dataService
-      .putAdminSetting(PROPERTY_COUPONS, {
-        value: JSON.stringify(coupons)
-      })
+    // Fetch the current coupons, so that a coupon which has been redeemed in
+    // the meantime does not become valid again
+    this.adminService
+      .fetchAdminData()
       .pipe(
+        switchMap(({ settings }) => {
+          const coupons = updateFn(
+            (settings[PROPERTY_COUPONS] as Coupon[]) ?? []
+          );
+
+          return this.dataService
+            .putAdminSetting(PROPERTY_COUPONS, {
+              value: JSON.stringify(coupons)
+            })
+            .pipe(
+              map(() => {
+                return coupons;
+              })
+            );
+        }),
         finalize(() => {
           this.isSavingCoupons.set(false);
         }),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(() => {
+      .subscribe((coupons) => {
         this.couponsDataSource.data = coupons;
 
         if (snackBarMessage) {
