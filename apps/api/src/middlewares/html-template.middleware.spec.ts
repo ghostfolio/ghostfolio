@@ -58,7 +58,7 @@ function createLocale({
   `;
 }
 
-function getResponseBody({
+function callMiddleware({
   locale,
   originalUrl
 }: {
@@ -73,13 +73,26 @@ function getResponseBody({
   const i18nService = new I18nService();
   i18nService.onModuleInit();
 
+  const next = jest.fn();
   const send = jest.fn();
 
   new HtmlTemplateMiddleware(i18nService).use(
     { originalUrl } as Request,
     { send } as unknown as Response,
-    jest.fn() as NextFunction
+    next as NextFunction
   );
+
+  return { next, send };
+}
+
+function getResponseBody({
+  locale,
+  originalUrl
+}: {
+  locale: string;
+  originalUrl: string;
+}) {
+  const { send } = callMiddleware({ locale, originalUrl });
 
   return send.mock.calls[0][0];
 }
@@ -158,4 +171,17 @@ describe('HtmlTemplateMiddleware', () => {
       })
     ).toContain('content="Compare &quot;plans&quot; &amp; prices"');
   });
+
+  it.each(['/api', '/api/', '/api?a=b', '/api/v1/info'])(
+    'skips a request to the API (%s)',
+    (originalUrl) => {
+      const { next, send } = callMiddleware({
+        originalUrl,
+        locale: createLocale({ productDescription: 'Compare ${name}' })
+      });
+
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(send).not.toHaveBeenCalled();
+    }
+  );
 });

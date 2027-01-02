@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Improved the language localization for Russian (`ru`)
 - Upgraded `chart.js` from version `4.6.3` to `4.6.4`
+- Upgraded `nestjs` from version `11.2.6` to `12.7.6`
 - Upgraded `yahoo-finance2` from version `4.0.6` to `4.1.0`
 
 ### Fixed
