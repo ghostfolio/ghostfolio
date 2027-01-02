@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Moved the language localization for Ukrainian (`uk`) from experimental to general availability
 - Improved the language localization for Russian (`ru`)
 - Upgraded `@simplewebauthn/browser` and `@simplewebauthn/server` from version `14.0` to `14.2`
 - Upgraded `chart.js` from version `4.6.3` to `4.6.4`
