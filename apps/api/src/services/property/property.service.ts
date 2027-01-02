@@ -6,7 +6,7 @@ import {
 import { PropertyKey } from '@ghostfolio/common/types';
 
 import { Injectable } from '@nestjs/common';
-import { Prisma, Property } from '@prisma/client';
+import { Property } from '@prisma/client';
 import { addMilliseconds, isBefore } from 'date-fns';
 import ms from 'ms';
 
@@ -61,22 +61,19 @@ export class PropertyService {
     return properties[aKey] as TValue;
   }
 
+  public invalidateCache() {
+    this.cachedProperties = undefined;
+    this.cachedPropertiesExpiresAt = undefined;
+  }
+
   public async isUserSignupEnabled() {
     return (
       (await this.getByKey<boolean>(PROPERTY_IS_USER_SIGNUP_ENABLED)) ?? true
     );
   }
 
-  public async put({
-    key,
-    prismaClient = this.prismaService,
-    value
-  }: {
-    key: PropertyKey;
-    prismaClient?: Prisma.TransactionClient;
-    value: string;
-  }) {
-    const property = await prismaClient.property.upsert({
+  public async put({ key, value }: { key: PropertyKey; value: string }) {
+    const property = await this.prismaService.property.upsert({
       create: { key, value },
       update: { value },
       where: { key }
@@ -120,10 +117,5 @@ export class PropertyService {
     );
 
     return this.cachedProperties;
-  }
-
-  private invalidateCache() {
-    this.cachedProperties = undefined;
-    this.cachedPropertiesExpiresAt = undefined;
   }
 }
