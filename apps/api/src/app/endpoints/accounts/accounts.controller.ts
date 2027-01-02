@@ -18,7 +18,8 @@ import {
   AccountBalanceResponse,
   AccountBalancesResponse,
   AccountResponse,
-  AccountsResponse
+  AccountsResponse,
+  CreateDeleteOrUpdateAccountResponse
 } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import { scopes } from '@ghostfolio/common/scopes';
@@ -62,7 +63,7 @@ export class AccountsController {
   public async deleteAccount(
     @Impersonation() { userId }: ImpersonationContext,
     @Param('id') id: string
-  ): Promise<AccountModel> {
+  ): Promise<CreateDeleteOrUpdateAccountResponse> {
     const account = await this.accountService.accountWithActivities(
       {
         id_userId: {
@@ -80,12 +81,14 @@ export class AccountsController {
       );
     }
 
-    return this.accountService.deleteAccount({
+    const deletedAccount = await this.accountService.deleteAccount({
       id_userId: {
         id,
         userId
       }
     });
+
+    return this.getCreateDeleteOrUpdateAccountResponse(deletedAccount);
   }
 
   @Delete(':id/balances/:balanceId')
@@ -185,11 +188,13 @@ export class AccountsController {
   public async createAccount(
     @Body() data: CreateAccountDto,
     @Impersonation() { userId }: ImpersonationContext
-  ): Promise<AccountModel> {
+  ): Promise<CreateDeleteOrUpdateAccountResponse> {
     const { balance, platformId, tags: tagIds, ...accountData } = data;
 
+    let account: AccountModel;
+
     if (platformId) {
-      return this.accountService.createAccount({
+      account = await this.accountService.createAccount({
         balance,
         tagIds,
         userId,
@@ -200,7 +205,7 @@ export class AccountsController {
         }
       });
     } else {
-      return this.accountService.createAccount({
+      account = await this.accountService.createAccount({
         balance,
         tagIds,
         userId,
@@ -210,6 +215,8 @@ export class AccountsController {
         }
       });
     }
+
+    return this.getCreateDeleteOrUpdateAccountResponse(account);
   }
 
   @HasPermission(permissions.createAccountBalance)
@@ -311,7 +318,7 @@ export class AccountsController {
     @Body() data: UpdateAccountDto,
     @Impersonation() { userId }: ImpersonationContext,
     @Param('id') id: string
-  ) {
+  ): Promise<CreateDeleteOrUpdateAccountResponse> {
     const originalAccount = await this.accountService.account({
       id_userId: {
         id,
@@ -328,8 +335,10 @@ export class AccountsController {
 
     const { balance, platformId, tags: tagIds, ...accountData } = data;
 
+    let account: AccountModel;
+
     if (platformId) {
-      return this.accountService.updateAccount({
+      account = await this.accountService.updateAccount({
         balance,
         tagIds,
         userId,
@@ -346,7 +355,7 @@ export class AccountsController {
         }
       });
     } else {
-      return this.accountService.updateAccount({
+      account = await this.accountService.updateAccount({
         balance,
         tagIds,
         userId,
@@ -365,5 +374,22 @@ export class AccountsController {
         }
       });
     }
+
+    return this.getCreateDeleteOrUpdateAccountResponse(account);
+  }
+
+  private getCreateDeleteOrUpdateAccountResponse(
+    account: AccountModel
+  ): CreateDeleteOrUpdateAccountResponse {
+    return pick(account, [
+      'comment',
+      'createdAt',
+      'currency',
+      'id',
+      'name',
+      'platformId',
+      'updatedAt',
+      'userId'
+    ]);
   }
 }

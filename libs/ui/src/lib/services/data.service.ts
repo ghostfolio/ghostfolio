@@ -46,6 +46,7 @@ import {
   BenchmarkMarketDataDetailsResponse,
   BenchmarkResponse,
   CreateActivityResponse,
+  CreateDeleteOrUpdateAccountResponse,
   CreateStripeCheckoutSessionResponse,
   DataProviderHealthResponse,
   DeleteOrUpdateActivityResponse,
@@ -55,6 +56,7 @@ import {
   InfoItem,
   LookupResponse,
   MarketDataOfMarketsResponse,
+  MarketDataResponse,
   OAuthAuthorizeConsentResponse,
   OAuthAuthorizePreviewResponse,
   OAuthResponse,
@@ -71,6 +73,7 @@ import {
   RedeemCouponResponse,
   ScratchpadResponse,
   SymbolResponse,
+  TagResponse,
   UpdatePropertyResponse,
   User,
   UserItem,
@@ -83,13 +86,7 @@ import type {
   GroupBy,
   TagWithAccountAndActivityCount
 } from '@ghostfolio/common/types';
-import type {
-  Account,
-  MarketData,
-  SymbolProfile,
-  Tag,
-  User as UserModel
-} from '@ghostfolio/prisma/browser';
+import type { SymbolProfile, Tag } from '@ghostfolio/prisma/browser';
 import { DataSource } from '@ghostfolio/prisma/enums';
 import { translate } from '@ghostfolio/ui/i18n';
 
@@ -325,7 +322,9 @@ export class DataService {
   }
 
   public deleteAccount(aId: string) {
-    return this.http.delete<Account>(`/api/v1/accounts/${aId}`);
+    return this.http.delete<CreateDeleteOrUpdateAccountResponse>(
+      `/api/v1/accounts/${aId}`
+    );
   }
 
   public deleteAccountBalance({
@@ -375,7 +374,7 @@ export class DataService {
   }
 
   public deleteOwnUser(aData: DeleteOwnUserDto) {
-    return this.http.delete<UserModel>(`/api/v1/user`, { body: aData });
+    return this.http.delete<void>(`/api/v1/user`, { body: aData });
   }
 
   public deletePlatform(aId: string) {
@@ -383,7 +382,7 @@ export class DataService {
   }
 
   public deleteTag(aId: string) {
-    return this.http.delete<Tag>(`/api/v1/tags/${aId}`);
+    return this.http.delete<TagResponse>(`/api/v1/tags/${aId}`);
   }
 
   public deleteUser(aId: string) {
@@ -899,7 +898,10 @@ export class DataService {
   }
 
   public postAccount(aAccount: CreateAccountDto) {
-    return this.http.post<Account>('/api/v1/accounts', aAccount);
+    return this.http.post<CreateDeleteOrUpdateAccountResponse>(
+      '/api/v1/accounts',
+      aAccount
+    );
   }
 
   public postAccountBalance({
@@ -945,7 +947,7 @@ export class DataService {
   }: { marketData: UpdateBulkMarketDataDto } & AssetProfileIdentifier) {
     const url = `/api/v1/market-data/${dataSource}/${encodeURIComponent(symbol)}`;
 
-    return this.http.post<MarketData>(url, marketData);
+    return this.http.post<MarketDataResponse[]>(url, marketData);
   }
 
   public postOAuthAuthorizeConsent(aDto: OAuthAuthorizeConsentDto) {
@@ -967,7 +969,7 @@ export class DataService {
   }
 
   public postTag(aTag: CreateTagDto) {
-    return this.http.post<Tag>(`/api/v1/tags`, aTag);
+    return this.http.post<TagResponse>(`/api/v1/tags`, aTag);
   }
 
   public postUser(aData: CreateUserDto) {
@@ -986,7 +988,10 @@ export class DataService {
   }
 
   public putAccount(aAccount: UpdateAccountDto) {
-    return this.http.put<UserItem>(`/api/v1/accounts/${aAccount.id}`, aAccount);
+    return this.http.put<CreateDeleteOrUpdateAccountResponse>(
+      `/api/v1/accounts/${aAccount.id}`,
+      aAccount
+    );
   }
 
   public putActivity(aOrder: UpdateOrderDto) {
@@ -1031,7 +1036,7 @@ export class DataService {
   }
 
   public putTag(aTag: UpdateTagDto) {
-    return this.http.put<Tag>(`/api/v1/tags/${aTag.id}`, aTag);
+    return this.http.put<TagResponse>(`/api/v1/tags/${aTag.id}`, aTag);
   }
 
   public putUserSetting(aData: UpdateUserSettingDto) {

@@ -14,6 +14,7 @@ import {
 import { getCurrencyFromSymbol, isCurrency } from '@ghostfolio/common/helper';
 import { AssetProfileResponse } from '@ghostfolio/common/interfaces';
 import {
+  AssetProfileSplitResponse,
   AssetProfilesResponse,
   EnhancedAssetProfile
 } from '@ghostfolio/common/interfaces';
@@ -38,9 +39,10 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
-import { AssetProfileSplit, DataSource } from '@prisma/client';
+import { DataSource } from '@prisma/client';
 import { parseISO } from 'date-fns';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
+import { pick } from 'lodash-es';
 
 import { AssetProfilesService } from './asset-profiles.service';
 import { GetAssetProfilesDto } from './get-asset-profiles.dto';
@@ -170,7 +172,7 @@ export class AssetProfilesController {
     @Param('dataSource', new ParseEnumPipe(DataSource))
     dataSource: DataSource,
     @Param('symbol') symbol: string
-  ): Promise<AssetProfileSplit> {
+  ): Promise<AssetProfileSplitResponse> {
     const { id: symbolProfileId } = await this.validateAccessToSplits({
       dataSource,
       symbol,
@@ -179,7 +181,7 @@ export class AssetProfilesController {
         permissions.createAssetProfileSplitOfOwnAssetProfile
     });
 
-    return this.assetProfilesService.createSplit({
+    const assetProfileSplit = await this.assetProfilesService.createSplit({
       dataSource,
       symbol,
       symbolProfileId,
@@ -187,6 +189,16 @@ export class AssetProfilesController {
       denominator: data.denominator,
       numerator: data.numerator
     });
+
+    return pick(assetProfileSplit, [
+      'createdAt',
+      'date',
+      'denominator',
+      'id',
+      'numerator',
+      'symbolProfileId',
+      'updatedAt'
+    ]);
   }
 
   @Delete(':dataSource/:symbol')

@@ -71,7 +71,7 @@ export class UserController {
   public async deleteOwnUser(
     @Body() data: DeleteOwnUserDto,
     @Impersonation() { isActive }: ImpersonationContext
-  ): Promise<UserModel> {
+  ): Promise<void> {
     const user = this.request.user;
 
     if (user.provider === 'ANONYMOUS') {
@@ -83,7 +83,7 @@ export class UserController {
       );
     }
 
-    return this.userService.deleteUser({
+    await this.userService.deleteUser({
       id: user.id
     });
   }

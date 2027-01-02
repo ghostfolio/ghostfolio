@@ -10,7 +10,10 @@ import {
   getStartOfUtcDate,
   isCurrency
 } from '@ghostfolio/common/helper';
-import { MarketDataOfMarketsResponse } from '@ghostfolio/common/interfaces';
+import {
+  MarketDataOfMarketsResponse,
+  MarketDataResponse
+} from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
@@ -33,6 +36,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { DataSource, Prisma } from '@prisma/client';
 import { isEqual, parseISO } from 'date-fns';
 import { getReasonPhrase, StatusCodes } from 'http-status-codes';
+import { pick } from 'lodash-es';
 
 @AllowDuringImpersonation()
 @Controller('market-data')
@@ -63,7 +67,7 @@ export class MarketDataController {
     @Param('dataSource', new ParseEnumPipe(DataSource))
     dataSource: DataSource,
     @Param('symbol') symbol: string
-  ) {
+  ): Promise<MarketDataResponse[]> {
     const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
       { dataSource, symbol }
     ]);
@@ -125,7 +129,7 @@ export class MarketDataController {
         return !isEqual(date, getStartOfUtcDate(date));
       });
 
-    return this.marketDataService.updateMany({
+    const marketData = await this.marketDataService.updateMany({
       data: dataBulkUpdate,
       ...(datesToDelete.length > 0
         ? {
@@ -136,6 +140,19 @@ export class MarketDataController {
             }
           }
         : {})
+    });
+
+    return marketData.map((marketDataItem) => {
+      return pick(marketDataItem, [
+        'createdAt',
+        'dataSource',
+        'date',
+        'id',
+        'isCarriedForward',
+        'marketPrice',
+        'state',
+        'symbol'
+      ]);
     });
   }
 }
