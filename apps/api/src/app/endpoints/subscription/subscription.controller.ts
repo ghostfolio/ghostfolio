@@ -72,7 +72,7 @@ export class SubscriptionController {
       );
     }
 
-    let coupons =
+    const coupons =
       (await this.propertyService.getByKey<Coupon[]>(PROPERTY_COUPONS, {
         skipCache: true
       })) ?? [];
@@ -88,19 +88,28 @@ export class SubscriptionController {
       );
     }
 
+    // Destroy coupon
+    const hasDestroyedCoupon = await this.propertyService.replace({
+      currentValue: JSON.stringify(coupons),
+      key: PROPERTY_COUPONS,
+      value: JSON.stringify(
+        coupons.filter(({ code }) => {
+          return code !== couponCode;
+        })
+      )
+    });
+
+    if (!hasDestroyedCoupon) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
     await this.subscriptionService.createSubscription({
       duration: coupon.duration,
       price: 0,
       userId: this.request.user.id
-    });
-
-    // Destroy coupon
-    coupons = coupons.filter((currentCoupon) => {
-      return currentCoupon.code !== couponCode;
-    });
-    await this.propertyService.put({
-      key: PROPERTY_COUPONS,
-      value: JSON.stringify(coupons)
     });
 
     this.logger.log(

@@ -80,6 +80,29 @@ export class PropertyService {
   }
 
   /**
+   * Replaces the value only if it is still the current value, and returns
+   * whether it has been replaced
+   */
+  public async replace({
+    currentValue,
+    key,
+    value
+  }: {
+    currentValue: string;
+    key: PropertyKey;
+    value: string;
+  }) {
+    const { count } = await this.prismaService.property.updateMany({
+      data: { value },
+      where: { key, value: currentValue }
+    });
+
+    this.invalidateCache();
+
+    return count > 0;
+  }
+
+  /**
    * Returns the properties from the in-memory cache, falling back to the
    * database. Callers which write back a modified property must set
    * skipCache to avoid basing the write on a stale read.
